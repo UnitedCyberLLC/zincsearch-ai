@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-14T03:19:54.887678+00:00",
+  "title": "Design System: KubeSearch AI Console",
+  "extensions": {
+    "colorMeta": {
+      "action": {
+        "role": "primary",
+        "displayName": "Action Blue",
+        "canonical": "#1f6fd1",
+        "tonalRamp": [
+          "oklch(20% 0.15 255)",
+          "oklch(30% 0.15 255)",
+          "oklch(40% 0.15 255)",
+          "oklch(50% 0.15 255)",
+          "oklch(60% 0.15 255)",
+          "oklch(70% 0.15 255)",
+          "oklch(82% 0.15 255)",
+          "oklch(94% 0.15 255)"
+        ]
+      },
+      "action-dark": {
+        "role": "primary",
+        "displayName": "Action Blue (dark theme)",
+        "canonical": "#4c9dff",
+        "tonalRamp": [
+          "oklch(20% 0.15 255)",
+          "oklch(30% 0.15 255)",
+          "oklch(40% 0.15 255)",
+          "oklch(50% 0.15 255)",
+          "oklch(60% 0.15 255)",
+          "oklch(70% 0.15 255)",
+          "oklch(82% 0.15 255)",
+          "oklch(94% 0.15 255)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Cool Ground",
+        "canonical": "#f4f6f9",
+        "tonalRamp": [
+          "oklch(20% 0.01 250)",
+          "oklch(30% 0.01 250)",
+          "oklch(40% 0.01 250)",
+          "oklch(50% 0.01 250)",
+          "oklch(60% 0.01 250)",
+          "oklch(70% 0.01 250)",
+          "oklch(82% 0.01 250)",
+          "oklch(94% 0.01 250)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(20% 0.005 250)",
+          "oklch(30% 0.005 250)",
+          "oklch(40% 0.005 250)",
+          "oklch(50% 0.005 250)",
+          "oklch(60% 0.005 250)",
+          "oklch(70% 0.005 250)",
+          "oklch(82% 0.005 250)",
+          "oklch(94% 0.005 250)"
+        ]
+      },
+      "ground-dark": {
+        "role": "neutral",
+        "displayName": "Graphite Ground",
+        "canonical": "#14171c",
+        "tonalRamp": [
+          "oklch(20% 0.01 250)",
+          "oklch(30% 0.01 250)",
+          "oklch(40% 0.01 250)",
+          "oklch(50% 0.01 250)",
+          "oklch(60% 0.01 250)",
+          "oklch(70% 0.01 250)",
+          "oklch(82% 0.01 250)",
+          "oklch(94% 0.01 250)"
+        ]
+      },
+      "panel-dark": {
+        "role": "neutral",
+        "displayName": "Graphite Panel",
+        "canonical": "#1b1f26",
+        "tonalRamp": [
+          "oklch(20% 0.01 250)",
+          "oklch(30% 0.01 250)",
+          "oklch(40% 0.01 250)",
+          "oklch(50% 0.01 250)",
+          "oklch(60% 0.01 250)",
+          "oklch(70% 0.01 250)",
+          "oklch(82% 0.01 250)",
+          "oklch(94% 0.01 250)"
+        ]
+      },
+      "sev-critical": {
+        "role": "semantic",
+        "displayName": "Critical",
+        "canonical": "#c9302c",
+        "tonalRamp": [
+          "oklch(20% 0.18 27)",
+          "oklch(30% 0.18 27)",
+          "oklch(40% 0.18 27)",
+          "oklch(50% 0.18 27)",
+          "oklch(60% 0.18 27)",
+          "oklch(70% 0.18 27)",
+          "oklch(82% 0.18 27)",
+          "oklch(94% 0.18 27)"
+        ]
+      },
+      "sev-high": {
+        "role": "semantic",
+        "displayName": "High",
+        "canonical": "#b85c00",
+        "tonalRamp": [
+          "oklch(20% 0.15 60)",
+          "oklch(30% 0.15 60)",
+          "oklch(40% 0.15 60)",
+          "oklch(50% 0.15 60)",
+          "oklch(60% 0.15 60)",
+          "oklch(70% 0.15 60)",
+          "oklch(82% 0.15 60)",
+          "oklch(94% 0.15 60)"
+        ]
+      },
+      "sev-medium": {
+        "role": "semantic",
+        "displayName": "Medium",
+        "canonical": "#8a6d00",
+        "tonalRamp": [
+          "oklch(20% 0.13 90)",
+          "oklch(30% 0.13 90)",
+          "oklch(40% 0.13 90)",
+          "oklch(50% 0.13 90)",
+          "oklch(60% 0.13 90)",
+          "oklch(70% 0.13 90)",
+          "oklch(82% 0.13 90)",
+          "oklch(94% 0.13 90)"
+        ]
+      },
+      "sev-low": {
+        "role": "semantic",
+        "displayName": "Low",
+        "canonical": "#1f7a5a",
+        "tonalRamp": [
+          "oklch(20% 0.1 165)",
+          "oklch(30% 0.1 165)",
+          "oklch(40% 0.1 165)",
+          "oklch(50% 0.1 165)",
+          "oklch(60% 0.1 165)",
+          "oklch(70% 0.1 165)",
+          "oklch(82% 0.1 165)",
+          "oklch(94% 0.1 165)"
+        ]
+      },
+      "sev-info": {
+        "role": "semantic",
+        "displayName": "Info",
+        "canonical": "#4f5b6d",
+        "tonalRamp": [
+          "oklch(20% 0.03 255)",
+          "oklch(30% 0.03 255)",
+          "oklch(40% 0.03 255)",
+          "oklch(50% 0.03 255)",
+          "oklch(60% 0.03 255)",
+          "oklch(70% 0.03 255)",
+          "oklch(82% 0.03 255)",
+          "oklch(94% 0.03 255)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "page-title": {
+        "displayName": "Page title",
+        "purpose": "One h1 per route."
+      },
+      "kpi-value": {
+        "displayName": "KPI value",
+        "purpose": "Overview stat numbers."
+      },
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "AI briefing and alert summary."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Machine data."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ks-shadow-light",
+        "value": "0 1px 2px rgba(16,24,40,0.06), 0 1px 3px rgba(16,24,40,0.08)",
+        "purpose": "Login card only (light)."
+      },
+      {
+        "name": "ks-shadow-dark",
+        "value": "0 1px 2px rgba(0,0,0,0.3), 0 2px 6px rgba(0,0,0,0.25)",
+        "purpose": "Login card only (dark)."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 3px var(--ks-action-soft)",
+        "purpose": "Focused search field and focused approval card."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-ui",
+        "value": "150ms ease-out",
+        "purpose": "Nav hover, chip toggle, search focus border."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile-header",
+        "value": "480px"
+      },
+      {
+        "name": "compact-header",
+        "value": "700px"
+      },
+      {
+        "name": "stack",
+        "value": "900px"
+      },
+      {
+        "name": "crumbs",
+        "value": "1100px"
+      },
+      {
+        "name": "kpi-3up",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat hairline panel with a 48px head.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-head\"><h3>Alerts by severity</h3><span>Last 24h</span></div><div class=\"ds-body\">Body</div></section>",
+      "css": ".ds-panel{background:var(--ks-panel,#fff);border:1px solid var(--ks-border,#dfe3e9);border-radius:6px;font-family:'Open Sans',system-ui,sans-serif;color:var(--ks-text,#1b2230)}.ds-head{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:12px 16px;border-bottom:1px solid var(--ks-border,#dfe3e9)}.ds-head h3{margin:0;font-size:14px;font-weight:600}.ds-head span{font-size:12px;color:var(--ks-text-3,#6b7686)}.ds-body{padding:12px 16px 16px;font-size:14px}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Filled action blue, 6px radius.",
+      "html": "<button class=\"ds-btn\">Approve</button>",
+      "css": ".ds-btn{height:40px;padding:0 16px;border:0;border-radius:6px;background:var(--ks-action,#1f6fd1);color:var(--ks-action-ink,#fff);font:600 14px 'Open Sans',system-ui,sans-serif;cursor:pointer}.ds-btn:hover{filter:brightness(1.08)}.ds-btn:focus-visible{outline:2px solid var(--ks-focus,#1f6fd1);outline-offset:2px}"
+    },
+    {
+      "name": "Global Search",
+      "kind": "input",
+      "refersTo": "global-search",
+      "description": "32px header search with kbd hint.",
+      "html": "<div class=\"ds-search\"><input placeholder=\"Search alerts, namespaces, logs\"><kbd>Ctrl K</kbd></div>",
+      "css": ".ds-search{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px 0 10px;border:1px solid var(--ks-border-strong,#c7cdd6);border-radius:6px;background:var(--ks-ground,#f4f6f9);width:320px}.ds-search:focus-within{border-color:var(--ks-focus,#1f6fd1);box-shadow:0 0 0 3px var(--ks-action-soft,rgba(31,111,209,.1))}.ds-search input{flex:1;border:0;outline:0;background:transparent;color:var(--ks-text,#1b2230);font:13px 'Open Sans',system-ui,sans-serif}.ds-search kbd{font:11px ui-monospace,Menlo,monospace;color:var(--ks-text-3,#6b7686);border:1px solid var(--ks-border-strong,#c7cdd6);border-radius:4px;padding:1px 5px}"
+    },
+    {
+      "name": "Nav Link",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "36px left-nav item; active uses action tint.",
+      "html": "<nav style=\"width:200px\"><a class=\"ds-nav\" href=\"#\">Overview</a><a class=\"ds-nav ds-nav-on\" href=\"#\">Alerts</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;min-height:36px;margin:1px 8px;padding:0 10px;border-radius:6px;color:var(--ks-text-2,#4f5b6d);font:500 14px 'Open Sans',system-ui,sans-serif;text-decoration:none;transition:background-color 150ms ease-out,color 150ms ease-out}.ds-nav:hover{color:var(--ks-text,#1b2230);background:var(--ks-panel-2,#f8f9fb)}.ds-nav-on,.ds-nav-on:hover{color:var(--ks-action,#1f6fd1);background:var(--ks-action-soft,rgba(31,111,209,.1));font-weight:600}.ds-nav:focus-visible{outline:2px solid var(--ks-focus,#1f6fd1);outline-offset:2px}"
+    },
+    {
+      "name": "Severity Label",
+      "kind": "chip",
+      "refersTo": "sev-critical",
+      "description": "Coloured text with an 8px dot; never a filled block.",
+      "html": "<span class=\"ds-sev\">Critical</span>",
+      "css": ".ds-sev{display:inline-flex;align-items:center;gap:6px;font:600 13px 'Open Sans',system-ui,sans-serif;color:var(--ks-sev-critical,#c9302c)}.ds-sev::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "ATT&CK / ATLAS / namespace label.",
+      "html": "<span class=\"ds-tag\">T1611</span>",
+      "css": ".ds-tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px solid var(--ks-border-strong,#c7cdd6);border-radius:4px;font:12px 'Open Sans',system-ui,sans-serif;color:var(--ks-text-2,#4f5b6d);background:var(--ks-panel-2,#f8f9fb)}"
+    },
+    {
+      "name": "Evidence Key",
+      "kind": "custom",
+      "refersTo": "evidence-key",
+      "description": "Inline chip after AI text that opens source events.",
+      "html": "<p style=\"font:15px/24px 'Open Sans',system-ui,sans-serif\">Privileged pod started in kube-system.<a class=\"ds-ev\" href=\"#\">E1</a></p>",
+      "css": ".ds-ev{display:inline-flex;align-items:center;height:18px;padding:0 5px;margin-left:4px;border:1px solid var(--ks-action,#1f6fd1);border-radius:3px;color:var(--ks-action,#1f6fd1);font:11px/1 ui-monospace,Menlo,monospace;vertical-align:1px;text-decoration:none;cursor:pointer}.ds-ev:hover{background:var(--ks-action-soft,rgba(31,111,209,.1))}.ds-ev:focus-visible{outline:2px solid var(--ks-focus,#1f6fd1);outline-offset:2px}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Toggle chip; unselected at 55% opacity.",
+      "html": "<button class=\"ds-chip ds-chip-on\">Critical <span>12</span></button><button class=\"ds-chip\">High <span>31</span></button>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 10px;margin-right:6px;border:1px solid var(--ks-border-strong,#c7cdd6);border-radius:6px;background:transparent;color:var(--ks-text,#1b2230);font:14px 'Open Sans',system-ui,sans-serif;cursor:pointer;opacity:.55;transition:opacity 150ms ease-out,background-color 150ms ease-out}.ds-chip span{font-size:12px;color:var(--ks-text-2,#4f5b6d)}.ds-chip:hover{background:var(--ks-panel-2,#f8f9fb)}.ds-chip-on{opacity:1;background:var(--ks-panel-2,#f8f9fb)}.ds-chip:focus-visible{outline:2px solid var(--ks-focus,#1f6fd1);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Standing Console",
+    "overview": "A modern, conventional SOC console in the class of Security Onion and lite Kibana, built for an operator on an always-on second monitor. Open Sans throughout, a system monospace for log and identifier data, flat hairline-bordered panels, and one action blue. Dark is the working mode; light is a full peer swapped through the same custom properties. Density is high but calm.",
+    "keyCharacteristics": [
+      "Tonal flat surfaces separated by 1px hairlines; one surface level, no nested cards.",
+      "Action blue is reserved for actions, selection, focus, links and evidence keys.",
+      "Severity is text colour plus a filled dot, never a coloured block behind text.",
+      "Monospace marks machine data; Open Sans carries everything else.",
+      "Every colour decision ships in a light and a dark value that each pass AA as text."
+    ],
+    "rules": [
+      {
+        "name": "The Action-Only Blue Rule",
+        "body": "Blue means \"you can act on this\" or \"this is selected\". It never encodes severity, category or decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dot-Not-Block Rule",
+        "body": "Severity is expressed by coloured text with an 8px dot. No coloured fills, left stripes or badges behind severity text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Values Rule",
+        "body": "Every semantic colour has a light and dark value. A new colour is added to both blocks or not at all.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Tables and KPI numbers use tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono-Means-Data Rule",
+        "body": "Monospace is for identifiers, images, digests, queries and evidence keys, never for headings or emphasis.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Separate with 1px borders and tone, not shadows. Only floating or standalone surfaces (Login card) may carry the ambient shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Focus Ring Rule",
+        "body": "Keyboard focus is a 2px action-blue outline at 2px offset on everything.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do read every colour from a `--ks-*` property so both themes work; add new colours to both blocks.",
+      "Do use action blue only for actions, selection, focus, links and evidence keys.",
+      "Do express severity as coloured 13px/600 text with an 8px dot.",
+      "Do keep one h1 (20px/600) per route, panels with a 48px head, and 16px between panels.",
+      "Do put machine data (IDs, images, digests, queries) in mono and numbers in tabular numerals.",
+      "Do attach an evidence key to every AI-generated claim and label demo-fed views with the synthetic-data marker.",
+      "Do show diff, scope and reversibility on the surface where a decision is taken."
+    ],
+    "donts": [
+      "Don't nest cards or put shadows on panels; use hairlines and tone steps.",
+      "Don't use coloured side-stripes or filled badges behind severity text.",
+      "Don't use blue to mean severity, status or decoration.",
+      "Don't introduce another typeface; Open Sans plus system mono only.",
+      "Don't hardcode hex values in components (chart text in `SearchResult.vue` is the existing exception)."
+    ]
+  }
+}

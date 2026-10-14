@@ -1,0 +1,298 @@
+# DECISIONS.md — Self-Driving Kubernetes AI Observability Dashboard + RAG
+
+Architecture Decision Log for the kubesearch-ai redesign. Each entry is short and
+dated, and records its status: **Proposed**, **Accepted**, **Superseded**, or **Rejected**.
+Keep entries immutable once Accepted. To change one, add a new entry that supersedes it.
+
+Template:
+
+```
+## ADR-NNN: <title>
+- Date: YYYY-MM-DD
+- Status: Proposed | Accepted | Superseded by ADR-XXX | Rejected
+- Context: <the forces and constraints>
+- Decision: <what we will do>
+- Alternatives: <what we considered and why it lost>
+- Consequences: <trade-offs, follow-ups, risks>
+- Verify: <how we'll know it works: a test, metric, or benchmark>
+```
+
+---
+
+## Guiding constraints (apply to every ADR)
+
+1. **Minimal footprint.** The target is a single-node MicroK8s cluster. Every component needs
+   resource requests and limits, and we prefer static Go or Rust binaries over JVM stacks.
+2. **Open source only** for security tooling. Every image is pinned by digest, never `:latest`.
+3. **Data stays in-cluster.** No log, prompt, or embedding leaves the cluster. Ollama is local.
+4. **LLM output is untrusted.** It must pass schema validation (PydanticAI) before anything
+   acts on it. Generated UI may only use allowlisted components (OpenUI). Any write or
+   remediation action needs human approval.
+5. **Compliance mapping.** Normalized events carry fields for OWASP Logging, ASVS V16, and
+   MITRE ATT&CK/ATLAS (see ADR-009).
+
+---
+
+## ADR-001: Fork and reverse engineer ZincSearch as the log store
+- Date: 2026-10-13
+- Status: Proposed
+- Context: ZincSearch (Go, bluge index, embedded Vue 3 + Quasar console via `embed.go`) is a
+  single-binary, ES-compatible search engine. It has no high availability. This repo's go.mod
+  says Go 1.25. The deployment in `k8s/kube-deployment.yaml` uses `zincsearch:latest`
+  (requests 32m CPU / 50Mi, limits 1 CPU / 2Gi).
+- Decision: Keep ZincSearch as the hot log index (7–14 days). Map the code before changing
+  anything: `pkg/routes` (API surface), `pkg/core` (index and shard lifecycle),
+  `pkg/bluge` + `pkg/uquery` (query DSL), `pkg/wal` (durability), `pkg/auth` (users and roles),
+  `pkg/config/config.go` (all `ZINC_*` env knobs).
+- Alternatives: OpenObserve (the ZincSearch successor; more features, heavier, AGPL);
+  Loki (label-only index, weak for full-text summarization); OpenSearch (JVM, too heavy).
+- Consequences: Single-replica StatefulSet. Retention and backup are our job. ES-compatible
+  `_bulk` keeps Fluent Bit integration trivial.
+- Verify: Ingest 1k events/s from MicroK8s with ZincSearch RSS under 512Mi.
+
+## ADR-002: Harden and slim ZincSearch defaults
+- Date: 2026-10-13
+- Status: Partially implemented (2026-10-14). Done: `ZINC_SENTRY`, `ZINC_TELEMETRY` and
+  `ZINC_PROFILER` default off; the upstream Sentry DSN and profiler server/API-key defaults are
+  removed; `ZINC_LOG_LEVEL` defaults to `info` (`pkg/config/config.go`, with tests). Not done:
+  Swagger stays on because the console's OpenAPI link points at it; shard/goroutine tuning and
+  `ZINC_PROMETHEUS_ENABLE` are still to do.
+- Context: `pkg/config/config.go` turns on **Sentry error reporting, usage telemetry, and Swagger
+  by default**, and sets `ZINC_LOG_LEVEL=debug`. It also ships an optional external profiler
+  with built-in defaults. All of these violate constraint 3 and waste resources.
+- Decision: In the fork, change the defaults to `ZINC_SENTRY=false`, `ZINC_TELEMETRY=false`,
+  `ZINC_PROFILER=false`, `ZINC_SWAGGER_ENABLE=false`, and `ZINC_LOG_LEVEL=info`, and remove the
+  hard-coded external DSN and API-key defaults. Set `ZINC_SHARD_NUM=1`,
+  `ZINC_SHARD_GOROUTINE_NUM=1`, and a lower `ZINC_MAX_RESULTS` for single-node use. Turn on
+  `ZINC_PROMETHEUS_ENABLE=true` for self-metrics.
+- Consequences: The fork's behavior diverges from upstream. Document it in the README.
+- Verify: A NetworkPolicy egress deny-all on the ZincSearch pod causes no errors.
+
+## ADR-003: Log collection with Fluent Bit (already in repo)
+- Date: 2026-10-13
+- Status: Proposed
+- Context: `k8s/ingest-fluent-bit.yaml` already tails `kube.*` and ships to ZincSearch, but it
+  authenticates as `admin`.
+- Decision: Run Fluent Bit as a DaemonSet with the kubernetes filter, multiline parsers, and a
+  Lua or `modify` filter for normalization (ADR-009). Create a **dedicated ingest-only ZincSearch
+  user** with credentials in a K8s Secret. Add the K8s API audit log as a source (MicroK8s:
+  `--audit-policy-file` in kube-apiserver args).
+- Alternatives: Vector (Rust, great VRL transforms, a bit heavier); OTel Collector (pick it if
+  we add traces later); Alloy.
+- Verify: Fluent Bit stays under 64Mi per node, and admin credentials appear nowhere in manifests.
+
+## ADR-004: Summarization agent on PydanticAI + Ollama
+- Date: 2026-10-13
+- Status: Proposed
+- Decision: A Python service (`agents/log-summarizer`) uses PydanticAI with Ollama
+  (OpenAI-compatible endpoint). Typed output models: `LogSummary`, `Incident`,
+  `AtlasTechnique`, `RemediationProposal`. Tools are read-only: `search_logs` (ZincSearch),
+  `retrieve_runbooks` (pgvector), `get_k8s_events` (read-only ServiceAccount).
+  The pipeline: deterministic pre-processing (dedupe, template-mine with Drain3, redact)
+  → windowed map-reduce summaries → structured incident output.
+- Model candidates (benchmark on our own logs before accepting): small instruct models in the
+  3–8B range at Q4 quantization (e.g. Qwen3, Gemma 3, Granite, Llama 3.x families). For
+  embeddings, `nomic-embed-text`, `embeddinggemma`, or `qwen3-embedding:0.6b`.
+- Consequences: CPU-only inference is slow, so summarize on a schedule and on alert rather than
+  per event. Set Ollama's `OLLAMA_KEEP_ALIVE` and `OLLAMA_MAX_LOADED_MODELS=1` to cap RAM.
+- Verify: An eval set of 50 labeled incidents (summary faithfulness, ATLAS tag accuracy) runs in CI.
+
+## ADR-005: RAG store — PostgreSQL 18 + pgvector
+- Date: 2026-10-13
+- Status: Proposed
+- Decision: Use the `pgvector/pgvector:pg18` image (pinned by digest). Tables: `runbooks`,
+  `incident_summaries` (embedding + ZincSearch doc refs for provenance), `audit_log`
+  (append-only), `decisions` (agent actions plus human approvals). Use HNSW indexes.
+  The vector store holds summaries and runbooks, **not raw logs**. Raw logs stay in ZincSearch.
+- Alternatives: Qdrant (another service to run); ZincSearch vectors (not supported in this version).
+- Verify: Retrieval recall@5 is at least 0.8 on the runbook QA set.
+
+## ADR-006: Tool/agent interface — FastMCP server with MCP Apps
+- Date: 2026-10-13
+- Status: Proposed
+- Context: FastMCP 3.x supports MCP Apps (`io.modelcontextprotocol/ui`, `ui://` resources, rendered
+  in sandboxed iframes). The Python-native app framework was announced for 3.1. Check which
+  release is current before relying on it.
+- Decision: A `fastmcp` server exposes the same read-only tools as ADR-004, plus MCP App views
+  (log timeline, incident card). The PydanticAI agent consumes it as an MCP client. Write tools
+  such as `propose_remediation` only *create* a pending approval and never touch the cluster.
+  Optionally run it under ToolHive (Stacklok's K8s operator for containerized MCP servers).
+- Verify: An AI-Infra-Guard MCP scan passes, and per-tool authorization is covered by tests.
+
+## ADR-007: Frontend — OpenUI generative panels inside the existing Vue console
+- Date: 2026-10-13
+- Status: Proposed
+- Context: The existing console is Vue 3.2 + Quasar 2.8 + ApexCharts, with outdated pins.
+  Thesys OpenUI (MIT) streams OpenUI Lang and renders only registered components. React is
+  official, and a Vue runtime is listed. **Check how mature the Vue runtime is before we
+  commit.** Note: `wandb/openui` is a different project, an HTML prototyping tool.
+- Decision: Keep a deterministic core (search, live tail, index admin, saved queries). Add an
+  "Ask / Summarize" panel where the agent returns OpenUI Lang, rendered against an
+  **allowlisted catalog**: `IncidentCard`, `LogTable`, `TimeSeries`, `AtlasMatrix`,
+  `ApprovalPrompt`, `PodGraph`. Upgrade Vue, Quasar, Vite, and axios first.
+- Alternatives: Rewrite in React with shadcn/ui (more OpenUI maturity, but a full rewrite);
+  CopilotKit/AG-UI.
+- Verify: Fuzzing shows untrusted log text never renders as HTML or links, and CSP blocks inline script.
+
+## ADR-008: Open-source security integrations
+- Date: 2026-10-13
+- Status: Proposed
+- Decision (phase 1, lightweight): **Falco** (eBPF runtime detection, alerts into ZincSearch via
+  falcosidekick), **Trivy Operator** (image and config vulnerabilities), **kube-bench** (CIS),
+  **Kubescape** (posture). For AI-specific work: **Agent Threat Rules** as a detection-rule
+  format, **OWASP Agent Memory Guard** in front of pgvector reads and writes, and
+  **AI-Infra-Guard** to scan Ollama and the MCP server.
+- Phase 2 (only if resources allow): **StackRox** (full platform, heavy), **Tetragon**
+  (an alternative to Falco), **Agent Beacon** (agent telemetry), **Praxen** (agent behavior
+  verification), **Prismor** (policy for coding agents in dev).
+- Verify: Each integration lands normalized events in a `security-*` index.
+
+## ADR-009: Normalized event schema + compliance mapping
+- Date: 2026-10-13
+- Status: Proposed
+- Decision: Use an ECS/OTel-semantic-convention-aligned schema with the following fields:
+  `@timestamp` (UTC), `event.id` (stable), `event.kind/category/outcome`, `severity`,
+  `k8s.namespace/pod/container`, `source`, `tenant`, `user.id`, `trace.id`,
+  `threat.framework` (ATT&CK|ATLAS), `threat.technique.id`, `ai.model`, `ai.prompt_hash`
+  (never the raw prompt), `ai.tool.name`, `ai.decision` (allow|deny|pending), and `provenance`.
+  Separate indexes: `k8s-logs-*`, `security-*`, `ai-telemetry-*`, `audit-*`.
+- OWASP: The Logging Cheat Sheet sets which events to log (authn/z, input validation failures,
+  admin actions) and what to exclude (secrets, tokens, PII → redact before indexing).
+  We also map to ASVS 5.0 V16 (security logging) and the OWASP Top 10 for LLM Apps
+  (prompt injection, sensitive info disclosure, excessive agency).
+- MITRE ATLAS: The agent tags suspected AI-system attacks (prompt injection, model or tool
+  abuse, data exfiltration via the LLM). It logs every model call and tool call as AI telemetry.
+- Verify: A schema contract test runs in CI, and the redaction tests use seeded fake secrets.
+
+## ADR-010: "Self-driving" means propose, not act
+- Date: 2026-10-13
+- Status: Proposed
+- Decision: Automation levels are **L0** observe, **L1** summarize and alert, **L2** propose
+  remediation with a diff, and **L3** execute after human approval. L3 is limited to an
+  allowlist (restart pod, scale deployment) through a dedicated ServiceAccount. Every action is
+  written to `audit-*` and to Postgres `decisions`. Fully autonomous execution stays out of
+  scope until the eval suite and audit trail have shipped.
+
+## ADR-011: Integration review — Help Net Security Sep/Oct 2026 + CNCF AI-native
+- Date: 2026-10-13
+- Status: Proposed
+- Context: The operator wants integrations with kubernetes-mcp/k8sgpt-mcp and reporting from
+  Trivy, Grype, CycloneDX, and cosign. Sources: Help Net Security open-source coverage from
+  2026-09-01 to 10-12 and the CNCF landscape (`landscape.yml`, AI categories). Repo URLs and
+  licenses come from the articles. Verify each one before adopting.
+- Decision:
+
+  | Tool | Source | Verdict | Why / caveat |
+  |---|---|---|---|
+  | ToolHive (stacklok/toolhive, Apache-2.0) | HNS 09-07 | **Adopt** | Its K8s operator runs FastMCP and k8s MCP servers in containers, with OTel + Prometheus. Needs an IdP to be more than a sandbox. |
+  | K8sGPT (k8sgpt-ai/k8sgpt) | CNCF sandbox | **Adopt** | Cluster diagnostics with an Ollama backend and an MCP server mode. Its findings feed the Overview briefing. |
+  | Kubernetes MCP server | operator choice | **Adopt (read-only SA)** | The CNCF landscape lists `rohitg00/kubectl-mcp-server`; `containers/kubernetes-mcp-server` is a common alternative. Bind it to a read-only ServiceAccount either way. |
+  | Trivy, Grype, Syft/CycloneDX, cosign (Sigstore) | CNCF / Anchore / OpenSSF | **Adopt** | Reports are ingested into the `security-*` index (vulnerabilities, SBOM components, signature-verify results). |
+  | AI-Infra-Guard (Tencent) | HNS 09-09 | **Trial** | Periodic scan of Ollama and the MCP server. **No auth**, so never expose it. LLM-judge false positive rate is 1–19%. |
+  | CrowdSec 1.8.0 | HNS 09-01 | **Trial** | New K8s apiserver datasource; its decisions stream into the console. Review the community-blocklist sharing (phone-home). |
+  | Halo-record (bkuan001/halo-record) | HNS 08-31 | **Trial** | Hash-chained audit of agent tool calls. Has no runtime dependencies, and fits ADR-010's audit trail. |
+  | AI Agent Gateway (Tuskira) | HNS 10-07 | **Trial** | Per-tool MCP policy plus credential injection. Ollama is not a listed provider. Turn off prompt-body storage and egress in its Compose file. |
+  | Prismor | HNS 09-23 | Watch (dev only) | Policy for coding agents, not for the runtime agent. |
+  | Strands Box (AWS) | HNS 10-12 | Watch | Kernel-enforced agent sandbox; macOS only for now. |
+  | Agentgateway / Envoy AI Gateway | CNCF AI-native | Watch | MCP-aware gateways if we outgrow the Tuskira trial. |
+  | OpenLLMetry / OpenLIT / Langfuse | CNCF AI-native | Trial (pick one) | Agent trace export over OTel. OpenLLMetry is the lightest. |
+  | LLM Guard / NeMo Guardrails | CNCF AI-native | Watch | Prompt-injection screening ahead of Ollama if ATR rules aren't enough. |
+  | Sift, Keyorix, OWASP Noir, Authorizer, Permify, Gopass | HNS Sep/Oct | Skip | Outside the console's scope. |
+- Consequences: The October roundup isn't out yet (expected ~10-30). Re-review then.
+
+## ADR-012: Console visual direction — lite Security Onion / Kibana, Open Sans
+- Date: 2026-10-13
+- Status: Accepted (user decision)
+- Context: The impeccable design flow offered two rounds of bespoke directions (Triage Tag,
+  Concourse Board, Pulse Sleeve, Night Chart, Helicorder, and others). The user rejected all of
+  them in favour of a conventional modern SOC console.
+- Decision: Category convention executed at full craft:
+  - Open Sans (self-hosted via `@fontsource-variable/open-sans`, no external font requests).
+  - Dark by default with a light toggle.
+  - One action blue; a five-step severity scale used only for severity.
+  - Kibana-style shell: a 48 px top bar with ⌘K search, plus a grouped left nav.
+  - New routes: Overview (AI briefing with evidence keys, KPIs, severity histogram), Alerts
+    (Security Onion-style filters plus a detail drawer), Findings (Trivy/Grype, cosign,
+    CycloneDX), and Approvals (L3 human approval; history keeps rejected and expired entries).
+  - Discover/Index/Template/User/Role are reskinned with their behaviour unchanged.
+  - Overview is the post-login landing page.
+  - Shared time range (1 h / 6 h / 24 h / 7 d) lives in the top bar; Discover follows it read-only.
+  - On phones the time range becomes a compact select and the wordmark is hidden.
+- Consequences: Alerts, Findings, Approvals, and the briefing use `web/src/mock/demo.ts`
+  (labelled synthetic in the UI) until ADR-004/006 APIs exist. The interface text is translated into
+  Turkish, Simplified and Traditional Chinese (AI-drafted, needs native review; a test keeps all
+  locales in step with English). Design system recorded in `DESIGN.md` and `.impeccable/design.json`.
+- Resolved 2026-10-14: deep links such as `/ui/alerts` now open the page (server fallback in
+  `pkg/routes/spa.go`, router base derived from the `/ui/` marker, login returns the user to the
+  page they asked for through a validated `redirect` parameter).
+- Known gaps:
+  - The bundle is about 2 MB; it needs code-splitting.
+  - The synthetic demo records stay English by design; real model and scanner output will not be
+    translated by the console.
+
+## ADR-013: Security debt found during the redesign
+- Date: 2026-10-13
+- Status: Mostly resolved (2026-10-14); see "Remaining".
+- Found, and fixed:
+  1. The console stored `base64(user:password)` in `localStorage` and sent it as Basic auth on
+     every request, so any script injection could read the password. Now login returns an
+     HttpOnly, SameSite=Strict session cookie (`pkg/auth/session.go`, `pkg/handlers/auth/login.go`);
+     the browser keeps no credential. Tokens are 256-bit random values and only their SHA-256 is
+     held, in memory, for `ZINC_SESSION_TTL` (default 12 h). Cookie-authenticated writes need an
+     `X-Requested-With` header. Basic auth for API and ingest clients is unchanged.
+  2. CORS answered `Allow-Origin: *` together with `Allow-Credentials: true`; credentials are now
+     off.
+  3. Sentry, telemetry and the profiler defaulted on and shipped with upstream endpoints and keys
+     (see ADR-002); defaults are now off with no built-in destinations.
+  4. `go.mod` had a `golang.org/x/crypto` bump without a matching `go.sum`; `go mod tidy` fixed it
+     and pulled in the matching `x/sync`, `x/text`, `x/net`, `x/sys` and `x/tools`.
+- Found by an independent review of this change, and fixed:
+  5. Deleting a user did not remove them from the in-memory user cache, so a deleted user could
+     keep signing in until the server restarted (pre-existing upstream bug). `DeleteUser` now
+     removes the user and ends their sessions; a password change also ends sessions.
+  6. `GeneratePassword` cached every attempt, wrong guesses included, in an unbounded map keyed by
+     the plaintext password. It is now bounded (4096 entries) and keyed by an HMAC under a
+     per-process secret, and hashes are compared in constant time.
+  7. A failure to create a session no longer reports a successful login; re-login ends any
+     session the browser already held.
+- Remaining (not done):
+  - No login rate limiting or lockout. Needs decisions on thresholds and on trusting proxy
+    headers for the client address.
+  - Sessions are in memory: a restart signs everyone out, and there is no screen to list or
+    revoke sessions.
+  - The Elasticsearch-compatible API still answers cross-origin requests from any origin
+    (without credentials).
+  - `Secure` on the cookie relies on TLS or a forwarded `X-Forwarded-Proto: https`.
+  - The Fluent Bit manifest still authenticates as `admin` and the deployment uses `:latest`
+    (ADR-003).
+- Verify: `go test ./pkg/auth/... ./pkg/routes/... ./pkg/handlers/auth/... ./pkg/config/...` (also
+  clean under `-race`); `web` tests cover redirect validation and locale parity.
+
+---
+
+## ADR-014: Brand, logo variants and health signal
+- Status: accepted (2026-10-14). Source art: `brand/original/` (two images supplied by the owner).
+- Decision:
+  1. Two variants. The **emblem** (brain, circuit traces, wheel, hexagon) is detailed and animated and
+     is paired with the bold "KUBESEARCH" wordmark when the nav is expanded. The **mark** (wheel,
+     hexagon facets, magnifier and arrow, broad strokes) replaces it when the nav is collapsed and is
+     the only favicon source (`web/public/favicon.svg`, PNG and ICO sizes, touch icon).
+  2. Sources are hand-redrawn SVGs in `web/src/assets/brand/`, not traces of the JPGs, so they scale
+     and animate. They approximate the supplied art; replace them if a designer delivers vectors.
+  3. Emblem motion: the wheel turns slowly behind a fixed divider, and light pulses run along the
+     circuit traces toward the lens. Both speed up while API requests are in flight. All motion stops
+     under `prefers-reduced-motion`.
+  4. The mark's colour follows server health, polled from `/healthz` every 10 s while the tab is
+     visible: cyan to purple when healthy, solid amber after one failed or a slow (>1.5 s) probe,
+     solid red after two failed probes. The expanded nav shows the same state in its status row.
+- Limits: `/healthz` only says the server answers. "Data dropout" (ingest stopped, a cluster
+  unhealthy) needs a status endpoint that does not exist yet, so red does not yet cover it.
+- Not done: dark and light favicon variants, a monochrome mark for print, and a maskable PWA icon.
+
+---
+
+## Open questions
+- [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
+- [ ] Do we stay on Vue (ADR-007) or rewrite in React?
+- [ ] What retention do compliance needs require (hot in ZincSearch vs. cold archive)?
+- [ ] What is the single-user vs. multi-tenant requirement?

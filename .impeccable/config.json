@@ -1,0 +1,104 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "open sans",
+        "createdAt": "2026-10-14T02:01:35.072Z",
+        "reason": "user confirmed: brief pins Google Open Sans (2026-10-13)"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-split-flap.html"
+        ],
+        "createdAt": "2026-10-14T02:02:15.742Z",
+        "reason": "rejected decision-round sketch, not shipped; user rejected these directions 2026-10-13"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-saville.html"
+        ],
+        "createdAt": "2026-10-14T02:02:15.944Z",
+        "reason": "rejected decision-round sketch, not shipped; user rejected these directions 2026-10-13"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-saville.html"
+        ],
+        "createdAt": "2026-10-14T02:02:15.965Z",
+        "reason": "rejected decision-round sketch, not shipped; user rejected these directions 2026-10-13"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-10-14T02:02:16.121Z",
+        "reason": "rejected decision-round sketch, not shipped; user rejected these directions 2026-10-13"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-10-14T02:02:16.138Z",
+        "reason": "rejected decision-round sketch, not shipped; user rejected these directions 2026-10-13"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-10-14T02:02:16.161Z",
+        "reason": "rejected decision-round sketch, not shipped; user rejected these directions 2026-10-13"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/r1/assigned.html"
+        ],
+        "createdAt": "2026-10-14T02:02:16.316Z",
+        "reason": "rejected decision-round sketch, not shipped; user rejected these directions 2026-10-13"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/r1/challenger-lexicon.html"
+        ],
+        "createdAt": "2026-10-14T02:02:16.490Z",
+        "reason": "rejected decision-round sketch, not shipped; user rejected these directions 2026-10-13"
+      },
+      {
+        "rule": "wide-tracking",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/r1/challenger-lexicon.html"
+        ],
+        "createdAt": "2026-10-14T02:02:16.509Z",
+        "reason": "rejected decision-round sketch, not shipped; user rejected these directions 2026-10-13"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/r1/challenger-orienteering.html"
+        ],
+        "createdAt": "2026-10-14T02:02:16.698Z",
+        "reason": "rejected decision-round sketch, not shipped; user rejected these directions 2026-10-13"
+      }
+    ]
+  }
+}
