@@ -1,29 +1,271 @@
+// KubeSearch AI design tokens. Light is the base; Quasar's Dark plugin adds
+// `body--dark`, which swaps the neutrals. Severity and action colours are
+// tuned to pass WCAG AA as text on both grounds.
+:root {
+  color-scheme: light;
+  --q-primary: #1f6fd1;
+  --ks-ground: #f4f6f9;
+  --ks-panel: #ffffff;
+  --ks-panel-2: #f8f9fb;
+  --ks-shell: #ffffff;
+  --ks-border: #dfe3e9;
+  --ks-border-strong: #c7cdd6;
+  --ks-text: #1b2230;
+  --ks-text-2: #4f5b6d;
+  --ks-text-3: #6b7686;
+  --ks-action: #1f6fd1;
+  --ks-action-ink: #ffffff;
+  --ks-action-soft: rgba(31, 111, 209, 0.1);
+  --ks-focus: #1f6fd1;
+
+  --ks-sev-critical: #c9302c;
+  --ks-sev-high: #b85c00;
+  --ks-sev-medium: #8a6d00;
+  --ks-sev-low: #1f7a5a;
+  --ks-sev-info: #4f5b6d;
+
+  --ks-chart-critical: #e5534b;
+  --ks-chart-high: #f0883e;
+  --ks-chart-medium: #e3b341;
+  --ks-chart-low: #3fb27f;
+  --ks-chart-info: #8b96a8;
+
+  --ks-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "JetBrains Mono",
+    Menlo, Consolas, monospace;
+  --ks-radius: 6px;
+  --ks-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+}
+
+:root[data-theme="dark"],
+body.body--dark {
+  color-scheme: dark;
+  --q-primary: #4c9dff;
+  --ks-ground: #14171c;
+  --ks-panel: #1b1f26;
+  --ks-panel-2: #20252d;
+  --ks-shell: #101318;
+  --ks-border: #2a2f38;
+  --ks-border-strong: #3a414d;
+  --ks-text: #e3e8ef;
+  --ks-text-2: #a9b3c1;
+  --ks-text-3: #8f9aab;
+  --ks-action: #4c9dff;
+  --ks-action-ink: #08182b;
+  --ks-action-soft: rgba(76, 157, 255, 0.14);
+  --ks-focus: #4c9dff;
+
+  --ks-sev-critical: #ff7b72;
+  --ks-sev-high: #f0a35e;
+  --ks-sev-medium: #e3c25a;
+  --ks-sev-low: #5fcf9c;
+  --ks-sev-info: #a9b3c1;
+  --ks-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+html,
+body {
+  font-family: "Open Sans Variable", "Open Sans", system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  font-size: 14px;
+  color: var(--ks-text);
+  background: var(--ks-ground);
+  -webkit-font-smoothing: antialiased;
+}
+
+body.body--dark {
+  background: var(--ks-ground);
+}
+
+// Filled primary buttons take the action ink so labels pass AA in both themes.
+.q-btn.bg-primary {
+  color: var(--ks-action-ink) !important;
+}
+
+::selection {
+  background: var(--ks-action-soft);
+  color: var(--ks-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ks-border-strong) transparent;
+}
+
+.q-page {
+  background: var(--ks-ground);
+}
+
+.ks-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.ks-mono {
+  font-family: var(--ks-mono);
+  font-size: 12.5px;
+}
+
+// Panels: one surface level, hairline border, no nested cards.
+.ks-panel {
+  background: var(--ks-panel);
+  border: 1px solid var(--ks-border);
+  border-radius: var(--ks-radius);
+}
+
+.ks-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ks-border);
+  min-height: 48px;
+}
+
+.ks-panel__title {
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ks-text);
+  margin: 0;
+}
+
+.ks-panel__meta {
+  font-size: 12px;
+  color: var(--ks-text-3);
+}
+
+.ks-panel__body {
+  padding: 12px 16px 16px;
+}
+
+.ks-page-title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  margin: 0;
+  color: var(--ks-text);
+}
+
+.ks-muted {
+  color: var(--ks-text-2);
+}
+
+// Severity: text colour plus a filled dot, never a coloured block behind text.
+.ks-sev {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ks-sev::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ks-sev--critical { color: var(--ks-sev-critical); }
+.ks-sev--high { color: var(--ks-sev-high); }
+.ks-sev--medium { color: var(--ks-sev-medium); }
+.ks-sev--low { color: var(--ks-sev-low); }
+.ks-sev--info { color: var(--ks-sev-info); }
+
+// Tags for ATT&CK / ATLAS / namespace labels.
+.ks-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--ks-border-strong);
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--ks-text-2);
+  background: var(--ks-panel-2);
+  white-space: nowrap;
+}
+
+// Evidence key on AI-generated text: opens the source events behind a claim.
+.ks-evidence {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 4px;
+  border: 1px solid var(--ks-action);
+  border-radius: 3px;
+  color: var(--ks-action);
+  background: transparent;
+  font-family: var(--ks-mono);
+  font-size: 11px;
+  line-height: 1;
+  vertical-align: 1px;
+  cursor: pointer;
+}
+
+.ks-evidence:hover {
+  background: var(--ks-action-soft);
+}
+
+// Quasar tables inside panels: flat, hairline rows, tabular numerals.
+.ks-table.q-table__card {
+  background: transparent;
+  box-shadow: none;
+  color: var(--ks-text);
+}
+
+.ks-table .q-table th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ks-text-3);
+  text-transform: none;
+}
+
+.ks-table .q-table td,
+.ks-table .q-table th {
+  border-color: var(--ks-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.ks-table .q-table tbody tr:hover > td {
+  background: var(--ks-action-soft);
+}
+
 .q-w-sm {
-    width: 260px;
+  width: 260px;
 }
 .q-w-md {
-    width: 400px;
+  width: 400px;
 }
 .q-w-lg {
-    width: 600px;
+  width: 600px;
 }
 .q-w-xl {
-    width: 800px;
+  width: 800px;
 }
 .q-w-p50 {
-    min-width: 500px;
-    width: 50vw;
+  min-width: 500px;
+  width: 50vw;
 }
 .q-w-p80 {
-    min-width: 800px;
-    width: 80vw;
+  min-width: 800px;
+  width: 80vw;
 }
 
 .text-decoration-none {
-    cursor: pointer;
-    text-decoration: none;
+  cursor: pointer;
+  text-decoration: none;
 }
 
 .text-decoration-none:hover {
-    text-decoration: underline;
+  text-decoration: underline;
 }

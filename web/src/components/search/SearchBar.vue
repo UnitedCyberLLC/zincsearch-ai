@@ -7,7 +7,7 @@
           data-cy="search-bar-input"
           :placeholder="t('search.typeSearch')"
           dense
-          filled
+          outlined
           type="search"
           class="search-field"
           @change="searchData"
@@ -19,7 +19,11 @@
         </q-input>
       </div>
       <div><syntax-guide /></div>
-      <div class="q-ml-sm"><date-time v-model="dateVal" /></div>
+      <div v-if="followGlobalRange" class="q-ml-sm ks-follow-range">
+        <q-icon name="schedule" size="18px" />
+        <span>{{ followGlobalRange }}</span>
+      </div>
+      <div v-else class="q-ml-sm"><date-time v-model="dateVal" /></div>
     </div>
     <div class="q-ml-sm search-time">
       <q-btn-group spread>
@@ -76,6 +80,12 @@ export default defineComponent({
     SyntaxGuide,
   },
   props: {
+    // When set, Discover follows the global time range in the top bar and
+    // shows it read-only instead of offering a second picker.
+    followGlobalRange: {
+      type: String,
+      default: "",
+    },
     data: {
       type: Object,
       default: () => ({}),
@@ -161,6 +171,12 @@ export default defineComponent({
       searchQuery.value = query;
     };
 
+    const setRelativeRange = (period, amount) => {
+      dateVal.value.tab = "relative";
+      dateVal.value.selectedRelativePeriod = period;
+      dateVal.value.selectedRelativeValue = amount;
+    };
+
     return {
       t,
       searching,
@@ -173,6 +189,7 @@ export default defineComponent({
       refreshTimeChange,
       searchData,
       setSearchQuery,
+      setRelativeRange,
     };
   },
   beforeUnmount() {
@@ -183,6 +200,19 @@ export default defineComponent({
 </script>
 
 <style lang="scss">
+.ks-follow-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--ks-border-strong);
+  border-radius: var(--ks-radius);
+  color: var(--ks-text-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
 .search-field .q-field__control {
   border-radius: 4px 0 0 0;
 }

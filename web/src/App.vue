@@ -3,27 +3,10 @@
 </template>
 
 <script lang="ts">
-import { useStore } from "vuex";
-import { useRouter } from "vue-router";
-
+// The API endpoint and the login session are resolved in main.ts before the
+// app mounts, so deep links render for signed-in users without a flash of the
+// login page.
 export default {
-  setup() {
-    const store = useStore();
-    if (window.location.origin != "http://localhost:8080") {
-      store.dispatch(
-        "endpoint",
-        window.location.origin +
-          window.location.pathname.split("/").slice(0, -2).join("/")
-      );
-    }
-
-    const router = useRouter();
-    const creds = localStorage.getItem("creds");
-    if (creds) {
-      const credsInfo = JSON.parse(creds);
-      store.dispatch("login", credsInfo);
-      router.push("/search");
-    }
-  },
+  name: "App",
 };
 </script>

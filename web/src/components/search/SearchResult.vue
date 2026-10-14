@@ -40,7 +40,7 @@
             <q-td width="30">
               <q-btn
                 size="sm"
-                color="secondary"
+                flat
                 round
                 dense
                 :icon="props.expand ? 'remove' : 'add'"
@@ -50,6 +50,22 @@
             <template v-for="col in props.cols" :key="col.name" :props="props">
               <q-td v-if="col.name == '@timestamp'" width="238">
                 <span v-text="col.value"></span>
+              </q-td>
+              <q-td v-else-if="col.name == '_source'">
+                <div class="truncate-lines ks-doc">
+                  <span
+                    v-for="pair in docPairs(props.row)"
+                    :key="pair[0]"
+                    class="ks-doc__pair"
+                  >
+                    <span class="ks-doc__key">{{ pair[0] }}:</span>
+                    <high-light
+                      :truncate="true"
+                      :content="pair[1]"
+                      :query-string="queryString"
+                    ></high-light>
+                  </span>
+                </div>
               </q-td>
               <q-td v-else>
                 <div class="truncate-lines">
@@ -153,7 +169,7 @@
 
 <script>
 import { defineComponent, nextTick, ref } from "vue";
-import { date } from "quasar";
+import { date, useQuasar } from "quasar";
 import { useI18n } from "vue-i18n";
 
 import searchService from "../../services/search";
@@ -177,19 +193,34 @@ export default defineComponent({
     // https://stackoverflow.com/questions/6491463/accessing-nested-javascript-objects-and-arrays-by-string-path
     const { t } = useI18n();
 
+    // Flatten a hit's _source into field/value pairs for the document column.
+    const docPairs = (row) => {
+      const src = row && row._source ? row._source : {};
+      return deepKeys(src)
+        .filter((k) => k !== "@timestamp")
+        .map((k) => {
+          const v = byString(src, k);
+          return [k, typeof v === "object" ? JSON.stringify(v) : String(v)];
+        });
+    };
+
     const defaultColumns = () => {
       return [
         {
           name: "@timestamp",
+          // All console surfaces show UTC, matching the stored timestamps.
           field: (row) =>
-            date.formatDate(row["@timestamp"], "MMM DD, YYYY HH:mm:ss.SSS Z"),
+            new Date(row["@timestamp"]).toISOString().replace("T", " ").replace("Z", " UTC"),
           label: t("search.timestamp"),
           align: "left",
           sortable: true,
         },
         {
           name: "_source",
-          field: (row) => JSON.stringify(row),
+          field: (row) =>
+            docPairs(row)
+              .map(([k, v]) => `${k}: ${v}`)
+              .join("  "),
           label: "_source",
           align: "left",
           sortable: true,
@@ -256,18 +287,36 @@ export default defineComponent({
     // whether enable histogram or not
     const chartKeyFormat = ref("HH:mm:ss");
     const chartHistogram = ref(null);
+    const $q = useQuasar();
+    const chartTheme = () => {
+      const dark = $q.dark.isActive;
+      return {
+        chart: {
+          foreColor: dark ? "#a9b3c1" : "#4f5b6d",
+          fontFamily: "Open Sans Variable, Open Sans, sans-serif",
+        },
+        grid: { borderColor: dark ? "#2a2f38" : "#dfe3e9" },
+        title: { style: { color: dark ? "#e3e8ef" : "#1b2230", fontWeight: 600 } },
+        tooltip: { theme: dark ? "dark" : "light" },
+      };
+    };
+    const theme0 = chartTheme();
     const chartOptions = {
       chart: {
         id: "search-summary",
+        background: "transparent",
+        ...theme0.chart,
         toolbar: {
           show: true,
         },
       },
       grid: {
-        borderColor: "#eee",
-        strokeDashArray: 5,
+        ...theme0.grid,
+        strokeDashArray: 0,
+        padding: { right: 24 },
       },
-      colors: ["#26A69A", "#9C27B0"],
+      tooltip: theme0.tooltip,
+      colors: ["#4c9dff", "#8b96a8"],
       series: [],
       xaxis: {
         type: "numeric",
@@ -477,9 +526,14 @@ export default defineComponent({
                     chartKeyFormat.value = "YYYY-MM-DD";
                   }
                 }
+                const theme = chartTheme();
                 chartHistogram.value.updateOptions({
+                  chart: theme.chart,
+                  grid: theme.grid,
+                  tooltip: theme.tooltip,
                   title: {
                     text: resultCount.value,
+                    style: theme.title.style,
                   },
                   xaxis: {
                     type: "numeric",
@@ -553,6 +607,7 @@ export default defineComponent({
       searchData,
       resetColumns,
       resultColumns,
+      docPairs,
       searchResult,
       resultTotal,
       resultCount,
@@ -585,7 +640,7 @@ export default defineComponent({
   width: 100%;
   .chart {
     width: 100%;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+    border-bottom: 1px solid var(--ks-border);
   }
   .q-table__top {
     padding: 5px 0 0 0;
@@ -604,8 +659,8 @@ export default defineComponent({
     padding-bottom: 0;
   }
   .q-td {
-    word-wrap: break-word;
-    word-break: break-all;
+    overflow-wrap: anywhere;
+    word-break: normal;
     white-space: pre-wrap;
     .expanded {
       margin: 0;
@@ -614,8 +669,22 @@ export default defineComponent({
       word-break: break-all;
     }
   }
+  .ks-doc {
+    white-space: normal;
+    line-height: 22px;
+  }
+  .ks-doc__pair {
+    margin-right: 12px;
+  }
+  .ks-doc__key {
+    font-weight: 600;
+    color: var(--ks-text-2);
+    margin-right: 4px;
+  }
   .highlight {
-    background-color: rgb(255, 213, 0);
+    background-color: rgba(227, 179, 65, 0.35);
+    color: inherit;
+    border-radius: 2px;
   }
 }
 </style>

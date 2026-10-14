@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 import store from "../store/index.js";
+import { uiBase } from "../utils/endpoint";
 
 import About from "../views/About.vue";
 import Index from "../views/Index.vue";
@@ -8,6 +9,10 @@ import Search from "../views/Search.vue";
 import Template from "../views/Template.vue";
 import User from "../views/User.vue";
 import Role from "../views/Role.vue";
+import Overview from "../views/Overview.vue";
+import Alerts from "../views/Alerts.vue";
+import Findings from "../views/Findings.vue";
+import Approvals from "../views/Approvals.vue";
 
 const routes = [
   {
@@ -17,9 +22,30 @@ const routes = [
       {
         path: "",
         name: "home",
-        redirect: (to: any) => {
-          return { path: "/search", query: { q: to.params.searchText } };
+        redirect: "/overview",
+      },
+      {
+        path: "overview",
+        name: "overview",
+        component: Overview,
+      },
+      {
+        path: "alerts",
+        name: "alerts",
+        component: Alerts,
+        meta: {
+          keepAlive: true,
         },
+      },
+      {
+        path: "findings",
+        name: "findings",
+        component: Findings,
+      },
+      {
+        path: "approvals",
+        name: "approvals",
+        component: Approvals,
       },
       {
         path: "search",
@@ -76,7 +102,7 @@ const routes = [
 ];
 
 const router = createRouter({
-  history: createWebHistory(window.location.pathname),
+  history: createWebHistory(uiBase()),
   routes,
 });
 
@@ -84,7 +110,11 @@ router.beforeEach((to: any, from: any, next: any) => {
   var isAuthenticated = store.state.user.isLoggedIn;
 
   if (to.path !== "/login" && !isAuthenticated) {
-    next({ path: "/login" });
+    // Remember where the user was headed so login can return them there.
+    next({
+      path: "/login",
+      query: to.fullPath && to.fullPath !== "/" ? { redirect: to.fullPath } : {},
+    });
   } else {
     next();
   }

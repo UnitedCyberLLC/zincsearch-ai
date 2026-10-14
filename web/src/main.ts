@@ -1,9 +1,9 @@
 import { createApp } from "vue";
-import { Quasar, Dialog, Notify } from "quasar";
+import { Quasar, Dialog, Notify, Dark } from "quasar";
 import VueApexCharts from "vue3-apexcharts";
 
 // Import icon libraries
-import "@quasar/extras/roboto-font/roboto-font.css";
+import "@fontsource-variable/open-sans";
 import "@quasar/extras/material-icons/material-icons.css";
 // import "@quasar/extras/material-icons-outlined/material-icons-outlined.css";
 // import "@quasar/extras/material-icons-round/material-icons-round.css";
@@ -14,16 +14,41 @@ import i18n from "./locales";
 import App from "./App.vue";
 import router from "./router";
 import store from "./store";
+import authapi from "./services/auth";
+import { apiEndpoint } from "./utils/endpoint";
+
+document.documentElement.dataset.theme =
+  localStorage.getItem("ks-theme") === "light" ? "light" : "dark";
 
 const myApp = createApp(App);
 
 myApp
   .use(Quasar, {
-    plugins: [Dialog, Notify], // import Quasar plugins and add here
+    plugins: { Dialog, Notify, Dark },
+    config: {
+      // SOC consoles run on always-on screens; dark is the default and the
+      // operator's choice is remembered.
+      dark: localStorage.getItem("ks-theme") !== "light",
+    },
   })
   .use(i18n);
 
 myApp.use(VueApexCharts);
 
 // createApp(App).mount('#app')
-myApp.use(store).use(router).mount("#app");
+// Resolve the API endpoint and restore the login session (an HttpOnly cookie)
+// before mounting, so the router guard already knows who is signed in.
+store.dispatch("endpoint", apiEndpoint());
+authapi
+  .session()
+  .then((res) => {
+    if (res.status === 200 && res.data && res.data.validated) {
+      store.dispatch("login", res.data.user);
+    }
+  })
+  .catch(() => {
+    // Server unreachable: fall through to the login page.
+  })
+  .finally(() => {
+    myApp.use(store).use(router).mount("#app");
+  });

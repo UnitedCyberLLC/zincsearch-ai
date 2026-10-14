@@ -5,7 +5,7 @@
         v-model="selectedIndex"
         data-cy="index-dropdown"
         :options="options"
-        filled
+        outlined
         dense
         use-input
         input-debounce="0"

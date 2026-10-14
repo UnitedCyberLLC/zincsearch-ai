@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="KubeSearch AI">
+  <style>
+    .ke-wheel{transform-origin:50px 50px;animation:ke-spin 90s linear infinite}
+    .ks-logo--busy .ke-wheel{animation-duration:9s}
+    .ke-pulse{stroke-dasharray:.14 1.4;stroke-dashoffset:.14;opacity:0;animation:ke-run 4.2s linear infinite}
+    .ks-logo--busy .ke-pulse{animation-duration:1.3s}
+    .ke-node{animation:ke-glow 4.2s ease-in-out infinite}
+    @keyframes ke-spin{to{transform:rotate(360deg)}}
+    @keyframes ke-run{0%{stroke-dashoffset:.14;opacity:0}8%{opacity:1}88%{opacity:1}100%{stroke-dashoffset:-1;opacity:0}}
+    @keyframes ke-glow{0%,100%{opacity:.55}50%{opacity:1}}
+    @media (prefers-reduced-motion:reduce){.ke-wheel,.ke-pulse,.ke-node{animation:none}.ke-pulse{opacity:0}}
+  </style>
+  <defs>
+    <linearGradient id="ke-g" gradientUnits="userSpaceOnUse" x1="4" y1="2" x2="96" y2="98">
+      <stop offset="0" stop-color="#22d3ee" style="stop-color:var(--ke-a,#22d3ee)"/>
+      <stop offset="1" stop-color="#8b5cf6" style="stop-color:var(--ke-b,#8b5cf6)"/>
+    </linearGradient>
+    <clipPath id="ke-left"><rect x="0" y="0" width="49" height="100"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#ke-left)">
+    <g class="ke-wheel" fill="none" stroke="url(#ke-g)" stroke-linecap="round">
+      <circle cx="50" cy="50" r="35" pathLength="100" stroke-width="3.6" stroke-dasharray="25 8.33"/>
+      <circle cx="50" cy="50" r="24" stroke-width="1.2"/>
+      <g stroke-width="3.2">
+        <path d="M74 50 H46"/>
+        <path d="M68.1 73.9 L45 52.6" transform="rotate(0 50 50)"/>
+        <path d="M50 74 V46" transform="rotate(0 50 50)"/>
+        <path d="M31.9 73.9 L52.6 45"/>
+        <path d="M26 50 H54"/>
+        <path d="M31.9 26.1 L55 47.4"/>
+        <path d="M50 26 V54"/>
+      </g>
+      <circle cx="50" cy="15" r="2" stroke-width="1.2"/>
+      <circle cx="19.7" cy="67.5" r="2" stroke-width="1.2"/>
+    </g>
+  </g>
+
+  <g fill="none" stroke="url(#ke-g)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M50 2 V98" stroke-width="1.6"/>
+    <path d="M55 2.5 L95.5 24.5 V75.5 L55 97.5" stroke-width="2"/>
+    <path d="M60 50 L95.5 28 M60 50 L95.5 72" stroke-width="1"/>
+    <g stroke-width="1.1">
+      <path d="M72 8 V16 L62 26 L55.2 36.2"/>
+      <path d="M92 40 H78 L69 47 H61.5"/>
+      <path d="M92 62 H80 L69 53.5 L59.8 53.2"/>
+      <path d="M72 92 V84 L62 74 L55.2 57.8"/>
+    </g>
+    <g stroke-width="1" class="ke-node">
+      <circle cx="72" cy="8" r="1.7"/>
+      <circle cx="92" cy="40" r="1.7"/>
+      <circle cx="92" cy="62" r="1.7"/>
+      <circle cx="72" cy="92" r="1.7"/>
+      <circle cx="50" cy="12" r="1.5"/>
+    </g>
+  </g>
+
+  <g fill="none" stroke="#e8fbff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path class="ke-pulse" pathLength="1" d="M72 8 V16 L62 26 L55.2 36.2" style="animation-delay:0s"/>
+    <path class="ke-pulse" pathLength="1" d="M92 40 H78 L69 47 H61.5" style="animation-delay:1.05s"/>
+    <path class="ke-pulse" pathLength="1" d="M92 62 H80 L69 53.5 L59.8 53.2" style="animation-delay:2.1s"/>
+    <path class="ke-pulse" pathLength="1" d="M72 92 V84 L62 74 L55.2 57.8" style="animation-delay:3.15s"/>
+  </g>
+
+  <circle cx="49" cy="47" r="12.4" fill="none" stroke="url(#ke-g)" stroke-width="2.4"/>
+  <g transform="translate(49 46.6) scale(.88) translate(-49 -46.6)" fill="none" stroke="#bfeaff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M49 38.5 C45 36.5 40.5 39 41 43 C38.5 44 38.5 48.5 41 49.5 C40.5 53 44 55 47 54 C48 55.2 50 55.2 51 54 C54 55 57.5 53 57 49.5 C59.5 48.5 59.5 44 57 43 C57.5 39 53 36.5 49 38.5 Z"/>
+    <path d="M49 38.5 V54.5 M43 43 Q46 44.5 45 47.5 M55 43 Q52 44.5 53 47.5 M44 51 Q46.5 49.5 47.5 52 M54 51 Q51.5 49.5 50.5 52" stroke-width=".9"/>
+  </g>
+  <g fill="none" stroke="#f2f6ff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M57.8 55.8 L70 68" stroke-width="3.6"/>
+    <path d="M43 59 L50.5 52 L56 56.5 L71.9 37.4" stroke-width="1.5"/>
+  </g>
+  <path d="M79.5 28.5 L76.6 41 L67.2 33.2 Z" fill="#f2f6ff" stroke="#f2f6ff" stroke-width=".6" stroke-linejoin="round"/>
+</svg>

@@ -17,6 +17,7 @@ export default defineConfig({
       reporter: ["text", "json", "html"],
     },
     environment: "happy-dom",
+    setupFiles: ["./src/test/helpers/no-network.ts"],
     cache: false,
     maxConcurrency: 20,
     update: true,
@@ -26,6 +27,14 @@ export default defineConfig({
 
   server: {
     port: 8080,
+    // The console is same-origin in production; in development the API paths
+    // are proxied so the session cookie works the same way.
+    proxy: {
+      "/api": "http://localhost:4080",
+      "/es": "http://localhost:4080",
+      "/version": "http://localhost:4080",
+      "/healthz": "http://localhost:4080",
+    },
   },
   base: "./",
   plugins: [

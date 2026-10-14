@@ -8,8 +8,7 @@
       :label="displayValue"
       align="between"
       icon-right="schedule"
-      class="q-pa-sm date-time-button"
-      color="grey-9"
+      class="q-pa-sm date-time-button ks-neutral-btn"
     >
       <q-menu id="date-time-menu" class="date-time-dialog">
         <q-tabs v-model="message.tab" dense class="text-primary">

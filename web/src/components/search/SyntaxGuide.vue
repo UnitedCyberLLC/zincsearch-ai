@@ -2,11 +2,10 @@
   <q-btn
     data-cy="syntax-guide-button"
     size="md"
-    unelevated
-    class="q-pa-sm syntax-menu-button"
-    color="grey-4"
-    text-color="grey-7"
-    icon="info"
+    flat
+    class="q-pa-sm syntax-menu-button ks-neutral-btn"
+    icon="help_outline"
+    :aria-label="t('search.syntaxGuide')"
   >
     <q-menu>
       <q-card flat>

@@ -3,7 +3,7 @@ import MainLayout from "../../layouts/MainLayout.vue";
 import store from "../../store";
 import router from "../../router";
 import { Quasar, Dialog, Notify } from "quasar";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import i18n from "../../locales";
 // import { useStore } from "vuex";
 import { useRouter, RouterView } from "vue-router";
@@ -11,6 +11,12 @@ import { useRouter, RouterView } from "vue-router";
 import { installQuasar } from "../helpers/install-quasar-plugin";
 
 installQuasar();
+
+// The layout polls /healthz; keep the test off the network.
+vi.mock("../../utils/health", async () => {
+  const { ref } = await import("vue");
+  return { health: ref("ok"), watchHealth: () => () => {} };
+});
 
 it("should mount MainLayout view", async () => {
   // const router = useRouter();

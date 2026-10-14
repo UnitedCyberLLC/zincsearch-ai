@@ -2,21 +2,33 @@ import store from "../store";
 import router from "../router";
 import axios from "axios";
 import { Notify } from "quasar";
+import { requestSettled, requestStarted } from "../utils/busy";
 
 const http = () => {
   var instance = axios.create({
     // timeout: 10000,
     baseURL: store.state.API_ENDPOINT,
+    // The login session is an HttpOnly cookie, so no credential is held by the
+    // page. The header marks requests as coming from the console: the server
+    // requires it on state-changing, cookie-authenticated requests.
+    withCredentials: true,
     headers: {
-      Authorization: "Basic " + store.state.user.base64encoded,
+      "X-Requested-With": "KubeSearch",
     },
+  });
+
+  instance.interceptors.request.use(function (config) {
+    requestStarted();
+    return config;
   });
 
   instance.interceptors.response.use(
     function (response) {
+      requestSettled();
       return response;
     },
     function (error) {
+      requestSettled();
       if (error && error.response && error.response.status) {
         switch (error.response.status) {
           case 400:
@@ -43,8 +55,10 @@ const http = () => {
               message: error.response.data["error"] || "Invalid credentials",
             });
             store.dispatch("logout");
-            localStorage.setItem("creds", "");
-            router.replace({ name: "login" });
+            router.replace({
+              name: "login",
+              query: { redirect: router.currentRoute.value.fullPath },
+            });
             break;
           case 403:
             Notify.create({
