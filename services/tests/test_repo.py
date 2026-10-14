@@ -11,6 +11,10 @@ from kubesearch import db as dbmod, repo
 from kubesearch.config import Settings
 from kubesearch.ingest import parse_report
 from kubesearch.models import AlertIn, ProposalIn, RestartPod, ScaleDeployment
+from kubesearch.security import Identity
+
+ALICE = Identity("alice", "admin", "-", "session")
+BOB = Identity("bob", "admin", "-", "session")
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -200,21 +204,43 @@ def test_approval_state_machine(db):
     with db.transaction():
         a = repo.create_approval(db, proposal(), "agent:x", settings(), kube)["id"]
     with pytest.raises(repo.Conflict, match="needs a reason"):
-        repo.decide(db, a, True, "session:alice", " ", settings(), kube)
+        repo.decide(db, a, True, ALICE, " ", settings(), kube)
     db.rollback()
     with db.transaction():
-        row = repo.decide(db, a, True, "session:alice", "Looks right", settings(), kube)
+        row = repo.decide(db, a, True, ALICE, "Looks right", settings(), kube)
     assert row["status"] == "approved" and row["decided_by"] == "session:alice"
     assert kube.writes == [], "level 2 never executes anything"
     with pytest.raises(repo.Conflict, match="already approved"):
-        repo.decide(db, a, False, "session:bob", "late", settings(), kube)
+        repo.decide(db, a, False, BOB, "late", settings(), kube)
 
 
 def test_the_creator_cannot_decide_their_own_proposal(db):
     with db.transaction():
-        a = repo.create_approval(db, proposal(), "session:alice", settings(), FakeKube(), source="user")["id"]
+        a = repo.create_approval(db, proposal(), ALICE.actor, settings(), FakeKube(), source="user", created_by_user=ALICE.user)["id"]
     with pytest.raises(repo.Forbidden):
-        repo.decide(db, a, True, "session:alice", "self approve", settings(), FakeKube())
+        repo.decide(db, a, True, ALICE, "self approve", settings(), FakeKube())
+
+
+def test_the_creator_cannot_approve_by_signing_in_another_way(db):
+    """Same person, different credential: an approve-scoped token or Basic auth is still alice."""
+    with db.transaction():
+        a = repo.create_approval(db, proposal(), ALICE.actor, settings(), FakeKube(), source="user", created_by_user=ALICE.user)["id"]
+    for other in (Identity("alice", "admin", "approve", "token"), Identity("alice", "admin", "-", "basic")):
+        with pytest.raises(repo.Forbidden, match="creator"):
+            repo.decide(db, a, True, other, "same person", settings(), FakeKube())
+        db.rollback()
+    assert repo.get_approval(db, a)["status"] == "pending"
+    with db.transaction():
+        assert repo.decide(db, a, True, BOB, "reviewed", settings(), FakeKube())["status"] == "approved"
+
+
+def test_credentials_without_approve_rights_cannot_decide_even_if_the_route_is_bypassed(db):
+    with db.transaction():
+        a = repo.create_approval(db, proposal(), "agent:x", settings(), FakeKube())["id"]
+    for weak in (Identity("bob", "admin", "read", "token"), Identity("bob", "admin", "ingest", "token")):
+        with pytest.raises(repo.Forbidden, match="may not approve"):
+            repo.decide(db, a, True, weak, "sneaky", settings(), FakeKube())
+    assert repo.get_approval(db, a)["status"] == "pending"
 
 
 def test_reject_and_expiry(db):
@@ -222,12 +248,12 @@ def test_reject_and_expiry(db):
         a = repo.create_approval(db, proposal(), "agent:x", settings(), FakeKube())["id"]
         b = repo.create_approval(db, proposal(), "agent:x", settings(approval_ttl_hours=1), FakeKube())["id"]
     with db.transaction():
-        assert repo.decide(db, a, False, "session:alice", "", settings(), FakeKube())["status"] == "rejected"
+        assert repo.decide(db, a, False, ALICE, "", settings(), FakeKube())["status"] == "rejected"
     db.execute("UPDATE approvals SET expires_at = now() - interval '1 minute' WHERE id=%s", (b,))
     db.commit()
     assert repo.get_approval(db, b)["status"] == "expired"
     with pytest.raises(repo.Conflict, match="already expired"):
-        repo.decide(db, b, True, "session:alice", "too late", settings(), FakeKube())
+        repo.decide(db, b, True, ALICE, "too late", settings(), FakeKube())
 
 
 def test_level3_is_blocked_unless_autonomy_and_the_switch_are_both_on(db):
@@ -242,7 +268,7 @@ def test_level3_is_blocked_unless_autonomy_and_the_switch_are_both_on(db):
     assert repo.get_approval(db, a)["level"] == 3
     # the operator flips the switch off between proposal and approval: still blocked
     with db.transaction():
-        row = repo.decide(db, a, True, "session:alice", "go ahead", settings(autonomy="L3", l3_execute=False), kube)
+        row = repo.decide(db, a, True, ALICE, "go ahead", settings(autonomy="L3", l3_execute=False), kube)
     assert row["status"] == "failed" and "disabled" in row["execution_result"]["error"]
     assert kube.writes == []
 
@@ -254,11 +280,11 @@ def test_level3_executes_only_the_approved_action(db):
         a = repo.create_approval(db, proposal(), "agent:x", on, kube)["id"]
         b = repo.create_approval(db, proposal(action=ScaleDeployment(namespace="shop", deployment="cart", replicas=2)), "agent:x", on, kube)["id"]
     with db.transaction():
-        row = repo.decide(db, a, True, "session:alice", "restart it", on, kube)
+        row = repo.decide(db, a, True, ALICE, "restart it", on, kube)
     assert row["status"] == "executed" and row["execution_result"] == {"deleted": "shop/checkout-1"}
     assert kube.writes == [("delete_pod", ("shop", "checkout-1"))]
     with db.transaction():
-        repo.decide(db, b, False, "session:alice", "no", on, kube)
+        repo.decide(db, b, False, ALICE, "no", on, kube)
     assert kube.writes == [("delete_pod", ("shop", "checkout-1"))], "a rejected proposal does nothing"
     actions = [r["action"] for r in repo.list_audit(db)]
     assert "approval.executed" in actions and "approval.approve" in actions and "approval.reject" in actions
@@ -272,7 +298,7 @@ def test_level3_failure_is_recorded(db):
         a = repo.create_approval(db, proposal(), "agent:x", on, kube)["id"]
     kube.up = False
     with db.transaction():
-        row = repo.decide(db, a, True, "session:alice", "try", on, kube)
+        row = repo.decide(db, a, True, ALICE, "try", on, kube)
     assert row["status"] == "failed" and "KubeError" in row["execution_result"]["error"]
 
 

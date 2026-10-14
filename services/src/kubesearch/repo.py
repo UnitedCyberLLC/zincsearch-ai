@@ -11,6 +11,7 @@ from pydantic import TypeAdapter
 
 from . import actions, db
 from .config import Settings
+from .security import Identity
 from .kube import Kube
 from .models import SEVERITY_ORDER, Action, AlertIn, ParsedReport, ProposalIn
 
@@ -169,8 +170,12 @@ def _expire(conn: Conn) -> None:
     conn.execute("UPDATE approvals SET status='expired' WHERE status='pending' AND expires_at <= now()")
 
 
-def create_approval(conn: Conn, p: ProposalIn, created_by: str, settings: Settings, kube: Kube | None, source: str = "agent") -> dict[str, Any]:
-    """Record a proposal. Nothing touches the cluster. Diff and blast radius are computed here."""
+def create_approval(conn: Conn, p: ProposalIn, created_by: str, settings: Settings, kube: Kube | None,
+                    source: str = "agent", created_by_user: str | None = None) -> dict[str, Any]:
+    """Record a proposal. Nothing touches the cluster. Diff and blast radius are computed here.
+
+    created_by_user is the person behind a human-made proposal (None when the agent made it); it is what
+    separation of duties compares, so signing in another way does not let the same person approve it."""
     try:
         diff, blast = actions.describe(p.action, kube)
     except actions.ActionRejected as e:
@@ -179,9 +184,9 @@ def create_approval(conn: Conn, p: ProposalIn, created_by: str, settings: Settin
         raise NotFound(f"alert {p.alert_id}")
     level = 3 if (settings.autonomy == "L3" and settings.l3_execute) else 2
     row = conn.execute(
-        "INSERT INTO approvals (alert_id, level, action, diff, blast_radius, rationale, evidence, created_by, expires_at, source) "
-        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *",
-        (p.alert_id, level, Jsonb(p.action.model_dump()), diff, blast, p.rationale, Jsonb(p.evidence), created_by,
+        "INSERT INTO approvals (alert_id, level, action, diff, blast_radius, rationale, evidence, created_by, created_by_user, expires_at, source) "
+        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *",
+        (p.alert_id, level, Jsonb(p.action.model_dump()), diff, blast, p.rationale, Jsonb(p.evidence), created_by, created_by_user,
          datetime.now(timezone.utc) + timedelta(hours=settings.approval_ttl_hours), source),
     ).fetchone()
     assert row is not None
@@ -204,15 +209,20 @@ def get_approval(conn: Conn, approval_id: int) -> dict[str, Any]:
     return row
 
 
-def decide(conn: Conn, approval_id: int, approve: bool, actor: str, reason: str, settings: Settings, kube: Kube | None) -> dict[str, Any]:
-    """Approve or reject. Only a pending, unexpired proposal can be decided, once, by someone other than its creator."""
+def decide(conn: Conn, approval_id: int, approve: bool, who: Identity, reason: str, settings: Settings, kube: Kube | None) -> dict[str, Any]:
+    """Approve or reject. Only a pending, unexpired proposal can be decided, once, by someone other than its creator.
+
+    The checks live here, not only in the route, so every caller (API, MCP, CLI) gets them."""
+    if not who.may_approve():
+        raise Forbidden("this credential may not approve or reject proposals")
+    actor = who.actor
     _expire(conn)
     current = conn.execute("SELECT * FROM approvals WHERE id=%s FOR UPDATE", (approval_id,)).fetchone()
     if not current:
         raise NotFound(f"approval {approval_id}")
     if current["status"] != "pending":
         raise Conflict(f"approval {approval_id} is already {current['status']}")
-    if current["created_by"] == actor:
+    if current["created_by"] == actor or (current["created_by_user"] and current["created_by_user"] == who.user):
         raise Forbidden("the creator of a proposal cannot decide it")
     if approve and len(reason.strip()) < 3:
         raise Conflict("approving needs a reason")
