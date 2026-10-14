@@ -267,6 +267,26 @@ entries:
       input_output: {inputs: [text], outputs: [vector768]}
       training: "Unknown to this project; see the producer's model card."
 
+  # ------------------------------------------------------------------ datasets (G7: Datasets cluster)
+  - id: dataset/runbooks
+    kind: dataset
+    name: kubesearch-runbooks
+    version: 1.0.0
+    producer: United Cyber LLC
+    license: Apache-2.0
+    origin: first-party
+    path: docs/runbooks
+    identifiers: {purl: "pkg:generic/kubesearch-runbooks@1.0.0"}
+    description: Eleven operational runbooks (CrashLoopBackOff, OOMKilled, ImagePullBackOff, pending pods, readiness probes, node NotReady, cosign failures, CVE triage, ingest stopped, service without endpoints, cluster-admin binding). Retrieved by the agent and the MCP server as RAG context.
+    depends_on: []
+    data:
+      - {type: other, name: kubesearch-runbooks, description: "Markdown operational guidance for Kubernetes incidents", classification: public}
+    g7:
+      content: "Markdown runbooks: symptoms, diagnosis commands, likely causes, fixes and escalation, one file per failure mode."
+      provenance: "Written for this project by United Cyber LLC with assistance from Claude Code (an AI coding assistant) and reviewed against standard Kubernetes behavior. Not scraped, not derived from customer data, no third-party text copied."
+      statistics: "11 documents, about 2,650 words; chunked by heading into 3 to 12 chunks per document."
+      sensitivity: "Public operational guidance. Contains no secrets, credentials, personal data or customer data; the memory guard scans every chunk before it is embedded."
+
   # ------------------------------------------------------------------ infrastructure
   - id: infra/pgvector-pg18
     kind: infrastructure
@@ -307,6 +327,12 @@ entries:
       - model/k8s-log-summarizer
       - model/granite4.2-3b
       - model/nomic-embed-text
+      - dataset/runbooks
+      - "pypi:pydantic-ai-slim"
+      - "pypi:fastmcp"
+      - "pypi:pgvector"
+      - "pypi:drain3"
+      - "pypi:psycopg"
       - tool/ollama
       - tool/k8sgpt
       - tool/trivy
@@ -324,4 +350,4 @@ entries:
       cybersecurity_policy: "DECISIONS.md (ADR-002, 009, 010, 013) and docs/SBOM_STANDARD.md."
       vulnerability_referencing: "Dependencies are listed in this BOM by purl; scan with `trivy sbom ai-bom/kubesearch-ai.cdx.json` or Grype. No VEX statements are published yet."
       security_metrics: "unknown: the agent evaluation suite has not produced numbers yet"
-      operational_kpis: "unknown: no production measurements yet"
+      operational_kpis: "Runbook retrieval, real nomic-embed-text embeddings over pgvector, 15 questions written by the maintainers against the shipped runbooks: recall@1 15/15, recall@3 15/15 (services/tests/eval_results/retrieval.json). A small, non-independent set; not a production measurement. Agent summarization quality: unknown: not measured yet."

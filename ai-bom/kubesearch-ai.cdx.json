@@ -87,10 +87,10 @@
       },
       {
         "name": "kubesearch:content-sha256",
-        "value": "2438c88ea48b2a09c9f8333eb546a5b8ef2c9f07fd7933266328ae2dacd5f036"
+        "value": "148b25f5a4342a086d2910f4714187394989096b2caa4e64ae2197b6815e1f4c"
       }
     ],
-    "timestamp": "2026-10-14T20:11:26Z"
+    "timestamp": "2026-10-14T20:41:32Z"
   },
   "components": [
     {
@@ -361,11 +361,77 @@
         },
         {
           "name": "g7:ai-system:operational-kpis",
-          "value": "unknown: no production measurements yet"
+          "value": "Runbook retrieval, real nomic-embed-text embeddings over pgvector, 15 questions written by the maintainers against the shipped runbooks: recall@1 15/15, recall@3 15/15 (services/tests/eval_results/retrieval.json). A small, non-independent set; not a production measurement. Agent summarization quality: unknown: not measured yet."
         },
         {
           "name": "kubesearch:unknown",
-          "value": "g7:operational_kpis,g7:security_metrics,hash"
+          "value": "g7:security_metrics,hash"
+        }
+      ]
+    },
+    {
+      "bom-ref": "dataset/runbooks",
+      "type": "data",
+      "name": "kubesearch-runbooks",
+      "description": "Eleven operational runbooks (CrashLoopBackOff, OOMKilled, ImagePullBackOff, pending pods, readiness probes, node NotReady, cosign failures, CVE triage, ingest stopped, service without endpoints, cluster-admin binding). Retrieved by the agent and the MCP server as RAG context.",
+      "version": "1.0.0",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:generic/kubesearch-runbooks@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a389472904b6ae7127c85f0fcf72b6c874e26eb6ba67c51989ec79f144d5b65d"
+        }
+      ],
+      "data": [
+        {
+          "type": "other",
+          "name": "kubesearch-runbooks",
+          "description": "Markdown operational guidance for Kubernetes incidents",
+          "classification": "public"
+        }
+      ],
+      "properties": [
+        {
+          "name": "kubesearch:kind",
+          "value": "dataset"
+        },
+        {
+          "name": "kubesearch:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "kubesearch:path",
+          "value": "docs/runbooks"
+        },
+        {
+          "name": "kubesearch:hash-method",
+          "value": "kubesearch-dirhash-v1"
+        },
+        {
+          "name": "g7:dataset:content",
+          "value": "Markdown runbooks: symptoms, diagnosis commands, likely causes, fixes and escalation, one file per failure mode."
+        },
+        {
+          "name": "g7:dataset:provenance",
+          "value": "Written for this project by United Cyber LLC with assistance from Claude Code (an AI coding assistant) and reviewed against standard Kubernetes behavior. Not scraped, not derived from customer data, no third-party text copied."
+        },
+        {
+          "name": "g7:dataset:statistics",
+          "value": "11 documents, about 2,650 words; chunked by heading into 3 to 12 chunks per document."
+        },
+        {
+          "name": "g7:dataset:sensitivity",
+          "value": "Public operational guidance. Contains no secrets, credentials, personal data or customer data; the memory guard scans every chunk before it is embedded."
         }
       ]
     },
@@ -39112,16 +39178,26 @@
     {
       "ref": "ai-system/kubesearch-triage",
       "dependsOn": [
+        "dataset/runbooks",
         "infra/pgvector-pg18",
         "infra/zincsearch-image",
         "model/granite4.2-3b",
         "model/k8s-log-summarizer",
         "model/nomic-embed-text",
+        "pkg:pypi/drain3@0.9.11",
+        "pkg:pypi/fastmcp@2.12.5",
+        "pkg:pypi/pgvector@0.5.1",
+        "pkg:pypi/psycopg@3.3.6",
+        "pkg:pypi/pydantic-ai-slim@2.56.0",
         "tool/cosign",
         "tool/k8sgpt",
         "tool/ollama",
         "tool/trivy"
       ]
+    },
+    {
+      "ref": "dataset/runbooks",
+      "dependsOn": []
     },
     {
       "ref": "infra/pgvector-pg18",
@@ -45977,5 +46053,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 6
+  "version": 7
 }
