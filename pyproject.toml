@@ -1,0 +1,12 @@
+[project]
+name = "kubesearch-ai-workspace"
+version = "0.0.0"
+description = "uv workspace root for the KubeSearch AI Python code. Nothing is installed from this package."
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["services", "tools/aibom"]

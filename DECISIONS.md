@@ -291,6 +291,27 @@ Template:
 
 ---
 
+## ADR-015: One signed BOM for software and AI components (CISA 2026 + G7)
+- Date: 2026-10-14
+- Status: Accepted
+- Context: CISA and 17 partner agencies published the *2026 Minimum Elements for an SBOM* (v2.1,
+  29 July 2026). It adds author signature, tool name and version, generation context, hashes,
+  licenses and explicit unknowns, and says AI systems need more. The G7 *SBOM for AI: Minimum
+  Elements* (May 2026) defines those AI clusters. This project installs and ships AI skills, agents,
+  models and MCP servers, so their provenance has to be inventoried the same way as libraries.
+- Decision: A registry (`ai-bom/inventory.yaml`) plus lockfiles generate one CycloneDX 1.7 BOM,
+  signed with a detached cosign signature. Registration is enforced by `aibom check`, a pre-commit
+  hook and a project `CLAUDE.md`, so any agent that adds a component must register it. Unknown
+  values are declared, never guessed. Rules, field mapping and gaps: `docs/SBOM_STANDARD.md`.
+- Alternatives: SPDX (equally valid; CycloneDX has native ML-BOM fields and the tooling already in
+  use, trivy and Grype, reads it); trivy output alone (no AI items, no producers or hashes);
+  hand-maintained list (drifts).
+- Consequences: Every AI-related change touches `ai-bom/`. Python tooling uses `uv`. The signing key
+  is a project key outside the repo; keyless CI signing is the follow-up.
+- Verify: `uv run --package kubesearch-aibom aibom check` and `pytest tools/aibom` (25 tests).
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?

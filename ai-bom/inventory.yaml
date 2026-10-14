@@ -1,0 +1,327 @@
+# Registry of every AI tool, skill, agent, model, MCP server, dataset and AI system in
+# this project. `aibom build` turns it plus the lockfiles into ai-bom/kubesearch-ai.cdx.json
+# (CycloneDX 1.7). See docs/SBOM_STANDARD.md for the rules and the field mapping.
+#
+# Rules: register an item in the same commit that adds it. A value you cannot verify is
+# written as `unknown`, never guessed; the BOM then declares it unknown explicitly.
+schema: kubesearch-aibom-inventory/1
+
+sbom:
+  author: United Cyber LLC          # the entity that runs the tool; confirm the legal name
+  generation_context: pre-build     # built from source and lockfiles, before any artifact exists
+
+target:
+  bom-ref: kubesearch-ai
+  name: kubesearch-ai
+  version: 0.1.0                    # bump by hand when cutting a release
+  producer: United Cyber LLC
+  license: Apache-2.0
+  purl: "pkg:generic/kubesearch-ai@0.1.0?vcs_url=git%2Bhttps://github.com/UnitedCyberLLC/zincsearch-ai.git"
+  vcs: https://github.com/UnitedCyberLLC/zincsearch-ai
+  description: >
+    Self-hosted Kubernetes log search with an AI triage console. A fork of ZincSearch
+    (Apache-2.0, Zinc Labs Inc. and contributors).
+
+entries:
+  # ------------------------------------------------------------------ skills
+  - id: skill/impeccable
+    kind: skill
+    name: impeccable
+    version: 4.5.2
+    producer: impeccable project (pbakaus/impeccable)
+    license: Apache-2.0
+    origin: third-party
+    path: .claude/skills/impeccable
+    identifiers: {purl: "pkg:github/pbakaus/impeccable@4.5.2"}
+    description: Claude Code design skill used to build and review the console (development time only).
+    external_references:
+      - {type: vcs, url: "https://github.com/pbakaus/impeccable"}
+    properties: {role: development-time, runs-in: claude-code}
+
+  - id: skill/shieldcn-badges
+    kind: skill
+    name: shieldcn-badges
+    version: 1.0.0
+    producer: Justin Levine (jal-co/shieldcn)
+    license: MIT
+    origin: third-party
+    path: .claude/skills/shieldcn-badges
+    identifiers: {purl: "pkg:github/jal-co/shieldcn@1.0.0#skills/shieldcn-badges"}
+    description: Claude Code skill for README badges (development time only).
+    external_references:
+      - {type: vcs, url: "https://github.com/jal-co/shieldcn"}
+    properties:
+      role: development-time
+      runs-in: claude-code
+      skills-lock-hash: c648afab8625680b4ea68907162afdd63be5d051f6840551dc39456fb613c1ea
+
+  - id: skill/aibom-register
+    kind: skill
+    name: aibom-register
+    version: 1.0.0
+    producer: United Cyber LLC
+    license: Apache-2.0
+    origin: first-party
+    path: .claude/skills/aibom-register
+    identifiers: {purl: "pkg:generic/aibom-register@1.0.0"}
+    description: Project skill that tells coding agents how to register AI components in the BOM.
+    properties: {role: development-time, runs-in: claude-code}
+
+  # ------------------------------------------------------------------ agents (Claude Code subagents)
+  - &impeccable_agent
+    id: agent/impeccable-asset-producer
+    kind: agent
+    name: impeccable-asset-producer
+    version: 4.5.2
+    producer: impeccable project (pbakaus/impeccable)
+    license: Apache-2.0
+    origin: third-party
+    path: .claude/agents/impeccable-asset-producer.md
+    identifiers: {purl: "pkg:github/pbakaus/impeccable@4.5.2#agents/impeccable-asset-producer"}
+    description: Subagent installed by impeccable; produces raster assets from approved mocks.
+    depends_on: [skill/impeccable]
+    properties: {role: development-time, tools: "Read, Write, Edit, Bash, Glob, Grep"}
+
+  - <<: *impeccable_agent
+    id: agent/impeccable-documenter
+    name: impeccable-documenter
+    path: .claude/agents/impeccable-documenter.md
+    identifiers: {purl: "pkg:github/pbakaus/impeccable@4.5.2#agents/impeccable-documenter"}
+    description: Subagent installed by impeccable; records DESIGN.md from a finished build.
+    properties: {role: development-time, tools: "Read, Write, Bash, Glob, Grep"}
+
+  - <<: *impeccable_agent
+    id: agent/impeccable-finish-reviewer
+    name: impeccable-finish-reviewer
+    path: .claude/agents/impeccable-finish-reviewer.md
+    identifiers: {purl: "pkg:github/pbakaus/impeccable@4.5.2#agents/impeccable-finish-reviewer"}
+    description: Subagent installed by impeccable; reviews a finished build against its design contract.
+    properties: {role: development-time, tools: "Read, Bash, Glob, Grep"}
+
+  - <<: *impeccable_agent
+    id: agent/impeccable-manual-edit-applier
+    name: impeccable-manual-edit-applier
+    path: .claude/agents/impeccable-manual-edit-applier.md
+    identifiers: {purl: "pkg:github/pbakaus/impeccable@4.5.2#agents/impeccable-manual-edit-applier"}
+    description: Subagent installed by impeccable; applies live copy-edit batches to source.
+    properties: {role: development-time, tools: "Read, Write, Edit, Bash, Glob, Grep"}
+
+  # ------------------------------------------------------------------ AI tools
+  - id: tool/claude-code
+    kind: tool
+    name: Claude Code
+    version: 2.1.299
+    producer: Anthropic PBC
+    license: {name: "Proprietary: Anthropic commercial terms", url: "https://www.anthropic.com/legal/commercial-terms"}
+    origin: third-party
+    hash: unknown
+    identifiers: {purl: "pkg:generic/claude-code@2.1.299"}
+    description: AI coding assistant used to write and review this repository's code (development time only; not shipped).
+    properties: {role: development-time}
+
+  - id: tool/ollama
+    kind: tool
+    name: Ollama
+    version: 0.40.4
+    producer: Ollama
+    license: MIT
+    origin: third-party
+    hash: {alg: SHA-256, value: 391486fad732fb98eba039aa74c345ece211290f89333637024577a9803280d7}
+    identifiers: {purl: "pkg:github/ollama/ollama@v0.40.4"}
+    description: Local model runtime. All inference and embedding calls go to it; nothing leaves the host.
+    external_references:
+      - {type: vcs, url: "https://github.com/ollama/ollama"}
+    properties:
+      role: runtime
+      probe: "sha256 of /usr/local/bin/ollama on the build host"
+
+  - id: tool/k8sgpt
+    kind: tool
+    name: k8sgpt
+    version: 0.4.33
+    producer: K8sGPT project (k8sgpt-ai)
+    license: Apache-2.0
+    origin: third-party
+    hash: {alg: SHA-256, value: 4cce285c5e5f56922b037bb0ac535f7e6658f34ef3a55e9d41d9a1f2d9ab0e9b}
+    identifiers: {purl: "pkg:github/k8sgpt-ai/k8sgpt@v0.4.33"}
+    description: Kubernetes analyzers. KubeSearch AI runs it without an AI backend and ingests its JSON findings.
+    external_references:
+      - {type: vcs, url: "https://github.com/k8sgpt-ai/k8sgpt"}
+    properties:
+      role: runtime
+      probe: "sha256 of /usr/bin/k8sgpt on the build host"
+
+  - id: tool/trivy
+    kind: tool
+    name: Trivy
+    version: 0.75.0
+    producer: Aqua Security Software Ltd.
+    license: Apache-2.0
+    origin: third-party
+    hash: {alg: SHA-256, value: 93f9da8e4ba5e0c1c76d8234ed2494cf9afb0a96fd21953e424bb795f3299b8e}
+    identifiers: {purl: "pkg:github/aquasecurity/trivy@v0.75.0"}
+    description: Vulnerability and license scanner; also generates the dependency inventory for this BOM.
+    external_references:
+      - {type: vcs, url: "https://github.com/aquasecurity/trivy"}
+    properties:
+      role: build-and-scan
+      probe: "sha256 of ~/.local/bin/trivy on the build host"
+
+  - id: tool/cosign
+    kind: tool
+    name: cosign
+    version: 2.6.5
+    producer: The Sigstore Authors
+    license: Apache-2.0
+    origin: third-party
+    hash: {alg: SHA-256, value: b1472ff595e5b4ea3892de483bdd514a1c9bdad67087acde65d4dc3cedb584a0}
+    identifiers: {purl: "pkg:github/sigstore/cosign@v2.6.5"}
+    description: Signs the BOM (SBOM author signature) and verifies scanner attestations.
+    external_references:
+      - {type: vcs, url: "https://github.com/sigstore/cosign"}
+    properties:
+      role: build-and-scan
+      probe: "sha256 of $(go env GOPATH)/bin/cosign on the build host"
+
+  # ------------------------------------------------------------------ models (G7: Models cluster)
+  - id: model/k8s-log-summarizer
+    kind: model
+    name: k8s-log-summarizer
+    version: latest
+    producer: unitedcybergcp (Ollama registry namespace)
+    license: {name: Llama 3.2 Community License Agreement, url: "https://www.llama.com/llama3_2/license/"}
+    origin: first-party
+    hash: {alg: SHA-256, value: 5d114ced9544c683a327f861f021b153ed1e25184c28ee3f2b4b52bf5f0be3fc}
+    identifiers: {purl: "pkg:generic/k8s-log-summarizer@latest?repository_url=registry.ollama.ai/unitedcybergcp"}
+    description: >
+      Default summarization model. A Modelfile on 3.2B-parameter Llama-architecture weights with a
+      Kubernetes security-analyst system prompt, temperature 0.1 and an 8192-token context.
+    external_references:
+      - {type: website, url: "https://ollama.com/unitedcybergcp/k8s-log-summarizer"}
+    properties: {ollama-tag: "unitedcybergcp/k8s-log-summarizer:latest", role: default-summarizer}
+    model_card:
+      modelParameters:
+        task: summarization of Kubernetes logs and scanner reports
+        architectureFamily: llama
+        modelArchitecture: llama (3.2B parameters, Q4_K_M)
+        inputs: [{format: text}]
+        outputs: [{format: text}]
+    g7:
+      identifier: "ollama:unitedcybergcp/k8s-log-summarizer:latest (weights blob sha256-5d114ced9544...)"
+      timestamp: unknown
+      properties: {architecture: llama, parameters: 3.2B, quantization: Q4_K_M, context_length: 131072, configured_num_ctx: 8192}
+      input_output: {inputs: [text], outputs: [text, tool-calls], tool_calling: supported}
+      training: "Customised with a Modelfile (system prompt, temperature, context). How the underlying weights were produced is unknown to this project: not recorded in the Ollama listing."
+
+  - id: model/granite4.2-3b
+    kind: model
+    name: granite4.2
+    version: 3b
+    producer: IBM
+    license: Apache-2.0
+    origin: third-party
+    hash: {alg: SHA-256, value: 20e436143017578687f7f848225cc6c6038126c84149192229c7dff6e4e0f427}
+    identifiers: {purl: "pkg:generic/granite4.2@3b?repository_url=registry.ollama.ai/library"}
+    description: Fallback summarization model (3.7B parameters, tool calling).
+    external_references:
+      - {type: website, url: "https://ollama.com/library/granite4.2"}
+    properties: {ollama-tag: "granite4.2:3b", role: fallback-summarizer}
+    model_card:
+      modelParameters:
+        task: text generation, tool calling
+        architectureFamily: granite
+        modelArchitecture: granite (3.7B parameters, Q4_K_M)
+        inputs: [{format: text}]
+        outputs: [{format: text}]
+    g7:
+      identifier: "ollama:granite4.2:3b (weights blob sha256-20e436143017...)"
+      timestamp: unknown
+      properties: {architecture: granite, parameters: 3.7B, quantization: Q4_K_M, context_length: 131072}
+      input_output: {inputs: [text], outputs: [text, tool-calls], tool_calling: supported}
+      training: "Unknown to this project; see the producer's model card."
+
+  - id: model/nomic-embed-text
+    kind: model
+    name: nomic-embed-text
+    version: latest
+    producer: Nomic AI
+    license: Apache-2.0
+    origin: third-party
+    hash: {alg: SHA-256, value: 970aa74c0a90ef7482477cf803618e776e173c007bf957f635f1015bfcfef0e6}
+    identifiers: {purl: "pkg:generic/nomic-embed-text@latest?repository_url=registry.ollama.ai/library"}
+    description: Embedding model for the RAG store (137M parameters, 768 dimensions).
+    external_references:
+      - {type: website, url: "https://ollama.com/library/nomic-embed-text"}
+    properties: {ollama-tag: "nomic-embed-text", role: embedder}
+    model_card:
+      modelParameters:
+        task: text embedding
+        architectureFamily: nomic-bert
+        modelArchitecture: nomic-bert (137M parameters, F16)
+        inputs: [{format: text}]
+        outputs: [{format: "float vector (768)"}]
+    g7:
+      identifier: "ollama:nomic-embed-text:latest (weights blob sha256-970aa74c0a90...)"
+      timestamp: unknown
+      properties: {architecture: nomic-bert, parameters: 137M, quantization: F16, context_length: 2048, embedding_dimensions: 768}
+      input_output: {inputs: [text], outputs: [vector768]}
+      training: "Unknown to this project; see the producer's model card."
+
+  # ------------------------------------------------------------------ infrastructure
+  - id: infra/pgvector-pg18
+    kind: infrastructure
+    name: pgvector/pgvector
+    version: pg18
+    producer: pgvector project
+    license: {name: "PostgreSQL License (pgvector) and PostgreSQL License (PostgreSQL 18)", url: "https://github.com/pgvector/pgvector/blob/master/LICENSE"}
+    origin: third-party
+    hash: {alg: SHA-256, value: 2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11}
+    identifiers: {purl: "pkg:docker/pgvector/pgvector@sha256%3A2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11?repository_url=docker.io"}
+    description: PostgreSQL 18.6 with pgvector 0.8.7 for the RAG store and the approvals audit log. The hash is the image manifest digest.
+    properties: {image: "pgvector/pgvector:pg18", role: rag-store}
+
+  - id: infra/zincsearch-image
+    kind: infrastructure
+    name: zincsearch
+    version: latest
+    producer: Zinc Labs Inc.
+    license: Apache-2.0
+    origin: third-party
+    hash: unknown
+    identifiers: {purl: "pkg:docker/zinclabs/zincsearch@latest?repository_url=public.ecr.aws"}
+    description: Upstream image referenced by k8s/kube-deployment.yaml. Uses the mutable latest tag and is not pinned by digest (ADR-003).
+    properties: {image: "public.ecr.aws/zinclabs/zincsearch:latest", role: log-store}
+
+  # ------------------------------------------------------------------ the AI system (G7: SLP, Security, KPI clusters)
+  - id: ai-system/kubesearch-triage
+    kind: ai-system
+    name: kubesearch-triage
+    version: 0.1.0
+    producer: United Cyber LLC
+    license: Apache-2.0
+    origin: first-party
+    hash: unknown
+    identifiers: {purl: "pkg:generic/kubesearch-triage@0.1.0"}
+    description: "The AI triage system as a whole: log search, summarization agent, RAG store, MCP server and approvals."
+    depends_on:
+      - model/k8s-log-summarizer
+      - model/granite4.2-3b
+      - model/nomic-embed-text
+      - tool/ollama
+      - tool/k8sgpt
+      - tool/trivy
+      - tool/cosign
+      - infra/pgvector-pg18
+      - infra/zincsearch-image
+    g7:
+      timestamp: "2026-10-14"
+      data_flow: "Fluent Bit -> ZincSearch (_bulk) -> agent reads windows via authenticated API -> redaction -> Ollama (local) -> typed summaries -> Postgres/pgvector; approvals written to Postgres; console and CLI read through the Go server. No component sends data outside the cluster."
+      data_usage: "Log text and scanner reports are used only as model input for summarization and retrieval; raw logs stay in ZincSearch and are not used to train or fine-tune any model."
+      input_output: {inputs: ["log windows (redacted)", "scanner reports", "operator questions"], outputs: ["typed summaries", "proposed actions awaiting approval", "evidence references"]}
+      intended_application_area: "Single-node Kubernetes (MicroK8s) log triage and supply-chain review for one engineer or a SOC analyst. Not for autonomous remediation."
+      security_controls: "Redaction before any model call; model output validated against typed schemas; read-only tools; every action needs human approval (L0-L3 policy); API tokens scoped read or approve, stored hashed; HttpOnly session cookie; default-deny egress intended for every pod."
+      security_compliance: "Maps to OWASP Logging Cheat Sheet, ASVS V16 and OWASP Top 10 for LLM Applications (ADR-009). Not independently audited or certified."
+      cybersecurity_policy: "DECISIONS.md (ADR-002, 009, 010, 013) and docs/SBOM_STANDARD.md."
+      vulnerability_referencing: "Dependencies are listed in this BOM by purl; scan with `trivy sbom ai-bom/kubesearch-ai.cdx.json` or Grype. No VEX statements are published yet."
+      security_metrics: "unknown: the agent evaluation suite has not produced numbers yet"
+      operational_kpis: "unknown: no production measurements yet"

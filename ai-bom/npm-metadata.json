@@ -1,0 +1,3270 @@
+{
+ "@babel/code-frame@7.12.11": {
+  "license": "MIT",
+  "producer": "Sebastian McKenzie"
+ },
+ "@babel/helper-validator-identifier@7.18.6": {
+  "license": "MIT",
+  "producer": "The Babel Team"
+ },
+ "@babel/highlight@7.18.6": {
+  "license": "MIT",
+  "producer": "The Babel Team"
+ },
+ "@babel/parser@7.18.5": {
+  "license": "MIT",
+  "producer": "The Babel Team"
+ },
+ "@bcoe/v8-coverage@0.2.3": {
+  "license": "MIT",
+  "producer": "Charles Samborski"
+ },
+ "@colors/colors@1.5.0": {
+  "license": "MIT",
+  "producer": "DABH"
+ },
+ "@csstools/selector-specificity@2.0.2": {
+  "license": "CC0-1.0",
+  "producer": null
+ },
+ "@cypress/request@2.88.10": {
+  "license": "Apache-2.0",
+  "producer": "Mikeal Rogers"
+ },
+ "@cypress/vue@4.2.0": {
+  "license": "MIT",
+  "producer": "Gleb Bahmutov"
+ },
+ "@cypress/webpack-dev-server@2.5.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@cypress/xvfb@1.2.4": {
+  "license": "MIT",
+  "producer": "Rob Wu"
+ },
+ "@eslint/eslintrc@1.3.0": {
+  "license": "MIT",
+  "producer": "Nicholas C. Zakas"
+ },
+ "@fontsource-variable/open-sans@5.3.0": {
+  "license": "OFL-1.1",
+  "producer": "Google Inc."
+ },
+ "@humanwhocodes/config-array@0.9.5": {
+  "license": "Apache-2.0",
+  "producer": "Nicholas C. Zakas"
+ },
+ "@humanwhocodes/object-schema@1.2.1": {
+  "license": "BSD-3-Clause",
+  "producer": "Nicholas C. Zakas"
+ },
+ "@intlify/core-base@9.2.2": {
+  "license": "MIT",
+  "producer": "kazuya kawaguchi"
+ },
+ "@intlify/devtools-if@9.2.2": {
+  "license": "MIT",
+  "producer": "kazuya kawaguchi"
+ },
+ "@intlify/message-compiler@9.2.2": {
+  "license": "MIT",
+  "producer": "kazuya kawaguchi"
+ },
+ "@intlify/shared@9.2.2": {
+  "license": "MIT",
+  "producer": "kazuya kawaguchi"
+ },
+ "@intlify/vue-devtools@9.2.2": {
+  "license": "MIT",
+  "producer": "kazuya kawaguchi"
+ },
+ "@istanbuljs/schema@0.1.3": {
+  "license": "MIT",
+  "producer": "Corey Farrell"
+ },
+ "@jridgewell/gen-mapping@0.3.2": {
+  "license": "MIT",
+  "producer": "Justin Ridgewell"
+ },
+ "@jridgewell/resolve-uri@3.1.0": {
+  "license": "MIT",
+  "producer": "Justin Ridgewell"
+ },
+ "@jridgewell/set-array@1.1.2": {
+  "license": "MIT",
+  "producer": "Justin Ridgewell"
+ },
+ "@jridgewell/source-map@0.3.2": {
+  "license": "MIT",
+  "producer": "Justin Ridgewell"
+ },
+ "@jridgewell/sourcemap-codec@1.4.14": {
+  "license": "MIT",
+  "producer": "Rich Harris"
+ },
+ "@jridgewell/trace-mapping@0.3.14": {
+  "license": "MIT",
+  "producer": "Justin Ridgewell"
+ },
+ "@leichtgewicht/ip-codec@2.0.4": {
+  "license": "MIT",
+  "producer": "Martin Heidegger"
+ },
+ "@nodelib/fs.scandir@2.1.5": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@nodelib/fs.stat@2.0.5": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@nodelib/fs.walk@1.2.8": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@polka/url@1.0.0-next.21": {
+  "license": "MIT",
+  "producer": "Luke Edwards"
+ },
+ "@quasar/extras@1.15.4": {
+  "license": "MIT",
+  "producer": "Razvan Stoenescu"
+ },
+ "@quasar/vite-plugin@1.2.3": {
+  "license": "MIT",
+  "producer": "Razvan Stoenescu"
+ },
+ "@sphinxxxx/color-conversion@2.2.2": {
+  "license": "ISC",
+  "producer": "Joudee"
+ },
+ "@types/body-parser@1.19.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/bonjour@3.5.10": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/chai-subset@1.3.3": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/chai@4.3.3": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/concat-stream@1.6.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/connect-history-api-fallback@1.3.5": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/connect@3.4.35": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/eslint-scope@3.7.3": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/eslint@8.4.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/estree@0.0.51": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/express-serve-static-core@4.17.29": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/express@4.17.13": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/form-data@0.0.33": {
+  "license": "MIT",
+  "producer": "Carlos Ballesteros Velasco"
+ },
+ "@types/html-minifier-terser@5.1.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/html-minifier-terser@6.1.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/http-proxy@1.17.9": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/istanbul-lib-coverage@2.0.4": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/js-cookie@3.0.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/json-schema@7.0.11": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/lodash-es@4.17.6": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/lodash@4.14.182": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/mime@1.3.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/minimist@1.2.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/node@10.17.60": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/node@14.18.21": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/node@17.0.32": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/node@8.10.66": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/normalize-package-data@2.4.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/parse-json@4.0.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/qs@6.9.7": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/range-parser@1.2.4": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/retry@0.12.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/semver@7.3.13": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/serve-index@1.9.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/serve-static@1.13.10": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/sinonjs__fake-timers@8.1.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/sizzle@2.3.3": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/sockjs@0.3.33": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/source-list-map@0.1.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/tapable@1.0.8": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/uglify-js@3.16.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/webpack-sources@3.2.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/webpack@4.41.32": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/ws@8.5.3": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@types/yauzl@2.10.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@typescript-eslint/eslint-plugin@5.42.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@typescript-eslint/parser@5.42.1": {
+  "license": "BSD-2-Clause",
+  "producer": null
+ },
+ "@typescript-eslint/scope-manager@5.42.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@typescript-eslint/type-utils@5.42.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@typescript-eslint/types@5.42.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@typescript-eslint/typescript-estree@5.42.1": {
+  "license": "BSD-2-Clause",
+  "producer": null
+ },
+ "@typescript-eslint/utils@5.42.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@typescript-eslint/visitor-keys@5.42.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@vitejs/plugin-vue@2.3.3": {
+  "license": "MIT",
+  "producer": "Evan You"
+ },
+ "@vitest/ui@0.18.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@volar/code-gen@0.38.9": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@volar/source-map@0.38.9": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@volar/vue-code-gen@0.38.9": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@volar/vue-typescript@0.38.9": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@vue/compiler-core@3.2.41": {
+  "license": "MIT",
+  "producer": "Evan You"
+ },
+ "@vue/compiler-dom@3.2.41": {
+  "license": "MIT",
+  "producer": "Evan You"
+ },
+ "@vue/compiler-sfc@3.2.41": {
+  "license": "MIT",
+  "producer": "Evan You"
+ },
+ "@vue/compiler-ssr@3.2.41": {
+  "license": "MIT",
+  "producer": "Evan You"
+ },
+ "@vue/devtools-api@6.4.5": {
+  "license": "MIT",
+  "producer": "Guillaume Chau"
+ },
+ "@vue/reactivity-transform@3.2.41": {
+  "license": "MIT",
+  "producer": "Evan You"
+ },
+ "@vue/reactivity@3.2.41": {
+  "license": "MIT",
+  "producer": "Evan You"
+ },
+ "@vue/runtime-core@3.2.41": {
+  "license": "MIT",
+  "producer": "Evan You"
+ },
+ "@vue/runtime-dom@3.2.41": {
+  "license": "MIT",
+  "producer": "Evan You"
+ },
+ "@vue/server-renderer@3.2.41": {
+  "license": "MIT",
+  "producer": "Evan You"
+ },
+ "@vue/shared@3.2.41": {
+  "license": "MIT",
+  "producer": "Evan You"
+ },
+ "@vue/test-utils@2.2.7": {
+  "license": "MIT",
+  "producer": "Lachlan Miller"
+ },
+ "@webassemblyjs/ast@1.11.1": {
+  "license": "MIT",
+  "producer": "Sven Sauleau"
+ },
+ "@webassemblyjs/floating-point-hex-parser@1.11.1": {
+  "license": "MIT",
+  "producer": "Mauro Bringolf"
+ },
+ "@webassemblyjs/helper-api-error@1.11.1": {
+  "license": "MIT",
+  "producer": "Sven Sauleau"
+ },
+ "@webassemblyjs/helper-buffer@1.11.1": {
+  "license": "MIT",
+  "producer": "Sven Sauleau"
+ },
+ "@webassemblyjs/helper-numbers@1.11.1": {
+  "license": "MIT",
+  "producer": "Sven Sauleau"
+ },
+ "@webassemblyjs/helper-wasm-bytecode@1.11.1": {
+  "license": "MIT",
+  "producer": "Sven Sauleau"
+ },
+ "@webassemblyjs/helper-wasm-section@1.11.1": {
+  "license": "MIT",
+  "producer": "Sven Sauleau"
+ },
+ "@webassemblyjs/ieee754@1.11.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "@webassemblyjs/leb128@1.11.1": {
+  "license": "Apache-2.0",
+  "producer": null
+ },
+ "@webassemblyjs/utf8@1.11.1": {
+  "license": "MIT",
+  "producer": "Sven Sauleau"
+ },
+ "@webassemblyjs/wasm-edit@1.11.1": {
+  "license": "MIT",
+  "producer": "Sven Sauleau"
+ },
+ "@webassemblyjs/wasm-gen@1.11.1": {
+  "license": "MIT",
+  "producer": "Sven Sauleau"
+ },
+ "@webassemblyjs/wasm-opt@1.11.1": {
+  "license": "MIT",
+  "producer": "Sven Sauleau"
+ },
+ "@webassemblyjs/wasm-parser@1.11.1": {
+  "license": "MIT",
+  "producer": "Sven Sauleau"
+ },
+ "@webassemblyjs/wast-printer@1.11.1": {
+  "license": "MIT",
+  "producer": "Sven Sauleau"
+ },
+ "@xtuc/ieee754@1.2.0": {
+  "license": "BSD-3-Clause",
+  "producer": "Feross Aboukhadijeh"
+ },
+ "@xtuc/long@4.2.2": {
+  "license": "Apache-2.0",
+  "producer": "Daniel Wirtz"
+ },
+ "accepts@1.3.8": {
+  "license": "MIT",
+  "producer": null
+ },
+ "ace-builds@1.11.2": {
+  "license": "BSD-3-Clause",
+  "producer": null
+ },
+ "acorn-import-assertions@1.8.0": {
+  "license": "MIT",
+  "producer": "Sven Sauleau"
+ },
+ "acorn-jsx@5.3.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "acorn@7.4.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "acorn@8.8.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "aggregate-error@3.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "ajv-formats@2.1.1": {
+  "license": "MIT",
+  "producer": "Evgeny Poberezkin"
+ },
+ "ajv-keywords@3.5.2": {
+  "license": "MIT",
+  "producer": "Evgeny Poberezkin"
+ },
+ "ajv-keywords@5.1.0": {
+  "license": "MIT",
+  "producer": "Evgeny Poberezkin"
+ },
+ "ajv@6.12.6": {
+  "license": "MIT",
+  "producer": "Evgeny Poberezkin"
+ },
+ "ajv@8.11.0": {
+  "license": "MIT",
+  "producer": "Evgeny Poberezkin"
+ },
+ "ansi-colors@4.1.3": {
+  "license": "MIT",
+  "producer": "Brian Woodward"
+ },
+ "ansi-escapes@4.3.2": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "ansi-html-community@0.0.8": {
+  "license": "Apache-2.0",
+  "producer": "mahdyar"
+ },
+ "ansi-regex@2.1.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "ansi-regex@5.0.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "ansi-styles@3.2.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "ansi-styles@4.3.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "anymatch@3.1.2": {
+  "license": "ISC",
+  "producer": "Elan Shanker"
+ },
+ "apexcharts@3.36.3": {
+  "license": "MIT",
+  "producer": null
+ },
+ "arch@2.2.0": {
+  "license": "MIT",
+  "producer": "Feross Aboukhadijeh"
+ },
+ "argparse@2.0.1": {
+  "license": "Python-2.0",
+  "producer": null
+ },
+ "array-flatten@1.1.1": {
+  "license": "MIT",
+  "producer": "Blake Embrey"
+ },
+ "array-flatten@2.1.2": {
+  "license": "MIT",
+  "producer": "Blake Embrey"
+ },
+ "array-union@2.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "array.prototype.reduce@1.0.4": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "arrify@1.0.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "asap@2.0.6": {
+  "license": "MIT",
+  "producer": null
+ },
+ "asn1@0.2.6": {
+  "license": "MIT",
+  "producer": "Joyent"
+ },
+ "assert-plus@1.0.0": {
+  "license": "MIT",
+  "producer": "Mark Cavage"
+ },
+ "assertion-error@1.1.0": {
+  "license": "MIT",
+  "producer": "Jake Luer"
+ },
+ "astral-regex@2.0.0": {
+  "license": "MIT",
+  "producer": "Kevin M\u00e5rtensson"
+ },
+ "async@3.2.4": {
+  "license": "MIT",
+  "producer": "Caolan McMahon"
+ },
+ "asynckit@0.4.0": {
+  "license": "MIT",
+  "producer": "Alex Indigo"
+ },
+ "at-least-node@1.0.0": {
+  "license": "ISC",
+  "producer": "Ryan Zimmerman"
+ },
+ "aws-sign2@0.7.0": {
+  "license": "Apache-2.0",
+  "producer": "Mikeal Rogers"
+ },
+ "aws4@1.11.0": {
+  "license": "MIT",
+  "producer": "Michael Hart"
+ },
+ "axios@1.2.5": {
+  "license": "MIT",
+  "producer": "Matt Zabriskie"
+ },
+ "balanced-match@1.0.2": {
+  "license": "MIT",
+  "producer": "Julian Gruber"
+ },
+ "balanced-match@2.0.0": {
+  "license": "MIT",
+  "producer": "Julian Gruber"
+ },
+ "base64-js@1.5.1": {
+  "license": "MIT",
+  "producer": "T. Jameson Little"
+ },
+ "batch@0.6.1": {
+  "license": "MIT",
+  "producer": "TJ Holowaychuk"
+ },
+ "bcrypt-pbkdf@1.0.2": {
+  "license": "BSD-3-Clause",
+  "producer": null
+ },
+ "big.js@5.2.2": {
+  "license": "MIT",
+  "producer": "Michael Mclaughlin"
+ },
+ "binary-extensions@2.2.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "blob-util@2.0.2": {
+  "license": "Apache-2.0",
+  "producer": "Nolan Lawson"
+ },
+ "bluebird@3.7.2": {
+  "license": "MIT",
+  "producer": "Petka Antonov"
+ },
+ "body-parser@1.20.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "bonjour-service@1.0.13": {
+  "license": "MIT",
+  "producer": "ON LX Lited"
+ },
+ "boolbase@1.0.0": {
+  "license": "ISC",
+  "producer": "Felix Boehm"
+ },
+ "brace-expansion@1.1.11": {
+  "license": "MIT",
+  "producer": "Julian Gruber"
+ },
+ "braces@3.0.2": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "browserslist@4.20.3": {
+  "license": "MIT",
+  "producer": "Andrey Sitnik"
+ },
+ "buffer-crc32@0.2.13": {
+  "license": "MIT",
+  "producer": "Brian J. Brennan"
+ },
+ "buffer-from@1.1.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "buffer@5.7.1": {
+  "license": "MIT",
+  "producer": "Feross Aboukhadijeh"
+ },
+ "buffer@6.0.3": {
+  "license": "MIT",
+  "producer": "Feross Aboukhadijeh"
+ },
+ "bytes@3.0.0": {
+  "license": "MIT",
+  "producer": "TJ Holowaychuk"
+ },
+ "bytes@3.1.2": {
+  "license": "MIT",
+  "producer": "TJ Holowaychuk"
+ },
+ "c8@7.11.3": {
+  "license": "ISC",
+  "producer": "Ben Coe"
+ },
+ "cachedir@2.3.0": {
+  "license": "MIT",
+  "producer": "Linus Unneb\u00e4ck"
+ },
+ "call-bind@1.0.2": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "callsites@3.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "camel-case@4.1.2": {
+  "license": "MIT",
+  "producer": "Blake Embrey"
+ },
+ "camelcase-keys@6.2.2": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "camelcase@5.3.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "caniuse-lite@1.0.30001340": {
+  "license": "CC-BY-4.0",
+  "producer": "Ben Briggs"
+ },
+ "caseless@0.12.0": {
+  "license": "Apache-2.0",
+  "producer": "Mikeal Rogers"
+ },
+ "chai@4.3.6": {
+  "license": "MIT",
+  "producer": "Jake Luer"
+ },
+ "chalk@2.4.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "chalk@4.1.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "check-error@1.0.2": {
+  "license": "MIT",
+  "producer": "Jake Luer"
+ },
+ "check-more-types@2.24.0": {
+  "license": "MIT",
+  "producer": "Gleb Bahmutov"
+ },
+ "chokidar@3.5.3": {
+  "license": "MIT",
+  "producer": "Paul Miller"
+ },
+ "chrome-trace-event@1.0.3": {
+  "license": "MIT",
+  "producer": "Trent Mick, Sam Saccone"
+ },
+ "ci-info@3.3.2": {
+  "license": "MIT",
+  "producer": "Thomas Watson Steen"
+ },
+ "clean-css@4.2.4": {
+  "license": "MIT",
+  "producer": "Jakub Pawlowicz"
+ },
+ "clean-css@5.3.0": {
+  "license": "MIT",
+  "producer": "Jakub Pawlowicz"
+ },
+ "clean-stack@2.2.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "cli-cursor@3.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "cli-table3@0.6.2": {
+  "license": "MIT",
+  "producer": "James Talmage"
+ },
+ "cli-truncate@2.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "cliui@7.0.4": {
+  "license": "ISC",
+  "producer": "Ben Coe"
+ },
+ "clone-deep@4.0.1": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "clone-regexp@2.2.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "color-convert@1.9.3": {
+  "license": "MIT",
+  "producer": "Heather Arthur"
+ },
+ "color-convert@2.0.1": {
+  "license": "MIT",
+  "producer": "Heather Arthur"
+ },
+ "color-name@1.1.3": {
+  "license": "MIT",
+  "producer": "DY"
+ },
+ "color-name@1.1.4": {
+  "license": "MIT",
+  "producer": "DY"
+ },
+ "colord@2.9.2": {
+  "license": "MIT",
+  "producer": "Vlad Shilov"
+ },
+ "colorette@2.0.19": {
+  "license": "MIT",
+  "producer": "Jorge Bucaran"
+ },
+ "combined-stream@1.0.8": {
+  "license": "MIT",
+  "producer": "Felix Geisend\u00f6rfer"
+ },
+ "commander@2.20.3": {
+  "license": "MIT",
+  "producer": "TJ Holowaychuk"
+ },
+ "commander@4.1.1": {
+  "license": "MIT",
+  "producer": "TJ Holowaychuk"
+ },
+ "commander@5.1.0": {
+  "license": "MIT",
+  "producer": "TJ Holowaychuk"
+ },
+ "commander@8.3.0": {
+  "license": "MIT",
+  "producer": "TJ Holowaychuk"
+ },
+ "common-tags@1.8.2": {
+  "license": "MIT",
+  "producer": "Declan de Wet"
+ },
+ "compressible@2.0.18": {
+  "license": "MIT",
+  "producer": null
+ },
+ "compression@1.7.4": {
+  "license": "MIT",
+  "producer": null
+ },
+ "concat-map@0.0.1": {
+  "license": "MIT",
+  "producer": "James Halliday"
+ },
+ "concat-stream@1.6.2": {
+  "license": "MIT",
+  "producer": "Max Ogden"
+ },
+ "connect-history-api-fallback@2.0.0": {
+  "license": "MIT",
+  "producer": "Ben Ripkens"
+ },
+ "content-disposition@0.5.4": {
+  "license": "MIT",
+  "producer": "Douglas Christopher Wilson"
+ },
+ "content-type@1.0.4": {
+  "license": "MIT",
+  "producer": "Douglas Christopher Wilson"
+ },
+ "convert-source-map@1.8.0": {
+  "license": "MIT",
+  "producer": "Thorsten Lorenz"
+ },
+ "cookie-signature@1.0.6": {
+  "license": "MIT",
+  "producer": "TJ Holowaychuk"
+ },
+ "cookie@0.5.0": {
+  "license": "MIT",
+  "producer": "Roman Shtylman"
+ },
+ "core-util-is@1.0.2": {
+  "license": "MIT",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "cosmiconfig@7.0.1": {
+  "license": "MIT",
+  "producer": "David Clark"
+ },
+ "cross-spawn@7.0.3": {
+  "license": "MIT",
+  "producer": "Andr\u00e9 Cruz"
+ },
+ "css-functions-list@3.1.0": {
+  "license": "MIT",
+  "producer": "Ivan Nikoli\u0107"
+ },
+ "css-select@4.3.0": {
+  "license": "BSD-2-Clause",
+  "producer": "Felix Boehm"
+ },
+ "css-what@6.1.0": {
+  "license": "BSD-2-Clause",
+  "producer": "Felix B\u00f6hm"
+ },
+ "css.escape@1.5.1": {
+  "license": "MIT",
+  "producer": "Mathias Bynens"
+ },
+ "cssesc@3.0.0": {
+  "license": "MIT",
+  "producer": "Mathias Bynens"
+ },
+ "csstype@2.6.21": {
+  "license": "MIT",
+  "producer": "Fredrik Nicol"
+ },
+ "cypress@10.9.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "dashdash@1.14.1": {
+  "license": "MIT",
+  "producer": "Trent Mick"
+ },
+ "dayjs@1.11.3": {
+  "license": "MIT",
+  "producer": "iamkun"
+ },
+ "debug@2.6.9": {
+  "license": "MIT",
+  "producer": "TJ Holowaychuk"
+ },
+ "debug@3.2.7": {
+  "license": "MIT",
+  "producer": "TJ Holowaychuk"
+ },
+ "debug@4.3.4": {
+  "license": "MIT",
+  "producer": "Josh Junon"
+ },
+ "decamelize-keys@1.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "decamelize@1.2.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "deep-eql@3.0.1": {
+  "license": "MIT",
+  "producer": "Jake Luer"
+ },
+ "deep-is@0.1.4": {
+  "license": "MIT",
+  "producer": "Thorsten Lorenz"
+ },
+ "default-gateway@6.0.3": {
+  "license": "BSD-2-Clause",
+  "producer": "silverwind"
+ },
+ "define-lazy-prop@2.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "define-properties@1.1.4": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "delayed-stream@1.0.0": {
+  "license": "MIT",
+  "producer": "Felix Geisend\u00f6rfer"
+ },
+ "depd@1.1.2": {
+  "license": "MIT",
+  "producer": "Douglas Christopher Wilson"
+ },
+ "depd@2.0.0": {
+  "license": "MIT",
+  "producer": "Douglas Christopher Wilson"
+ },
+ "destroy@1.2.0": {
+  "license": "MIT",
+  "producer": "Jonathan Ong"
+ },
+ "detect-node@2.1.0": {
+  "license": "MIT",
+  "producer": "Ilya Kantor"
+ },
+ "dir-glob@3.0.1": {
+  "license": "MIT",
+  "producer": "Kevin M\u00e5rtensson"
+ },
+ "dns-equal@1.0.0": {
+  "license": "MIT",
+  "producer": "Thomas Watson Steen"
+ },
+ "dns-packet@5.4.0": {
+  "license": "MIT",
+  "producer": "Mathias Buus"
+ },
+ "doctrine@3.0.0": {
+  "license": "Apache-2.0",
+  "producer": null
+ },
+ "dom-converter@0.2.0": {
+  "license": "MIT",
+  "producer": "Aria Minaei"
+ },
+ "dom-serializer@1.4.1": {
+  "license": "MIT",
+  "producer": "Felix Boehm"
+ },
+ "dom-serializer@2.0.0": {
+  "license": "MIT",
+  "producer": "Felix Boehm"
+ },
+ "domelementtype@2.3.0": {
+  "license": "BSD-2-Clause",
+  "producer": "Felix Boehm"
+ },
+ "domhandler@4.3.1": {
+  "license": "BSD-2-Clause",
+  "producer": "Felix Boehm"
+ },
+ "domhandler@5.0.3": {
+  "license": "BSD-2-Clause",
+  "producer": "Felix Boehm"
+ },
+ "domutils@2.8.0": {
+  "license": "BSD-2-Clause",
+  "producer": "Felix Boehm"
+ },
+ "domutils@3.0.1": {
+  "license": "BSD-2-Clause",
+  "producer": "Felix Boehm"
+ },
+ "dot-case@3.0.4": {
+  "license": "MIT",
+  "producer": "Blake Embrey"
+ },
+ "ecc-jsbn@0.1.2": {
+  "license": "MIT",
+  "producer": "Jeremie Miller"
+ },
+ "ee-first@1.1.1": {
+  "license": "MIT",
+  "producer": "Jonathan Ong"
+ },
+ "electron-to-chromium@1.4.137": {
+  "license": "ISC",
+  "producer": "Kilian Valkhof"
+ },
+ "emoji-regex@8.0.0": {
+  "license": "MIT",
+  "producer": "Mathias Bynens"
+ },
+ "emojis-list@3.0.0": {
+  "license": "MIT",
+  "producer": "Kiko Beats"
+ },
+ "encodeurl@1.0.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "end-of-stream@1.4.4": {
+  "license": "MIT",
+  "producer": "Mathias Buus"
+ },
+ "enhanced-resolve@5.9.3": {
+  "license": "MIT",
+  "producer": "Tobias Koppers @sokra"
+ },
+ "enquirer@2.3.6": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "entities@2.2.0": {
+  "license": "BSD-2-Clause",
+  "producer": "Felix Boehm"
+ },
+ "entities@4.3.1": {
+  "license": "BSD-2-Clause",
+  "producer": "Felix Boehm"
+ },
+ "error-ex@1.3.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "es-abstract@1.20.1": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "es-array-method-boxes-properly@1.0.0": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "es-module-lexer@0.9.3": {
+  "license": "MIT",
+  "producer": "Guy Bedford"
+ },
+ "es-to-primitive@1.2.1": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "esbuild-linux-64@0.14.39": {
+  "license": "MIT",
+  "producer": null
+ },
+ "esbuild@0.14.39": {
+  "license": "MIT",
+  "producer": null
+ },
+ "escalade@3.1.1": {
+  "license": "MIT",
+  "producer": "Luke Edwards"
+ },
+ "escape-html@1.0.3": {
+  "license": "MIT",
+  "producer": null
+ },
+ "escape-string-regexp@1.0.5": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "escape-string-regexp@4.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "eslint-config-prettier@8.5.0": {
+  "license": "MIT",
+  "producer": "Simon Lydell"
+ },
+ "eslint-plugin-prettier@4.2.1": {
+  "license": "MIT",
+  "producer": "Teddy Katz"
+ },
+ "eslint-plugin-vue@7.20.0": {
+  "license": "MIT",
+  "producer": "Toru Nagashima"
+ },
+ "eslint-scope@5.1.1": {
+  "license": "BSD-2-Clause",
+  "producer": null
+ },
+ "eslint-scope@7.1.1": {
+  "license": "BSD-2-Clause",
+  "producer": null
+ },
+ "eslint-utils@2.1.0": {
+  "license": "MIT",
+  "producer": "Toru Nagashima"
+ },
+ "eslint-utils@3.0.0": {
+  "license": "MIT",
+  "producer": "Toru Nagashima"
+ },
+ "eslint-visitor-keys@1.3.0": {
+  "license": "Apache-2.0",
+  "producer": "Toru Nagashima"
+ },
+ "eslint-visitor-keys@2.1.0": {
+  "license": "Apache-2.0",
+  "producer": "Toru Nagashima"
+ },
+ "eslint-visitor-keys@3.3.0": {
+  "license": "Apache-2.0",
+  "producer": "Toru Nagashima"
+ },
+ "eslint@8.20.0": {
+  "license": "MIT",
+  "producer": "Nicholas C. Zakas"
+ },
+ "espree@6.2.1": {
+  "license": "BSD-2-Clause",
+  "producer": "Nicholas C. Zakas"
+ },
+ "espree@9.3.2": {
+  "license": "BSD-2-Clause",
+  "producer": "Nicholas C. Zakas"
+ },
+ "esquery@1.4.0": {
+  "license": "BSD-3-Clause",
+  "producer": "Joel Feenstra"
+ },
+ "esrecurse@4.3.0": {
+  "license": "BSD-2-Clause",
+  "producer": null
+ },
+ "estraverse@4.3.0": {
+  "license": "BSD-2-Clause",
+  "producer": null
+ },
+ "estraverse@5.3.0": {
+  "license": "BSD-2-Clause",
+  "producer": null
+ },
+ "estree-walker@2.0.2": {
+  "license": "MIT",
+  "producer": "Rich Harris"
+ },
+ "esutils@2.0.3": {
+  "license": "BSD-2-Clause",
+  "producer": null
+ },
+ "etag@1.8.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "eventemitter2@6.4.7": {
+  "license": "MIT",
+  "producer": "hij1nx"
+ },
+ "eventemitter3@4.0.7": {
+  "license": "MIT",
+  "producer": "Arnout Kazemier"
+ },
+ "events@3.3.0": {
+  "license": "MIT",
+  "producer": "Irakli Gozalishvili"
+ },
+ "execa@4.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "execa@5.1.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "execall@2.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "executable@4.1.1": {
+  "license": "MIT",
+  "producer": "Kevin M\u00e5rtensson"
+ },
+ "express@4.18.1": {
+  "license": "MIT",
+  "producer": "TJ Holowaychuk"
+ },
+ "extend@3.0.2": {
+  "license": "MIT",
+  "producer": "Stefan Thomas"
+ },
+ "extract-zip@2.0.1": {
+  "license": "BSD-2-Clause",
+  "producer": "max ogden"
+ },
+ "extsprintf@1.3.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "fast-deep-equal@3.1.3": {
+  "license": "MIT",
+  "producer": "Evgeny Poberezkin"
+ },
+ "fast-diff@1.2.0": {
+  "license": "Apache-2.0",
+  "producer": "Jason Chen"
+ },
+ "fast-glob@3.2.11": {
+  "license": "MIT",
+  "producer": "Denis Malinochkin"
+ },
+ "fast-json-stable-stringify@2.1.0": {
+  "license": "MIT",
+  "producer": "James Halliday"
+ },
+ "fast-levenshtein@2.0.6": {
+  "license": "MIT",
+  "producer": "Ramesh Nair"
+ },
+ "fastest-levenshtein@1.0.12": {
+  "license": "MIT",
+  "producer": "Kasper U. Weihe"
+ },
+ "fastq@1.13.0": {
+  "license": "ISC",
+  "producer": "Matteo Collina"
+ },
+ "faye-websocket@0.11.4": {
+  "license": "Apache-2.0",
+  "producer": "James Coglan"
+ },
+ "fd-slicer@1.1.0": {
+  "license": "MIT",
+  "producer": "Andrew Kelley"
+ },
+ "figures@3.2.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "file-entry-cache@6.0.1": {
+  "license": "MIT",
+  "producer": "Roy Riojas"
+ },
+ "fill-range@7.0.1": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "finalhandler@1.2.0": {
+  "license": "MIT",
+  "producer": "Douglas Christopher Wilson"
+ },
+ "find-up@4.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "find-up@5.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "find-up@6.3.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "flat-cache@3.0.4": {
+  "license": "MIT",
+  "producer": "Roy Riojas"
+ },
+ "flatted@3.2.6": {
+  "license": "ISC",
+  "producer": "Andrea Giammarchi"
+ },
+ "follow-redirects@1.15.0": {
+  "license": "MIT",
+  "producer": "Ruben Verborgh"
+ },
+ "foreground-child@2.0.0": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "forever-agent@0.6.1": {
+  "license": "Apache-2.0",
+  "producer": "Mikeal Rogers"
+ },
+ "form-data@2.3.3": {
+  "license": "MIT",
+  "producer": "Felix Geisend\u00f6rfer"
+ },
+ "form-data@2.5.1": {
+  "license": "MIT",
+  "producer": "Felix Geisend\u00f6rfer"
+ },
+ "form-data@4.0.0": {
+  "license": "MIT",
+  "producer": "Felix Geisend\u00f6rfer"
+ },
+ "forwarded@0.2.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "fresh@0.5.2": {
+  "license": "MIT",
+  "producer": "TJ Holowaychuk"
+ },
+ "fs-extra@9.1.0": {
+  "license": "MIT",
+  "producer": "JP Richardson"
+ },
+ "fs-monkey@1.0.3": {
+  "license": "Unlicense",
+  "producer": null
+ },
+ "fs.realpath@1.0.0": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "function-bind@1.1.1": {
+  "license": "MIT",
+  "producer": "Raynos"
+ },
+ "function.prototype.name@1.1.5": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "functional-red-black-tree@1.0.1": {
+  "license": "MIT",
+  "producer": "Mikola Lysenko"
+ },
+ "functions-have-names@1.2.3": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "get-caller-file@2.0.5": {
+  "license": "ISC",
+  "producer": "Stefan Penner"
+ },
+ "get-func-name@2.0.0": {
+  "license": "MIT",
+  "producer": "Jake Luer"
+ },
+ "get-intrinsic@1.1.2": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "get-port@3.2.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "get-stdin@8.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "get-stream@5.2.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "get-stream@6.0.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "get-symbol-description@1.0.0": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "getos@3.2.1": {
+  "license": "MIT",
+  "producer": "william.jblankenship@gmail.com"
+ },
+ "getpass@0.1.7": {
+  "license": "MIT",
+  "producer": "Alex Wilson"
+ },
+ "glob-parent@5.1.2": {
+  "license": "ISC",
+  "producer": "Gulp Team"
+ },
+ "glob-parent@6.0.2": {
+  "license": "ISC",
+  "producer": "Gulp Team"
+ },
+ "glob-to-regexp@0.4.1": {
+  "license": "BSD-2-Clause",
+  "producer": "Nick Fitzgerald"
+ },
+ "glob@7.2.3": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "global-dirs@3.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "global-modules@2.0.0": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "global-prefix@3.0.0": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "globals@13.16.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "globby@11.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "globjoin@0.1.4": {
+  "license": "MIT",
+  "producer": "Amobiz"
+ },
+ "graceful-fs@4.2.10": {
+  "license": "ISC",
+  "producer": null
+ },
+ "handle-thing@2.0.1": {
+  "license": "MIT",
+  "producer": "Fedor Indutny"
+ },
+ "happy-dom@6.0.4": {
+  "license": "MIT",
+  "producer": "David Ortner"
+ },
+ "hard-rejection@2.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "has-bigints@1.0.2": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "has-flag@3.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "has-flag@4.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "has-property-descriptors@1.0.0": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "has-symbols@1.0.3": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "has-tostringtag@1.0.0": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "has@1.0.3": {
+  "license": "MIT",
+  "producer": "Thiago de Arruda"
+ },
+ "he@1.2.0": {
+  "license": "MIT",
+  "producer": "Mathias Bynens"
+ },
+ "hosted-git-info@2.8.9": {
+  "license": "ISC",
+  "producer": "Rebecca Turner"
+ },
+ "hosted-git-info@4.1.0": {
+  "license": "ISC",
+  "producer": "Rebecca Turner"
+ },
+ "hpack.js@2.1.6": {
+  "license": "MIT",
+  "producer": "Fedor Indutny"
+ },
+ "html-entities@2.3.3": {
+  "license": "MIT",
+  "producer": "Marat Dulin"
+ },
+ "html-escaper@2.0.2": {
+  "license": "MIT",
+  "producer": "Andrea Giammarchi"
+ },
+ "html-minifier-terser@5.1.1": {
+  "license": "MIT",
+  "producer": "Daniel Ruf"
+ },
+ "html-minifier-terser@6.1.0": {
+  "license": "MIT",
+  "producer": "Daniel Ruf"
+ },
+ "html-tags@3.2.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "html-webpack-plugin-4@4.5.2": {
+  "license": "MIT",
+  "producer": "Jan Nicklas"
+ },
+ "html-webpack-plugin-5@5.5.0": {
+  "license": "MIT",
+  "producer": "Jan Nicklas"
+ },
+ "htmlparser2@6.1.0": {
+  "license": "MIT",
+  "producer": "Felix Boehm"
+ },
+ "htmlparser2@8.0.1": {
+  "license": "MIT",
+  "producer": "Felix Boehm"
+ },
+ "http-basic@8.1.3": {
+  "license": "MIT",
+  "producer": "ForbesLindesay"
+ },
+ "http-deceiver@1.2.7": {
+  "license": "MIT",
+  "producer": "Fedor Indutny"
+ },
+ "http-errors@1.6.3": {
+  "license": "MIT",
+  "producer": "Jonathan Ong"
+ },
+ "http-errors@2.0.0": {
+  "license": "MIT",
+  "producer": "Jonathan Ong"
+ },
+ "http-parser-js@0.5.8": {
+  "license": "MIT",
+  "producer": "Tim Caswell"
+ },
+ "http-proxy-middleware@2.0.6": {
+  "license": "MIT",
+  "producer": "Steven Chim"
+ },
+ "http-proxy@1.18.1": {
+  "license": "MIT",
+  "producer": "Charlie Robbins"
+ },
+ "http-response-object@3.0.2": {
+  "license": "MIT",
+  "producer": "ForbesLindesay"
+ },
+ "http-signature@1.3.6": {
+  "license": "MIT",
+  "producer": "Joyent, Inc"
+ },
+ "human-signals@1.1.1": {
+  "license": "Apache-2.0",
+  "producer": "ehmicky"
+ },
+ "human-signals@2.1.0": {
+  "license": "Apache-2.0",
+  "producer": "ehmicky"
+ },
+ "iconv-lite@0.4.24": {
+  "license": "MIT",
+  "producer": "Alexander Shtuchkin"
+ },
+ "iconv-lite@0.6.3": {
+  "license": "MIT",
+  "producer": "Alexander Shtuchkin"
+ },
+ "ieee754@1.2.1": {
+  "license": "BSD-3-Clause",
+  "producer": "Feross Aboukhadijeh"
+ },
+ "ignore@5.2.0": {
+  "license": "MIT",
+  "producer": "kael"
+ },
+ "import-fresh@3.3.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "import-lazy@4.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "imurmurhash@0.1.4": {
+  "license": "MIT",
+  "producer": "Jens Taylor"
+ },
+ "indent-string@4.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "inflight@1.0.6": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "inherits@2.0.3": {
+  "license": "ISC",
+  "producer": null
+ },
+ "inherits@2.0.4": {
+  "license": "ISC",
+  "producer": null
+ },
+ "ini@1.3.8": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "ini@2.0.0": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "internal-slot@1.0.3": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "ipaddr.js@1.9.1": {
+  "license": "MIT",
+  "producer": "whitequark"
+ },
+ "ipaddr.js@2.0.1": {
+  "license": "MIT",
+  "producer": "whitequark"
+ },
+ "is-arrayish@0.2.1": {
+  "license": "MIT",
+  "producer": "Qix"
+ },
+ "is-bigint@1.0.4": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "is-binary-path@2.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "is-boolean-object@1.1.2": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "is-callable@1.2.4": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "is-ci@3.0.1": {
+  "license": "MIT",
+  "producer": "Thomas Watson Steen"
+ },
+ "is-core-module@2.9.0": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "is-date-object@1.0.5": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "is-docker@2.2.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "is-extglob@2.1.1": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "is-fullwidth-code-point@3.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "is-glob@4.0.3": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "is-installed-globally@0.4.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "is-negative-zero@2.0.2": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "is-number-object@1.0.7": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "is-number@7.0.0": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "is-path-inside@3.0.3": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "is-plain-obj@1.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "is-plain-obj@3.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "is-plain-object@2.0.4": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "is-plain-object@5.0.0": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "is-regex@1.1.4": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "is-regexp@2.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "is-shared-array-buffer@1.0.2": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "is-stream@2.0.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "is-string@1.0.7": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "is-symbol@1.0.4": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "is-typedarray@1.0.0": {
+  "license": "MIT",
+  "producer": "Hugh Kennedy"
+ },
+ "is-unicode-supported@0.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "is-weakref@1.0.2": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "is-wsl@2.2.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "isarray@1.0.0": {
+  "license": "MIT",
+  "producer": "Julian Gruber"
+ },
+ "isexe@2.0.0": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "isobject@3.0.1": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "isstream@0.1.2": {
+  "license": "MIT",
+  "producer": "Rod Vagg"
+ },
+ "istanbul-lib-coverage@3.2.0": {
+  "license": "BSD-3-Clause",
+  "producer": "Krishnan Anantheswaran"
+ },
+ "istanbul-lib-report@3.0.0": {
+  "license": "BSD-3-Clause",
+  "producer": "Krishnan Anantheswaran"
+ },
+ "istanbul-reports@3.1.5": {
+  "license": "BSD-3-Clause",
+  "producer": "Krishnan Anantheswaran"
+ },
+ "javascript-natural-sort@0.7.1": {
+  "license": "MIT",
+  "producer": "Jim Palmer"
+ },
+ "jest-worker@27.5.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "jmespath@0.16.0": {
+  "license": "Apache-2.0",
+  "producer": "James Saryerwinnie"
+ },
+ "js-cookie@3.0.1": {
+  "license": "MIT",
+  "producer": "Klaus Hartl"
+ },
+ "js-tokens@4.0.0": {
+  "license": "MIT",
+  "producer": "Simon Lydell"
+ },
+ "js-tokens@8.0.0": {
+  "license": "MIT",
+  "producer": "Simon Lydell"
+ },
+ "js-yaml@4.1.0": {
+  "license": "MIT",
+  "producer": "Vladimir Zapparov"
+ },
+ "jsbn@0.1.1": {
+  "license": "MIT",
+  "producer": "Tom Wu"
+ },
+ "json-parse-even-better-errors@2.3.1": {
+  "license": "MIT",
+  "producer": "Kat March\u00e1n"
+ },
+ "json-schema-traverse@0.4.1": {
+  "license": "MIT",
+  "producer": "Evgeny Poberezkin"
+ },
+ "json-schema-traverse@1.0.0": {
+  "license": "MIT",
+  "producer": "Evgeny Poberezkin"
+ },
+ "json-schema@0.4.0": {
+  "license": "(AFL-2.1 OR BSD-3-Clause)",
+  "producer": "Kris Zyp"
+ },
+ "json-source-map@0.6.1": {
+  "license": "MIT",
+  "producer": "Evgeny Poberezkin"
+ },
+ "json-stable-stringify-without-jsonify@1.0.1": {
+  "license": "MIT",
+  "producer": "James Halliday"
+ },
+ "json-stringify-safe@5.0.1": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "json5@1.0.2": {
+  "license": "MIT",
+  "producer": "Aseem Kishore"
+ },
+ "jsoneditor@9.9.2": {
+  "license": "Apache-2.0",
+  "producer": "Jos de Jong"
+ },
+ "jsonfile@6.1.0": {
+  "license": "MIT",
+  "producer": "JP Richardson"
+ },
+ "jsonrepair@2.2.1": {
+  "license": "ISC",
+  "producer": "Jos de Jong"
+ },
+ "jsprim@2.0.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "kind-of@6.0.3": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "klona@2.0.5": {
+  "license": "MIT",
+  "producer": "Luke Edwards"
+ },
+ "known-css-properties@0.25.0": {
+  "license": "MIT",
+  "producer": "Viorel Cojocaru"
+ },
+ "lazy-ass@1.6.0": {
+  "license": "MIT",
+  "producer": "Gleb Bahmutov"
+ },
+ "levn@0.4.1": {
+  "license": "MIT",
+  "producer": "George Zahariev"
+ },
+ "lines-and-columns@1.2.4": {
+  "license": "MIT",
+  "producer": "Brian Donovan"
+ },
+ "listr2@3.14.0": {
+  "license": "MIT",
+  "producer": "Cenk Kilic"
+ },
+ "loader-runner@4.3.0": {
+  "license": "MIT",
+  "producer": "Tobias Koppers @sokra"
+ },
+ "loader-utils@1.4.2": {
+  "license": "MIT",
+  "producer": "Tobias Koppers @sokra"
+ },
+ "local-pkg@0.4.1": {
+  "license": "MIT",
+  "producer": "Anthony Fu"
+ },
+ "local-pkg@0.4.2": {
+  "license": "MIT",
+  "producer": "Anthony Fu"
+ },
+ "locate-path@5.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "locate-path@6.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "locate-path@7.1.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "lodash-es@4.17.21": {
+  "license": "MIT",
+  "producer": "John-David Dalton"
+ },
+ "lodash.merge@4.6.2": {
+  "license": "MIT",
+  "producer": "John-David Dalton"
+ },
+ "lodash.once@4.1.1": {
+  "license": "MIT",
+  "producer": "John-David Dalton"
+ },
+ "lodash.truncate@4.4.2": {
+  "license": "MIT",
+  "producer": "John-David Dalton"
+ },
+ "lodash@4.17.21": {
+  "license": "MIT",
+  "producer": "John-David Dalton"
+ },
+ "log-symbols@4.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "log-update@4.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "loupe@2.3.4": {
+  "license": "MIT",
+  "producer": "Veselin Todorov"
+ },
+ "lower-case@2.0.2": {
+  "license": "MIT",
+  "producer": "Blake Embrey"
+ },
+ "lru-cache@6.0.0": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "magic-string@0.25.9": {
+  "license": "MIT",
+  "producer": "Rich Harris"
+ },
+ "make-dir@3.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "map-obj@1.0.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "map-obj@4.3.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "mathml-tag-names@2.1.3": {
+  "license": "MIT",
+  "producer": "Titus Wormer"
+ },
+ "media-typer@0.3.0": {
+  "license": "MIT",
+  "producer": "Douglas Christopher Wilson"
+ },
+ "memfs@3.4.7": {
+  "license": "Unlicense",
+  "producer": null
+ },
+ "meow@9.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "merge-descriptors@1.0.1": {
+  "license": "MIT",
+  "producer": "Jonathan Ong"
+ },
+ "merge-stream@2.0.0": {
+  "license": "MIT",
+  "producer": "Stephen Sugden"
+ },
+ "merge2@1.4.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "methods@1.1.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "micromatch@4.0.5": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "mime-db@1.52.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "mime-types@2.1.35": {
+  "license": "MIT",
+  "producer": null
+ },
+ "mime@1.6.0": {
+  "license": "MIT",
+  "producer": "Robert Kieffer"
+ },
+ "mimic-fn@2.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "min-indent@1.0.1": {
+  "license": "MIT",
+  "producer": "James Kyle"
+ },
+ "minimalistic-assert@1.0.1": {
+  "license": "ISC",
+  "producer": null
+ },
+ "minimatch@3.1.2": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "minimist-options@4.1.0": {
+  "license": "MIT",
+  "producer": "Vadim Demedes"
+ },
+ "minimist@1.2.6": {
+  "license": "MIT",
+  "producer": "James Halliday"
+ },
+ "mobius1-selectr@2.4.13": {
+  "license": "MIT",
+  "producer": "Karl Saunders"
+ },
+ "mrmime@1.0.1": {
+  "license": "MIT",
+  "producer": "Luke Edwards"
+ },
+ "ms@2.0.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "ms@2.1.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "ms@2.1.3": {
+  "license": "MIT",
+  "producer": null
+ },
+ "multicast-dns@7.2.5": {
+  "license": "MIT",
+  "producer": "Mathias Buus"
+ },
+ "nanoid@3.3.4": {
+  "license": "MIT",
+  "producer": "Andrey Sitnik"
+ },
+ "natural-compare-lite@1.4.0": {
+  "license": "MIT",
+  "producer": "Lauri Rooden"
+ },
+ "natural-compare@1.4.0": {
+  "license": "MIT",
+  "producer": "Lauri Rooden"
+ },
+ "negotiator@0.6.3": {
+  "license": "MIT",
+  "producer": null
+ },
+ "neo-async@2.6.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "no-case@3.0.4": {
+  "license": "MIT",
+  "producer": "Blake Embrey"
+ },
+ "node-fetch@2.6.7": {
+  "license": "MIT",
+  "producer": "David Frank"
+ },
+ "node-forge@1.3.1": {
+  "license": "(BSD-3-Clause OR GPL-2.0)",
+  "producer": "Digital Bazaar, Inc."
+ },
+ "node-releases@2.0.4": {
+  "license": "MIT",
+  "producer": "Sergey Rubanov"
+ },
+ "normalize-package-data@2.5.0": {
+  "license": "BSD-2-Clause",
+  "producer": "Meryn Stol"
+ },
+ "normalize-package-data@3.0.3": {
+  "license": "BSD-2-Clause",
+  "producer": "Meryn Stol"
+ },
+ "normalize-path@3.0.0": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "npm-run-path@4.0.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "nth-check@2.1.1": {
+  "license": "BSD-2-Clause",
+  "producer": "Felix Boehm"
+ },
+ "object-inspect@1.12.2": {
+  "license": "MIT",
+  "producer": "James Halliday"
+ },
+ "object-keys@1.1.1": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "object.assign@4.1.2": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "object.getownpropertydescriptors@2.1.4": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "obuf@1.1.2": {
+  "license": "MIT",
+  "producer": "Fedor Indutny"
+ },
+ "on-finished@2.4.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "on-headers@1.0.2": {
+  "license": "MIT",
+  "producer": "Douglas Christopher Wilson"
+ },
+ "once@1.4.0": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "onetime@5.1.2": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "open@8.4.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "optionator@0.9.1": {
+  "license": "MIT",
+  "producer": "George Zahariev"
+ },
+ "ospath@1.2.2": {
+  "license": "MIT",
+  "producer": "JP Richardson"
+ },
+ "p-limit@2.3.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "p-limit@3.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "p-limit@4.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "p-locate@4.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "p-locate@5.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "p-locate@6.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "p-map@4.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "p-retry@4.6.2": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "p-try@2.2.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "param-case@3.0.4": {
+  "license": "MIT",
+  "producer": "Blake Embrey"
+ },
+ "parent-module@1.0.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "parse-cache-control@1.0.1": {
+  "license": "BSD",
+  "producer": null
+ },
+ "parse-json@5.2.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "parseurl@1.3.3": {
+  "license": "MIT",
+  "producer": null
+ },
+ "pascal-case@3.1.2": {
+  "license": "MIT",
+  "producer": "Blake Embrey"
+ },
+ "path-exists@4.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "path-exists@5.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "path-is-absolute@1.0.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "path-key@3.1.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "path-parse@1.0.7": {
+  "license": "MIT",
+  "producer": "Javier Blanco"
+ },
+ "path-to-regexp@0.1.7": {
+  "license": "MIT",
+  "producer": null
+ },
+ "path-type@4.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "pathval@1.1.1": {
+  "license": "MIT",
+  "producer": "Veselin Todorov"
+ },
+ "pend@1.2.0": {
+  "license": "MIT",
+  "producer": "Andrew Kelley"
+ },
+ "performance-now@2.1.0": {
+  "license": "MIT",
+  "producer": "Braveg1rl"
+ },
+ "picocolors@1.0.0": {
+  "license": "ISC",
+  "producer": "Alexey Raspopov"
+ },
+ "picomatch@2.3.1": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "picomodal@3.0.0": {
+  "license": "MIT",
+  "producer": "James Frasca"
+ },
+ "pify@2.3.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "postcss-html@1.5.0": {
+  "license": "MIT",
+  "producer": "gucong"
+ },
+ "postcss-media-query-parser@0.2.3": {
+  "license": "MIT",
+  "producer": "dryoma"
+ },
+ "postcss-resolve-nested-selector@0.1.1": {
+  "license": "MIT",
+  "producer": "David Clark"
+ },
+ "postcss-safe-parser@6.0.0": {
+  "license": "MIT",
+  "producer": "Andrey Sitnik"
+ },
+ "postcss-selector-parser@6.0.10": {
+  "license": "MIT",
+  "producer": null
+ },
+ "postcss-value-parser@4.2.0": {
+  "license": "MIT",
+  "producer": "Bogdan Chadkin"
+ },
+ "postcss@8.4.14": {
+  "license": "MIT",
+  "producer": "Andrey Sitnik"
+ },
+ "prelude-ls@1.2.1": {
+  "license": "MIT",
+  "producer": "George Zahariev"
+ },
+ "prettier-linter-helpers@1.0.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "prettier@2.8.4": {
+  "license": "MIT",
+  "producer": "James Long"
+ },
+ "pretty-bytes@5.6.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "pretty-error@2.1.2": {
+  "license": "MIT",
+  "producer": "Aria Minaei"
+ },
+ "pretty-error@4.0.0": {
+  "license": "MIT",
+  "producer": "Aria Minaei"
+ },
+ "process-nextick-args@2.0.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "promise@8.1.0": {
+  "license": "MIT",
+  "producer": "ForbesLindesay"
+ },
+ "proxy-addr@2.0.7": {
+  "license": "MIT",
+  "producer": "Douglas Christopher Wilson"
+ },
+ "proxy-from-env@1.0.0": {
+  "license": "MIT",
+  "producer": "Rob Wu"
+ },
+ "proxy-from-env@1.1.0": {
+  "license": "MIT",
+  "producer": "Rob Wu"
+ },
+ "psl@1.8.0": {
+  "license": "MIT",
+  "producer": "Lupo Montero"
+ },
+ "pump@3.0.0": {
+  "license": "MIT",
+  "producer": "Mathias Buus Madsen"
+ },
+ "punycode@2.1.1": {
+  "license": "MIT",
+  "producer": "Mathias Bynens"
+ },
+ "qs@6.10.3": {
+  "license": "BSD-3-Clause",
+  "producer": null
+ },
+ "qs@6.5.3": {
+  "license": "BSD-3-Clause",
+  "producer": null
+ },
+ "quasar@2.8.4": {
+  "license": "MIT",
+  "producer": "Razvan Stoenescu"
+ },
+ "queue-microtask@1.2.3": {
+  "license": "MIT",
+  "producer": "Feross Aboukhadijeh"
+ },
+ "quick-lru@4.0.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "randombytes@2.1.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "range-parser@1.2.1": {
+  "license": "MIT",
+  "producer": "TJ Holowaychuk"
+ },
+ "raw-body@2.5.1": {
+  "license": "MIT",
+  "producer": "Jonathan Ong"
+ },
+ "read-pkg-up@7.0.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "read-pkg@5.2.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "readable-stream@2.3.7": {
+  "license": "MIT",
+  "producer": null
+ },
+ "readable-stream@3.6.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "readdirp@3.6.0": {
+  "license": "MIT",
+  "producer": "Thorsten Lorenz"
+ },
+ "redent@3.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "regexp.prototype.flags@1.4.3": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "regexpp@3.2.0": {
+  "license": "MIT",
+  "producer": "Toru Nagashima"
+ },
+ "relateurl@0.2.7": {
+  "license": "MIT",
+  "producer": "Steven Vachon"
+ },
+ "renderkid@2.0.7": {
+  "license": "MIT",
+  "producer": "Aria Minaei"
+ },
+ "renderkid@3.0.0": {
+  "license": "MIT",
+  "producer": "Aria Minaei"
+ },
+ "request-progress@3.0.0": {
+  "license": "MIT",
+  "producer": "IndigoUnited"
+ },
+ "require-directory@2.1.1": {
+  "license": "MIT",
+  "producer": "Troy Goode"
+ },
+ "require-from-string@2.0.2": {
+  "license": "MIT",
+  "producer": "Vsevolod Strukchinsky"
+ },
+ "requires-port@1.0.0": {
+  "license": "MIT",
+  "producer": "Arnout Kazemier"
+ },
+ "resolve-from@4.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "resolve-from@5.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "resolve@1.22.0": {
+  "license": "MIT",
+  "producer": "James Halliday"
+ },
+ "restore-cursor@3.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "retry@0.13.1": {
+  "license": "MIT",
+  "producer": "Tim Kosch\u00fctzki"
+ },
+ "reusify@1.0.4": {
+  "license": "MIT",
+  "producer": "Matteo Collina"
+ },
+ "rfdc@1.3.0": {
+  "license": "MIT",
+  "producer": "David Mark Clements"
+ },
+ "rimraf@3.0.2": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "rollup@2.72.1": {
+  "license": "MIT",
+  "producer": "Rich Harris"
+ },
+ "run-parallel@1.2.0": {
+  "license": "MIT",
+  "producer": "Feross Aboukhadijeh"
+ },
+ "rxjs@7.5.5": {
+  "license": "Apache-2.0",
+  "producer": "Ben Lesh"
+ },
+ "safe-buffer@5.1.2": {
+  "license": "MIT",
+  "producer": "Feross Aboukhadijeh"
+ },
+ "safe-buffer@5.2.1": {
+  "license": "MIT",
+  "producer": "Feross Aboukhadijeh"
+ },
+ "safer-buffer@2.1.2": {
+  "license": "MIT",
+  "producer": "Nikita Skovoroda"
+ },
+ "sass-loader@13.0.2": {
+  "license": "MIT",
+  "producer": "J. Tangelder"
+ },
+ "sass@1.32.0": {
+  "license": "MIT",
+  "producer": "Natalie Weizenbaum"
+ },
+ "schema-utils@3.1.1": {
+  "license": "MIT",
+  "producer": "webpack Contrib"
+ },
+ "schema-utils@4.0.0": {
+  "license": "MIT",
+  "producer": "webpack Contrib"
+ },
+ "select-hose@2.0.0": {
+  "license": "MIT",
+  "producer": "Fedor Indutny"
+ },
+ "selfsigned@2.0.1": {
+  "license": "MIT",
+  "producer": "Jos\u00e9 F. Romaniello"
+ },
+ "semver@5.7.1": {
+  "license": "ISC",
+  "producer": null
+ },
+ "semver@6.3.0": {
+  "license": "ISC",
+  "producer": null
+ },
+ "semver@7.3.7": {
+  "license": "ISC",
+  "producer": "GitHub Inc."
+ },
+ "send@0.18.0": {
+  "license": "MIT",
+  "producer": "TJ Holowaychuk"
+ },
+ "serialize-javascript@6.0.0": {
+  "license": "BSD-3-Clause",
+  "producer": "Eric Ferraiuolo"
+ },
+ "serve-index@1.9.1": {
+  "license": "MIT",
+  "producer": "Douglas Christopher Wilson"
+ },
+ "serve-static@1.15.0": {
+  "license": "MIT",
+  "producer": "Douglas Christopher Wilson"
+ },
+ "setprototypeof@1.1.0": {
+  "license": "ISC",
+  "producer": "Wes Todd"
+ },
+ "setprototypeof@1.2.0": {
+  "license": "ISC",
+  "producer": "Wes Todd"
+ },
+ "shallow-clone@3.0.1": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "shebang-command@2.0.0": {
+  "license": "MIT",
+  "producer": "Kevin M\u00e5rtensson"
+ },
+ "shebang-regex@3.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "side-channel@1.0.4": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "signal-exit@3.0.7": {
+  "license": "ISC",
+  "producer": "Ben Coe"
+ },
+ "sirv@2.0.2": {
+  "license": "MIT",
+  "producer": "Luke Edwards"
+ },
+ "slash@3.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "slice-ansi@3.0.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "slice-ansi@4.0.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "sockjs@0.3.24": {
+  "license": "MIT",
+  "producer": "Marek Majkowski"
+ },
+ "source-map-js@1.0.2": {
+  "license": "BSD-3-Clause",
+  "producer": "Valentin 7rulnik Semirulnik"
+ },
+ "source-map-support@0.5.21": {
+  "license": "MIT",
+  "producer": null
+ },
+ "source-map@0.6.1": {
+  "license": "BSD-3-Clause",
+  "producer": "Nick Fitzgerald"
+ },
+ "source-map@0.7.4": {
+  "license": "BSD-3-Clause",
+  "producer": "Nick Fitzgerald"
+ },
+ "sourcemap-codec@1.4.8": {
+  "license": "MIT",
+  "producer": "Rich Harris"
+ },
+ "spdx-correct@3.1.1": {
+  "license": "Apache-2.0",
+  "producer": "Kyle E. Mitchell"
+ },
+ "spdx-exceptions@2.3.0": {
+  "license": "CC-BY-3.0",
+  "producer": "The Linux Foundation"
+ },
+ "spdx-expression-parse@3.0.1": {
+  "license": "MIT",
+  "producer": "Kyle E. Mitchell"
+ },
+ "spdx-license-ids@3.0.11": {
+  "license": "CC0-1.0",
+  "producer": "Shinnosuke Watanabe"
+ },
+ "spdy-transport@3.0.0": {
+  "license": "MIT",
+  "producer": "Fedor Indutny"
+ },
+ "spdy@4.0.2": {
+  "license": "MIT",
+  "producer": "Fedor Indutny"
+ },
+ "speed-measure-webpack-plugin@1.4.2": {
+  "license": "MIT",
+  "producer": "Stephen Cook"
+ },
+ "sshpk@1.17.0": {
+  "license": "MIT",
+  "producer": "Joyent, Inc"
+ },
+ "statuses@1.5.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "statuses@2.0.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "string-width@4.2.3": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "string.prototype.trimend@1.0.5": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "string.prototype.trimstart@1.0.5": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "string_decoder@1.1.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "string_decoder@1.3.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "strip-ansi@3.0.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "strip-ansi@6.0.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "strip-final-newline@2.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "strip-indent@3.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "strip-json-comments@3.1.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "strip-literal@0.4.2": {
+  "license": "MIT",
+  "producer": "Anthony Fu"
+ },
+ "style-search@0.1.0": {
+  "license": "ISC",
+  "producer": "David Clark"
+ },
+ "stylelint-config-html@1.1.0": {
+  "license": "MIT",
+  "producer": "Yosuke Ota"
+ },
+ "stylelint-config-recommended-vue@1.4.0": {
+  "license": "MIT",
+  "producer": "Yosuke Ota"
+ },
+ "stylelint-config-recommended@8.0.0": {
+  "license": "MIT",
+  "producer": "Stylelint"
+ },
+ "stylelint@14.9.1": {
+  "license": "MIT",
+  "producer": "stylelint"
+ },
+ "supports-color@5.5.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "supports-color@7.2.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "supports-color@8.1.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "supports-hyperlinks@2.2.0": {
+  "license": "MIT",
+  "producer": "James Talmage"
+ },
+ "supports-preserve-symlinks-flag@1.0.0": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "svg-tags@1.0.0": {
+  "license": "MIT",
+  "producer": "Athan Reines"
+ },
+ "svg.draggable.js@2.2.2": {
+  "license": "MIT",
+  "producer": "Wout Fierens"
+ },
+ "svg.easing.js@2.0.0": {
+  "license": "MIT",
+  "producer": "Wout Fierens"
+ },
+ "svg.filter.js@2.0.2": {
+  "license": "MIT",
+  "producer": "Wout Fierens"
+ },
+ "svg.js@2.7.1": {
+  "license": "MIT",
+  "producer": "Wout Fierens"
+ },
+ "svg.pathmorphing.js@0.1.3": {
+  "license": "MIT",
+  "producer": "Ulrich-Matthias Sch\u00e4fer"
+ },
+ "svg.resize.js@1.4.3": {
+  "license": "MIT",
+  "producer": "Ulrich-Matthias Sch\u00e4fer"
+ },
+ "svg.select.js@2.1.2": {
+  "license": "MIT",
+  "producer": "Ulrich-Matthias Sch\u00e4fer"
+ },
+ "svg.select.js@3.0.1": {
+  "license": "MIT",
+  "producer": "Ulrich-Matthias Sch\u00e4fer"
+ },
+ "sync-request@6.1.0": {
+  "license": "MIT",
+  "producer": "ForbesLindesay"
+ },
+ "sync-rpc@1.3.6": {
+  "license": "MIT",
+  "producer": "Forbes Lindesay"
+ },
+ "table@6.8.0": {
+  "license": "BSD-3-Clause",
+  "producer": "Gajus Kuizinas"
+ },
+ "tapable@1.1.3": {
+  "license": "MIT",
+  "producer": "Tobias Koppers @sokra"
+ },
+ "tapable@2.2.1": {
+  "license": "MIT",
+  "producer": "Tobias Koppers @sokra"
+ },
+ "terser-webpack-plugin@5.3.1": {
+  "license": "MIT",
+  "producer": "webpack Contrib Team"
+ },
+ "terser@4.8.1": {
+  "license": "BSD-2-Clause",
+  "producer": "Mihai Bazon"
+ },
+ "terser@5.14.2": {
+  "license": "BSD-2-Clause",
+  "producer": "Mihai Bazon"
+ },
+ "test-exclude@6.0.0": {
+  "license": "ISC",
+  "producer": "Ben Coe"
+ },
+ "text-table@0.2.0": {
+  "license": "MIT",
+  "producer": "James Halliday"
+ },
+ "then-request@6.0.2": {
+  "license": "MIT",
+  "producer": "ForbesLindesay"
+ },
+ "throttleit@1.0.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "through@2.3.8": {
+  "license": "MIT",
+  "producer": "Dominic Tarr"
+ },
+ "thunky@1.1.0": {
+  "license": "MIT",
+  "producer": "Mathias Buus Madsen"
+ },
+ "tinybench@2.2.1": {
+  "license": "MIT",
+  "producer": null
+ },
+ "tinypool@0.3.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "tinyspy@1.0.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "tmp@0.2.1": {
+  "license": "MIT",
+  "producer": "KARASZI Istv\u00e1n"
+ },
+ "to-regex-range@5.0.1": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "toidentifier@1.0.1": {
+  "license": "MIT",
+  "producer": "Douglas Christopher Wilson"
+ },
+ "totalist@3.0.0": {
+  "license": "MIT",
+  "producer": "Luke Edwards"
+ },
+ "tough-cookie@2.5.0": {
+  "license": "BSD-3-Clause",
+  "producer": "Jeremy Stashewsky"
+ },
+ "tr46@0.0.3": {
+  "license": "MIT",
+  "producer": "Sebastian Mayr"
+ },
+ "trim-newlines@3.0.1": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "tslib@1.14.1": {
+  "license": "0BSD",
+  "producer": "Microsoft Corp."
+ },
+ "tslib@2.4.0": {
+  "license": "0BSD",
+  "producer": "Microsoft Corp."
+ },
+ "tsutils@3.21.0": {
+  "license": "MIT",
+  "producer": "Klaus Meinhardt"
+ },
+ "tunnel-agent@0.6.0": {
+  "license": "Apache-2.0",
+  "producer": "Mikeal Rogers"
+ },
+ "tweetnacl@0.14.5": {
+  "license": "Unlicense",
+  "producer": "TweetNaCl-js contributors"
+ },
+ "type-check@0.4.0": {
+  "license": "MIT",
+  "producer": "George Zahariev"
+ },
+ "type-detect@4.0.8": {
+  "license": "MIT",
+  "producer": "Jake Luer"
+ },
+ "type-fest@0.18.1": {
+  "license": "(MIT OR CC0-1.0)",
+  "producer": "Sindre Sorhus"
+ },
+ "type-fest@0.20.2": {
+  "license": "(MIT OR CC0-1.0)",
+  "producer": "Sindre Sorhus"
+ },
+ "type-fest@0.21.3": {
+  "license": "(MIT OR CC0-1.0)",
+  "producer": "Sindre Sorhus"
+ },
+ "type-fest@0.6.0": {
+  "license": "(MIT OR CC0-1.0)",
+  "producer": "Sindre Sorhus"
+ },
+ "type-fest@0.8.1": {
+  "license": "(MIT OR CC0-1.0)",
+  "producer": "Sindre Sorhus"
+ },
+ "type-is@1.6.18": {
+  "license": "MIT",
+  "producer": null
+ },
+ "typedarray@0.0.6": {
+  "license": "MIT",
+  "producer": "James Halliday"
+ },
+ "typescript@4.7.4": {
+  "license": "Apache-2.0",
+  "producer": "Microsoft Corp."
+ },
+ "unbox-primitive@1.0.2": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "universalify@2.0.0": {
+  "license": "MIT",
+  "producer": "Ryan Zimmerman"
+ },
+ "unpipe@1.0.0": {
+  "license": "MIT",
+  "producer": "Douglas Christopher Wilson"
+ },
+ "untildify@4.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "uri-js@4.4.1": {
+  "license": "BSD-2-Clause",
+  "producer": "Gary Court"
+ },
+ "util-deprecate@1.0.2": {
+  "license": "MIT",
+  "producer": "Nathan Rajlich"
+ },
+ "util.promisify@1.0.0": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "utila@0.4.0": {
+  "license": "MIT",
+  "producer": "Aria Minaei"
+ },
+ "utils-merge@1.0.1": {
+  "license": "MIT",
+  "producer": "Jared Hanson"
+ },
+ "uuid@8.3.2": {
+  "license": "MIT",
+  "producer": null
+ },
+ "v8-compile-cache@2.3.0": {
+  "license": "MIT",
+  "producer": "Andres Suarez"
+ },
+ "v8-to-istanbul@9.0.1": {
+  "license": "ISC",
+  "producer": "Ben Coe"
+ },
+ "validate-npm-package-license@3.0.4": {
+  "license": "Apache-2.0",
+  "producer": "Kyle E. Mitchell"
+ },
+ "vanilla-picker@2.12.1": {
+  "license": "ISC",
+  "producer": "Andreas Borgen"
+ },
+ "vary@1.1.2": {
+  "license": "MIT",
+  "producer": "Douglas Christopher Wilson"
+ },
+ "verror@1.10.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "vite@2.9.14": {
+  "license": "MIT",
+  "producer": "Evan You"
+ },
+ "vitest@0.23.4": {
+  "license": "MIT",
+  "producer": "Anthony Fu"
+ },
+ "vue-eslint-parser@7.11.0": {
+  "license": "MIT",
+  "producer": "Toru Nagashima"
+ },
+ "vue-i18n@9.2.2": {
+  "license": "MIT",
+  "producer": "kazuya kawaguchi"
+ },
+ "vue-router@4.1.6": {
+  "license": "MIT",
+  "producer": null
+ },
+ "vue-tsc@0.38.9": {
+  "license": "MIT",
+  "producer": null
+ },
+ "vue3-apexcharts@1.4.1": {
+  "license": "MIT",
+  "producer": "Juned Chhipa"
+ },
+ "vue@3.2.41": {
+  "license": "MIT",
+  "producer": "Evan You"
+ },
+ "vuex@4.0.2": {
+  "license": "MIT",
+  "producer": "Evan You"
+ },
+ "watchpack@2.3.1": {
+  "license": "MIT",
+  "producer": "Tobias Koppers @sokra"
+ },
+ "wbuf@1.7.3": {
+  "license": "MIT",
+  "producer": "Fedor Indutny"
+ },
+ "webidl-conversions@3.0.1": {
+  "license": "BSD-2-Clause",
+  "producer": "Domenic Denicola"
+ },
+ "webidl-conversions@7.0.0": {
+  "license": "BSD-2-Clause",
+  "producer": "Domenic Denicola"
+ },
+ "webpack-dev-middleware@5.3.3": {
+  "license": "MIT",
+  "producer": "Tobias Koppers @sokra"
+ },
+ "webpack-dev-server@4.9.3": {
+  "license": "MIT",
+  "producer": "Tobias Koppers @sokra"
+ },
+ "webpack-merge@5.8.0": {
+  "license": "MIT",
+  "producer": "Juho Vepsalainen"
+ },
+ "webpack-sources@3.2.3": {
+  "license": "MIT",
+  "producer": "Tobias Koppers @sokra"
+ },
+ "webpack@5.72.1": {
+  "license": "MIT",
+  "producer": "Tobias Koppers @sokra"
+ },
+ "websocket-driver@0.7.4": {
+  "license": "Apache-2.0",
+  "producer": "James Coglan"
+ },
+ "websocket-extensions@0.1.4": {
+  "license": "Apache-2.0",
+  "producer": "James Coglan"
+ },
+ "whatwg-encoding@2.0.0": {
+  "license": "MIT",
+  "producer": "Domenic Denicola"
+ },
+ "whatwg-mimetype@3.0.0": {
+  "license": "MIT",
+  "producer": "Domenic Denicola"
+ },
+ "whatwg-url@5.0.0": {
+  "license": "MIT",
+  "producer": "Sebastian Mayr"
+ },
+ "which-boxed-primitive@1.0.2": {
+  "license": "MIT",
+  "producer": "Jordan Harband"
+ },
+ "which@1.3.1": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "which@2.0.2": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "wildcard@2.0.0": {
+  "license": "MIT",
+  "producer": "Damon Oehlman"
+ },
+ "word-wrap@1.2.3": {
+  "license": "MIT",
+  "producer": "Jon Schlinkert"
+ },
+ "wrap-ansi@6.2.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "wrap-ansi@7.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "wrappy@1.0.2": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "write-file-atomic@4.0.1": {
+  "license": "ISC",
+  "producer": "GitHub Inc."
+ },
+ "ws@8.8.0": {
+  "license": "MIT",
+  "producer": "Einar Otto Stangvik"
+ },
+ "y18n@5.0.8": {
+  "license": "ISC",
+  "producer": "Ben Coe"
+ },
+ "yallist@4.0.0": {
+  "license": "ISC",
+  "producer": "Isaac Z. Schlueter"
+ },
+ "yaml@1.10.2": {
+  "license": "ISC",
+  "producer": "Eemeli Aro"
+ },
+ "yargs-parser@20.2.9": {
+  "license": "ISC",
+  "producer": "Ben Coe"
+ },
+ "yargs@16.2.0": {
+  "license": "MIT",
+  "producer": null
+ },
+ "yauzl@2.10.0": {
+  "license": "MIT",
+  "producer": "Josh Wolfe"
+ },
+ "yocto-queue@0.1.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ },
+ "yocto-queue@1.0.0": {
+  "license": "MIT",
+  "producer": "Sindre Sorhus"
+ }
+}

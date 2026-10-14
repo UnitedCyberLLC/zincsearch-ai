@@ -45,3 +45,10 @@ web/.impeccable/
 
 # Platform engine binary installed by the impeccable launcher (downloaded on first run).
 .claude/skills/impeccable/scripts/bin/
+
+# Python tooling (uv)
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
