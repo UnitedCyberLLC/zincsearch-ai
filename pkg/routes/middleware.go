@@ -28,25 +28,31 @@ import (
 func AuthMiddleware(permission string) func(c *gin.Context) {
 	auth.AddPermission(permission)
 	return func(c *gin.Context) {
-		// Get the Basic Authentication credentials
-		user, password, hasAuth := c.Request.BasicAuth()
-		if hasAuth {
-			if u, ok := auth.VerifyCredentials(user, password); ok {
-				if auth.VerifyRoleHasPermission(u.Role, permission) {
-					c.Next()
-				} else {
-					c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "No permission:" + permission})
-					return
-				}
-			} else {
-				c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"auth": "Invalid credentials"})
-				return
-			}
-		} else {
+		u, method, presented := auth.AuthenticateRequest(c.Request)
+		if !presented {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"auth": "Missing credentials"})
 			return
 		}
+		if u == nil {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"auth": "Invalid credentials"})
+			return
+		}
+		// Cookie sessions are ambient credentials, so state-changing requests
+		// must also carry a header that a cross-site form or image cannot set.
+		if method == auth.MethodSession && !isSafeMethod(c.Request.Method) && c.GetHeader("X-Requested-With") == "" {
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Missing X-Requested-With header"})
+			return
+		}
+		if !auth.VerifyRoleHasPermission(u.Role, permission) {
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "No permission:" + permission})
+			return
+		}
+		c.Next()
 	}
+}
+
+func isSafeMethod(method string) bool {
+	return method == http.MethodGet || method == http.MethodHead || method == http.MethodOptions
 }
 
 func ESMiddleware(c *gin.Context) {

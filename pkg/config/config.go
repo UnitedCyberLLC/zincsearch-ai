@@ -42,13 +42,13 @@ type config struct {
 	DataPath                  string        `env:"ZINC_DATA_PATH,default=./data"`
 	MetadataStorage           string        `env:"ZINC_METADATA_STORAGE,default=bolt"`
 	IceCompressor             string        `env:"ZINC_ICE_COMPRESSOR,default=zstd"`
-	SentryEnable              bool          `env:"ZINC_SENTRY,default=true"`
-	SentryDSN                 string        `env:"ZINC_SENTRY_DSN,default=https://15b6d9b8be824b44896f32b0234c32b7@o1218932.ingest.sentry.io/6360942"`
+	SentryEnable              bool          `env:"ZINC_SENTRY,default=false"`
+	SentryDSN                 string        `env:"ZINC_SENTRY_DSN,default="`
 	ProfilerEnable            bool          `env:"ZINC_PROFILER,default=false"`
-	ProfilerServer            string        `env:"ZINC_PROFILER_SERVER,default=https://pyroscope.dev.zincsearch.com"`
-	ProfilerAPIKey            string        `env:"ZINC_PROFILER_API_KEY,default=psx-AfPbC5Bh6gI4dHkCMpoxM2Qd7Xblsqhip5nlwvHdhAE1"`
+	ProfilerServer            string        `env:"ZINC_PROFILER_SERVER,default="`
+	ProfilerAPIKey            string        `env:"ZINC_PROFILER_API_KEY,default="`
 	ProfilerFriendlyProfileID string        `env:"ZINC_PROFILER_FRIENDLY_PROFILE_ID"`
-	TelemetryEnable           bool          `env:"ZINC_TELEMETRY,default=true"`
+	TelemetryEnable           bool          `env:"ZINC_TELEMETRY,default=false"`
 	PrometheusEnable          bool          `env:"ZINC_PROMETHEUS_ENABLE,default=false"`
 	EnableTextKeywordMapping  bool          `env:"ZINC_ENABLE_TEXT_KEYWORD_MAPPING,default=false"`
 	BatchSize                 int           `env:"ZINC_BATCH_SIZE,default=1024"`
@@ -58,7 +58,8 @@ type config struct {
 	WalSyncInterval           time.Duration `env:"ZINC_WAL_SYNC_INTERVAL,default=1s"`      // sync wal to disk, 1s, 10ms
 	WalRedoLogNoSync          bool          `env:"ZINC_WAL_REDOLOG_NO_SYNC,default=false"` // control sync after every write
 	ZincSwaggerEnable         bool          `env:"ZINC_SWAGGER_ENABLE,default=true"`
-	LogLevel                  string        `env:"ZINC_LOG_LEVEL,default=debug"`
+	SessionTTL                time.Duration `env:"ZINC_SESSION_TTL,default=12h"` // lifetime of a console login session
+	LogLevel                  string        `env:"ZINC_LOG_LEVEL,default=info"`
 	Cluster                   cluster
 	Shard                     shard
 	Etcd                      etcd

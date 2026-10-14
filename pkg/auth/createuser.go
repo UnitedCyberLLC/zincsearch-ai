@@ -16,6 +16,9 @@
 package auth
 
 import (
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
 	"encoding/base64"
 	"strings"
 	"sync"
@@ -41,6 +44,8 @@ func CreateUser(id, name, plaintextPassword, role string) (*meta.User, error) {
 		if plaintextPassword != "" {
 			newUser.Salt = GenerateSalt()
 			newUser.Password = GeneratePassword(plaintextPassword, newUser.Salt)
+			// A password change signs the user out everywhere.
+			ZINC_SESSIONS.DestroyUser(id)
 		}
 		newUser.Name = name
 		newUser.Role = role
@@ -69,14 +74,44 @@ func CreateUser(id, name, plaintextPassword, role string) (*meta.User, error) {
 	return newUser, nil
 }
 
-// Cache for password generation
-var _cacheGeneratePassword = sync.Map{}
+// Argon2 results are cached so that clients which send HTTP Basic credentials
+// on every request (log shippers) do not pay for a hash each time. The cache is
+// bounded, because wrong guesses reach it too, and it is keyed by an HMAC under
+// a per-process random secret so plaintext passwords are never held in memory.
+var maxPasswordCacheEntries = 4096
+
+var passwordCache = struct {
+	sync.Mutex
+	secret  []byte
+	entries map[[32]byte]string
+}{secret: randomSecret(), entries: map[[32]byte]string{}}
+
+func randomSecret() []byte {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		panic("auth: cannot read random bytes: " + err.Error())
+	}
+	return b
+}
+
+func passwordCacheKey(password, salt string) (k [32]byte) {
+	mac := hmac.New(sha256.New, passwordCache.secret)
+	mac.Write([]byte(password))
+	mac.Write([]byte{0})
+	mac.Write([]byte(salt))
+	copy(k[:], mac.Sum(nil))
+	return k
+}
 
 func GeneratePassword(password, salt string) string {
-	key := password + ":" + salt
-	if v, ok := _cacheGeneratePassword.Load(key); ok {
-		return v.(string)
+	key := passwordCacheKey(password, salt)
+	passwordCache.Lock()
+	if v, ok := passwordCache.entries[key]; ok {
+		passwordCache.Unlock()
+		return v
 	}
+	passwordCache.Unlock()
+
 	params := &Argon2Params{
 		Memory:      2 * 1024,
 		Iterations:  3,
@@ -88,7 +123,12 @@ func GeneratePassword(password, salt string) string {
 	}
 	hash := argon2.IDKey([]byte(password), []byte(salt), params.Time, params.Memory, params.Threads, params.KeyLength)
 	val := base64.StdEncoding.EncodeToString(hash)
-	_cacheGeneratePassword.Store(key, val)
+	passwordCache.Lock()
+	if len(passwordCache.entries) >= maxPasswordCacheEntries {
+		passwordCache.entries = map[[32]byte]string{} // simple, bounded reset
+	}
+	passwordCache.entries[key] = val
+	passwordCache.Unlock()
 	return val
 }
 

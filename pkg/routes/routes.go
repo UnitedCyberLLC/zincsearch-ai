@@ -42,11 +42,14 @@ import (
 // SetRoutes sets up all gin HTTP API endpoints that can be called by front end
 func SetRoutes(r *gin.Engine) {
 	r.Use(cors.New(cors.Config{
-		AllowOrigins:     []string{"*"},
-		AllowMethods:     []string{"GET", "POST", "DELETE", "PUT", "HEAD", "OPTIONS"},
-		AllowHeaders:     []string{"Origin", "authorization", "content-type"},
-		ExposeHeaders:    []string{"Content-Length"},
-		AllowCredentials: true,
+		AllowOrigins:  []string{"*"},
+		AllowMethods:  []string{"GET", "POST", "DELETE", "PUT", "HEAD", "OPTIONS"},
+		AllowHeaders:  []string{"Origin", "authorization", "content-type", "x-requested-with"},
+		ExposeHeaders: []string{"Content-Length"},
+		// Browsers refuse credentialed requests to a wildcard origin anyway;
+		// the console is same-origin and API clients send an explicit
+		// Authorization header, so cookies are never needed cross-origin.
+		AllowCredentials: false,
 		MaxAge:           12 * time.Hour,
 	}))
 
@@ -70,6 +73,13 @@ func SetRoutes(r *gin.Engine) {
 	HTTPCacheForUI(r)
 	r.StaticFS("/ui/", http.FS(front))
 	r.NoRoute(func(c *gin.Context) {
+		// Deep links such as /ui/alerts are client-side routes: answer with the
+		// console's index.html and let its router take over.
+		if (c.Request.Method == http.MethodGet || c.Request.Method == http.MethodHead) &&
+			isConsoleRoute(c.Request.URL.Path) && serveConsoleIndex(c, front) {
+			return
+		}
+
 		log.Error().
 			Str("method", c.Request.Method).
 			Int("code", 404).
@@ -86,6 +96,8 @@ func SetRoutes(r *gin.Engine) {
 
 	// auth
 	r.POST("/api/login", auth.Login)
+	r.GET("/api/session", auth.Session)
+	r.POST("/api/logout", auth.Logout)
 	r.POST("/api/user", AuthMiddleware("auth.CreateUpdateUser"), auth.CreateUpdateUser)
 	r.PUT("/api/user", AuthMiddleware("auth.CreateUpdateUser"), auth.CreateUpdateUser)
 	r.DELETE("/api/user/:id", AuthMiddleware("auth.DeleteUser"), auth.DeleteUser)

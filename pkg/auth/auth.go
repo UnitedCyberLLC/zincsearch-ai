@@ -16,6 +16,7 @@
 package auth
 
 import (
+	"crypto/subtle"
 	"strings"
 
 	"github.com/zincsearch/zincsearch/pkg/meta"
@@ -29,7 +30,7 @@ func VerifyCredentials(userID, password string) (*meta.User, bool) {
 	}
 
 	incomingEncryptedPassword := GeneratePassword(password, user.Salt)
-	if incomingEncryptedPassword == user.Password {
+	if subtle.ConstantTimeCompare([]byte(incomingEncryptedPassword), []byte(user.Password)) == 1 {
 		return user, true
 	}
 

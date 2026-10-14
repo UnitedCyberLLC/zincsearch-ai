@@ -22,5 +22,13 @@ import (
 )
 
 func DeleteUser(id string) error {
-	return metadata.User.Delete(strings.ToLower(id))
+	id = strings.ToLower(id)
+	if err := metadata.User.Delete(id); err != nil {
+		return err
+	}
+	// Authentication reads the in-memory cache, so the user must leave it too,
+	// otherwise a deleted user could keep logging in until the next restart.
+	ZINC_CACHED_USERS.Delete(id)
+	ZINC_SESSIONS.DestroyUser(id)
+	return nil
 }
