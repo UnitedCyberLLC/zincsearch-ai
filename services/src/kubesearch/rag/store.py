@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from pathlib import Path
 from typing import Any
 
@@ -21,27 +22,39 @@ def _sha(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+_SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
+
+
+def _quarantine(conn: Conn, source: str, reason: str, text: str, actor: str, subject: str) -> None:
+    conn.execute("INSERT INTO quarantined_chunks (source, reason, sha256, excerpt) VALUES (%s,%s,%s,%s)", (source, reason, _sha(text), text[:200]))
+    db.audit(conn, actor, "memory.quarantine", "runbook", subject, {"reason": reason, "sha256": _sha(text)})
+
+
 def ingest_runbook(conn: Conn, embedder: Embedder, slug: str, markdown: str, source_path: str, actor: str = "system") -> dict[str, Any]:
     """Store one runbook. Unchanged content is skipped; chunks the guard refuses are quarantined."""
     register_vector(conn)
+    if not _SLUG.match(slug):
+        raise ValueError(f"runbook slug {slug!r} must be lowercase letters, digits and hyphens")
     sha = _sha(markdown)
     existing = conn.execute("SELECT id, sha256 FROM runbooks WHERE slug=%s", (slug,)).fetchone()
     if existing and existing["sha256"] == sha:
         return {"slug": slug, "status": "unchanged", "chunks": 0, "quarantined": 0}
 
+    # Everything that is stored, embedded or returned to a prompt is checked: the title and every
+    # chunk's heading as well as its body. A heading is retrieved text like any other.
     title = chunk.title_of(markdown, slug)
+    title_verdict = guard.inspect(title)
+    if not title_verdict.ok:
+        _quarantine(conn, f"runbook:{slug}", title_verdict.reason, title, actor, slug)
+        return {"slug": slug, "status": "quarantined", "chunks": 0, "quarantined": 1}
     allowed, quarantined = [], 0
     for c in chunk.split(markdown):
-        verdict = guard.inspect(c.content)
+        verdict = guard.inspect(f"{c.heading}\n{c.content}")
         if verdict.ok:
             allowed.append(c)
         else:
             quarantined += 1
-            conn.execute(
-                "INSERT INTO quarantined_chunks (source, reason, sha256, excerpt) VALUES (%s,%s,%s,%s)",
-                (f"runbook:{slug}", verdict.reason, _sha(c.content), c.content[:200]),
-            )
-            db.audit(conn, actor, "memory.quarantine", "runbook", slug, {"reason": verdict.reason, "sha256": _sha(c.content)})
+            _quarantine(conn, f"runbook:{slug}", verdict.reason, f"{c.heading}\n{c.content}", actor, slug)
     vectors = embedder.embed([f"{c.heading}\n{c.content}" for c in allowed], "document") if allowed else []
 
     if existing:
