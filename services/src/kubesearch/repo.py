@@ -1,0 +1,263 @@
+"""Data access. Every mutation is audited in the same transaction."""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+from typing import Any
+
+import psycopg
+from psycopg.types.json import Jsonb
+from pydantic import TypeAdapter
+
+from . import actions, db
+from .config import Settings
+from .kube import Kube
+from .models import SEVERITY_ORDER, Action, AlertIn, ParsedReport, ProposalIn
+
+Conn = psycopg.Connection[dict[str, Any]]
+_ACTION = TypeAdapter(Action)
+
+
+def like(q: str) -> str:
+    """A LIKE pattern matching q literally (ILIKE ... ESCAPE '\\'): % and _ typed by a user are not wildcards."""
+    return "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+
+
+class NotFound(LookupError):
+    pass
+
+
+class Conflict(RuntimeError):
+    pass
+
+
+class Forbidden(PermissionError):
+    pass
+
+
+# ------------------------------------------------------------------ alerts
+def upsert_alert(conn: Conn, a: AlertIn, actor: str) -> tuple[int, bool]:
+    row = conn.execute(
+        """
+        INSERT INTO alerts (fingerprint, title, severity, source, namespace, workload, summary, evidence, threat)
+        VALUES (%(fp)s, %(title)s, %(sev)s, %(src)s, %(ns)s, %(wl)s, %(summary)s, %(ev)s, %(threat)s)
+        ON CONFLICT (fingerprint) DO UPDATE SET
+            last_seen = now(), updated_at = now(), count = alerts.count + 1,
+            severity = CASE WHEN array_position(ARRAY['info','low','medium','high','critical'], EXCLUDED.severity)
+                               > array_position(ARRAY['info','low','medium','high','critical'], alerts.severity)
+                            THEN EXCLUDED.severity ELSE alerts.severity END,
+            summary = COALESCE(EXCLUDED.summary, alerts.summary),
+            evidence = CASE WHEN jsonb_array_length(EXCLUDED.evidence) > 0 THEN EXCLUDED.evidence ELSE alerts.evidence END,
+            threat = CASE WHEN jsonb_array_length(EXCLUDED.threat) > 0 THEN EXCLUDED.threat ELSE alerts.threat END,
+            status = CASE WHEN alerts.status = 'resolved' THEN 'open' ELSE alerts.status END
+        RETURNING id, (xmax = 0) AS inserted
+        """,
+        {"fp": a.fingerprint, "title": a.title[:300], "sev": a.severity, "src": a.source, "ns": a.namespace, "wl": a.workload,
+         "summary": a.summary, "ev": Jsonb(a.evidence), "threat": Jsonb(a.threat)},
+    ).fetchone()
+    assert row is not None
+    if row["inserted"]:
+        db.audit(conn, actor, "alert.create", "alert", row["id"], {"source": a.source, "severity": a.severity})
+    return row["id"], row["inserted"]
+
+
+def list_alerts(conn: Conn, status: str | None = None, severity: str | None = None, q: str | None = None, limit: int = 50, offset: int = 0) -> dict[str, Any]:
+    where, args = ["TRUE"], {}
+    if status:
+        where.append("status = %(status)s"); args["status"] = status
+    if severity:
+        where.append("severity = %(severity)s"); args["severity"] = severity
+    if q:
+        where.append("(title ILIKE %(q)s ESCAPE '\\' OR summary ILIKE %(q)s ESCAPE '\\' OR namespace ILIKE %(q)s ESCAPE '\\' OR workload ILIKE %(q)s ESCAPE '\\')"); args["q"] = like(q)
+    sql = " AND ".join(where)
+    total = conn.execute(f"SELECT count(*) AS n FROM alerts WHERE {sql}", args).fetchone()["n"]  # type: ignore[index]
+    rows = conn.execute(
+        f"SELECT * FROM alerts WHERE {sql} ORDER BY array_position(ARRAY['critical','high','medium','low','info'], severity), last_seen DESC LIMIT %(limit)s OFFSET %(offset)s",
+        {**args, "limit": min(limit, 200), "offset": offset},
+    ).fetchall()
+    return {"total": total, "items": rows}
+
+
+def get_alert(conn: Conn, alert_id: int) -> dict[str, Any]:
+    row = conn.execute("SELECT * FROM alerts WHERE id=%s", (alert_id,)).fetchone()
+    if not row:
+        raise NotFound(f"alert {alert_id}")
+    row["approvals"] = conn.execute("SELECT id, status, level, action, created_at FROM approvals WHERE alert_id=%s ORDER BY id DESC", (alert_id,)).fetchall()
+    row["summaries"] = conn.execute(
+        "SELECT id, window_start, window_end, summary, model, created_at FROM incident_summaries WHERE alert_id=%s ORDER BY id DESC LIMIT 5", (alert_id,)
+    ).fetchall()
+    return row
+
+
+def set_alert_status(conn: Conn, alert_id: int, status: str, actor: str) -> dict[str, Any]:
+    row = conn.execute("UPDATE alerts SET status=%s, updated_at=now() WHERE id=%s RETURNING *", (status, alert_id)).fetchone()
+    if not row:
+        raise NotFound(f"alert {alert_id}")
+    db.audit(conn, actor, "alert.status", "alert", alert_id, {"status": status})
+    return row
+
+
+# ------------------------------------------------------------------ findings
+def upsert_report(conn: Conn, parsed: ParsedReport, actor: str, source: str = "ingest") -> dict[str, Any]:
+    """Store a report. It is treated as the complete picture of (scanner, target): findings that
+    disappeared from it are marked resolved."""
+    inserted = updated = 0
+    fps: list[str] = []
+    for f in parsed.findings:
+        fp = f.fingerprint
+        fps.append(fp)
+        row = conn.execute(
+            """
+            INSERT INTO findings (fingerprint, scanner, kind, target, component, version, vuln_id, severity, fixed_version, title, status, data, source)
+            VALUES (%(fp)s,%(scanner)s,%(kind)s,%(target)s,%(component)s,%(version)s,%(vuln)s,%(sev)s,%(fixed)s,%(title)s,%(status)s,%(data)s,%(source)s)
+            ON CONFLICT (fingerprint) DO UPDATE SET
+                last_seen = now(), severity = EXCLUDED.severity, fixed_version = EXCLUDED.fixed_version, title = EXCLUDED.title,
+                data = EXCLUDED.data, source = EXCLUDED.source,
+                status = CASE WHEN EXCLUDED.status = 'accepted' THEN 'accepted'
+                              WHEN findings.status = 'resolved' THEN 'open' ELSE findings.status END,
+                resolved_at = CASE WHEN findings.status = 'resolved' THEN NULL ELSE findings.resolved_at END
+            RETURNING (xmax = 0) AS inserted
+            """,
+            {"fp": fp, "scanner": f.scanner, "kind": f.kind, "target": f.target, "component": f.component, "version": f.version,
+             "vuln": f.vuln_id, "sev": f.severity, "fixed": f.fixed_version, "title": f.title, "status": f.status,
+             "data": Jsonb(f.data), "source": source},
+        ).fetchone()
+        inserted += 1 if row and row["inserted"] else 0
+        updated += 0 if row and row["inserted"] else 1
+    resolved = conn.execute(
+        "UPDATE findings SET status='resolved', resolved_at=now() WHERE scanner=%s AND target=%s AND status='open' AND source=%s AND NOT (fingerprint = ANY(%s))",
+        (parsed.scanner, parsed.target, source, fps),
+    ).rowcount
+    alert_ids = []
+    for a in parsed.alerts:
+        alert_ids.append(upsert_alert(conn, a, actor)[0])
+    db.audit(conn, actor, "ingest", "report", f"{parsed.scanner}:{parsed.target}",
+             {"inserted": inserted, "updated": updated, "resolved": resolved, "alerts": len(alert_ids)})
+    return {"scanner": parsed.scanner, "target": parsed.target, "inserted": inserted, "updated": updated, "resolved": resolved, "alerts": len(alert_ids), "meta": parsed.meta}
+
+
+def list_findings(conn: Conn, scanner: str | None = None, severity: str | None = None, status: str | None = "open",
+                  target: str | None = None, q: str | None = None, limit: int = 50, offset: int = 0) -> dict[str, Any]:
+    where, args = ["TRUE"], {}
+    for col, val in (("scanner", scanner), ("severity", severity), ("status", status), ("target", target)):
+        if val:
+            where.append(f"{col} = %({col})s"); args[col] = val
+    if q:
+        where.append("(vuln_id ILIKE %(q)s ESCAPE '\\' OR component ILIKE %(q)s ESCAPE '\\' OR title ILIKE %(q)s ESCAPE '\\' OR target ILIKE %(q)s ESCAPE '\\')"); args["q"] = like(q)
+    sql = " AND ".join(where)
+    total = conn.execute(f"SELECT count(*) AS n FROM findings WHERE {sql}", args).fetchone()["n"]  # type: ignore[index]
+    rows = conn.execute(
+        f"SELECT * FROM findings WHERE {sql} ORDER BY array_position(ARRAY['critical','high','medium','low','info'], severity), last_seen DESC LIMIT %(limit)s OFFSET %(offset)s",
+        {**args, "limit": min(limit, 500), "offset": offset},
+    ).fetchall()
+    return {"total": total, "items": rows}
+
+
+def findings_summary(conn: Conn) -> dict[str, Any]:
+    by_sev = {r["severity"]: r["n"] for r in conn.execute("SELECT severity, count(*) AS n FROM findings WHERE status='open' AND kind IN ('vulnerability','misconfiguration','analysis') GROUP BY 1")}
+    by_scanner = {r["scanner"]: r["n"] for r in conn.execute("SELECT scanner, count(*) AS n FROM findings WHERE status='open' GROUP BY 1")}
+    sig = conn.execute(
+        "SELECT count(*) FILTER (WHERE (data->>'verified')::boolean) AS verified, count(*) AS total FROM findings WHERE scanner='cosign' AND status='open'"
+    ).fetchone()
+    return {"open_by_severity": {s: by_sev.get(s, 0) for s in SEVERITY_ORDER}, "open_by_scanner": by_scanner,
+            "signatures": {"verified": sig["verified"], "total": sig["total"]}, "fixable": conn.execute(
+                "SELECT count(*) AS n FROM findings WHERE status='open' AND kind='vulnerability' AND COALESCE(fixed_version,'') <> ''").fetchone()["n"]}  # type: ignore[index]
+
+
+# ------------------------------------------------------------------ approvals
+def _expire(conn: Conn) -> None:
+    conn.execute("UPDATE approvals SET status='expired' WHERE status='pending' AND expires_at <= now()")
+
+
+def create_approval(conn: Conn, p: ProposalIn, created_by: str, settings: Settings, kube: Kube | None, source: str = "agent") -> dict[str, Any]:
+    """Record a proposal. Nothing touches the cluster. Diff and blast radius are computed here."""
+    try:
+        diff, blast = actions.describe(p.action, kube)
+    except actions.ActionRejected as e:
+        raise Conflict(str(e)) from e
+    if p.alert_id is not None and not conn.execute("SELECT 1 FROM alerts WHERE id=%s", (p.alert_id,)).fetchone():
+        raise NotFound(f"alert {p.alert_id}")
+    level = 3 if (settings.autonomy == "L3" and settings.l3_execute) else 2
+    row = conn.execute(
+        "INSERT INTO approvals (alert_id, level, action, diff, blast_radius, rationale, evidence, created_by, expires_at, source) "
+        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *",
+        (p.alert_id, level, Jsonb(p.action.model_dump()), diff, blast, p.rationale, Jsonb(p.evidence), created_by,
+         datetime.now(timezone.utc) + timedelta(hours=settings.approval_ttl_hours), source),
+    ).fetchone()
+    assert row is not None
+    db.audit(conn, created_by, "approval.create", "approval", row["id"], {"action": p.action.model_dump(), "level": level})
+    return row
+
+
+def list_approvals(conn: Conn, status: str | None = None, limit: int = 100) -> list[dict[str, Any]]:
+    _expire(conn)
+    if status:
+        return conn.execute("SELECT * FROM approvals WHERE status=%s ORDER BY created_at DESC LIMIT %s", (status, min(limit, 500))).fetchall()
+    return conn.execute("SELECT * FROM approvals ORDER BY created_at DESC LIMIT %s", (min(limit, 500),)).fetchall()
+
+
+def get_approval(conn: Conn, approval_id: int) -> dict[str, Any]:
+    _expire(conn)
+    row = conn.execute("SELECT * FROM approvals WHERE id=%s", (approval_id,)).fetchone()
+    if not row:
+        raise NotFound(f"approval {approval_id}")
+    return row
+
+
+def decide(conn: Conn, approval_id: int, approve: bool, actor: str, reason: str, settings: Settings, kube: Kube | None) -> dict[str, Any]:
+    """Approve or reject. Only a pending, unexpired proposal can be decided, once, by someone other than its creator."""
+    _expire(conn)
+    current = conn.execute("SELECT * FROM approvals WHERE id=%s FOR UPDATE", (approval_id,)).fetchone()
+    if not current:
+        raise NotFound(f"approval {approval_id}")
+    if current["status"] != "pending":
+        raise Conflict(f"approval {approval_id} is already {current['status']}")
+    if current["created_by"] == actor:
+        raise Forbidden("the creator of a proposal cannot decide it")
+    if approve and len(reason.strip()) < 3:
+        raise Conflict("approving needs a reason")
+    new_status = "approved" if approve else "rejected"
+    row = conn.execute(
+        "UPDATE approvals SET status=%s, decided_by=%s, decided_at=now(), decision_reason=%s WHERE id=%s RETURNING *",
+        (new_status, actor, reason.strip()[:1000], approval_id),
+    ).fetchone()
+    assert row is not None
+    db.audit(conn, actor, "approval.approve" if approve else "approval.reject", "approval", approval_id, {"reason": reason.strip()[:200]})
+    if approve and current["level"] == 3:
+        if settings.autonomy != "L3" or not settings.l3_execute or kube is None:
+            row = conn.execute(
+                "UPDATE approvals SET status='failed', executed_at=now(), execution_result=%s WHERE id=%s RETURNING *",
+                (Jsonb({"error": "execution is disabled (autonomy or KUBESEARCH_L3_EXECUTE)"}), approval_id),
+            ).fetchone()
+            db.audit(conn, "system", "approval.execute_blocked", "approval", approval_id, {})
+        else:
+            action = _ACTION.validate_python(current["action"])  # re-validated: the allowlist applies at execution too
+            try:
+                result, status = actions.execute(action, kube), "executed"
+            except Exception as e:  # noqa: BLE001 - recorded, not swallowed
+                result, status = {"error": f"{type(e).__name__}: {str(e)[:300]}"}, "failed"
+            row = conn.execute("UPDATE approvals SET status=%s, executed_at=now(), execution_result=%s WHERE id=%s RETURNING *", (status, Jsonb(result), approval_id)).fetchone()
+            db.audit(conn, "system", f"approval.{status}", "approval", approval_id, {"result": result})
+    assert row is not None
+    return row
+
+
+# ------------------------------------------------------------------ overview, audit
+def overview(conn: Conn) -> dict[str, Any]:
+    _expire(conn)
+    sev = {r["severity"]: r["n"] for r in conn.execute("SELECT severity, count(*) AS n FROM alerts WHERE status IN ('open','acknowledged') GROUP BY 1")}
+    pending = conn.execute("SELECT count(*) AS n FROM approvals WHERE status='pending'").fetchone()["n"]  # type: ignore[index]
+    latest = conn.execute("SELECT id, alert_id, window_start, window_end, summary, structured, model, created_at FROM incident_summaries ORDER BY id DESC LIMIT 1").fetchone()
+    demo = conn.execute("SELECT (SELECT count(*) FROM alerts WHERE source='seed-demo') + (SELECT count(*) FROM findings WHERE source='seed-demo') AS n").fetchone()["n"]  # type: ignore[index]
+    return {
+        "alerts_open": {s: sev.get(s, 0) for s in SEVERITY_ORDER},
+        "alerts_open_total": sum(sev.values()),
+        "pending_approvals": pending,
+        "findings": findings_summary(conn),
+        "latest_briefing": latest,
+        "demo_data": demo > 0,
+    }
+
+
+def list_audit(conn: Conn, limit: int = 100) -> list[dict[str, Any]]:
+    return conn.execute("SELECT id, at, actor, action, subject_type, subject_id, detail, hash FROM audit_log ORDER BY id DESC LIMIT %s", (min(limit, 500),)).fetchall()

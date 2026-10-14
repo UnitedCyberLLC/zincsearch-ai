@@ -1,0 +1,274 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.7",
+ "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
+ "version": 6,
+ "metadata": {
+  "timestamp": "2026-10-14T20:11:26Z",
+  "component": {
+   "bom-ref": "kubesearch-ai",
+   "type": "application",
+   "name": "kubesearch-ai",
+   "version": "0.1.0"
+  }
+ },
+ "components": [
+  {
+   "bom-ref": "model/granite4.2-3b",
+   "type": "machine-learning-model",
+   "name": "granite4.2",
+   "description": "Fallback summarization model (3.7B parameters, tool calling).",
+   "version": "3b",
+   "manufacturer": {
+    "name": "IBM"
+   },
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "purl": "pkg:generic/granite4.2@3b?repository_url=registry.ollama.ai/library",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "20e436143017578687f7f848225cc6c6038126c84149192229c7dff6e4e0f427"
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "website",
+     "url": "https://ollama.com/library/granite4.2"
+    }
+   ],
+   "modelCard": {
+    "modelParameters": {
+     "task": "text generation, tool calling",
+     "architectureFamily": "granite",
+     "modelArchitecture": "granite (3.7B parameters, Q4_K_M)",
+     "inputs": [
+      {
+       "format": "text"
+      }
+     ],
+     "outputs": [
+      {
+       "format": "text"
+      }
+     ]
+    }
+   },
+   "properties": [
+    {
+     "name": "kubesearch:kind",
+     "value": "model"
+    },
+    {
+     "name": "kubesearch:origin",
+     "value": "third-party"
+    },
+    {
+     "name": "kubesearch:ollama-tag",
+     "value": "granite4.2:3b"
+    },
+    {
+     "name": "kubesearch:role",
+     "value": "fallback-summarizer"
+    },
+    {
+     "name": "g7:model:identifier",
+     "value": "ollama:granite4.2:3b (weights blob sha256-20e436143017...)"
+    },
+    {
+     "name": "g7:model:properties",
+     "value": "{\"architecture\":\"granite\",\"context_length\":131072,\"parameters\":\"3.7B\",\"quantization\":\"Q4_K_M\"}"
+    },
+    {
+     "name": "g7:model:input-output",
+     "value": "{\"inputs\":[\"text\"],\"outputs\":[\"text\",\"tool-calls\"],\"tool_calling\":\"supported\"}"
+    },
+    {
+     "name": "g7:model:training",
+     "value": "Unknown to this project; see the producer's model card."
+    },
+    {
+     "name": "kubesearch:unknown",
+     "value": "g7:timestamp,g7:training"
+    }
+   ]
+  },
+  {
+   "bom-ref": "pkg:golang/github.com/gin-gonic/gin@v1.9.1",
+   "type": "library",
+   "name": "github.com/gin-gonic/gin",
+   "version": "v1.9.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:golang/github.com/gin-gonic/gin@v1.9.1",
+   "properties": [
+    {
+     "name": "aquasecurity:trivy:PkgID",
+     "value": "github.com/gin-gonic/gin@v1.9.1"
+    },
+    {
+     "name": "aquasecurity:trivy:PkgType",
+     "value": "gomod"
+    },
+    {
+     "name": "kubesearch:producer-source",
+     "value": "derived-from-purl"
+    },
+    {
+     "name": "kubesearch:unknown",
+     "value": "hash"
+    }
+   ],
+   "manufacturer": {
+    "name": "gin-gonic"
+   }
+  },
+  {
+   "bom-ref": "skill/impeccable",
+   "type": "library",
+   "name": "impeccable",
+   "description": "Claude Code design skill used to build and review the console (development time only).",
+   "version": "4.5.2",
+   "manufacturer": {
+    "name": "impeccable project (pbakaus/impeccable)"
+   },
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "purl": "pkg:github/pbakaus/impeccable@4.5.2",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "a2a83e9e4654bf279e30f4b3c523d564343c87fe90d8e9651f952af0dd1e417f"
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "vcs",
+     "url": "https://github.com/pbakaus/impeccable"
+    }
+   ],
+   "properties": [
+    {
+     "name": "kubesearch:kind",
+     "value": "skill"
+    },
+    {
+     "name": "kubesearch:origin",
+     "value": "third-party"
+    },
+    {
+     "name": "kubesearch:path",
+     "value": ".claude/skills/impeccable"
+    },
+    {
+     "name": "kubesearch:hash-method",
+     "value": "kubesearch-dirhash-v1"
+    },
+    {
+     "name": "kubesearch:role",
+     "value": "development-time"
+    },
+    {
+     "name": "kubesearch:runs-in",
+     "value": "claude-code"
+    }
+   ]
+  },
+  {
+   "bom-ref": "tool/ollama",
+   "type": "application",
+   "name": "Ollama",
+   "description": "Local model runtime. All inference and embedding calls go to it; nothing leaves the host.",
+   "version": "0.40.4",
+   "manufacturer": {
+    "name": "Ollama"
+   },
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:github/ollama/ollama@v0.40.4",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "391486fad732fb98eba039aa74c345ece211290f89333637024577a9803280d7"
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "vcs",
+     "url": "https://github.com/ollama/ollama"
+    }
+   ],
+   "properties": [
+    {
+     "name": "kubesearch:kind",
+     "value": "tool"
+    },
+    {
+     "name": "kubesearch:origin",
+     "value": "third-party"
+    },
+    {
+     "name": "kubesearch:probe",
+     "value": "sha256 of /usr/local/bin/ollama on the build host"
+    },
+    {
+     "name": "kubesearch:role",
+     "value": "runtime"
+    }
+   ]
+  }
+ ],
+ "vulnerabilities": [
+  {
+   "id": "CVE-2099-0001",
+   "ratings": [
+    {
+     "severity": "high"
+    }
+   ],
+   "description": "Example vulnerability affecting an included component.",
+   "affects": [
+    {
+     "ref": "tool/ollama"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2099-0002",
+   "ratings": [
+    {
+     "severity": "critical"
+    }
+   ],
+   "description": "Example, marked not affected through VEX.",
+   "analysis": {
+    "state": "not_affected"
+   },
+   "affects": [
+    {
+     "ref": "model/granite4.2-3b"
+    }
+   ]
+  }
+ ]
+}

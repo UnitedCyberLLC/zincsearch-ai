@@ -215,7 +215,7 @@ def check_registration(inv: Inventory) -> list[Finding]:
     cfg = repo / "services" / "src" / "kubesearch" / "config.py"
     if cfg.is_file():
         tags = {(e.get("properties") or {}).get("ollama-tag") for e in inv.entries if e["kind"] == "model"}
-        for m in re.finditer(r'^\s*(\w*MODEL\w*)\s*(?::[^=]+)?=\s*"([^"]+)"', cfg.read_text(), re.M):
+        for m in re.finditer(r'^\s*(\w*MODEL\w*)\s*(?::[^=]+)?=\s*"([^"]+)"', cfg.read_text(), re.M | re.I):
             if m.group(2) not in tags:
                 err("REG-MODEL", m.group(2), f"model referenced by {m.group(1)} in config.py is not registered (properties.ollama-tag)")
 

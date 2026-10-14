@@ -1,0 +1,286 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from helpers import FakeKube
+from kubesearch import db as dbmod, repo
+from kubesearch.config import Settings
+from kubesearch.ingest import parse_report
+from kubesearch.models import AlertIn, ProposalIn, RestartPod, ScaleDeployment
+
+FIX = Path(__file__).parent / "fixtures"
+
+
+def alert(**kw):
+    base = dict(fingerprint="fp1", title="Pod shop/checkout: OOMKilled", severity="medium", source="k8sgpt", namespace="shop")
+    return AlertIn(**{**base, **kw})
+
+
+def settings(**kw) -> Settings:
+    return Settings(core_shared_secret="x", **kw)
+
+
+# ------------------------------------------------------------------ alerts
+def test_alert_upsert_dedupes_escalates_and_reopens(db):
+    with db.transaction():
+        a, created = repo.upsert_alert(db, alert(), "system")
+        b, created2 = repo.upsert_alert(db, alert(severity="critical", summary="now with a summary"), "system")
+        c, _ = repo.upsert_alert(db, alert(severity="low"), "system")
+    assert (a, created, created2) == (b, True, False) and c == a
+    row = repo.get_alert(db, a)
+    assert row["count"] == 3
+    assert row["severity"] == "critical", "severity only goes up"
+    assert row["summary"] == "now with a summary"
+
+    with db.transaction():
+        repo.set_alert_status(db, a, "resolved", "session:alice")
+        repo.upsert_alert(db, alert(), "system")
+    assert repo.get_alert(db, a)["status"] == "open", "a resolved alert that fires again reopens"
+
+
+def test_alert_listing_filters_and_orders_by_severity(db):
+    with db.transaction():
+        repo.upsert_alert(db, alert(fingerprint="a", severity="low", title="low one"), "s")
+        repo.upsert_alert(db, alert(fingerprint="b", severity="critical", title="critical one", namespace="pay"), "s")
+        repo.upsert_alert(db, alert(fingerprint="c", severity="high", title="high one"), "s")
+    items = repo.list_alerts(db)["items"]
+    assert [i["severity"] for i in items] == ["critical", "high", "low"]
+    assert repo.list_alerts(db, severity="high")["total"] == 1
+    assert repo.list_alerts(db, q="pay")["total"] == 1, "free text matches namespace"
+    assert repo.list_alerts(db, q="%")["total"] == 0, "a typed % is literal text, not a wildcard"
+    assert repo.list_alerts(db, q="_ne")["total"] == 0 and repo.list_alerts(db, q="one")["total"] == 3
+
+
+def test_status_of_missing_alert(db):
+    with pytest.raises(repo.NotFound):
+        repo.set_alert_status(db, 999, "resolved", "x")
+    with pytest.raises(repo.NotFound):
+        repo.get_alert(db, 999)
+
+
+# ------------------------------------------------------------------ findings
+def load(name):
+    return json.loads((FIX / name).read_text())
+
+
+def test_report_ingest_inserts_updates_and_resolves(db):
+    first = parse_report("trivy", load("trivy-fs.json"))
+    with db.transaction():
+        r1 = repo.upsert_report(db, first, "token:ci")
+    assert r1["inserted"] == 11 and r1["updated"] == 0 and r1["resolved"] == 0
+
+    with db.transaction():
+        r2 = repo.upsert_report(db, first, "token:ci")
+    assert r2["inserted"] == 0 and r2["updated"] == 11
+
+    trimmed = parse_report("trivy", load("trivy-fs.json"))
+    gone = trimmed.findings.pop()
+    with db.transaction():
+        r3 = repo.upsert_report(db, trimmed, "token:ci")
+    assert r3["resolved"] == 1
+    row = db.execute("SELECT status, resolved_at FROM findings WHERE fingerprint=%s", (gone.fingerprint,)).fetchone()
+    assert row["status"] == "resolved" and row["resolved_at"] is not None
+
+    with db.transaction():
+        repo.upsert_report(db, first, "token:ci")
+    assert db.execute("SELECT status FROM findings WHERE fingerprint=%s", (gone.fingerprint,)).fetchone()["status"] == "open", "it comes back"
+
+
+def test_reports_for_other_targets_are_not_resolved_by_each_other(db):
+    a = parse_report("grype", load("grype-dir.json"), target="img-a")
+    b = parse_report("grype", load("grype-dir.json"), target="img-b")
+    with db.transaction():
+        repo.upsert_report(db, a, "x"); repo.upsert_report(db, b, "x")
+        b.findings.clear()
+        repo.upsert_report(db, b, "x")
+    assert db.execute("SELECT count(*) AS n FROM findings WHERE target='img-a' AND status='open'").fetchone()["n"] == 8
+    assert db.execute("SELECT count(*) AS n FROM findings WHERE target='img-b' AND status='open'").fetchone()["n"] == 0
+
+
+def test_vex_accepted_findings_stay_accepted(db):
+    with db.transaction():
+        repo.upsert_report(db, parse_report("cyclonedx", load("cyclonedx-small.json")), "x")
+    acc = db.execute("SELECT status FROM findings WHERE vuln_id='CVE-2099-0002'").fetchone()
+    assert acc["status"] == "accepted"
+    assert repo.list_findings(db, status="open")["total"] == 2  # the SBOM record and the open CVE
+
+
+def test_cosign_failure_creates_an_alert_and_audit_entries(db):
+    rep = parse_report("cosign", {"image": "registry.example/cart:2", "verified": False, "error": "no matching signatures"})
+    with db.transaction():
+        out = repo.upsert_report(db, rep, "token:ci")
+    assert out["alerts"] == 1
+    assert repo.list_alerts(db, severity="high")["total"] == 1
+    actions = [r["action"] for r in repo.list_audit(db)]
+    assert "ingest" in actions and "alert.create" in actions
+    assert dbmod.verify_audit(db)["ok"]
+
+
+def test_findings_summary(db):
+    with db.transaction():
+        repo.upsert_report(db, parse_report("trivy", load("trivy-fs.json")), "x")
+        repo.upsert_report(db, parse_report("cosign", load("cosign-verify.json")), "x")
+    s = repo.findings_summary(db)
+    assert s["open_by_severity"]["critical"] == 5 and s["open_by_scanner"]["trivy"] == 11
+    assert s["signatures"] == {"verified": 1, "total": 1}
+    assert s["fixable"] >= 1
+
+
+# ------------------------------------------------------------------ approvals
+def proposal(**kw):
+    base = dict(action=RestartPod(namespace="shop", pod="checkout-1"), rationale="Pod is crash-looping after an OOM kill.")
+    return ProposalIn(**{**base, **kw})
+
+
+def test_proposing_records_a_pending_approval_and_touches_nothing(db):
+    kube = FakeKube()
+    with db.transaction():
+        row = repo.create_approval(db, proposal(), "agent:log-summarizer", settings(), kube)
+    assert row["status"] == "pending" and row["level"] == 2
+    assert "checkout-1" in row["diff"] and "ReplicaSet/checkout-abc" in row["blast_radius"] and "4 restart" in row["blast_radius"]
+    assert kube.writes == []
+
+
+def test_the_server_computes_diff_and_blast_radius_not_the_caller():
+    with pytest.raises(ValidationError):
+        ProposalIn.model_validate({"action": {"type": "restart_pod", "namespace": "shop", "pod": "x"}, "rationale": "r", "diff": "everything is fine"})
+    with pytest.raises(ValidationError):
+        ProposalIn.model_validate({"action": {"type": "restart_pod", "namespace": "shop", "pod": "x", "force": True}, "rationale": "r"})
+    with pytest.raises(ValidationError):
+        ProposalIn.model_validate({"action": {"type": "restart_pod", "namespace": "shop", "pod": "x"}, "rationale": "r", "blast_radius": "none"})
+
+
+@pytest.mark.parametrize("bad", [
+    {"type": "restart_pod", "namespace": "kube-system", "pod": "coredns-1"},
+    {"type": "restart_pod", "namespace": "kube-public", "pod": "x"},
+    {"type": "restart_pod", "namespace": "Shop", "pod": "x"},
+    {"type": "restart_pod", "namespace": "shop", "pod": "a b"},
+    {"type": "restart_pod", "namespace": "shop", "pod": "../etc"},
+    {"type": "scale_deployment", "namespace": "shop", "deployment": "cart", "replicas": 0},
+    {"type": "scale_deployment", "namespace": "shop", "deployment": "cart", "replicas": 11},
+    {"type": "scale_deployment", "namespace": "kube-node-lease", "deployment": "x", "replicas": 2},
+    {"type": "delete_namespace", "namespace": "shop"},
+    {"type": "exec", "command": "rm -rf /"},
+])
+def test_actions_outside_the_allowlist_are_rejected(bad):
+    with pytest.raises(ValidationError):
+        ProposalIn.model_validate({"action": bad, "rationale": "r"})
+
+
+def test_unsafe_or_missing_targets_are_refused(db):
+    kube = FakeKube()
+    with pytest.raises(repo.Conflict, match="no controller"):
+        repo.create_approval(db, proposal(action=RestartPod(namespace="shop", pod="bare")), "agent:x", settings(), kube)
+    with pytest.raises(repo.Conflict, match="does not exist"):
+        repo.create_approval(db, proposal(action=RestartPod(namespace="shop", pod="ghost")), "agent:x", settings(), kube)
+    with pytest.raises(repo.Conflict, match="does not exist"):
+        repo.create_approval(db, proposal(action=ScaleDeployment(namespace="shop", deployment="ghost", replicas=2)), "agent:x", settings(), kube)
+    with pytest.raises(repo.NotFound):
+        repo.create_approval(db, proposal(alert_id=404), "agent:x", settings(), kube)
+
+
+def test_scale_proposal_describes_the_change_and_hpa_warning(db):
+    with db.transaction():
+        row = repo.create_approval(db, proposal(action=ScaleDeployment(namespace="shop", deployment="cart", replicas=5)), "agent:x", settings(), FakeKube())
+    assert "replicas 3 -> 5" in row["diff"] and "HorizontalPodAutoscaler" in row["blast_radius"]
+
+
+def test_unreachable_cluster_is_stated_not_guessed(db):
+    with db.transaction():
+        row = repo.create_approval(db, proposal(), "agent:x", settings(), FakeKube(up=False))
+    assert row["blast_radius"].startswith("Unknown")
+
+
+def test_approval_state_machine(db):
+    kube = FakeKube()
+    with db.transaction():
+        a = repo.create_approval(db, proposal(), "agent:x", settings(), kube)["id"]
+    with pytest.raises(repo.Conflict, match="needs a reason"):
+        repo.decide(db, a, True, "session:alice", " ", settings(), kube)
+    db.rollback()
+    with db.transaction():
+        row = repo.decide(db, a, True, "session:alice", "Looks right", settings(), kube)
+    assert row["status"] == "approved" and row["decided_by"] == "session:alice"
+    assert kube.writes == [], "level 2 never executes anything"
+    with pytest.raises(repo.Conflict, match="already approved"):
+        repo.decide(db, a, False, "session:bob", "late", settings(), kube)
+
+
+def test_the_creator_cannot_decide_their_own_proposal(db):
+    with db.transaction():
+        a = repo.create_approval(db, proposal(), "session:alice", settings(), FakeKube(), source="user")["id"]
+    with pytest.raises(repo.Forbidden):
+        repo.decide(db, a, True, "session:alice", "self approve", settings(), FakeKube())
+
+
+def test_reject_and_expiry(db):
+    with db.transaction():
+        a = repo.create_approval(db, proposal(), "agent:x", settings(), FakeKube())["id"]
+        b = repo.create_approval(db, proposal(), "agent:x", settings(approval_ttl_hours=1), FakeKube())["id"]
+    with db.transaction():
+        assert repo.decide(db, a, False, "session:alice", "", settings(), FakeKube())["status"] == "rejected"
+    db.execute("UPDATE approvals SET expires_at = now() - interval '1 minute' WHERE id=%s", (b,))
+    db.commit()
+    assert repo.get_approval(db, b)["status"] == "expired"
+    with pytest.raises(repo.Conflict, match="already expired"):
+        repo.decide(db, b, True, "session:alice", "too late", settings(), FakeKube())
+
+
+def test_level3_is_blocked_unless_autonomy_and_the_switch_are_both_on(db):
+    kube = FakeKube()
+    for cfg in (settings(autonomy="L3", l3_execute=False), settings(autonomy="L2", l3_execute=True)):
+        with db.transaction():
+            a = repo.create_approval(db, proposal(), "agent:x", cfg, kube)["id"]
+            assert repo.get_approval(db, a)["level"] == 2
+    on = settings(autonomy="L3", l3_execute=True)
+    with db.transaction():
+        a = repo.create_approval(db, proposal(), "agent:x", on, kube)["id"]
+    assert repo.get_approval(db, a)["level"] == 3
+    # the operator flips the switch off between proposal and approval: still blocked
+    with db.transaction():
+        row = repo.decide(db, a, True, "session:alice", "go ahead", settings(autonomy="L3", l3_execute=False), kube)
+    assert row["status"] == "failed" and "disabled" in row["execution_result"]["error"]
+    assert kube.writes == []
+
+
+def test_level3_executes_only_the_approved_action(db):
+    kube = FakeKube()
+    on = settings(autonomy="L3", l3_execute=True)
+    with db.transaction():
+        a = repo.create_approval(db, proposal(), "agent:x", on, kube)["id"]
+        b = repo.create_approval(db, proposal(action=ScaleDeployment(namespace="shop", deployment="cart", replicas=2)), "agent:x", on, kube)["id"]
+    with db.transaction():
+        row = repo.decide(db, a, True, "session:alice", "restart it", on, kube)
+    assert row["status"] == "executed" and row["execution_result"] == {"deleted": "shop/checkout-1"}
+    assert kube.writes == [("delete_pod", ("shop", "checkout-1"))]
+    with db.transaction():
+        repo.decide(db, b, False, "session:alice", "no", on, kube)
+    assert kube.writes == [("delete_pod", ("shop", "checkout-1"))], "a rejected proposal does nothing"
+    actions = [r["action"] for r in repo.list_audit(db)]
+    assert "approval.executed" in actions and "approval.approve" in actions and "approval.reject" in actions
+    assert dbmod.verify_audit(db)["ok"]
+
+
+def test_level3_failure_is_recorded(db):
+    kube = FakeKube()
+    on = settings(autonomy="L3", l3_execute=True)
+    with db.transaction():
+        a = repo.create_approval(db, proposal(), "agent:x", on, kube)["id"]
+    kube.up = False
+    with db.transaction():
+        row = repo.decide(db, a, True, "session:alice", "try", on, kube)
+    assert row["status"] == "failed" and "KubeError" in row["execution_result"]["error"]
+
+
+def test_overview(db):
+    with db.transaction():
+        repo.upsert_alert(db, alert(fingerprint="o1", severity="critical"), "x")
+        repo.upsert_alert(db, alert(fingerprint="o2", severity="high", source="seed-demo"), "x")
+        repo.create_approval(db, proposal(), "agent:x", settings(), FakeKube())
+    o = repo.overview(db)
+    assert o["alerts_open"]["critical"] == 1 and o["alerts_open"]["high"] == 1 and o["alerts_open_total"] == 2
+    assert o["pending_approvals"] == 1 and o["demo_data"] is True and o["latest_briefing"] is None
