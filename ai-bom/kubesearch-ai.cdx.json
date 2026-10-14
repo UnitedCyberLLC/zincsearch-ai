@@ -87,10 +87,10 @@
       },
       {
         "name": "kubesearch:content-sha256",
-        "value": "1a0b67796b9d6f33ad369eee8ac2ac4d0944a9642f399cfb46b1debcfce282a1"
+        "value": "2438c88ea48b2a09c9f8333eb546a5b8ef2c9f07fd7933266328ae2dacd5f036"
       }
     ],
-    "timestamp": "2026-10-14T19:58:46Z"
+    "timestamp": "2026-10-14T20:11:26Z"
   },
   "components": [
     {
@@ -35332,6 +35332,195 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/aiohappyeyeballs@2.7.1",
+      "type": "library",
+      "name": "aiohappyeyeballs",
+      "version": "2.7.1",
+      "purl": "pkg:pypi/aiohappyeyeballs@2.7.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "aiohappyeyeballs@2.7.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9243213661e29250eb41368e5daa826fc017156c3b8a11440826b2e3ed376472"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/aiohttp-retry@2.9.1",
+      "type": "library",
+      "name": "aiohttp-retry",
+      "version": "2.9.1",
+      "purl": "pkg:pypi/aiohttp-retry@2.9.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "aiohttp-retry@2.9.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "66d2759d1921838256a05a3f80ad7e724936f083e35be5abb5e16eed6be6dc54"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/aiohttp@3.14.5",
+      "type": "library",
+      "name": "aiohttp",
+      "version": "3.14.5",
+      "purl": "pkg:pypi/aiohttp@3.14.5",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "aiohttp@3.14.5"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "df37b620684e19b5e25724412518ccafc3b1a49cdac706fdbd2f983fad943450"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/aiosignal@1.4.0",
+      "type": "library",
+      "name": "aiosignal",
+      "version": "1.4.0",
+      "purl": "pkg:pypi/aiosignal@1.4.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "aiosignal@1.4.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "053243f8b92b990551949e63930a839ff0cf0b0ebbe0597b0f3fb19e1a0fe82e"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/annotated-doc@0.0.5",
+      "type": "library",
+      "name": "annotated-doc",
+      "version": "0.0.5",
+      "purl": "pkg:pypi/annotated-doc@0.0.5",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "annotated-doc@0.0.5"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "117bac03a25ede5df5440e855b32d556049ca169ead221505badf432fed4b101"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/annotated-types@0.8.0",
+      "type": "library",
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "purl": "pkg:pypi/annotated-types@0.8.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "annotated-types@0.8.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/anyio@4.15.1",
+      "type": "library",
+      "name": "anyio",
+      "version": "4.15.1",
+      "purl": "pkg:pypi/anyio@4.15.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "anyio@4.15.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/arrow@1.4.0",
       "type": "library",
       "name": "arrow",
@@ -35386,6 +35575,33 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/authlib@1.9.1",
+      "type": "library",
+      "name": "authlib",
+      "version": "1.9.1",
+      "purl": "pkg:pypi/authlib@1.9.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "authlib@1.9.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8b9be8b1e5174dcbf5520e984f1a22dc2edae5b6e40a61d4cedbf86b97e9e69b"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/boolean-py@5.0",
       "type": "library",
       "name": "boolean-py",
@@ -35409,6 +35625,141 @@
         {
           "alg": "SHA-256",
           "content": "ef28a70bd43115208441b53a045d1549e2f0ec6e3d08a9d142cbc41c1938e8d9"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/cachetools@4.2.1",
+      "type": "library",
+      "name": "cachetools",
+      "version": "4.2.1",
+      "purl": "pkg:pypi/cachetools@4.2.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "cachetools@4.2.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1d9d5f567be80f7c07d765e21b814326d78c61eb0c3a637dffc0e5d1796cb2e2"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/certifi@2026.7.22",
+      "type": "library",
+      "name": "certifi",
+      "version": "2026.7.22",
+      "purl": "pkg:pypi/certifi@2026.7.22",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "certifi@2026.7.22"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "62f22742b58a1a33014a2b6b706588a8d7e2a88ae7bd1a6ebe8c992928483775"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/cffi@2.1.1",
+      "type": "library",
+      "name": "cffi",
+      "version": "2.1.1",
+      "purl": "pkg:pypi/cffi@2.1.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "cffi@2.1.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c8c69575568085ba0b1b10c0249d779a214aea6f6522e949a0fc9fb0fcb449d0"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/charset-normalizer@3.5.2",
+      "type": "library",
+      "name": "charset-normalizer",
+      "version": "3.5.2",
+      "purl": "pkg:pypi/charset-normalizer@3.5.2",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "charset-normalizer@3.5.2"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ed2a239c0ea213acc1908150a3037257083c7c083128f1a4cec2ec4b97dca491"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/click@8.5.0",
+      "type": "library",
+      "name": "click",
+      "version": "8.5.0",
+      "purl": "pkg:pypi/click@8.5.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "click@8.5.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "255bc9599cf7748b4b1a446ccc735421bd08a2ae529a8b88597d3de5664ee360"
         }
       ]
     },
@@ -35440,6 +35791,33 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/cryptography@50.0.2",
+      "type": "library",
+      "name": "cryptography",
+      "version": "50.0.2",
+      "purl": "pkg:pypi/cryptography@50.0.2",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "cryptography@50.0.2"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fa8f5efb344d6908a1ce62f4a24e2e5780f825d6f53f5f50ec5ffacac72936cb"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/cyclonedx-python-lib@11.12.0",
       "type": "library",
       "name": "cyclonedx-python-lib",
@@ -35463,6 +35841,33 @@
         {
           "alg": "SHA-256",
           "content": "0e807521a921a5c3cb8ce1153f8a61d29eedfe76a46aac2796b7c6b573391a54"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/cyclopts@5.2.0",
+      "type": "library",
+      "name": "cyclopts",
+      "version": "5.2.0",
+      "purl": "pkg:pypi/cyclopts@5.2.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "cyclopts@5.2.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5da2a5d65164e03008621fc4795946b88a722b881398b5dfa58afa6218342cff"
         }
       ]
     },
@@ -35494,6 +35899,222 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/dnspython@2.9.0",
+      "type": "library",
+      "name": "dnspython",
+      "version": "2.9.0",
+      "purl": "pkg:pypi/dnspython@2.9.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "dnspython@2.9.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9a4aedb833c3c1b49214d04d44d3032ab7a9135f7c1d29a549b4ff78fd82fda9"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/docstring-parser@0.18.0",
+      "type": "library",
+      "name": "docstring-parser",
+      "version": "0.18.0",
+      "purl": "pkg:pypi/docstring-parser@0.18.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "docstring-parser@0.18.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b3fcbed555c47d8479be0796ef7e19c2670d428d72e96da63f3a40122860374b"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/drain3@0.9.11",
+      "type": "library",
+      "name": "drain3",
+      "version": "0.9.11",
+      "purl": "pkg:pypi/drain3@0.9.11",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "drain3@0.9.11"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9ab4b1407fad74f56554ae371ef019c3c7985861631f4bab46a0e92585125f75"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/durationpy@0.11",
+      "type": "library",
+      "name": "durationpy",
+      "version": "0.11",
+      "purl": "pkg:pypi/durationpy@0.11",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "durationpy@0.11"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a739fe2b8972c250ff72f8e2c488d18cf25f7b852f49ee76048775d5171df30c"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/email-validator@2.3.0",
+      "type": "library",
+      "name": "email-validator",
+      "version": "2.3.0",
+      "purl": "pkg:pypi/email-validator@2.3.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "email-validator@2.3.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "80f13f623413e6b197ae73bb10bf4eb0908faf509ad8362c5edeb0be7fd450b4"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/exceptiongroup@1.3.1",
+      "type": "library",
+      "name": "exceptiongroup",
+      "version": "1.3.1",
+      "purl": "pkg:pypi/exceptiongroup@1.3.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "exceptiongroup@1.3.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a7a39a3bd276781e98394987d3a5701d0c4edffb633bb7a5144577f82c773598"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/fastapi@0.143.1",
+      "type": "library",
+      "name": "fastapi",
+      "version": "0.143.1",
+      "purl": "pkg:pypi/fastapi@0.143.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "fastapi@0.143.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "687beb445804e4c4dbe2a76fd83c25e9b973ac48c267defb86f791e099baecc4"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/fastmcp@2.12.5",
+      "type": "library",
+      "name": "fastmcp",
+      "version": "2.12.5",
+      "purl": "pkg:pypi/fastmcp@2.12.5",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "fastmcp@2.12.5"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b1e542f9b83dbae7cecfdc9c73b062f77074785abda9f2306799116121344133"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/fqdn@1.6.0",
       "type": "library",
       "name": "fqdn",
@@ -35517,6 +36138,276 @@
         {
           "alg": "SHA-256",
           "content": "6c793c312ccfa29981e1135b3ef5e1277ebe639731a6b0f7350d90e96e63f0b4"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/frozenlist@1.8.0",
+      "type": "library",
+      "name": "frozenlist",
+      "version": "1.8.0",
+      "purl": "pkg:pypi/frozenlist@1.8.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "frozenlist@1.8.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "78f7b9e5d6f2fdb88cdde9440dc147259b62b9d3b019924def9f6478be254ac1"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/genai-prices@0.1.12",
+      "type": "library",
+      "name": "genai-prices",
+      "version": "0.1.12",
+      "purl": "pkg:pypi/genai-prices@0.1.12",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "genai-prices@0.1.12"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "89d98303c5b7a366a05136ba03884c5951ec9a9ceb28fef62c7fa719f2828182"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/griffelib@2.3.2",
+      "type": "library",
+      "name": "griffelib",
+      "version": "2.3.2",
+      "purl": "pkg:pypi/griffelib@2.3.2",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "griffelib@2.3.2"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8e710afededd5607f95bf3c8ccc175ee306e7084459faf27b9f9f44ef2a7a274"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/h11@0.16.0",
+      "type": "library",
+      "name": "h11",
+      "version": "0.16.0",
+      "purl": "pkg:pypi/h11@0.16.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "h11@0.16.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/httpcore2@2.13.1",
+      "type": "library",
+      "name": "httpcore2",
+      "version": "2.13.1",
+      "purl": "pkg:pypi/httpcore2@2.13.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "httpcore2@2.13.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e1e05d4f25f7d7d496bfb96748f6f4b67657b03da069b3a68c36069f3db73d0a"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/httpcore@1.0.9",
+      "type": "library",
+      "name": "httpcore",
+      "version": "1.0.9",
+      "purl": "pkg:pypi/httpcore@1.0.9",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "httpcore@1.0.9"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/httpx-sse@0.4.3",
+      "type": "library",
+      "name": "httpx-sse",
+      "version": "0.4.3",
+      "purl": "pkg:pypi/httpx-sse@0.4.3",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "httpx-sse@0.4.3"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0ac1c9fe3c0afad2e0ebb25a934a59f4c7823b60792691f779fad2c5568830fc"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/httpx2-jsfetch@1.0",
+      "type": "library",
+      "name": "httpx2-jsfetch",
+      "version": "1.0",
+      "purl": "pkg:pypi/httpx2-jsfetch@1.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "httpx2-jsfetch@1.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cb916b707601e69a07721aabc8f3f6659be3a6893bc1ff5c6f9e02241df2da32"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/httpx2@2.13.1",
+      "type": "library",
+      "name": "httpx2",
+      "version": "2.13.1",
+      "purl": "pkg:pypi/httpx2@2.13.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "httpx2@2.13.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6dff50fabc270ee5fd25d845d0b078ed20564579744d6d962850975996d2f9a4"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/httpx@0.28.1",
+      "type": "library",
+      "name": "httpx",
+      "version": "0.28.1",
+      "purl": "pkg:pypi/httpx@0.28.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "httpx@0.28.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad"
         }
       ]
     },
@@ -35575,6 +36466,33 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/isodate@0.7.2",
+      "type": "library",
+      "name": "isodate",
+      "version": "0.7.2",
+      "purl": "pkg:pypi/isodate@0.7.2",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "isodate@0.7.2"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "28009937d8031054830160fce6d409ed342816b543597cece116d966c6d99e15"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/isoduration@20.11.0",
       "type": "library",
       "name": "isoduration",
@@ -35602,6 +36520,87 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/jiter@0.17.0",
+      "type": "library",
+      "name": "jiter",
+      "version": "0.17.0",
+      "purl": "pkg:pypi/jiter@0.17.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "jiter@0.17.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ebf918dfd6a74adc1b9ad71f63c4ab00902fcd3b7fd39f2e24d871db8d713b91"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/joserfc@1.7.5",
+      "type": "library",
+      "name": "joserfc",
+      "version": "1.7.5",
+      "purl": "pkg:pypi/joserfc@1.7.5",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "joserfc@1.7.5"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "add2c2c84e8373b084d526a8b53daba5d7a513a118cd2dcd9fc9f979d0922159"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/jsonpickle@1.5.1",
+      "type": "library",
+      "name": "jsonpickle",
+      "version": "1.5.1",
+      "purl": "pkg:pypi/jsonpickle@1.5.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "jsonpickle@1.5.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8eb8323f0e12cb40687f0445e2115d8165901e20ac670add55bb53a95c68c0e5"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/jsonpointer@3.2.1",
       "type": "library",
       "name": "jsonpointer",
@@ -35625,6 +36624,33 @@
         {
           "alg": "SHA-256",
           "content": "b19ee68644e9ffb51440448d8f7811af2b7406eea1db90603e93f5849323119a"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/jsonschema-path@0.4.6",
+      "type": "library",
+      "name": "jsonschema-path",
+      "version": "0.4.6",
+      "purl": "pkg:pypi/jsonschema-path@0.4.6",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "jsonschema-path@0.4.6"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "451354b5311fa955c3144e6e4e255388c751c0121c5570ec5bb9291dd42d08c9"
         }
       ]
     },
@@ -35679,6 +36705,33 @@
         {
           "alg": "SHA-256",
           "content": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/kubernetes@37.0.1",
+      "type": "library",
+      "name": "kubernetes",
+      "version": "37.0.1",
+      "purl": "pkg:pypi/kubernetes@37.0.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "kubernetes@37.0.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a313a482361506340b5972cabaf20a7ee16ec8713e73325bf699b783a40464a9"
         }
       ]
     },
@@ -35773,6 +36826,33 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/lazy-object-proxy@1.12.0",
+      "type": "library",
+      "name": "lazy-object-proxy",
+      "version": "1.12.0",
+      "purl": "pkg:pypi/lazy-object-proxy@1.12.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "lazy-object-proxy@1.12.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8ee0d6027b760a11cc18281e702c0309dd92da458a74b4c15025d7fc490deede"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/license-expression@30.4.4",
       "type": "library",
       "name": "license-expression",
@@ -35800,6 +36880,33 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/logfire-api@5.2.0",
+      "type": "library",
+      "name": "logfire-api",
+      "version": "5.2.0",
+      "purl": "pkg:pypi/logfire-api@5.2.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "logfire-api@5.2.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f4bd56df590ba7e7a32adb0302c82af38dc4edb9eecd03b1bfa03ffa581eecf8"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/lxml@6.1.3",
       "type": "library",
       "name": "lxml",
@@ -35823,6 +36930,357 @@
         {
           "alg": "SHA-256",
           "content": "0c0710ac085a157b593c38fbcacd950f15c4afa8e2057527185875ab302752bc"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/markdown-it-py@4.2.0",
+      "type": "library",
+      "name": "markdown-it-py",
+      "version": "4.2.0",
+      "purl": "pkg:pypi/markdown-it-py@4.2.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "markdown-it-py@4.2.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9f7ebbcd14fe59494226453aed97c1070d83f8d24b6fc3a3bcf9a38092641c4a"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/markupsafe@3.0.4",
+      "type": "library",
+      "name": "markupsafe",
+      "version": "3.0.4",
+      "purl": "pkg:pypi/markupsafe@3.0.4",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "markupsafe@3.0.4"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "61631e08084be9e21a8967ec3139c7616ed7c5e9368e05c86d1b39562c8a57b6"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/mcp@1.16.0",
+      "type": "library",
+      "name": "mcp",
+      "version": "1.16.0",
+      "purl": "pkg:pypi/mcp@1.16.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "mcp@1.16.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ec917be9a5d31b09ba331e1768aa576e0af45470d657a0319996a20a57d7d633"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/mdurl@0.1.2",
+      "type": "library",
+      "name": "mdurl",
+      "version": "0.1.2",
+      "purl": "pkg:pypi/mdurl@0.1.2",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "mdurl@0.1.2"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/more-itertools@11.2.1",
+      "type": "library",
+      "name": "more-itertools",
+      "version": "11.2.1",
+      "purl": "pkg:pypi/more-itertools@11.2.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "more-itertools@11.2.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "35a7377edd1dd6608dcb2cdf534ded55ea32d49448875ad042cd3f879fb1ded0"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/multidict@7.1.0",
+      "type": "library",
+      "name": "multidict",
+      "version": "7.1.0",
+      "purl": "pkg:pypi/multidict@7.1.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "multidict@7.1.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ccfb950359a80de0fcd2030ad60ac1b1a861462de3e2ef746697c9256659af21"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/oauthlib@4.0.0",
+      "type": "library",
+      "name": "oauthlib",
+      "version": "4.0.0",
+      "purl": "pkg:pypi/oauthlib@4.0.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "oauthlib@4.0.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "624c28c13a0a59cabf9747dfa52af63be3e512a7f2714df16e91b5b3a145e6cd"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/openai@3.31.0",
+      "type": "library",
+      "name": "openai",
+      "version": "3.31.0",
+      "purl": "pkg:pypi/openai@3.31.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "openai@3.31.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e5839f6670483f368de40ce3422f524c1afaf12ff8660539f53489e200db8d78"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/openapi-core@0.23.1",
+      "type": "library",
+      "name": "openapi-core",
+      "version": "0.23.1",
+      "purl": "pkg:pypi/openapi-core@0.23.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "openapi-core@0.23.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "40eda0b6e4c2aa0d0e4fb864e1f461b68bb59c5c41fe154c03fda49bf41d2dc9"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/openapi-pydantic@0.6.0",
+      "type": "library",
+      "name": "openapi-pydantic",
+      "version": "0.6.0",
+      "purl": "pkg:pypi/openapi-pydantic@0.6.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "openapi-pydantic@0.6.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8bd6d548a250da37db96f461bcd52b3468e8834ad7d6db14b00a6b2ebbd163a3"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/openapi-schema-validator@0.8.1",
+      "type": "library",
+      "name": "openapi-schema-validator",
+      "version": "0.8.1",
+      "purl": "pkg:pypi/openapi-schema-validator@0.8.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "openapi-schema-validator@0.8.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0f5859794c5bfa433d478dc5ac5e5768d50adc56b14380c8a6fd3a8113e89c9b"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/openapi-spec-validator@0.8.5",
+      "type": "library",
+      "name": "openapi-spec-validator",
+      "version": "0.8.5",
+      "purl": "pkg:pypi/openapi-spec-validator@0.8.5",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "openapi-spec-validator@0.8.5"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3669106361856934153991e30714616a294865a33f6411a4c25d1dc2d08cfbc2"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/opentelemetry-api@1.45.1",
+      "type": "library",
+      "name": "opentelemetry-api",
+      "version": "1.45.1",
+      "purl": "pkg:pypi/opentelemetry-api@1.45.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "opentelemetry-api@1.45.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b31553efa588ae44bc306f863c785c5333a9ecc091248c6ee68b4b6c87fdedfb"
         }
       ]
     },
@@ -35881,6 +37339,60 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/pathable@0.5.0",
+      "type": "library",
+      "name": "pathable",
+      "version": "0.5.0",
+      "purl": "pkg:pypi/pathable@0.5.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "pathable@0.5.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "646e3d09491a6351a0c82632a09c02cdf70a252e73196b36d8a15ba0a114f0a6"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/pgvector@0.5.1",
+      "type": "library",
+      "name": "pgvector",
+      "version": "0.5.1",
+      "purl": "pkg:pypi/pgvector@0.5.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "pgvector@0.5.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ec5bcd5ffaefe6ecb2dcc9564ca921d284564b969183bc837a144604773af8ea"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/pluggy@1.6.0",
       "type": "library",
       "name": "pluggy",
@@ -35904,6 +37416,114 @@
         {
           "alg": "SHA-256",
           "content": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/propcache@0.5.4",
+      "type": "library",
+      "name": "propcache",
+      "version": "0.5.4",
+      "purl": "pkg:pypi/propcache@0.5.4",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "propcache@0.5.4"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b28f41fa3b8c6900457f858ec5b03998f3a6d535fbc1bb2edec5961ea05ec429"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/psycopg-binary@3.3.6",
+      "type": "library",
+      "name": "psycopg-binary",
+      "version": "3.3.6",
+      "purl": "pkg:pypi/psycopg-binary@3.3.6",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "psycopg-binary@3.3.6"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3f84dab25e0385692ee13274c68678377e0b1a70ab9d14e56264cbf61f60c62d"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/psycopg-pool@3.3.3",
+      "type": "library",
+      "name": "psycopg-pool",
+      "version": "3.3.3",
+      "purl": "pkg:pypi/psycopg-pool@3.3.3",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "psycopg-pool@3.3.3"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9b9cd6a4fcec47a410f7e82d408540e7f77b478509e91b44c1a5457a13e5ff37"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/psycopg@3.3.6",
+      "type": "library",
+      "name": "psycopg",
+      "version": "3.3.6",
+      "purl": "pkg:pypi/psycopg@3.3.6",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "psycopg@3.3.6"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a1db9f7148b06a28606767efaca51fa6f9398c5c0a3810519be69d7000bdb631"
         }
       ]
     },
@@ -35935,6 +37555,168 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/pycparser@3.11",
+      "type": "library",
+      "name": "pycparser",
+      "version": "3.11",
+      "purl": "pkg:pypi/pycparser@3.11",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "pycparser@3.11"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "51d5a8ba2be0bbe440b99d2112604c95bbbc3c2748a64260186c541e1729cd80"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/pydantic-ai-slim@2.56.0",
+      "type": "library",
+      "name": "pydantic-ai-slim",
+      "version": "2.56.0",
+      "purl": "pkg:pypi/pydantic-ai-slim@2.56.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "pydantic-ai-slim@2.56.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e257196b6b6d6919e8c2d9fd02365e8ded873e99ff0d283d41c3739b0f47de99"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/pydantic-core@2.50.1",
+      "type": "library",
+      "name": "pydantic-core",
+      "version": "2.50.1",
+      "purl": "pkg:pypi/pydantic-core@2.50.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "pydantic-core@2.50.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "704075d10b74f2f3c6e15407c696d88701df35fc8953f434a431add0d0074db0"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/pydantic-graph@2.56.0",
+      "type": "library",
+      "name": "pydantic-graph",
+      "version": "2.56.0",
+      "purl": "pkg:pypi/pydantic-graph@2.56.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "pydantic-graph@2.56.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "69f38003ecd20c8048d0327ee2cf5d27185eb887bb0d752e1cbed718d9836db7"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/pydantic-settings@2.16.0",
+      "type": "library",
+      "name": "pydantic-settings",
+      "version": "2.16.0",
+      "purl": "pkg:pypi/pydantic-settings@2.16.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "pydantic-settings@2.16.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7e73acf7f61936a15e5a3b6eedaea29f133357faf7272f2607ba479b049dd7f2"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/pydantic@2.14.1",
+      "type": "library",
+      "name": "pydantic",
+      "version": "2.14.1",
+      "purl": "pkg:pypi/pydantic@2.14.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "pydantic@2.14.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9195d967ec791692a04438115466764fb8b9a27b31f14a760437694f40d6b454"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/pygments@2.21.0",
       "type": "library",
       "name": "pygments",
@@ -35958,6 +37740,60 @@
         {
           "alg": "SHA-256",
           "content": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/pyperclip@1.11.0",
+      "type": "library",
+      "name": "pyperclip",
+      "version": "1.11.0",
+      "purl": "pkg:pypi/pyperclip@1.11.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "pyperclip@1.11.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "299403e9ff44581cb9ba2ffeed69c7aa96a008622ad0c46cb575ca75b5b84273"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/pytest-asyncio@1.4.0",
+      "type": "library",
+      "name": "pytest-asyncio",
+      "version": "1.4.0",
+      "purl": "pkg:pypi/pytest-asyncio@1.4.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "pytest-asyncio@1.4.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "933ca923a23075a87fb7070c0ec272a6848489824d887c85c812670932835aa1"
         }
       ]
     },
@@ -36016,6 +37852,87 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/python-dotenv@1.2.4",
+      "type": "library",
+      "name": "python-dotenv",
+      "version": "1.2.4",
+      "purl": "pkg:pypi/python-dotenv@1.2.4",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "python-dotenv@1.2.4"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/python-multipart@0.0.32",
+      "type": "library",
+      "name": "python-multipart",
+      "version": "0.0.32",
+      "purl": "pkg:pypi/python-multipart@0.0.32",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "python-multipart@0.0.32"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ff6d3f776f16878c894e52e107296ffc890e913c611b1a4ec6c44e2821fe2e23"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/pywin32@312",
+      "type": "library",
+      "name": "pywin32",
+      "version": "312",
+      "purl": "pkg:pypi/pywin32@312",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "pywin32@312"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dab4f65ac9c4e48400a2a0530c46c3c579cd5905ecd11b80692373915269208b"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/pyyaml@6.0.3",
       "type": "library",
       "name": "pyyaml",
@@ -36066,6 +37983,87 @@
         {
           "alg": "SHA-256",
           "content": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/regex@2026.9.29",
+      "type": "library",
+      "name": "regex",
+      "version": "2026.9.29",
+      "purl": "pkg:pypi/regex@2026.9.29",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "regex@2026.9.29"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dc79d36d0618752265f0d575915bdc5c5130ecb9c9f6b3bcefeae32e4bdfafcf"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/requests-oauthlib@2.0.0",
+      "type": "library",
+      "name": "requests-oauthlib",
+      "version": "2.0.0",
+      "purl": "pkg:pypi/requests-oauthlib@2.0.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "requests-oauthlib@2.0.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7dd8a5c40426b779b0868c404bdef9768deccf22749cde15852df527e6269b36"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/requests@2.34.2",
+      "type": "library",
+      "name": "requests",
+      "version": "2.34.2",
+      "purl": "pkg:pypi/requests@2.34.2",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "requests@2.34.2"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"
         }
       ]
     },
@@ -36151,6 +38149,60 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/rich-rst@2.2.0",
+      "type": "library",
+      "name": "rich-rst",
+      "version": "2.2.0",
+      "purl": "pkg:pypi/rich-rst@2.2.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "rich-rst@2.2.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1ea1c43813dc4a8d86475fce27ffb74e0ada3d4656c9f8130ba2a59868055fe9"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/rich@15.0.0",
+      "type": "library",
+      "name": "rich",
+      "version": "15.0.0",
+      "purl": "pkg:pypi/rich@15.0.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "rich@15.0.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/rpds-py@2026.9.1",
       "type": "library",
       "name": "rpds-py",
@@ -36205,6 +38257,33 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/sniffio@1.3.1",
+      "type": "library",
+      "name": "sniffio",
+      "version": "1.3.1",
+      "purl": "pkg:pypi/sniffio@1.3.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "sniffio@1.3.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/sortedcontainers@2.4.0",
       "type": "library",
       "name": "sortedcontainers",
@@ -36232,6 +38311,114 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/sse-starlette@3.5.0",
+      "type": "library",
+      "name": "sse-starlette",
+      "version": "3.5.0",
+      "purl": "pkg:pypi/sse-starlette@3.5.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "sse-starlette@3.5.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3e6e1070df3f0f5d9cea81496de92dbb72f6721871d99748ece67441dd8b7997"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/starlette@1.8.0",
+      "type": "library",
+      "name": "starlette",
+      "version": "1.8.0",
+      "purl": "pkg:pypi/starlette@1.8.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "starlette@1.8.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dfdd6b29c26483288088d990eee59631dedadd66ce20d203402a7ca8e3c4656f"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/tiktoken@0.14.0",
+      "type": "library",
+      "name": "tiktoken",
+      "version": "0.14.0",
+      "purl": "pkg:pypi/tiktoken@0.14.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "tiktoken@0.14.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8e947aefe98ef74cce94923f90e48c98fe34eb1ec0a6bfdfadfc5a96359bfc36"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/truststore@0.10.5",
+      "type": "library",
+      "name": "truststore",
+      "version": "0.10.5",
+      "purl": "pkg:pypi/truststore@0.10.5",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "truststore@0.10.5"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/typing-extensions@4.16.0",
       "type": "library",
       "name": "typing-extensions",
@@ -36255,6 +38442,33 @@
         {
           "alg": "SHA-256",
           "content": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/typing-inspection@0.4.4",
+      "type": "library",
+      "name": "typing-inspection",
+      "version": "0.4.4",
+      "purl": "pkg:pypi/typing-inspection@0.4.4",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "typing-inspection@0.4.4"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147"
         }
       ]
     },
@@ -36313,6 +38527,60 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/urllib3@2.8.0",
+      "type": "library",
+      "name": "urllib3",
+      "version": "2.8.0",
+      "purl": "pkg:pypi/urllib3@2.8.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "urllib3@2.8.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/uvicorn@0.54.0",
+      "type": "library",
+      "name": "uvicorn",
+      "version": "0.54.0",
+      "purl": "pkg:pypi/uvicorn@0.54.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "uvicorn@0.54.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/webcolors@25.10.0",
       "type": "library",
       "name": "webcolors",
@@ -36336,6 +38604,87 @@
         {
           "alg": "SHA-256",
           "content": "032c727334856fc0b968f63daa252a1ac93d33db2f5267756623c210e57a4f1d"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/websocket-client@1.9.2",
+      "type": "library",
+      "name": "websocket-client",
+      "version": "1.9.2",
+      "purl": "pkg:pypi/websocket-client@1.9.2",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "websocket-client@1.9.2"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e1a673830a9c7bfa47b1cd3d5e4178f4c9651d80a4eab02c9c23a1c3ec6250ce"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/werkzeug@3.1.9",
+      "type": "library",
+      "name": "werkzeug",
+      "version": "3.1.9",
+      "purl": "pkg:pypi/werkzeug@3.1.9",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "werkzeug@3.1.9"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6392e50c78460ba618e5b21f08a71f59c99ce99cdc6cf6e3dd7e6ccca8754fab"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/yarl@1.25.1",
+      "type": "library",
+      "name": "yarl",
+      "version": "1.25.1",
+      "purl": "pkg:pypi/yarl@1.25.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "yarl@1.25.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "94d7aa6debf92a1dd14cb5280b083a764169a13cfb23a452111160274ed989f4"
         }
       ]
     },
@@ -42805,6 +45154,51 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:pypi/aiohappyeyeballs@2.7.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/aiohttp-retry@2.9.1",
+      "dependsOn": [
+        "pkg:pypi/aiohttp@3.14.5"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/aiohttp@3.14.5",
+      "dependsOn": [
+        "pkg:pypi/aiohappyeyeballs@2.7.1",
+        "pkg:pypi/aiosignal@1.4.0",
+        "pkg:pypi/attrs@26.1.0",
+        "pkg:pypi/frozenlist@1.8.0",
+        "pkg:pypi/multidict@7.1.0",
+        "pkg:pypi/propcache@0.5.4",
+        "pkg:pypi/typing-extensions@4.16.0",
+        "pkg:pypi/yarl@1.25.1"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/aiosignal@1.4.0",
+      "dependsOn": [
+        "pkg:pypi/frozenlist@1.8.0",
+        "pkg:pypi/typing-extensions@4.16.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/annotated-doc@0.0.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/annotated-types@0.8.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/anyio@4.15.1",
+      "dependsOn": [
+        "pkg:pypi/idna@3.20",
+        "pkg:pypi/typing-extensions@4.16.0"
+      ]
+    },
+    {
       "ref": "pkg:pypi/arrow@1.4.0",
       "dependsOn": [
         "pkg:pypi/python-dateutil@2.9.0.post0",
@@ -42816,12 +45210,47 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:pypi/authlib@1.9.1",
+      "dependsOn": [
+        "pkg:pypi/cryptography@50.0.2",
+        "pkg:pypi/joserfc@1.7.5"
+      ]
+    },
+    {
       "ref": "pkg:pypi/boolean-py@5.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/cachetools@4.2.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/certifi@2026.7.22",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/cffi@2.1.1",
+      "dependsOn": [
+        "pkg:pypi/pycparser@3.11"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/charset-normalizer@3.5.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/click@8.5.0",
       "dependsOn": []
     },
     {
       "ref": "pkg:pypi/colorama@0.4.6",
       "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/cryptography@50.0.2",
+      "dependsOn": [
+        "pkg:pypi/cffi@2.1.1"
+      ]
     },
     {
       "ref": "pkg:pypi/cyclonedx-python-lib@11.12.0",
@@ -42837,12 +45266,141 @@
       ]
     },
     {
+      "ref": "pkg:pypi/cyclopts@5.2.0",
+      "dependsOn": [
+        "pkg:pypi/attrs@26.1.0",
+        "pkg:pypi/docstring-parser@0.18.0",
+        "pkg:pypi/rich-rst@2.2.0",
+        "pkg:pypi/rich@15.0.0"
+      ]
+    },
+    {
       "ref": "pkg:pypi/defusedxml@0.7.1",
       "dependsOn": []
     },
     {
+      "ref": "pkg:pypi/dnspython@2.9.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/docstring-parser@0.18.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/drain3@0.9.11",
+      "dependsOn": [
+        "pkg:pypi/cachetools@4.2.1",
+        "pkg:pypi/jsonpickle@1.5.1"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/durationpy@0.11",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/email-validator@2.3.0",
+      "dependsOn": [
+        "pkg:pypi/dnspython@2.9.0",
+        "pkg:pypi/idna@3.20"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/exceptiongroup@1.3.1",
+      "dependsOn": [
+        "pkg:pypi/typing-extensions@4.16.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/fastapi@0.143.1",
+      "dependsOn": [
+        "pkg:pypi/annotated-doc@0.0.5",
+        "pkg:pypi/opentelemetry-api@1.45.1",
+        "pkg:pypi/pydantic@2.14.1",
+        "pkg:pypi/starlette@1.8.0",
+        "pkg:pypi/typing-extensions@4.16.0",
+        "pkg:pypi/typing-inspection@0.4.4"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/fastmcp@2.12.5",
+      "dependsOn": [
+        "pkg:pypi/authlib@1.9.1",
+        "pkg:pypi/cyclopts@5.2.0",
+        "pkg:pypi/exceptiongroup@1.3.1",
+        "pkg:pypi/httpx@0.28.1",
+        "pkg:pypi/mcp@1.16.0",
+        "pkg:pypi/openapi-core@0.23.1",
+        "pkg:pypi/openapi-pydantic@0.6.0",
+        "pkg:pypi/pydantic@2.14.1",
+        "pkg:pypi/pyperclip@1.11.0",
+        "pkg:pypi/python-dotenv@1.2.4",
+        "pkg:pypi/rich@15.0.0"
+      ]
+    },
+    {
       "ref": "pkg:pypi/fqdn@1.6.0",
       "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/frozenlist@1.8.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/genai-prices@0.1.12",
+      "dependsOn": [
+        "pkg:pypi/httpx2@2.13.1",
+        "pkg:pypi/pydantic@2.14.1"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/griffelib@2.3.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/h11@0.16.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/httpcore2@2.13.1",
+      "dependsOn": [
+        "pkg:pypi/h11@0.16.0",
+        "pkg:pypi/truststore@0.10.5"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/httpcore@1.0.9",
+      "dependsOn": [
+        "pkg:pypi/certifi@2026.7.22",
+        "pkg:pypi/h11@0.16.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/httpx-sse@0.4.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/httpx2-jsfetch@1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/httpx2@2.13.1",
+      "dependsOn": [
+        "pkg:pypi/anyio@4.15.1",
+        "pkg:pypi/httpcore2@2.13.1",
+        "pkg:pypi/httpx2-jsfetch@1.0",
+        "pkg:pypi/idna@3.20",
+        "pkg:pypi/truststore@0.10.5",
+        "pkg:pypi/typing-extensions@4.16.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/httpx@0.28.1",
+      "dependsOn": [
+        "pkg:pypi/anyio@4.15.1",
+        "pkg:pypi/certifi@2026.7.22",
+        "pkg:pypi/httpcore@1.0.9",
+        "pkg:pypi/idna@3.20"
+      ]
     },
     {
       "ref": "pkg:pypi/idna@3.20",
@@ -42853,14 +45411,40 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:pypi/isodate@0.7.2",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:pypi/isoduration@20.11.0",
       "dependsOn": [
         "pkg:pypi/arrow@1.4.0"
       ]
     },
     {
+      "ref": "pkg:pypi/jiter@0.17.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/joserfc@1.7.5",
+      "dependsOn": [
+        "pkg:pypi/cryptography@50.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/jsonpickle@1.5.1",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:pypi/jsonpointer@3.2.1",
       "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/jsonschema-path@0.4.6",
+      "dependsOn": [
+        "pkg:pypi/pathable@0.5.0",
+        "pkg:pypi/pyyaml@6.0.3",
+        "pkg:pypi/referencing@0.37.0"
+      ]
     },
     {
       "ref": "pkg:pypi/jsonschema-specifications@2025.9.1",
@@ -42887,6 +45471,23 @@
       ]
     },
     {
+      "ref": "pkg:pypi/kubernetes@37.0.1",
+      "dependsOn": [
+        "pkg:pypi/aiohttp-retry@2.9.1",
+        "pkg:pypi/aiohttp@3.14.5",
+        "pkg:pypi/certifi@2026.7.22",
+        "pkg:pypi/durationpy@0.11",
+        "pkg:pypi/pydantic@2.14.1",
+        "pkg:pypi/python-dateutil@2.9.0.post0",
+        "pkg:pypi/pyyaml@6.0.3",
+        "pkg:pypi/requests-oauthlib@2.0.0",
+        "pkg:pypi/requests@2.34.2",
+        "pkg:pypi/typing-extensions@4.16.0",
+        "pkg:pypi/urllib3@2.8.0",
+        "pkg:pypi/websocket-client@1.9.2"
+      ]
+    },
+    {
       "ref": "pkg:pypi/kubesearch-ai-workspace@0.0.0",
       "dependsOn": [
         "pkg:pypi/kubesearch-aibom@0.1.0",
@@ -42904,10 +45505,29 @@
     },
     {
       "ref": "pkg:pypi/kubesearch-services@0.1.0",
-      "dependsOn": []
+      "dependsOn": [
+        "pkg:pypi/drain3@0.9.11",
+        "pkg:pypi/fastapi@0.143.1",
+        "pkg:pypi/fastmcp@2.12.5",
+        "pkg:pypi/httpx@0.28.1",
+        "pkg:pypi/kubernetes@37.0.1",
+        "pkg:pypi/pgvector@0.5.1",
+        "pkg:pypi/psycopg@3.3.6",
+        "pkg:pypi/pydantic-ai-slim@2.56.0",
+        "pkg:pypi/pydantic-settings@2.16.0",
+        "pkg:pypi/pydantic@2.14.1",
+        "pkg:pypi/pytest-asyncio@1.4.0",
+        "pkg:pypi/pytest@9.1.1",
+        "pkg:pypi/pyyaml@6.0.3",
+        "pkg:pypi/uvicorn@0.54.0"
+      ]
     },
     {
       "ref": "pkg:pypi/lark@1.3.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/lazy-object-proxy@1.12.0",
       "dependsOn": []
     },
     {
@@ -42917,8 +45537,112 @@
       ]
     },
     {
+      "ref": "pkg:pypi/logfire-api@5.2.0",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:pypi/lxml@6.1.3",
       "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/markdown-it-py@4.2.0",
+      "dependsOn": [
+        "pkg:pypi/mdurl@0.1.2"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/markupsafe@3.0.4",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/mcp@1.16.0",
+      "dependsOn": [
+        "pkg:pypi/anyio@4.15.1",
+        "pkg:pypi/httpx-sse@0.4.3",
+        "pkg:pypi/httpx@0.28.1",
+        "pkg:pypi/jsonschema@4.26.0",
+        "pkg:pypi/pydantic-settings@2.16.0",
+        "pkg:pypi/pydantic@2.14.1",
+        "pkg:pypi/python-multipart@0.0.32",
+        "pkg:pypi/pywin32@312",
+        "pkg:pypi/sse-starlette@3.5.0",
+        "pkg:pypi/starlette@1.8.0",
+        "pkg:pypi/uvicorn@0.54.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/mdurl@0.1.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/more-itertools@11.2.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/multidict@7.1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/oauthlib@4.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/openai@3.31.0",
+      "dependsOn": [
+        "pkg:pypi/anyio@4.15.1",
+        "pkg:pypi/httpx2@2.13.1",
+        "pkg:pypi/jiter@0.17.0",
+        "pkg:pypi/pydantic@2.14.1",
+        "pkg:pypi/sniffio@1.3.1",
+        "pkg:pypi/typing-extensions@4.16.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/openapi-core@0.23.1",
+      "dependsOn": [
+        "pkg:pypi/isodate@0.7.2",
+        "pkg:pypi/jsonschema-path@0.4.6",
+        "pkg:pypi/jsonschema@4.26.0",
+        "pkg:pypi/more-itertools@11.2.1",
+        "pkg:pypi/openapi-schema-validator@0.8.1",
+        "pkg:pypi/openapi-spec-validator@0.8.5",
+        "pkg:pypi/typing-extensions@4.16.0",
+        "pkg:pypi/werkzeug@3.1.9"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/openapi-pydantic@0.6.0",
+      "dependsOn": [
+        "pkg:pypi/pydantic@2.14.1"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/openapi-schema-validator@0.8.1",
+      "dependsOn": [
+        "pkg:pypi/jsonschema-specifications@2025.9.1",
+        "pkg:pypi/jsonschema@4.26.0",
+        "pkg:pypi/pydantic-settings@2.16.0",
+        "pkg:pypi/pydantic@2.14.1",
+        "pkg:pypi/referencing@0.37.0",
+        "pkg:pypi/rfc3339-validator@0.1.4"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/openapi-spec-validator@0.8.5",
+      "dependsOn": [
+        "pkg:pypi/jsonschema-path@0.4.6",
+        "pkg:pypi/jsonschema@4.26.0",
+        "pkg:pypi/lazy-object-proxy@1.12.0",
+        "pkg:pypi/openapi-schema-validator@0.8.1",
+        "pkg:pypi/pydantic-settings@2.16.0",
+        "pkg:pypi/pydantic@2.14.1"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/opentelemetry-api@1.45.1",
+      "dependsOn": [
+        "pkg:pypi/typing-extensions@4.16.0"
+      ]
     },
     {
       "ref": "pkg:pypi/packageurl-python@0.17.6",
@@ -42929,8 +45653,39 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:pypi/pathable@0.5.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/pgvector@0.5.1",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:pypi/pluggy@1.6.0",
       "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/propcache@0.5.4",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/psycopg-binary@3.3.6",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/psycopg-pool@3.3.3",
+      "dependsOn": [
+        "pkg:pypi/typing-extensions@4.16.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/psycopg@3.3.6",
+      "dependsOn": [
+        "pkg:pypi/psycopg-binary@3.3.6",
+        "pkg:pypi/psycopg-pool@3.3.3",
+        "pkg:pypi/typing-extensions@4.16.0",
+        "pkg:pypi/tzdata@2026.5"
+      ]
     },
     {
       "ref": "pkg:pypi/py-serializable@2.1.0",
@@ -42939,8 +45694,72 @@
       ]
     },
     {
+      "ref": "pkg:pypi/pycparser@3.11",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/pydantic-ai-slim@2.56.0",
+      "dependsOn": [
+        "pkg:pypi/anyio@4.15.1",
+        "pkg:pypi/genai-prices@0.1.12",
+        "pkg:pypi/griffelib@2.3.2",
+        "pkg:pypi/httpx2@2.13.1",
+        "pkg:pypi/openai@3.31.0",
+        "pkg:pypi/opentelemetry-api@1.45.1",
+        "pkg:pypi/pydantic-graph@2.56.0",
+        "pkg:pypi/pydantic@2.14.1",
+        "pkg:pypi/tiktoken@0.14.0",
+        "pkg:pypi/typing-inspection@0.4.4"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/pydantic-core@2.50.1",
+      "dependsOn": [
+        "pkg:pypi/typing-extensions@4.16.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/pydantic-graph@2.56.0",
+      "dependsOn": [
+        "pkg:pypi/anyio@4.15.1",
+        "pkg:pypi/logfire-api@5.2.0",
+        "pkg:pypi/pydantic@2.14.1",
+        "pkg:pypi/typing-inspection@0.4.4"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/pydantic-settings@2.16.0",
+      "dependsOn": [
+        "pkg:pypi/pydantic@2.14.1",
+        "pkg:pypi/python-dotenv@1.2.4",
+        "pkg:pypi/typing-extensions@4.16.0",
+        "pkg:pypi/typing-inspection@0.4.4"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/pydantic@2.14.1",
+      "dependsOn": [
+        "pkg:pypi/annotated-types@0.8.0",
+        "pkg:pypi/email-validator@2.3.0",
+        "pkg:pypi/pydantic-core@2.50.1",
+        "pkg:pypi/typing-extensions@4.16.0",
+        "pkg:pypi/typing-inspection@0.4.4"
+      ]
+    },
+    {
       "ref": "pkg:pypi/pygments@2.21.0",
       "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/pyperclip@1.11.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/pytest-asyncio@1.4.0",
+      "dependsOn": [
+        "pkg:pypi/pytest@9.1.1",
+        "pkg:pypi/typing-extensions@4.16.0"
+      ]
     },
     {
       "ref": "pkg:pypi/pytest@9.1.1",
@@ -42959,6 +45778,18 @@
       ]
     },
     {
+      "ref": "pkg:pypi/python-dotenv@1.2.4",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/python-multipart@0.0.32",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/pywin32@312",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:pypi/pyyaml@6.0.3",
       "dependsOn": []
     },
@@ -42968,6 +45799,26 @@
         "pkg:pypi/attrs@26.1.0",
         "pkg:pypi/rpds-py@2026.9.1",
         "pkg:pypi/typing-extensions@4.16.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/regex@2026.9.29",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/requests-oauthlib@2.0.0",
+      "dependsOn": [
+        "pkg:pypi/oauthlib@4.0.0",
+        "pkg:pypi/requests@2.34.2"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/requests@2.34.2",
+      "dependsOn": [
+        "pkg:pypi/certifi@2026.7.22",
+        "pkg:pypi/charset-normalizer@3.5.2",
+        "pkg:pypi/idna@3.20",
+        "pkg:pypi/urllib3@2.8.0"
       ]
     },
     {
@@ -42987,6 +45838,20 @@
       ]
     },
     {
+      "ref": "pkg:pypi/rich-rst@2.2.0",
+      "dependsOn": [
+        "pkg:pypi/pygments@2.21.0",
+        "pkg:pypi/rich@15.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/rich@15.0.0",
+      "dependsOn": [
+        "pkg:pypi/markdown-it-py@4.2.0",
+        "pkg:pypi/pygments@2.21.0"
+      ]
+    },
+    {
       "ref": "pkg:pypi/rpds-py@2026.9.1",
       "dependsOn": []
     },
@@ -42995,12 +45860,47 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:pypi/sniffio@1.3.1",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:pypi/sortedcontainers@2.4.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/sse-starlette@3.5.0",
+      "dependsOn": [
+        "pkg:pypi/anyio@4.15.1",
+        "pkg:pypi/starlette@1.8.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/starlette@1.8.0",
+      "dependsOn": [
+        "pkg:pypi/anyio@4.15.1",
+        "pkg:pypi/typing-extensions@4.16.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/tiktoken@0.14.0",
+      "dependsOn": [
+        "pkg:pypi/regex@2026.9.29",
+        "pkg:pypi/requests@2.34.2"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/truststore@0.10.5",
       "dependsOn": []
     },
     {
       "ref": "pkg:pypi/typing-extensions@4.16.0",
       "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/typing-inspection@0.4.4",
+      "dependsOn": [
+        "pkg:pypi/typing-extensions@4.16.0"
+      ]
     },
     {
       "ref": "pkg:pypi/tzdata@2026.5",
@@ -43011,8 +45911,37 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:pypi/urllib3@2.8.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/uvicorn@0.54.0",
+      "dependsOn": [
+        "pkg:pypi/click@8.5.0",
+        "pkg:pypi/h11@0.16.0"
+      ]
+    },
+    {
       "ref": "pkg:pypi/webcolors@25.10.0",
       "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/websocket-client@1.9.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/werkzeug@3.1.9",
+      "dependsOn": [
+        "pkg:pypi/markupsafe@3.0.4"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/yarl@1.25.1",
+      "dependsOn": [
+        "pkg:pypi/idna@3.20",
+        "pkg:pypi/multidict@7.1.0",
+        "pkg:pypi/propcache@0.5.4"
+      ]
     },
     {
       "ref": "skill/aibom-register",
@@ -43048,5 +45977,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 5
+  "version": 6
 }
