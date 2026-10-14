@@ -30,6 +30,7 @@ import (
 
 	"github.com/zincsearch/zincsearch/pkg/auth"
 	"github.com/zincsearch/zincsearch/pkg/config"
+	corehandler "github.com/zincsearch/zincsearch/pkg/handlers/core"
 	"github.com/zincsearch/zincsearch/pkg/meta"
 )
 
@@ -159,10 +160,53 @@ func TestCorePermissionMapping(t *testing.T) {
 		{"DELETE", "/api/v1/alerts/1", "core.Write"},
 		{"PUT", "/api/v1/runbooks/1", "core.Write"},
 		{"POST", "/api/v1/approvals/42/approve/extra", "core.Write"},
+		{"POST", "/api/v1/ingest", "core.Write"},
+		{"POST", "/api/v1/ingest/trivy/extra", "core.Write"},
+		{"POST", "/api/v1/ingest/../approvals/42/approve", "core.Write"},
+		{"POST", "/api/v1/ingest/./trivy", "core.Write"},
+		{"POST", "/api/v1/ingest//trivy", "core.Write"},
+		{"GET", "/api/v1/alerts/../approvals", "core.Write"},
 	}
 	for _, c := range cases {
 		assert.Equal(t, c.want, corePermissionForTest(c.method, c.path), c.method+" "+c.path)
 	}
+}
+
+func TestCorePathsMustBeCanonical(t *testing.T) {
+	good := []string{"/api/v1/alerts", "/api/v1/alerts/", "/api/v1/ingest/trivy", "/api/v1/approvals/42/approve"}
+	bad := []string{"/api/v1/ingest/../x", "/api/v1/./alerts", "/api/v1//alerts", "/api/v1/alerts/..", "/api/v1/a\\b", "/api/v1/a\x00b", "/api/v1/a\nb"}
+	for _, p := range good {
+		assert.True(t, corehandler.Canonical(p), p)
+	}
+	for _, p := range bad {
+		assert.False(t, corehandler.Canonical(p), p)
+	}
+
+	// End to end: an ingest-scoped token must not be able to reach another route by traversal.
+	var seen upstreamSeen
+	up := upstream(t, &seen)
+	withCore(t, up.URL, "s")
+	r := fullRouter(t)
+	session := apiUser(t, "pathowner")
+	w := request(r, http.MethodPost, "/api/tokens", `{"name":"i","scope":"ingest"}`, session)
+	var out struct {
+		Token string `json:"token"`
+	}
+	_ = json.Unmarshal(w.Body.Bytes(), &out)
+	for _, p := range []string{
+		"/api/v1/ingest/../approvals/7/approve",
+		"/api/v1/ingest/%2e%2e/approvals/7/approve",
+		"/api/v1/ingest/%2E%2E/approvals/7/approve",
+		"/api/v1//approvals/7/approve",
+	} {
+		seen = upstreamSeen{}
+		w := request(r, http.MethodPost, p, `{}`, bearer(out.Token))
+		assert.GreaterOrEqual(t, w.Code, 400, p)
+		assert.Empty(t, seen.path, "nothing may reach the core service: "+p)
+	}
+	w = request(r, http.MethodPost, "/api/v1/ingest/trivy", `{}`, bearer(out.Token))
+	assert.Equal(t, http.StatusOK, w.Code, "the legitimate ingest path still works")
+	assert.Equal(t, "/v1/ingest/trivy", seen.path)
 }
 
 func TestSBOMEndpoint(t *testing.T) {

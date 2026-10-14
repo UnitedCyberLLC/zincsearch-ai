@@ -22,6 +22,7 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	pathpkg "path"
 	"strings"
 	"time"
 
@@ -50,8 +51,39 @@ func Permissions() []string {
 	return []string{PermRead, PermAsk, PermApprove, PermIngest, PermWrite}
 }
 
+// Canonical reports whether a request path is already in its normal form. The
+// permission decision and the forwarded request must see the same path, so a
+// path with dot segments, empty segments, a backslash or a control character is
+// refused rather than cleaned: the core service might resolve "/ingest/../x"
+// differently from the check done here.
+func Canonical(path string) bool {
+	if strings.ContainsAny(path, "\\\x00\r\n\t") {
+		return false
+	}
+	trimmed := strings.TrimSuffix(path, "/")
+	if trimmed == "" {
+		return false
+	}
+	return pathpkg.Clean(trimmed) == trimmed
+}
+
+// RequireCanonicalPath rejects non-canonical core API paths before authentication.
+func RequireCanonicalPath() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if !Canonical(c.Request.URL.Path) {
+			c.AbortWithStatusJSON(http.StatusBadRequest, meta.HTTPResponseError{Error: "non-canonical path"})
+			return
+		}
+		c.Next()
+	}
+}
+
 // Permission maps a core API request to the permission it needs.
+// Anything it does not recognise needs core.Write, which no token scope grants.
 func Permission(method, path string) string {
+	if !Canonical(path) {
+		return PermWrite
+	}
 	p := strings.TrimPrefix(path, "/api/v1")
 	p = strings.Trim(p, "/")
 	segs := strings.Split(p, "/")
@@ -62,7 +94,7 @@ func Permission(method, path string) string {
 		return PermAsk
 	case method == http.MethodPost && len(segs) == 3 && segs[0] == "approvals" && (segs[2] == "approve" || segs[2] == "reject"):
 		return PermApprove
-	case method == http.MethodPost && len(segs) >= 1 && segs[0] == "ingest":
+	case method == http.MethodPost && len(segs) == 2 && segs[0] == "ingest":
 		return PermIngest
 	}
 	return PermWrite

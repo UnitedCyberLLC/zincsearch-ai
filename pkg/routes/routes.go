@@ -122,7 +122,7 @@ func SetRoutes(r *gin.Engine) {
 		return corehandler.Permission(c.Request.Method, c.Request.URL.Path)
 	})
 	for _, m := range []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete} {
-		r.Handle(m, "/api/v1/*path", coreAuth, corehandler.Handler())
+		r.Handle(m, "/api/v1/*path", corehandler.RequireCanonicalPath(), coreAuth, corehandler.Handler())
 	}
 
 	// index
