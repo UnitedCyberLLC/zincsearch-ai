@@ -15,7 +15,7 @@ installQuasar();
 // The layout polls /healthz; keep the test off the network.
 vi.mock("../../utils/health", async () => {
   const { ref } = await import("vue");
-  return { health: ref("ok"), watchHealth: () => () => {} };
+  return { health: ref("ok"), healthReasons: ref([]), watchHealth: () => () => {} };
 });
 
 it("should mount MainLayout view", async () => {

@@ -21,6 +21,7 @@ import (
 
 	"github.com/zincsearch/zincsearch/pkg/errors"
 	"github.com/zincsearch/zincsearch/pkg/meta"
+	"github.com/zincsearch/zincsearch/pkg/status"
 	"github.com/zincsearch/zincsearch/pkg/zutils/json"
 )
 
@@ -44,7 +45,11 @@ func (index *Index) CreateDocument(docID string, doc map[string]interface{}, upd
 		return err
 	}
 
-	return shard.wal.Write(data)
+	if err := shard.wal.Write(data); err != nil {
+		return err
+	}
+	status.Ingest.Record(index.GetName())
+	return nil
 }
 
 // GetDocument get a document in the zinc index
@@ -84,7 +89,11 @@ func (index *Index) UpdateDocument(docID string, doc map[string]interface{}, ins
 		return err
 	}
 
-	return shard.wal.Write(data)
+	if err := shard.wal.Write(data); err != nil {
+		return err
+	}
+	status.Ingest.Record(index.GetName())
+	return nil
 }
 
 // DeleteDocument deletes a document in the zinc index

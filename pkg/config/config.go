@@ -58,7 +58,12 @@ type config struct {
 	WalSyncInterval           time.Duration `env:"ZINC_WAL_SYNC_INTERVAL,default=1s"`      // sync wal to disk, 1s, 10ms
 	WalRedoLogNoSync          bool          `env:"ZINC_WAL_REDOLOG_NO_SYNC,default=false"` // control sync after every write
 	ZincSwaggerEnable         bool          `env:"ZINC_SWAGGER_ENABLE,default=true"`
-	SessionTTL                time.Duration `env:"ZINC_SESSION_TTL,default=12h"` // lifetime of a console login session
+	SessionTTL                time.Duration `env:"ZINC_SESSION_TTL,default=12h"`         // lifetime of a console login session
+	TokenMaxTTL               time.Duration `env:"ZINC_TOKEN_MAX_TTL,default=8760h"`     // longest lifetime an API token may be given (1 year)
+	TokenDefaultTTL           time.Duration `env:"ZINC_TOKEN_DEFAULT_TTL,default=2160h"` // lifetime when none is requested (90 days)
+	IngestStaleAfter          time.Duration `env:"ZINC_INGEST_STALE_AFTER,default=15m"`  // no accepted write for this long is reported as data dropout; 0 disables
+	CoreURL                   string        `env:"ZINC_CORE_URL,default="`               // base URL of the KubeSearch core service; empty disables /api/v1
+	CoreSharedSecret          string        `env:"ZINC_CORE_SHARED_SECRET,default="`     // HMAC key shared with the core service; required when ZINC_CORE_URL is set
 	LogLevel                  string        `env:"ZINC_LOG_LEVEL,default=info"`
 	Cluster                   cluster
 	Shard                     shard

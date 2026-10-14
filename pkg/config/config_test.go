@@ -51,6 +51,11 @@ func TestConfig(t *testing.T) {
 		assert.Equal(t, "", c.ProfilerAPIKey)
 		assert.Equal(t, "info", c.LogLevel)
 		assert.Equal(t, 12*time.Hour, c.SessionTTL)
+		assert.Equal(t, 8760*time.Hour, c.TokenMaxTTL)
+		assert.Equal(t, 2160*time.Hour, c.TokenDefaultTTL)
+		assert.Equal(t, 15*time.Minute, c.IngestStaleAfter)
+		assert.Equal(t, "", c.CoreURL)
+		assert.Equal(t, "", c.CoreSharedSecret)
 		assert.Equal(t, false, c.PrometheusEnable)
 		assert.Equal(t, 1000000, c.MaxDocumentSize)
 

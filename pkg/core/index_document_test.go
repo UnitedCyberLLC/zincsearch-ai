@@ -23,6 +23,7 @@ import (
 
 	"github.com/zincsearch/zincsearch/pkg/bluge/aggregation"
 	"github.com/zincsearch/zincsearch/pkg/meta"
+	"github.com/zincsearch/zincsearch/pkg/status"
 )
 
 func TestIndex_CreateUpdateDocument(t *testing.T) {
@@ -556,4 +557,21 @@ func TestIndex_CreateUpdateDocumentWithDateField(t *testing.T) {
 		err = DeleteIndex(indexName)
 		assert.NoError(t, err)
 	})
+}
+
+func TestWritesAreRecordedForIngestStatus(t *testing.T) {
+	index, err := NewIndex("TestIngestStatus.index_1", "disk", 1)
+	assert.NoError(t, err)
+	assert.NoError(t, StoreIndex(index))
+	defer func() { _ = DeleteIndex("TestIngestStatus.index_1") }()
+
+	before := status.Ingest.Snapshot(0).TotalAccept
+	assert.NoError(t, index.CreateDocument("", map[string]interface{}{"msg": "hello"}, false))
+	assert.NoError(t, index.UpdateDocument("known", map[string]interface{}{"msg": "again"}, true))
+	// A rejected document is not data that arrived.
+	assert.Error(t, index.CreateDocument("bad", map[string]interface{}{"@timestamp": "2020-01-01T00:00:00Z8"}, true))
+
+	after := status.Ingest.Snapshot(15 * time.Minute)
+	assert.Equal(t, before+2, after.TotalAccept)
+	assert.Equal(t, status.IngestOK, after.State)
 }

@@ -27,26 +27,46 @@ import (
 
 func AuthMiddleware(permission string) func(c *gin.Context) {
 	auth.AddPermission(permission)
+	return authMiddleware(func(*gin.Context) string { return permission })
+}
+
+// AuthMiddlewareFor is AuthMiddleware where the needed permission depends on the request.
+// Every permission it can return must be listed so the role editor offers it.
+func AuthMiddlewareFor(all []string, resolve func(*gin.Context) string) func(c *gin.Context) {
+	for _, p := range all {
+		auth.AddPermission(p)
+	}
+	return authMiddleware(resolve)
+}
+
+func authMiddleware(resolve func(*gin.Context) string) func(c *gin.Context) {
 	return func(c *gin.Context) {
-		u, method, presented := auth.AuthenticateRequest(c.Request)
-		if !presented {
+		permission := resolve(c)
+		id := auth.AuthenticateRequest(c.Request)
+		if !id.Presented {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"auth": "Missing credentials"})
 			return
 		}
-		if u == nil {
+		if id.User == nil {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"auth": "Invalid credentials"})
 			return
 		}
 		// Cookie sessions are ambient credentials, so state-changing requests
 		// must also carry a header that a cross-site form or image cannot set.
-		if method == auth.MethodSession && !isSafeMethod(c.Request.Method) && c.GetHeader("X-Requested-With") == "" {
+		if id.Method == auth.MethodSession && !isSafeMethod(c.Request.Method) && c.GetHeader("X-Requested-With") == "" {
 			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Missing X-Requested-With header"})
 			return
 		}
-		if !auth.VerifyRoleHasPermission(u.Role, permission) {
+		// An API token is limited to its scope even when its owner could do more.
+		if id.Method == auth.MethodToken && !auth.ScopeAllows(id.Scope, permission) {
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Token scope " + id.Scope + " does not allow " + permission})
+			return
+		}
+		if !auth.VerifyRoleHasPermission(id.User.Role, permission) {
 			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "No permission:" + permission})
 			return
 		}
+		c.Set(auth.CtxIdentity, id)
 		c.Next()
 	}
 }

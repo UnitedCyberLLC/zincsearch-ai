@@ -30,5 +30,5 @@ func DeleteUser(id string) error {
 	// otherwise a deleted user could keep logging in until the next restart.
 	ZINC_CACHED_USERS.Delete(id)
 	ZINC_SESSIONS.DestroyUser(id)
-	return nil
+	return DeleteUserTokens(id)
 }

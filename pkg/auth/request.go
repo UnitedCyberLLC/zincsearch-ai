@@ -17,6 +17,7 @@ package auth
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/zincsearch/zincsearch/pkg/meta"
 )
@@ -25,27 +26,46 @@ import (
 const (
 	MethodBasic   = "basic"
 	MethodSession = "session"
+	MethodToken   = "token"
 )
 
-// AuthenticateRequest resolves the caller. HTTP Basic credentials (API
-// clients, Fluent Bit) take precedence over the console's session cookie.
-//
-// presented reports whether any credential was supplied; user is nil when a
-// credential was supplied but is invalid or expired.
-func AuthenticateRequest(r *http.Request) (user *meta.User, method string, presented bool) {
+// CtxIdentity is the gin context key under which AuthMiddleware stores the caller's Identity.
+const CtxIdentity = "ks.identity"
+
+// Identity is who a request is, and how it proved it.
+type Identity struct {
+	User      *meta.User // nil when a credential was supplied but is invalid or expired
+	Method    string
+	Scope     string // set for API tokens only
+	Presented bool   // whether any credential was supplied
+}
+
+// AuthenticateRequest resolves the caller. A Bearer API token or HTTP Basic
+// credentials (API clients, Fluent Bit) take precedence over the console's
+// session cookie.
+func AuthenticateRequest(r *http.Request) Identity {
+	if header := r.Header.Get("Authorization"); header != "" {
+		if scheme, value, ok := strings.Cut(header, " "); ok && strings.EqualFold(scheme, "Bearer") {
+			u, tok, valid := VerifyToken(strings.TrimSpace(value))
+			if !valid {
+				return Identity{Method: MethodToken, Presented: true}
+			}
+			return Identity{User: u, Method: MethodToken, Scope: tok.Scope, Presented: true}
+		}
+	}
 	if id, password, ok := r.BasicAuth(); ok {
 		u, valid := VerifyCredentials(id, password)
 		if !valid {
-			return nil, MethodBasic, true
+			return Identity{Method: MethodBasic, Presented: true}
 		}
-		return u, MethodBasic, true
+		return Identity{User: u, Method: MethodBasic, Presented: true}
 	}
 	if cookie, err := r.Cookie(SessionCookieName); err == nil && cookie.Value != "" {
 		u, valid := UserForSession(cookie.Value)
 		if !valid {
-			return nil, MethodSession, true
+			return Identity{Method: MethodSession, Presented: true}
 		}
-		return u, MethodSession, true
+		return Identity{User: u, Method: MethodSession, Presented: true}
 	}
-	return nil, "", false
+	return Identity{}
 }

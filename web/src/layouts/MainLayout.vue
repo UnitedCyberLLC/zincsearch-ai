@@ -12,7 +12,12 @@
           @click="toggleNav"
         />
 
-        <router-link to="/overview" class="ks-brand" :aria-label="t('menu.product')">
+        <router-link
+          to="/overview"
+          class="ks-brand"
+          :aria-label="t('menu.product')"
+          :title="healthReasons.join('. ')"
+        >
           <ks-logo :variant="brandVariant" :state="health" :busy="busy" :size="30" />
         </router-link>
 
@@ -194,7 +199,7 @@
 <script lang="ts">
 import MenuLink from "../components/MenuLink.vue";
 import KsLogo from "../components/ks/KsLogo.vue";
-import { health, watchHealth } from "../utils/health";
+import { health, healthReasons, watchHealth } from "../utils/health";
 import { busy } from "../utils/busy";
 import { useI18n } from "vue-i18n";
 import { getLocale } from "../locales";
@@ -367,6 +372,7 @@ export default {
       miniNav,
       brandVariant,
       health,
+      healthReasons,
       healthText,
       busy,
       toggleNav,

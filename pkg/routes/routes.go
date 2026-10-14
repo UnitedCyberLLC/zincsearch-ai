@@ -31,9 +31,11 @@ import (
 	"github.com/zincsearch/zincsearch"
 	"github.com/zincsearch/zincsearch/pkg/config"
 	"github.com/zincsearch/zincsearch/pkg/handlers/auth"
+	corehandler "github.com/zincsearch/zincsearch/pkg/handlers/core"
 	"github.com/zincsearch/zincsearch/pkg/handlers/document"
 	"github.com/zincsearch/zincsearch/pkg/handlers/index"
 	"github.com/zincsearch/zincsearch/pkg/handlers/search"
+	statushandler "github.com/zincsearch/zincsearch/pkg/handlers/status"
 	"github.com/zincsearch/zincsearch/pkg/meta"
 	"github.com/zincsearch/zincsearch/pkg/meta/elastic"
 	"github.com/zincsearch/zincsearch/pkg/zutils"
@@ -107,6 +109,21 @@ func SetRoutes(r *gin.Engine) {
 	r.POST("/api/role", AuthMiddleware("auth.CreateUpdateRole"), auth.CreateUpdateRole)
 	r.PUT("/api/role", AuthMiddleware("auth.CreateUpdateRole"), auth.CreateUpdateRole)
 	r.DELETE("/api/role/:id", AuthMiddleware("auth.DeleteRole"), auth.DeleteRole)
+	r.POST("/api/tokens", AuthMiddleware("auth.ManageTokens"), auth.CreateToken)
+	r.GET("/api/tokens", AuthMiddleware("auth.ManageTokens"), auth.ListTokens)
+	r.DELETE("/api/tokens/:id", AuthMiddleware("auth.ManageTokens"), auth.RevokeToken)
+
+	// operator status, signed bill of materials, and the core service (alerts, findings, approvals, agent)
+	r.GET("/api/status", AuthMiddleware("status.Get"), statushandler.Get)
+	r.GET("/api/sbom", AuthMiddleware("sbom.Get"), serveSBOM("kubesearch-ai.cdx.json", "application/vnd.cyclonedx+json; version=1.7"))
+	r.GET("/api/sbom/signature", AuthMiddleware("sbom.Get"), serveSBOM("kubesearch-ai.cdx.json.sig", "text/plain; charset=utf-8"))
+	r.GET("/api/sbom/key", AuthMiddleware("sbom.Get"), serveSBOM("cosign.pub", "text/plain; charset=utf-8"))
+	coreAuth := AuthMiddlewareFor(corehandler.Permissions(), func(c *gin.Context) string {
+		return corehandler.Permission(c.Request.Method, c.Request.URL.Path)
+	})
+	for _, m := range []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete} {
+		r.Handle(m, "/api/v1/*path", coreAuth, corehandler.Handler())
+	}
 
 	// index
 	r.GET("/api/index", AuthMiddleware("index.List"), index.List)

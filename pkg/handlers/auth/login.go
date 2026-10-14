@@ -106,7 +106,7 @@ func Login(c *gin.Context) {
 // @Failure 401 {object} LoginResponse
 // @Router /api/session [get]
 func Session(c *gin.Context) {
-	user, _, _ := auth.AuthenticateRequest(c.Request)
+	user := auth.AuthenticateRequest(c.Request).User
 	if user == nil {
 		c.JSON(http.StatusUnauthorized, LoginResponse{Validated: false})
 		return
