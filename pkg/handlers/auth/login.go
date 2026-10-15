@@ -17,6 +17,7 @@ package auth
 
 import (
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -70,7 +71,19 @@ func Login(c *gin.Context) {
 		return
 	}
 
+	ip := c.ClientIP()
+	if blocked, wait := auth.LoginThrottle.Blocked(loginInput.ID, ip); blocked {
+		secs := int(wait.Seconds()) + 1
+		c.Header("Retry-After", strconv.Itoa(secs))
+		c.JSON(http.StatusTooManyRequests, meta.HTTPResponseError{Error: "too many failed sign-in attempts; try again in " + strconv.Itoa(secs) + " seconds"})
+		return
+	}
 	loggedInUser, validationResult := auth.VerifyCredentials(loginInput.ID, loginInput.Password)
+	if validationResult {
+		auth.LoginThrottle.Succeed(loginInput.ID)
+	} else {
+		auth.LoginThrottle.Fail(loginInput.ID, ip)
+	}
 	var resUser LoginUser
 	if validationResult {
 		resUser = LoginUser{

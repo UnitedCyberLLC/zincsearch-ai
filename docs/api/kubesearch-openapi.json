@@ -2779,7 +2779,11 @@
             "schema": {
               "enum": [
                 "mattermost",
-                "keep"
+                "keep",
+                "slack",
+                "webhook",
+                "pagerduty",
+                "email"
               ],
               "title": "Kind",
               "type": "string"

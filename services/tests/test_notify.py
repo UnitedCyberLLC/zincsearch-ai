@@ -176,3 +176,55 @@ def test_a_test_message_is_recorded_as_a_delivery(db, monkeypatch):
     r = c.post("/v1/integrations/mattermost/test", headers=hdr)
     assert r.status_code == 502 and r.json()["detail"] == "mattermost answered HTTP 500"
     assert db.execute("SELECT count(*) AS n FROM notifications WHERE status='failed'").fetchone()["n"] == 1
+
+
+# ------------------------------------------------------------------ more channels
+def test_slack_message_escapes_markup_and_mentions():
+    p = {"event": "firing", "severity": "high", "title": "<!channel> *bold* <http://evil.test|click> & more", "alert_id": 4, "namespace": "shop", "workload": "web", "summary": "line\n@here"}
+    text = notify.slack_message(p, "https://ks.example.test")["text"]
+    assert "<!channel>" not in text and "<http://evil.test|click>" not in text, "Slack's special <...> forms are escaped"
+    assert "&lt;!channel&gt;" in text and "&amp;" in text
+    assert "*bold*" not in text and "@here" not in text and "\\" not in text.split("\n")[0], "no formatting survives, and no stray backslashes show"
+    assert "<https://ks.example.test/alerts/4|Open in KubeSearch AI>" in text, "our own link is the only live one"
+
+
+def test_webhook_is_signed_over_the_exact_body(db, monkeypatch):
+    s = cfg(monkeypatch, KUBESEARCH_KEEP_URL="", KUBESEARCH_MATTERMOST_WEBHOOK_URL="", KUBESEARCH_WEBHOOK_URL="http://127.0.0.1:9000/in", KUBESEARCH_WEBHOOK_SECRET="s3cret")
+    seen = []
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: (seen.append(r), httpx.Response(204))[1]))
+    notify.deliver(s, "webhook", {"event": "firing", "title": "t", "severity": "high", "alert_id": 1, "fingerprint": "fp"}, client)
+    req = seen[0]
+    ts, sig = req.headers["X-KubeSearch-Timestamp"], req.headers["X-KubeSearch-Signature"]
+    assert sig == notify.sign_webhook("s3cret", ts, req.content), "the receiver can verify timestamp.body with the shared secret"
+    assert json.loads(req.content)["fingerprint"] == "fp" and "s3cret" not in req.content.decode()
+
+
+def test_pagerduty_trigger_and_resolve_share_a_dedup_key(monkeypatch):
+    s = cfg(monkeypatch, KUBESEARCH_PAGERDUTY_ROUTING_KEY="rk-123")
+    trig = notify.pagerduty_event({"event": "firing", "severity": "medium", "title": "disk", "fingerprint": "fp9", "alert_id": 2}, s)
+    res = notify.pagerduty_event({"event": "resolved", "severity": "medium", "title": "disk", "fingerprint": "fp9", "alert_id": 2}, s)
+    assert trig["event_action"] == "trigger" and res["event_action"] == "resolve" and trig["dedup_key"] == res["dedup_key"] == "fp9"
+    assert trig["payload"]["severity"] == "warning" and "payload" not in res and trig["routing_key"] == "rk-123"
+
+
+def test_email_headers_cannot_be_injected(monkeypatch):
+    s = cfg(monkeypatch, KUBESEARCH_SMTP_HOST="127.0.0.1", KUBESEARCH_SMTP_FROM="ks@example.test", KUBESEARCH_SMTP_TO="ops@example.test, not-an-address, a@b.test")
+    m = notify.email_message({"event": "firing", "severity": "high", "title": "x\r\nBcc: evil@example.test", "alert_id": 1, "summary": "s"}, s)
+    assert "\n" not in m["Subject"] and "\r" not in m["Subject"] and m["Bcc"] is None
+    assert m["To"] == "ops@example.test, a@b.test", "malformed recipients are dropped"
+    assert notify.configured(s)["email"] is True
+    assert notify.configured(cfg(monkeypatch, KUBESEARCH_SMTP_TO=""))["email"] is False
+
+
+def test_each_channel_is_rate_limited_without_burning_attempts(db, monkeypatch):
+    s = cfg(monkeypatch, KUBESEARCH_KEEP_URL="", KUBESEARCH_NOTIFY_RATE_PER_MINUTE="2")
+    with db.transaction():
+        for i in range(5):
+            repo.upsert_alert(db, alert(fingerprint=f"fp-rate-{i}", title=f"t{i}"), "system")
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200)))
+    with db.transaction():
+        out = notify.run_due(db, s, client)
+    assert out["sent"] == 2 and out["retried"] == 3 and out["failed"] == 0
+    rows = db.execute("SELECT status, attempts FROM notifications ORDER BY id").fetchall()
+    assert [r["status"] for r in rows].count("sent") == 2
+    assert all(r["attempts"] == 0 for r in rows if r["status"] == "pending"), "waiting for the rate is not a failed attempt"

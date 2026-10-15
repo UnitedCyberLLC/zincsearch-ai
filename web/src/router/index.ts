@@ -18,6 +18,8 @@ import Tokens from "../views/Tokens.vue";
 import Integrations from "../views/Integrations.vue";
 import Cli from "../views/Cli.vue";
 import ApiDocs from "../views/ApiDocs.vue";
+import Settings from "../views/Settings.vue";
+import { menuEnabled, menuIdForPath } from "../composables/useSettings";
 
 const routes = [
   {
@@ -66,6 +68,11 @@ const routes = [
         path: "api-docs",
         name: "api-docs",
         component: ApiDocs,
+      },
+      {
+        path: "settings",
+        name: "settings",
+        component: Settings,
       },
       {
         path: "cli",
@@ -146,7 +153,10 @@ router.beforeEach((to: any, from: any, next: any) => {
       query: to.fullPath && to.fullPath !== "/" ? { redirect: to.fullPath } : {},
     });
   } else {
-    next();
+    // A panel the user switched off in Settings is not reachable by typing its address either.
+    const id = menuIdForPath(to.path);
+    if (id && !menuEnabled(id)) next({ path: "/overview" });
+    else next();
   }
 });
 

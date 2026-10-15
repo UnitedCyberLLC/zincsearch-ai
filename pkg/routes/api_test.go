@@ -433,3 +433,21 @@ func TestAboutEndpoints(t *testing.T) {
 		assert.Equal(t, http.StatusUnauthorized, request(r, http.MethodGet, "/api/about", "", nil).Code)
 	})
 }
+
+func TestLoginIsThrottledAfterRepeatedFailures(t *testing.T) {
+	r := fullRouter(t)
+	auth.LoginThrottle.Reset()
+	t.Cleanup(auth.LoginThrottle.Reset)
+	bad := `{"_id":"nobody","password":"wrong"}`
+	for i := 0; i < 10; i++ {
+		w := request(r, http.MethodPost, "/api/login", bad, map[string]string{"Content-Type": "application/json"})
+		assert.Equal(t, http.StatusOK, w.Code)
+		assert.Contains(t, w.Body.String(), `"validated":false`)
+	}
+	w := request(r, http.MethodPost, "/api/login", bad, map[string]string{"Content-Type": "application/json"})
+	assert.Equal(t, http.StatusTooManyRequests, w.Code, w.Body.String())
+	assert.NotEmpty(t, w.Header().Get("Retry-After"))
+	// the same address is blocked for a different user too
+	w = request(r, http.MethodPost, "/api/login", `{"_id":"admin","password":"Complexpass#123"}`, map[string]string{"Content-Type": "application/json"})
+	assert.Equal(t, http.StatusTooManyRequests, w.Code)
+}

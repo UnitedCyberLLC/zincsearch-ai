@@ -207,6 +207,7 @@ import { getLocale } from "../locales";
 import { setLanguage } from "../utils/cookies";
 import authapi from "../services/auth";
 import { coreStatus, loadCoreStatus } from "../composables/useCoreStatus";
+import { menuEnabled, menuIdForPath } from "../composables/useSettings";
 import { core } from "../services/core";
 import { TIME_RANGES } from "../utils/timeRange";
 
@@ -251,7 +252,7 @@ export default {
     });
     onBeforeUnmount(() => window.clearInterval(countsTimer));
 
-    const navGroups = computed(() => [
+    const navGroupsAll = computed(() => [
       {
         title: t("menu.security"),
         links: [
@@ -278,10 +279,18 @@ export default {
           { title: t("menu.integrations"), icon: "hub", link: "/integrations" },
           { title: t("menu.cli"), icon: "terminal", link: "/cli" },
           { title: t("menu.tokens"), icon: "vpn_key", link: "/tokens" },
+          { title: t("menu.settings"), icon: "tune", link: "/settings" },
           { title: t("menu.about"), icon: "info", link: "/about" },
         ],
       },
     ]);
+
+    // Panels switched off in Settings leave the menu; a group with nothing left disappears.
+    const navGroups = computed(() =>
+      navGroupsAll.value
+        .map((g) => ({ ...g, links: g.links.filter((l) => { const id = menuIdForPath(l.link); return !id || menuEnabled(id); }) }))
+        .filter((g) => g.links.length)
+    );
 
     const titles: Record<string, string> = {
       overview: t("menu.overview"),
@@ -293,6 +302,7 @@ export default {
       integrations: t("menu.integrations"),
       cli: t("menu.cli"),
       "api-docs": t("menu.apiDocs"),
+      settings: t("menu.settings"),
       search: t("menu.discover"),
       index: t("menu.index"),
       template: t("menu.template"),

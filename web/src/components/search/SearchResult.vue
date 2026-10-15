@@ -14,15 +14,43 @@
         row-key="_id"
       >
         <template #top>
-          <div class="chart">
-            <apexchart
-              ref="chartHistogram"
-              width="100%"
-              height="170"
-              type="bar"
-              :options="chartOptions"
-              :series="chartOptions.series"
-            ></apexchart>
+          <div class="ks-charts" data-cy="discover-charts">
+            <div class="ks-charts__main chart">
+              <div class="ks-charts__tools">
+                <q-btn-toggle
+                  v-model="chartType"
+                  dense
+                  no-caps
+                  unelevated
+                  toggle-color="primary"
+                  :options="chartTypeOptions"
+                  :aria-label="t('ks.discover.chartType')"
+                  data-cy="chart-type"
+                  @update:model-value="applyChartType"
+                />
+              </div>
+              <apexchart
+                ref="chartHistogram"
+                width="100%"
+                :height="chartHeight"
+                type="bar"
+                :options="chartOptions"
+                :series="chartOptions.series"
+              ></apexchart>
+            </div>
+            <div class="ks-charts__top" data-cy="top-values">
+              <q-select
+                v-model="topField"
+                dense
+                outlined
+                :options="knownFields"
+                :label="t('ks.discover.topValues')"
+                :aria-label="t('ks.discover.topValues')"
+              />
+              <apexchart v-if="topSeries.length" type="donut" :height="chartHeight" :options="topOptions" :series="topSeries"></apexchart>
+              <p v-else class="ks-muted">{{ t("ks.discover.noTop") }}</p>
+              <p class="ks-muted ks-charts__note">{{ t("ks.discover.topNote", { n: searchResult.length }) }}</p>
+            </div>
           </div>
         </template>
 
@@ -168,13 +196,14 @@
 </template>
 
 <script>
-import { defineComponent, nextTick, ref } from "vue";
+import { computed, defineComponent, nextTick, ref } from "vue";
 import { date, useQuasar } from "quasar";
 import { useI18n } from "vue-i18n";
 
 import searchService from "../../services/search";
 import HighLight from "../HighLight.vue";
 import { byString, deepKeys } from "../../utils/json";
+import { PALETTES, settings } from "../../composables/useSettings";
 
 export default defineComponent({
   name: "SearchResult",
@@ -300,6 +329,44 @@ export default defineComponent({
         tooltip: { theme: dark ? "dark" : "light" },
       };
     };
+    // Chart type and colours default from Settings; the toggle above the chart changes the type for this view only.
+    const chartType = ref(settings.charts.discoverType);
+    const chartTypeOptions = ["bar", "line", "area", "step"].map((v) => ({ value: v, label: t(`ks.settings.type.${v}`) }));
+    const chartHeight = computed(() => (settings.charts.height === "compact" ? 130 : 170));
+    const typeParts = (type) => ({
+      chart: { type: type === "bar" ? "bar" : type === "area" ? "area" : "line" },
+      stroke: { curve: type === "step" ? "stepline" : "smooth", width: type === "bar" ? 0 : 2 },
+      fill: { opacity: type === "area" ? 0.35 : 1 },
+    });
+    const applyChartType = (type) => {
+      if (chartHistogram.value) {
+        chartHistogram.value.updateOptions({ ...typeParts(type), colors: [PALETTES[settings.charts.palette][4]] });
+      }
+    };
+
+    // The top-values chart counts one field over the rows that were loaded (up to 100), not over every hit.
+    const knownFields = ref(["level", "kubernetes.namespace_name", "kubernetes.pod_name", "kubernetes.container_name", "stream"]);
+    const topField = ref("kubernetes.namespace_name");
+    const topCounts = computed(() => {
+      const counts = new Map();
+      for (const row of searchResult.value || []) {
+        const v = byString(row._source, topField.value);
+        if (v !== undefined && v !== null && typeof v !== "object") counts.set(String(v), (counts.get(String(v)) || 0) + 1);
+      }
+      return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+    });
+    const topSeries = computed(() => topCounts.value.map((e) => e[1]));
+    const topOptions = computed(() => ({
+      chart: { background: "transparent", ...chartTheme().chart },
+      labels: topCounts.value.map((e) => e[0]),
+      colors: [...PALETTES[settings.charts.palette], "#6b7686", "#a9b3c1", "#4c9dff"],
+      legend: { position: "right", fontSize: "11px" },
+      dataLabels: { enabled: settings.charts.labels },
+      stroke: { width: 0 },
+      tooltip: chartTheme().tooltip,
+      theme: { mode: $q.dark.isActive ? "dark" : "light" },
+    }));
+
     const theme0 = chartTheme();
     const chartOptions = {
       chart: {
@@ -316,7 +383,8 @@ export default defineComponent({
         padding: { right: 24 },
       },
       tooltip: theme0.tooltip,
-      colors: ["#4c9dff", "#8b96a8"],
+      colors: [PALETTES[settings.charts.palette][4]],
+      ...typeParts(chartType.value),
       series: [],
       xaxis: {
         type: "numeric",
@@ -328,7 +396,7 @@ export default defineComponent({
         },
       },
       dataLabels: {
-        enabled: false,
+        enabled: settings.charts.labels,
       },
       plotOptions: {
         bar: {
@@ -495,6 +563,7 @@ export default defineComponent({
                 }
               });
               emit("updated:fields", Object.keys(fields));
+              knownFields.value = [...new Set([...Object.keys(fields), "level", "kubernetes.namespace_name"])].filter((f) => !f.startsWith("@")).sort();
             }
 
             nextTick(() => {
@@ -602,6 +671,14 @@ export default defineComponent({
     };
 
     return {
+      chartType,
+      chartTypeOptions,
+      chartHeight,
+      applyChartType,
+      knownFields,
+      topField,
+      topSeries,
+      topOptions,
       t,
       searchTable,
       searchData,
@@ -687,4 +764,12 @@ export default defineComponent({
     border-radius: 2px;
   }
 }
+</style>
+
+<style lang="scss">
+.ks-charts { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 16px; width: 100%; }
+.ks-charts__tools { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+.ks-charts__top { min-width: 0; }
+.ks-charts__note { font-size: 11px; margin: 4px 0 0; }
+@media (max-width: 900px) { .ks-charts { grid-template-columns: 1fr; } }
 </style>

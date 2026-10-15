@@ -68,7 +68,7 @@ import { useQuasar } from "quasar";
 import { useI18n } from "vue-i18n";
 import KsState from "../components/ks/KsState.vue";
 import { useAsync } from "../composables/useAsync";
-import { core, type ChannelStats } from "../services/core";
+import { core, type ChannelKind, type ChannelStats } from "../services/core";
 
 type CardState = "active" | "off" | "attention" | "waiting" | "available";
 interface Card {
@@ -79,7 +79,7 @@ interface Card {
   state: CardState;
   stats?: ChannelStats;
   note?: string;
-  test?: "mattermost" | "keep";
+  test?: ChannelKind;
   link?: string;
   setup?: string;
   env?: boolean;
@@ -119,23 +119,22 @@ export default defineComponent({
     const channelState = (c?: ChannelStats): CardState => (!c || !c.configured ? "off" : c.failed > 0 || (c.pending > 0 && c.last_error) ? "attention" : "active");
 
     const agentFresh = computed(() => agentsQ.data.value.some((a) => Date.now() - new Date(a.last_seen).getTime() < 5 * 60_000));
-    const mm = computed(() => ints.data.value?.channels.mattermost);
-    const keep = computed(() => ints.data.value?.channels.keep);
     const minSev = computed(() => ints.data.value?.min_severity ?? "high");
 
     const groups = computed(() => {
       const sev = t("ks.integrations.minSeverity", { severity: minSev.value });
+      const chan = (id: ChannelKind, icon: string, title: string, desc: string, setup: string): Card => {
+        const c = ints.data.value?.channels[id];
+        return { id, icon, title, desc, state: channelState(c), stats: c?.configured ? c : undefined, note: c?.configured ? [c.host, sev].filter(Boolean).join(" · ") : undefined, test: c?.configured ? id : undefined, env: true, setup };
+      };
+      const tail = `KUBESEARCH_NOTIFY_MIN_SEVERITY=high\nKUBESEARCH_CONSOLE_URL=${origin}`;
       const alerting: Card[] = [
-        {
-          id: "keep", icon: "notifications_active", title: "Keep", desc: t("ks.integrations.keepDesc"), state: channelState(keep.value), stats: keep.value?.configured ? keep.value : undefined,
-          note: keep.value?.configured ? `${keep.value.host ?? ""} · ${sev}` : undefined, test: keep.value?.configured ? "keep" : undefined, env: true,
-          setup: "KUBESEARCH_KEEP_URL=http://keep-backend.keep.svc:8080\nKUBESEARCH_KEEP_API_KEY=<a Keep API key that may write alerts>\nKUBESEARCH_NOTIFY_MIN_SEVERITY=high\nKUBESEARCH_CONSOLE_URL=" + origin,
-        },
-        {
-          id: "mattermost", icon: "forum", title: "Mattermost", desc: t("ks.integrations.mattermostDesc"), state: channelState(mm.value), stats: mm.value?.configured ? mm.value : undefined,
-          note: mm.value?.configured ? sev : undefined, test: mm.value?.configured ? "mattermost" : undefined, env: true,
-          setup: "KUBESEARCH_MATTERMOST_WEBHOOK_URL=https://chat.example.com/hooks/<webhook id>\nKUBESEARCH_NOTIFY_MIN_SEVERITY=high\nKUBESEARCH_CONSOLE_URL=" + origin,
-        },
+        chan("keep", "notifications_active", "Keep", t("ks.integrations.keepDesc"), `KUBESEARCH_KEEP_URL=http://keep-backend.keep.svc:8080\nKUBESEARCH_KEEP_API_KEY=<a Keep API key that may write alerts>\n${tail}`),
+        chan("mattermost", "forum", "Mattermost", t("ks.integrations.mattermostDesc"), `KUBESEARCH_MATTERMOST_WEBHOOK_URL=https://chat.example.com/hooks/<webhook id>\n${tail}`),
+        chan("slack", "tag", "Slack", t("ks.integrations.slackDesc"), `KUBESEARCH_SLACK_WEBHOOK_URL=https://hooks.slack.com/services/<ids>\n${tail}`),
+        chan("pagerduty", "emergency", "PagerDuty", t("ks.integrations.pagerdutyDesc"), `KUBESEARCH_PAGERDUTY_ROUTING_KEY=<an Events API v2 integration key>\n${tail}`),
+        chan("webhook", "webhook", t("ks.integrations.webhookTitle"), t("ks.integrations.webhookDesc"), `KUBESEARCH_WEBHOOK_URL=https://receiver.example.com/kubesearch\nKUBESEARCH_WEBHOOK_SECRET=<a long random secret>\n# each request carries X-KubeSearch-Timestamp and X-KubeSearch-Signature: sha256=HMAC(secret, timestamp + "." + body)\n${tail}`),
+        chan("email", "mail", t("ks.integrations.emailTitle"), t("ks.integrations.emailDesc"), `KUBESEARCH_SMTP_HOST=smtp.example.com\nKUBESEARCH_SMTP_PORT=587\nKUBESEARCH_SMTP_TLS=starttls\nKUBESEARCH_SMTP_USER=<login>\nKUBESEARCH_SMTP_PASSWORD=<password>\nKUBESEARCH_SMTP_FROM=kubesearch@example.com\nKUBESEARCH_SMTP_TO=ops@example.com, oncall@example.com\n${tail}`),
       ];
       const collection: Card[] = [
         {
@@ -184,7 +183,7 @@ export default defineComponent({
       }
     };
 
-    const runTest = async (kind: "mattermost" | "keep") => {
+    const runTest = async (kind: ChannelKind) => {
       testing.value = kind;
       try {
         await core.testIntegration(kind);

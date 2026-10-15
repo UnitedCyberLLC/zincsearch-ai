@@ -127,8 +127,11 @@ export interface ChannelStats {
 
 export interface ApiIntegrations {
   min_severity: string;
-  channels: { mattermost: ChannelStats; keep: ChannelStats };
+  rate_per_minute?: number;
+  channels: Record<"mattermost" | "keep" | "slack" | "webhook" | "pagerduty" | "email", ChannelStats>;
 }
+
+export type ChannelKind = keyof ApiIntegrations["channels"];
 
 export interface ApiNotification {
   id: number;
@@ -224,7 +227,7 @@ export const core = {
   reject: (id: number, reason: string) => post<ApiApproval>(`/api/v1/approvals/${id}/reject`, { reason }),
   ask: (question: string, history: ChatTurn[] = [], distro: Distro = "auto") => post<Answer>("/api/v1/ask", { question, history, distro }),
   integrations: () => get<ApiIntegrations>("/api/v1/integrations"),
-  testIntegration: (kind: "mattermost" | "keep") => post<{ sent: boolean }>(`/api/v1/integrations/${kind}/test`),
+  testIntegration: (kind: ChannelKind) => post<{ sent: boolean }>(`/api/v1/integrations/${kind}/test`),
   notifications: () => get<ApiNotification[]>("/api/v1/notifications", { limit: 20 }),
   agents: () => get<ApiAgent[]>("/api/v1/agents"),
   tokens: () => get<ApiToken[]>("/api/tokens"),

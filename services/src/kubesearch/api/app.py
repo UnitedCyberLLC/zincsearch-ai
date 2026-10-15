@@ -311,16 +311,16 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
         with db.connection() as conn:
             st = notify.stats(conn)
         host = lambda u: (u.split("://", 1)[-1].split("/", 1)[0] if u else None)  # noqa: E731
+        where = {"keep": host(svc.settings.keep_url), "webhook": host(svc.settings.webhook_url), "email": svc.settings.smtp_host or None,
+                 "pagerduty": host(svc.settings.pagerduty_url)}
         return {
             "min_severity": svc.settings.notify_min_severity,
-            "channels": {
-                "mattermost": {"configured": on["mattermost"], **st["mattermost"]},
-                "keep": {"configured": on["keep"], "host": host(svc.settings.keep_url), **st["keep"]},
-            },
+            "rate_per_minute": svc.settings.notify_rate_per_minute,
+            "channels": {c: {"configured": on[c], **({"host": where[c]} if c in where and on[c] else {}), **st[c]} for c in notify.CHANNELS},
         }
 
     @app.post("/v1/integrations/{kind}/test", tags=["integrations"])
-    async def integration_test(kind: Literal["mattermost", "keep"], who: Identity = Depends(current_identity)) -> dict[str, Any]:
+    async def integration_test(kind: Literal["mattermost", "keep", "slack", "webhook", "pagerduty", "email"], who: Identity = Depends(current_identity)) -> dict[str, Any]:
         if not notify.configured(svc.settings)[kind]:
             raise HTTPException(409, f"{kind} is not configured")
         payload = {"event": "test", "alert_id": None, "title": "KubeSearch AI test notification", "severity": "info", "status": "open", "namespace": None,

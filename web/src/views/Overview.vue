@@ -69,8 +69,8 @@
         </div>
         <div class="ks-panel__body ks-chart">
           <apexchart
-            type="bar"
-            height="236"
+            :type="settings.charts.overviewType"
+            :height="settings.charts.height === 'compact' ? 180 : 236"
             :options="chartOptions"
             :series="chartSeries"
           />
@@ -174,6 +174,7 @@ import { alertId, ageText, toApproval } from "../services/adapt";
 import { core, type ApiOverview } from "../services/core";
 import { SEVERITIES, timeOf } from "../types/ks";
 import { relativeFor } from "../utils/timeRange";
+import { PALETTES, settings } from "../composables/useSettings";
 
 const chartColors: Record<string, string> = {
   critical: "#e5534b",
@@ -293,11 +294,13 @@ export default defineComponent({
       const text = dark ? "#a9b3c1" : "#4f5b6d";
       const grid = dark ? "#2a2f38" : "#dfe3e9";
       return {
-        chart: { stacked: true, toolbar: { show: false }, background: "transparent", fontFamily: "Open Sans Variable, Open Sans, sans-serif", animations: { enabled: false } },
+        chart: { stacked: settings.charts.overviewType !== "line", toolbar: { show: false }, background: "transparent", fontFamily: "Open Sans Variable, Open Sans, sans-serif", animations: { enabled: false } },
         theme: { mode: dark ? "dark" : "light" },
-        colors: SEVERITIES.map((s) => chartColors[s]),
+        colors: PALETTES[settings.charts.palette],
+        stroke: { width: settings.charts.overviewType === "bar" ? 0 : 2, curve: "smooth" },
+        fill: { opacity: settings.charts.overviewType === "area" ? 0.35 : 1 },
         plotOptions: { bar: { columnWidth: "62%" } },
-        dataLabels: { enabled: false },
+        dataLabels: { enabled: settings.charts.labels },
         legend: { position: "top", horizontalAlign: "left", fontSize: "12px", labels: { colors: text }, markers: { width: 8, height: 8, radius: 8 } },
         grid: { borderColor: grid, strokeDashArray: 0 },
         xaxis: { categories: data.value.timeline.buckets.map(labelFor), labels: { style: { colors: text, fontSize: "11px" } }, axisBorder: { color: grid }, axisTicks: { color: grid } },
@@ -309,7 +312,7 @@ export default defineComponent({
     return {
       t, coreStatus, kpis, briefing, namespaces: computed(() => data.value.namespaces), supply: computed(() => data.value.supply),
       vulnCounts: computed(() => ({ critical: data.value.findings.open_by_severity.critical || 0, high: data.value.findings.open_by_severity.high || 0 })),
-      pending: pendingRows, chartSeries, chartOptions, toneColor, timeOf, windowLabel, bucketLabel,
+      pending: pendingRows, chartSeries, chartOptions, settings, toneColor, timeOf, windowLabel, bucketLabel,
       loading, loaded, error, reload,
     };
   },

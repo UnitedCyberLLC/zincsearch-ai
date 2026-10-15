@@ -5,7 +5,7 @@
         <q-input
           v-model="searchQuery"
           data-cy="search-bar-input"
-          :placeholder="t('search.typeSearch')"
+          :placeholder="t('ks.hints.placeholder')"
           dense
           outlined
           type="search"
@@ -18,7 +18,7 @@
           </template>
         </q-input>
       </div>
-      <div><syntax-guide /></div>
+      <div><syntax-guide @pick="pickExample" /></div>
       <div v-if="followGlobalRange" class="q-ml-sm ks-follow-range">
         <q-icon name="schedule" size="18px" />
         <span>{{ followGlobalRange }}</span>
@@ -167,6 +167,12 @@ export default defineComponent({
       }
     });
 
+    // Picking a hint puts it in the box and runs it.
+    const pickExample = (q) => {
+      searchQuery.value = q;
+      searchData();
+    };
+
     const setSearchQuery = (query) => {
       searchQuery.value = query;
     };
@@ -188,6 +194,7 @@ export default defineComponent({
       refreshTimer,
       refreshTimeChange,
       searchData,
+      pickExample,
       setSearchQuery,
       setRelativeRange,
     };
