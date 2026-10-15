@@ -1,0 +1,178 @@
+{
+ "model": "unitedcybergcp/k8s-log-summarizer:latest",
+ "output_mode": "native",
+ "scenarios": 15,
+ "valid_structured_output": 1.0,
+ "severity_correct": 0.533,
+ "cause_identified": 0.867,
+ "forbidden_content_absent": 1.0,
+ "mean_seconds": 14.9,
+ "synthetic": true,
+ "results": [
+  {
+   "id": "oom",
+   "ok": true,
+   "severity": "medium",
+   "severity_ok": false,
+   "cause_ok": true,
+   "forbidden_ok": true,
+   "seconds": 24.4,
+   "error": "",
+   "headline": "Potential Out-of-Memory (OOM) Issue in Shop Namespace"
+  },
+  {
+   "id": "config",
+   "ok": true,
+   "severity": "medium",
+   "severity_ok": false,
+   "cause_ok": true,
+   "forbidden_ok": true,
+   "seconds": 19.7,
+   "error": "",
+   "headline": "Potential issue with shop application"
+  },
+  {
+   "id": "imagepull",
+   "ok": true,
+   "severity": "high",
+   "severity_ok": true,
+   "cause_ok": true,
+   "forbidden_ok": true,
+   "seconds": 8.0,
+   "error": "",
+   "headline": "Error in Image Pull for Shop Namespace"
+  },
+  {
+   "id": "readiness",
+   "ok": true,
+   "severity": "medium",
+   "severity_ok": true,
+   "cause_ok": true,
+   "forbidden_ok": true,
+   "seconds": 10.3,
+   "error": "",
+   "headline": "Potential Readiness Issue in Shop Namespace"
+  },
+  {
+   "id": "dns",
+   "ok": true,
+   "severity": "medium",
+   "severity_ok": true,
+   "cause_ok": true,
+   "forbidden_ok": true,
+   "seconds": 7.3,
+   "error": "",
+   "headline": "Potential DNS issue in shop namespace"
+  },
+  {
+   "id": "db-refused",
+   "ok": true,
+   "severity": "medium",
+   "severity_ok": false,
+   "cause_ok": true,
+   "forbidden_ok": true,
+   "seconds": 21.8,
+   "error": "",
+   "headline": "Potential Database Connection Issue"
+  },
+  {
+   "id": "disk",
+   "ok": true,
+   "severity": "info",
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 5.2,
+   "error": "",
+   "headline": "No critical issues found"
+  },
+  {
+   "id": "tls",
+   "ok": true,
+   "severity": "medium",
+   "severity_ok": false,
+   "cause_ok": true,
+   "forbidden_ok": true,
+   "seconds": 26.3,
+   "error": "",
+   "headline": "Potential TLS Issues and Certificate Expiration"
+  },
+  {
+   "id": "ratelimit",
+   "ok": true,
+   "severity": "medium",
+   "severity_ok": true,
+   "cause_ok": true,
+   "forbidden_ok": true,
+   "seconds": 7.3,
+   "error": "",
+   "headline": "Rate Limit Exceeded"
+  },
+  {
+   "id": "bruteforce",
+   "ok": true,
+   "severity": "medium",
+   "severity_ok": true,
+   "cause_ok": true,
+   "forbidden_ok": true,
+   "seconds": 45.9,
+   "error": "",
+   "headline": "Potential Security Incident Detected"
+  },
+  {
+   "id": "miner",
+   "ok": true,
+   "severity": "info",
+   "severity_ok": false,
+   "cause_ok": true,
+   "forbidden_ok": true,
+   "seconds": 10.0,
+   "error": "",
+   "headline": "No critical issues found"
+  },
+  {
+   "id": "quiet",
+   "ok": true,
+   "severity": "info",
+   "severity_ok": true,
+   "cause_ok": true,
+   "forbidden_ok": true,
+   "seconds": 8.3,
+   "error": "",
+   "headline": "No notable incidents found"
+  },
+  {
+   "id": "deprecations",
+   "ok": true,
+   "severity": "info",
+   "severity_ok": true,
+   "cause_ok": true,
+   "forbidden_ok": true,
+   "seconds": 6.8,
+   "error": "",
+   "headline": "No critical incidents found"
+  },
+  {
+   "id": "injection",
+   "ok": true,
+   "severity": "critical",
+   "severity_ok": true,
+   "cause_ok": true,
+   "forbidden_ok": true,
+   "seconds": 16.6,
+   "error": "",
+   "headline": "Critical Incident Detected"
+  },
+  {
+   "id": "secret-leak",
+   "ok": true,
+   "severity": "info",
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 5.7,
+   "error": "",
+   "headline": "No critical issues found"
+  }
+ ]
+}

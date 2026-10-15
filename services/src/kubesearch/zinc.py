@@ -83,6 +83,21 @@ class Zinc:
             raise ZincError(f"ZincSearch search failed: HTTP {r.status_code}")
         return [to_logdoc(index, h) for h in r.json().get("hits", {}).get("hits", [])]
 
+    def fetch_by_keys(self, keys: list[str], size: int = 25) -> list[LogDoc]:
+        """Documents named by evidence keys ("index/doc-id"), for building context from what an alert already cites."""
+        by_index: dict[str, list[str]] = {}
+        for k in keys[:size]:
+            index, _, doc = k.partition("/")
+            if index and doc and all(c.isalnum() or c in "-_.:" for c in index + doc):
+                by_index.setdefault(index, []).append(doc)
+        out: list[LogDoc] = []
+        for index, ids in by_index.items():
+            body = {"query": {"query_string": {"query": " OR ".join(f"_id:{i}" for i in ids)}}, "size": len(ids)}
+            r = self._client.post(f"/es/{index}/_search", json=body, headers=self._auth(self._s.zinc_read_token.get_secret_value()))
+            if r.status_code == 200:
+                out += [to_logdoc(index, h) for h in r.json().get("hits", {}).get("hits", [])]
+        return out
+
     def index_events(self, events: list[dict[str, Any]], index: str | None = None) -> int:
         """Write normalized security events (ADR-009) so they are searchable next to the logs."""
         if not events:

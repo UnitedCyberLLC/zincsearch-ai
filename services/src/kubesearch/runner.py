@@ -1,0 +1,107 @@
+"""The scheduled work: k8sgpt analysis, runbook loading and periodic log summarization.
+
+`kubesearch-agent run` loops; `kubesearch-agent once` does one pass (cron, tests, a first look).
+Autonomy levels (ADR-010): L0 only observes (k8sgpt findings in, no model calls); L1 and above also summarize.
+Nothing here acts on the cluster: proposals come from the assistant and wait for a person.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import os
+import shutil
+import subprocess
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+from . import db, repo
+from .agent import summarize
+from .api.app import Services
+from .config import Settings, get_settings
+from .ingest import ReportError, parse_report
+from .rag import store
+
+log = logging.getLogger("kubesearch.agent")
+
+K8SGPT_TIMEOUT_S = 180
+
+
+def run_k8sgpt(settings: Settings, binary: str | None = None, runner: Any = subprocess.run) -> dict[str, Any]:
+    """Run `k8sgpt analyze` (no AI backend, nothing explained) and store what it finds."""
+    exe = binary or shutil.which("k8sgpt")
+    if not exe:
+        return {"skipped": "k8sgpt is not installed"}
+    try:
+        # --explain is deliberately absent: k8sgpt would otherwise send cluster details to an AI provider.
+        proc = runner([exe, "analyze", "--output", "json", "--no-cache"], capture_output=True, text=True, timeout=K8SGPT_TIMEOUT_S, check=False)
+    except (subprocess.TimeoutExpired, OSError) as e:
+        return {"skipped": f"k8sgpt did not run ({type(e).__name__})"}
+    if proc.returncode != 0:
+        return {"skipped": f"k8sgpt exited {proc.returncode}"}
+    try:
+        parsed = parse_report("k8sgpt", json.loads(proc.stdout), "k8s:cluster")
+    except (ValueError, ReportError) as e:
+        return {"skipped": f"unusable k8sgpt output: {str(e)[:120]}"}
+    with db.connection() as conn, conn.transaction():
+        return {**repo.upsert_report(conn, parsed, "agent:k8sgpt"), "problems": parsed.meta.get("problems")}
+
+
+def load_runbooks(svc: Services, directory: Path) -> dict[str, Any]:
+    if not directory.is_dir():
+        return {"skipped": f"no runbook directory at {directory}"}
+    try:
+        with db.connection() as conn:
+            results = store.ingest_dir(conn, svc.embedder, directory, "agent:runbooks")
+    except Exception as e:  # noqa: BLE001 - Ollama may be down; try again next pass
+        return {"skipped": f"runbooks not loaded ({type(e).__name__})"}
+    return {"runbooks": len(results), "changed": sum(1 for r in results if r["status"] != "unchanged")}
+
+
+async def summarize_recent(svc: Services, minutes: int) -> dict[str, Any]:
+    if svc.settings.autonomy == "L0":
+        return {"skipped": "autonomy L0 observes only"}
+    end = datetime.now(timezone.utc)
+    try:
+        r = await summarize.summarize_window(svc.settings, svc.zinc, svc.embedder, end - timedelta(minutes=minutes), end, model_for=svc.model_for)
+    except Exception as e:  # noqa: BLE001 - a bad window must not stop the loop
+        return {"skipped": f"summarization failed ({type(e).__name__})"}
+    return {"severity": r.summary.severity, "documents": r.documents, "alert_id": r.alert_id}
+
+
+async def once(svc: Services, runbook_dir: Path, minutes: int = 15) -> dict[str, Any]:
+    return {
+        "runbooks": await asyncio.to_thread(load_runbooks, svc, runbook_dir),
+        "k8sgpt": await asyncio.to_thread(run_k8sgpt, svc.settings),
+        "summary": await summarize_recent(svc, minutes),
+    }
+
+
+async def run_forever(svc: Services, runbook_dir: Path, every_s: int = 900) -> None:  # pragma: no cover - long-running loop
+    while True:
+        try:
+            result = await once(svc, runbook_dir, max(1, every_s // 60))
+            log.info("pass complete: %s", json.dumps(result, default=str))
+        except Exception:  # noqa: BLE001
+            log.exception("pass failed; will retry")
+        await asyncio.sleep(every_s)
+
+
+def main() -> None:  # pragma: no cover - entry point `kubesearch-agent`
+    import argparse
+
+    ap = argparse.ArgumentParser(prog="kubesearch-agent")
+    ap.add_argument("mode", choices=["run", "once"])
+    ap.add_argument("--runbooks", type=Path, default=Path(os.environ.get("KUBESEARCH_RUNBOOK_DIR", "docs/runbooks")))
+    ap.add_argument("--every", type=int, default=int(os.environ.get("KUBESEARCH_SUMMARIZE_EVERY_S", "900")), help="seconds between passes (run)")
+    args = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    svc = Services(get_settings())
+    with db.pool().connection() as conn:
+        db.migrate(conn)
+    if args.mode == "once":
+        print(json.dumps(asyncio.run(once(svc, args.runbooks, max(1, args.every // 60))), indent=1, default=str))
+    else:
+        asyncio.run(run_forever(svc, args.runbooks, args.every))

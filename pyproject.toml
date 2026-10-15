@@ -7,6 +7,10 @@ dependencies = []
 
 [tool.uv]
 package = false
+# drain3 0.9.11 pins cachetools==4.2.1 exactly, which conflicts with FastMCP (cachetools>=5). drain3 only
+# uses cachetools.LRUCache, which is unchanged across these versions; services/tests/test_agent.py
+# exercises the clustering. Remove this override when drain3 relaxes its pin.
+override-dependencies = ["cachetools>=5"]
 
 [tool.uv.workspace]
 members = ["services", "tools/aibom"]

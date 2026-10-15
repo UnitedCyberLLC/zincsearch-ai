@@ -305,8 +305,8 @@ def test_level3_failure_is_recorded(db):
 def test_overview(db):
     with db.transaction():
         repo.upsert_alert(db, alert(fingerprint="o1", severity="critical"), "x")
-        repo.upsert_alert(db, alert(fingerprint="o2", severity="high", source="seed-demo"), "x")
+        repo.upsert_alert(db, alert(fingerprint="seed-demo:o2", severity="high"), "x")
         repo.create_approval(db, proposal(), "agent:x", settings(), FakeKube())
     o = repo.overview(db)
     assert o["alerts_open"]["critical"] == 1 and o["alerts_open"]["high"] == 1 and o["alerts_open_total"] == 2
-    assert o["pending_approvals"] == 1 and o["demo_data"] is True and o["latest_briefing"] is None
+    assert o["pending_approvals"] == 1 and o["demo_data"] is True and o["briefing"] is None

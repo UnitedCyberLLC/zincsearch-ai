@@ -155,14 +155,17 @@ def list_findings(conn: Conn, scanner: str | None = None, severity: str | None =
 
 
 def findings_summary(conn: Conn) -> dict[str, Any]:
-    by_sev = {r["severity"]: r["n"] for r in conn.execute("SELECT severity, count(*) AS n FROM findings WHERE status='open' AND kind IN ('vulnerability','misconfiguration','analysis') GROUP BY 1")}
+    # One vulnerability reported by two scanners is one vulnerability: count distinct (id, target, component, version).
+    by_sev = {r["severity"]: r["n"] for r in conn.execute(
+        "SELECT severity, count(DISTINCT concat_ws('|', coalesce(vuln_id, title), target, component, version)) AS n FROM findings "
+        "WHERE status='open' AND kind IN ('vulnerability','misconfiguration','analysis') GROUP BY 1")}
     by_scanner = {r["scanner"]: r["n"] for r in conn.execute("SELECT scanner, count(*) AS n FROM findings WHERE status='open' GROUP BY 1")}
     sig = conn.execute(
         "SELECT count(*) FILTER (WHERE (data->>'verified')::boolean) AS verified, count(*) AS total FROM findings WHERE scanner='cosign' AND status='open'"
     ).fetchone()
     return {"open_by_severity": {s: by_sev.get(s, 0) for s in SEVERITY_ORDER}, "open_by_scanner": by_scanner,
             "signatures": {"verified": sig["verified"], "total": sig["total"]}, "fixable": conn.execute(
-                "SELECT count(*) AS n FROM findings WHERE status='open' AND kind='vulnerability' AND COALESCE(fixed_version,'') <> ''").fetchone()["n"]}  # type: ignore[index]
+                "SELECT count(DISTINCT concat_ws('|', vuln_id, target, component, version)) AS n FROM findings WHERE status='open' AND kind='vulnerability' AND COALESCE(fixed_version,'') <> ''").fetchone()["n"]}  # type: ignore[index]
 
 
 # ------------------------------------------------------------------ approvals
@@ -253,18 +256,69 @@ def decide(conn: Conn, approval_id: int, approve: bool, who: Identity, reason: s
 
 
 # ------------------------------------------------------------------ overview, audit
-def overview(conn: Conn) -> dict[str, Any]:
+BUCKETS = 12
+# Seeded demo rows are recognisable so the console can say so: alerts by fingerprint, the rest by source.
+DEMO_SQL = ("SELECT (SELECT count(*) FROM alerts WHERE fingerprint LIKE 'seed-demo:%%') + "
+            "(SELECT count(*) FROM findings WHERE source='seed-demo') AS n")
+
+
+def overview(conn: Conn, hours: int = 6) -> dict[str, Any]:
+    """Everything the Overview screen shows. `hours` is the window; the timeline always has 12 buckets."""
+    hours = min(max(hours, 1), 24 * 30)
     _expire(conn)
+    now = datetime.now(timezone.utc)
+    start = now - timedelta(hours=hours)
+    bucket_s = hours * 3600 / BUCKETS
+
     sev = {r["severity"]: r["n"] for r in conn.execute("SELECT severity, count(*) AS n FROM alerts WHERE status IN ('open','acknowledged') GROUP BY 1")}
-    pending = conn.execute("SELECT count(*) AS n FROM approvals WHERE status='pending'").fetchone()["n"]  # type: ignore[index]
+    pending = conn.execute("SELECT count(*) AS n, min(created_at) AS oldest FROM approvals WHERE status='pending'").fetchone()
+    demo = conn.execute(DEMO_SQL).fetchone()["n"]  # type: ignore[index]
+
+    series = {s: [0] * BUCKETS for s in SEVERITY_ORDER}
+    for r in conn.execute(
+        "SELECT severity, least(%s - 1, floor(extract(epoch FROM (first_seen - %s)) / %s)::int) AS b, count(*) AS n FROM alerts WHERE first_seen >= %s GROUP BY 1, 2",
+        (BUCKETS, start, bucket_s, start),
+    ):
+        series[r["severity"]][max(r["b"], 0)] += r["n"]
+    buckets = [(start + timedelta(seconds=bucket_s * i)).isoformat() for i in range(BUCKETS)]
+
+    namespaces = conn.execute(
+        """
+        SELECT coalesce(namespace, '(cluster)') AS name,
+               count(*) FILTER (WHERE status IN ('open','acknowledged')) AS alerts_open,
+               count(*) FILTER (WHERE last_seen >= %s) AS alerts_in_window
+        FROM alerts GROUP BY 1 HAVING count(*) FILTER (WHERE status IN ('open','acknowledged') OR last_seen >= %s) > 0
+        ORDER BY alerts_open DESC, alerts_in_window DESC, name LIMIT 8
+        """,
+        (start, start),
+    ).fetchall()
+
+    sig = conn.execute("SELECT count(*) FILTER (WHERE (data->>'verified')::boolean) AS verified, count(*) AS total FROM findings WHERE scanner='cosign' AND status='open'").fetchone()
+    sbom = conn.execute("SELECT coalesce(sum((data->>'components')::int), 0) AS n FROM findings WHERE kind='sbom' AND status='open'").fetchone()["n"]  # type: ignore[index]
+    last_scan = conn.execute("SELECT max(last_seen) AS t FROM findings").fetchone()["t"]  # type: ignore[index]
+
     latest = conn.execute("SELECT id, alert_id, window_start, window_end, summary, structured, model, created_at FROM incident_summaries ORDER BY id DESC LIMIT 1").fetchone()
-    demo = conn.execute("SELECT (SELECT count(*) FROM alerts WHERE source='seed-demo') + (SELECT count(*) FROM findings WHERE source='seed-demo') AS n").fetchone()["n"]  # type: ignore[index]
+    briefing = None
+    if latest:
+        st = latest["structured"] or {}
+        sentences = [{"text": st.get("headline") or latest["summary"], "alert_id": latest["alert_id"], "key": (st.get("findings") or [{}])[0].get("evidence", [""])[0] if st.get("findings") else ""}]
+        for f in (st.get("findings") or [])[:5]:
+            ev = (f.get("evidence") or [""])[0]
+            sentences.append({"text": f.get("statement", ""), "alert_id": latest["alert_id"], "key": ev})
+        briefing = {"generated_at": latest["created_at"], "model": latest["model"], "window_start": latest["window_start"], "window_end": latest["window_end"],
+                    "severity": st.get("severity"), "sentences": [x for x in sentences if x["text"]]}
+
     return {
+        "window": {"hours": hours, "start": start, "end": now},
         "alerts_open": {s: sev.get(s, 0) for s in SEVERITY_ORDER},
         "alerts_open_total": sum(sev.values()),
-        "pending_approvals": pending,
+        "pending_approvals": pending["n"],
+        "oldest_pending": pending["oldest"],
         "findings": findings_summary(conn),
-        "latest_briefing": latest,
+        "supply": {"signed": sig["verified"], "signed_total": sig["total"], "sbom_components": int(sbom), "last_scan": last_scan},
+        "timeline": {"buckets": buckets, "series": series},
+        "namespaces": namespaces,
+        "briefing": briefing,
         "demo_data": demo > 0,
     }
 
