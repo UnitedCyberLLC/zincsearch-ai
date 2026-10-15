@@ -90,7 +90,7 @@ func Permission(method, path string) string {
 	switch {
 	case method == http.MethodGet || method == http.MethodHead:
 		return PermRead
-	case method == http.MethodPost && len(segs) == 1 && segs[0] == "ask":
+	case method == http.MethodPost && len(segs) == 1 && (segs[0] == "ask" || segs[0] == "summarize"):
 		return PermAsk
 	case method == http.MethodPost && len(segs) == 3 && segs[0] == "approvals" && (segs[2] == "approve" || segs[2] == "reject"):
 		return PermApprove

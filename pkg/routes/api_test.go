@@ -147,11 +147,32 @@ func TestTokenScopeIsEnforced(t *testing.T) {
 	assert.Equal(t, http.StatusOK, request(r, http.MethodPost, "/api/_bulk", "", bearer(ingest)).Code, "ingest can write")
 }
 
+func TestSessionReportsMethodAndTokenScope(t *testing.T) {
+	r := fullRouter(t)
+	session := apiUser(t, "whoami")
+	w := request(r, http.MethodGet, "/api/session", "", session)
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Contains(t, w.Body.String(), `"method":"session"`)
+	assert.NotContains(t, w.Body.String(), `"scope"`)
+
+	w = request(r, http.MethodPost, "/api/tokens", `{"name":"who","scope":"approve"}`, session)
+	var out struct {
+		Token string `json:"token"`
+	}
+	_ = json.Unmarshal(w.Body.Bytes(), &out)
+	w = request(r, http.MethodGet, "/api/session", "", bearer(out.Token))
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Contains(t, w.Body.String(), `"method":"token"`)
+	assert.Contains(t, w.Body.String(), `"scope":"approve"`)
+	assert.NotContains(t, w.Body.String(), out.Token)
+}
+
 func TestCorePermissionMapping(t *testing.T) {
 	cases := []struct{ method, path, want string }{
 		{"GET", "/api/v1/alerts", "core.Read"},
 		{"GET", "/api/v1/approvals/42", "core.Read"},
 		{"POST", "/api/v1/ask", "core.Ask"},
+		{"POST", "/api/v1/summarize", "core.Ask"},
 		{"POST", "/api/v1/approvals/42/approve", "core.Approve"},
 		{"POST", "/api/v1/approvals/42/reject", "core.Approve"},
 		{"POST", "/api/v1/ingest/trivy", "core.Ingest"},

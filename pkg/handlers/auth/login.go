@@ -106,7 +106,8 @@ func Login(c *gin.Context) {
 // @Failure 401 {object} LoginResponse
 // @Router /api/session [get]
 func Session(c *gin.Context) {
-	user := auth.AuthenticateRequest(c.Request).User
+	id := auth.AuthenticateRequest(c.Request)
+	user := id.User
 	if user == nil {
 		c.JSON(http.StatusUnauthorized, LoginResponse{Validated: false})
 		return
@@ -114,6 +115,8 @@ func Session(c *gin.Context) {
 	c.JSON(http.StatusOK, LoginResponse{
 		Validated: true,
 		User:      LoginUser{ID: user.ID, Name: user.Name, Role: user.Role},
+		Method:    id.Method,
+		Scope:     id.Scope,
 	})
 }
 
@@ -145,4 +148,8 @@ type LoginRequest struct {
 type LoginResponse struct {
 	Validated bool      `json:"validated"`
 	User      LoginUser `json:"user"`
+	// Method and Scope say how the caller authenticated and, for API tokens, what the token may do.
+	// They are only set by GET /api/session.
+	Method string `json:"method,omitempty"`
+	Scope  string `json:"scope,omitempty"`
 }
