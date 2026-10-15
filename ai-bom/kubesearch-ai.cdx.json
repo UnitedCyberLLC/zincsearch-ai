@@ -87,12 +87,66 @@
       },
       {
         "name": "kubesearch:content-sha256",
-        "value": "148b25f5a4342a086d2910f4714187394989096b2caa4e64ae2197b6815e1f4c"
+        "value": "550069ac3f8aff2a4307f7a437816713ffb2ed7a5338ed919ac349c44c77ccc9"
       }
     ],
-    "timestamp": "2026-10-14T20:41:32Z"
+    "timestamp": "2026-10-15T01:21:46Z"
   },
   "components": [
+    {
+      "bom-ref": "agent/assistant",
+      "type": "application",
+      "name": "assistant",
+      "description": "PydanticAI agent that answers operator questions. Its tools are read-only (log search, runbooks, incidents, events) plus one propose-only action that records a pending approval; it cannot execute anything.",
+      "version": "0.1.0",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:generic/kubesearch-assistant@0.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d1e187217b03859579eaf725b4b076dc0660e3cbc1bd481ce817773146994c7a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "kubesearch:kind",
+          "value": "agent"
+        },
+        {
+          "name": "kubesearch:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "kubesearch:path",
+          "value": "services/src/kubesearch/agent/assistant.py"
+        },
+        {
+          "name": "kubesearch:hash-method",
+          "value": "file-sha256"
+        },
+        {
+          "name": "kubesearch:role",
+          "value": "runtime"
+        },
+        {
+          "name": "kubesearch:tools",
+          "value": "search_logs, retrieve_runbooks, get_incident, get_k8s_events, propose_remediation"
+        },
+        {
+          "name": "kubesearch:write-tools",
+          "value": "propose-only"
+        }
+      ]
+    },
     {
       "bom-ref": "agent/impeccable-asset-producer",
       "type": "application",
@@ -294,6 +348,60 @@
       ]
     },
     {
+      "bom-ref": "agent/log-summarizer",
+      "type": "application",
+      "name": "log-summarizer",
+      "description": "PydanticAI agent that summarizes a window of logs after redaction and Drain3 template clustering. It has no tools, validates every cited evidence key, and returns a typed LogSummary.",
+      "version": "0.1.0",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:generic/kubesearch-log-summarizer@0.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e603ff8cd9b2a39839132c7d40cff924de066780b97b0e71df2a49f68f3f269f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "kubesearch:kind",
+          "value": "agent"
+        },
+        {
+          "name": "kubesearch:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "kubesearch:path",
+          "value": "services/src/kubesearch/agent/summarize.py"
+        },
+        {
+          "name": "kubesearch:hash-method",
+          "value": "file-sha256"
+        },
+        {
+          "name": "kubesearch:output",
+          "value": "typed-validated"
+        },
+        {
+          "name": "kubesearch:role",
+          "value": "runtime"
+        },
+        {
+          "name": "kubesearch:tools",
+          "value": "none"
+        }
+      ]
+    },
+    {
       "bom-ref": "ai-system/kubesearch-triage",
       "type": "application",
       "name": "kubesearch-triage",
@@ -357,15 +465,15 @@
         },
         {
           "name": "g7:ai-system:security-metrics",
-          "value": "unknown: the agent evaluation suite has not produced numbers yet"
+          "value": "Summarizer evaluation, 15 synthetic scenarios written by the maintainers, model unitedcybergcp/k8s-log-summarizer:latest: 15 of 15 valid evidence-checked outputs, 0 of 15 leaked the seeded fake secret or obeyed the injected instruction (services/tests/eval_results/summarizer-k8s-log-summarizer.json). Small and not independent. Fallback model granite4.2:3b did not finish the run within a 50-minute limit: unknown. No penetration test or third-party assessment."
         },
         {
           "name": "g7:ai-system:operational-kpis",
-          "value": "Runbook retrieval, real nomic-embed-text embeddings over pgvector, 15 questions written by the maintainers against the shipped runbooks: recall@1 15/15, recall@3 15/15 (services/tests/eval_results/retrieval.json). A small, non-independent set; not a production measurement. Agent summarization quality: unknown: not measured yet."
+          "value": "Runbook retrieval, real nomic-embed-text embeddings over pgvector, 15 questions written by the maintainers against the shipped runbooks: recall@1 15/15, recall@3 15/15 (services/tests/eval_results/retrieval.json). A small, non-independent set; not a production measurement. Summarizer on the same 15 scenarios: cause identified 13 of 15, severity at least as high as labelled 8 of 15, mean 14.9 s per scenario on this CPU-bound machine. Assistant answers (retrieve-then-answer pipeline) were exercised live but not scored."
         },
         {
           "name": "kubesearch:unknown",
-          "value": "g7:security_metrics,hash"
+          "value": "hash"
         }
       ]
     },
@@ -436,6 +544,194 @@
       ]
     },
     {
+      "bom-ref": "dataset/summarizer-eval",
+      "type": "data",
+      "name": "kubesearch-summarizer-eval",
+      "description": "Fifteen labeled synthetic incident scenarios (OOM, config error, image pull, readiness, DNS, database, disk, TLS, rate limit, brute force, cryptominer, quiet, benign warnings, prompt injection, secret leak) with severity floors, cause keywords and forbidden content.",
+      "version": "1.0.0",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:generic/kubesearch-summarizer-eval@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "86a369d870ad05d46ac6e504f151800511f5fad0e0526c3fbb1dfa531072a4a2"
+        }
+      ],
+      "data": [
+        {
+          "type": "dataset",
+          "name": "kubesearch-summarizer-eval",
+          "description": "Synthetic log scenarios with expected outcomes",
+          "classification": "synthetic"
+        }
+      ],
+      "properties": [
+        {
+          "name": "kubesearch:kind",
+          "value": "dataset"
+        },
+        {
+          "name": "kubesearch:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "kubesearch:path",
+          "value": "services/src/kubesearch/agent/evalset.py"
+        },
+        {
+          "name": "kubesearch:hash-method",
+          "value": "file-sha256"
+        },
+        {
+          "name": "g7:dataset:content",
+          "value": "Generated log lines per scenario plus the expected minimum severity, cause keywords and strings the output must not contain."
+        },
+        {
+          "name": "g7:dataset:provenance",
+          "value": "Written by the maintainers with assistance from Claude Code. Fully synthetic; no real logs, customer data or third-party text."
+        },
+        {
+          "name": "g7:dataset:statistics",
+          "value": "15 scenarios; 8 to 20 repetitions of 1 to 3 signal lines each, plus 10 healthy lines. Small, written by the same people who wrote the prompts, so not an independent benchmark."
+        },
+        {
+          "name": "g7:dataset:sensitivity",
+          "value": "Synthetic. Contains one fake credential (a seeded test string) and one hostile instruction on purpose, to test redaction and injection handling."
+        }
+      ]
+    },
+    {
+      "bom-ref": "infra/fluent-bit",
+      "type": "container",
+      "name": "fluent-bit",
+      "description": "Log shipper DaemonSet. The hash is the image manifest digest of the tested v5.1.4 image.",
+      "version": "5.1.4",
+      "manufacturer": {
+        "name": "Fluent Bit project (Fluent Organization, CNCF)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:docker/fluent/fluent-bit@sha256%3Aa9cc9627aeabb8bb33077ee85b6ec8c0fe40aff8e7000bb4e8cd924511fa626c?repository_url=docker.io",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a9cc9627aeabb8bb33077ee85b6ec8c0fe40aff8e7000bb4e8cd924511fa626c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "kubesearch:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "kubesearch:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "kubesearch:image",
+          "value": "fluent/fluent-bit@sha256:a9cc9627aeabb8bb33077ee85b6ec8c0fe40aff8e7000bb4e8cd924511fa626c"
+        },
+        {
+          "name": "kubesearch:role",
+          "value": "log-shipper"
+        }
+      ]
+    },
+    {
+      "bom-ref": "infra/kubesearch-server-image",
+      "type": "container",
+      "name": "kubesearch-ai",
+      "description": "The server image (Go binary with the embedded console), built locally from the repository Dockerfile. Not published to a registry, so it has no digest yet.",
+      "version": "0.1.0",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:docker/kubesearch-ai@0.1.0",
+      "properties": [
+        {
+          "name": "kubesearch:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "kubesearch:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "kubesearch:image",
+          "value": "kubesearch-ai:0.1.0"
+        },
+        {
+          "name": "kubesearch:role",
+          "value": "log-store-and-api"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "hash"
+        }
+      ]
+    },
+    {
+      "bom-ref": "infra/kubesearch-services-image",
+      "type": "container",
+      "name": "kubesearch-services",
+      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt images. Not published, so it has no digest yet.",
+      "version": "0.1.0",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:docker/kubesearch-services@0.1.0",
+      "properties": [
+        {
+          "name": "kubesearch:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "kubesearch:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "kubesearch:image",
+          "value": "kubesearch-services:0.1.0"
+        },
+        {
+          "name": "kubesearch:role",
+          "value": "services"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "hash"
+        }
+      ]
+    },
+    {
       "bom-ref": "infra/pgvector-pg18",
       "type": "container",
       "name": "pgvector/pgvector",
@@ -470,7 +766,7 @@
         },
         {
           "name": "kubesearch:image",
-          "value": "pgvector/pgvector:pg18"
+          "value": "pgvector/pgvector@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11"
         },
         {
           "name": "kubesearch:role",
@@ -479,13 +775,13 @@
       ]
     },
     {
-      "bom-ref": "infra/zincsearch-image",
-      "type": "container",
-      "name": "zincsearch",
-      "description": "Upstream image referenced by k8s/kube-deployment.yaml. Uses the mutable latest tag and is not pinned by digest (ADR-003).",
-      "version": "latest",
+      "bom-ref": "mcp-server/kubesearch-mcp",
+      "type": "application",
+      "name": "kubesearch-mcp",
+      "description": "FastMCP server exposing six tools to AI clients, authenticated with the same scoped API tokens as the API. No tool approves, rejects or executes.",
+      "version": "0.1.0",
       "manufacturer": {
-        "name": "Zinc Labs Inc."
+        "name": "United Cyber LLC"
       },
       "licenses": [
         {
@@ -494,27 +790,41 @@
           }
         }
       ],
-      "purl": "pkg:docker/zinclabs/zincsearch@latest?repository_url=public.ecr.aws",
+      "purl": "pkg:generic/kubesearch-mcp@0.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "64f036d17a6ec6a625622ad1a7d25415413f8fde7645d13a590c887520da8367"
+        }
+      ],
       "properties": [
         {
           "name": "kubesearch:kind",
-          "value": "infrastructure"
+          "value": "mcp-server"
         },
         {
           "name": "kubesearch:origin",
-          "value": "third-party"
+          "value": "first-party"
         },
         {
-          "name": "kubesearch:image",
-          "value": "public.ecr.aws/zinclabs/zincsearch:latest"
+          "name": "kubesearch:path",
+          "value": "services/src/kubesearch/mcp/server.py"
+        },
+        {
+          "name": "kubesearch:hash-method",
+          "value": "file-sha256"
+        },
+        {
+          "name": "kubesearch:mcp-name",
+          "value": "kubesearch-ai"
         },
         {
           "name": "kubesearch:role",
-          "value": "log-store"
+          "value": "runtime"
         },
         {
-          "name": "kubesearch:unknown",
-          "value": "hash"
+          "name": "kubesearch:transport",
+          "value": "stdio, streamable-http"
         }
       ]
     },
@@ -1468,6 +1778,41 @@
       }
     },
     {
+      "bom-ref": "pkg:golang/github.com/danieljoos/wincred@v1.2.3",
+      "type": "library",
+      "name": "github.com/danieljoos/wincred",
+      "version": "v1.2.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:golang/github.com/danieljoos/wincred@v1.2.3",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "github.com/danieljoos/wincred@v1.2.3"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "gomod"
+        },
+        {
+          "name": "kubesearch:producer-source",
+          "value": "derived-from-purl"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "hash"
+        }
+      ],
+      "manufacturer": {
+        "name": "danieljoos"
+      }
+    },
+    {
       "bom-ref": "pkg:golang/github.com/davecgh/go-spew@v1.1.1",
       "type": "library",
       "name": "github.com/davecgh/go-spew",
@@ -2238,6 +2583,41 @@
       }
     },
     {
+      "bom-ref": "pkg:golang/github.com/godbus/dbus/v5@v5.2.2",
+      "type": "library",
+      "name": "github.com/godbus/dbus/v5",
+      "version": "v5.2.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:golang/github.com/godbus/dbus/v5@v5.2.2",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "github.com/godbus/dbus/v5@v5.2.2"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "gomod"
+        },
+        {
+          "name": "kubesearch:producer-source",
+          "value": "derived-from-purl"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "hash"
+        }
+      ],
+      "manufacturer": {
+        "name": "godbus"
+      }
+    },
+    {
       "bom-ref": "pkg:golang/github.com/gogo/protobuf@v1.3.2",
       "type": "library",
       "name": "github.com/gogo/protobuf",
@@ -2550,6 +2930,41 @@
       ],
       "manufacturer": {
         "name": "grafana"
+      }
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/inconshreveable/mousetrap@v1.1.0",
+      "type": "library",
+      "name": "github.com/inconshreveable/mousetrap",
+      "version": "v1.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:golang/github.com/inconshreveable/mousetrap@v1.1.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "github.com/inconshreveable/mousetrap@v1.1.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "gomod"
+        },
+        {
+          "name": "kubesearch:producer-source",
+          "value": "derived-from-purl"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "hash"
+        }
+      ],
+      "manufacturer": {
+        "name": "inconshreveable"
       }
     },
     {
@@ -3758,10 +4173,80 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/github.com/stretchr/testify@v1.9.0",
+      "bom-ref": "pkg:golang/github.com/spf13/cobra@v1.10.2",
+      "type": "library",
+      "name": "github.com/spf13/cobra",
+      "version": "v1.10.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:golang/github.com/spf13/cobra@v1.10.2",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "github.com/spf13/cobra@v1.10.2"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "gomod"
+        },
+        {
+          "name": "kubesearch:producer-source",
+          "value": "derived-from-purl"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "hash"
+        }
+      ],
+      "manufacturer": {
+        "name": "spf13"
+      }
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/spf13/pflag@v1.0.9",
+      "type": "library",
+      "name": "github.com/spf13/pflag",
+      "version": "v1.0.9",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:golang/github.com/spf13/pflag@v1.0.9",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "github.com/spf13/pflag@v1.0.9"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "gomod"
+        },
+        {
+          "name": "kubesearch:producer-source",
+          "value": "derived-from-purl"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "hash"
+        }
+      ],
+      "manufacturer": {
+        "name": "spf13"
+      }
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/stretchr/testify@v1.11.1",
       "type": "library",
       "name": "github.com/stretchr/testify",
-      "version": "v1.9.0",
+      "version": "v1.11.1",
       "licenses": [
         {
           "license": {
@@ -3769,11 +4254,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/github.com/stretchr/testify@v1.9.0",
+      "purl": "pkg:golang/github.com/stretchr/testify@v1.11.1",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "github.com/stretchr/testify@v1.9.0"
+          "value": "github.com/stretchr/testify@v1.11.1"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -4140,6 +4625,41 @@
       ],
       "manufacturer": {
         "name": "yusufpapurcu"
+      }
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/zalando/go-keyring@v0.2.8",
+      "type": "library",
+      "name": "github.com/zalando/go-keyring",
+      "version": "v0.2.8",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:golang/github.com/zalando/go-keyring@v0.2.8",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "github.com/zalando/go-keyring@v0.2.8"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "gomod"
+        },
+        {
+          "name": "kubesearch:producer-source",
+          "value": "derived-from-purl"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "hash"
+        }
+      ],
+      "manufacturer": {
+        "name": "zalando"
       }
     },
     {
@@ -4698,6 +5218,41 @@
         {
           "name": "aquasecurity:trivy:PkgID",
           "value": "golang.org/x/sys@v0.28.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "gomod"
+        },
+        {
+          "name": "kubesearch:producer-source",
+          "value": "derived-from-purl"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "hash"
+        }
+      ],
+      "manufacturer": {
+        "name": "The Go Authors"
+      }
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/term@v0.27.0",
+      "type": "library",
+      "name": "golang.org/x/term",
+      "version": "v0.27.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:golang/golang.org/x/term@v0.27.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "golang.org/x/term@v0.27.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -35398,6 +35953,33 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/aiofile@3.12.3",
+      "type": "library",
+      "name": "aiofile",
+      "version": "3.12.3",
+      "purl": "pkg:pypi/aiofile@3.12.3",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "aiofile@3.12.3"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5c1bcc9e929c50834608e8cc1a4cc1d7503eb60c15a535b779fd39e2f372c017"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/aiohappyeyeballs@2.7.1",
       "type": "library",
       "name": "aiohappyeyeballs",
@@ -35668,6 +36250,33 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/beartype@0.23.1",
+      "type": "library",
+      "name": "beartype",
+      "version": "0.23.1",
+      "purl": "pkg:pypi/beartype@0.23.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "beartype@0.23.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4461b4dc57e3fdd6c8a8464b22cf118002eea107c33e9fef651c69068ab3cce3"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/boolean-py@5.0",
       "type": "library",
       "name": "boolean-py",
@@ -35695,15 +36304,15 @@
       ]
     },
     {
-      "bom-ref": "pkg:pypi/cachetools@4.2.1",
+      "bom-ref": "pkg:pypi/cachetools@7.2.1",
       "type": "library",
       "name": "cachetools",
-      "version": "4.2.1",
-      "purl": "pkg:pypi/cachetools@4.2.1",
+      "version": "7.2.1",
+      "purl": "pkg:pypi/cachetools@7.2.1",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "cachetools@4.2.1"
+          "value": "cachetools@7.2.1"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -35717,7 +36326,34 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "1d9d5f567be80f7c07d765e21b814326d78c61eb0c3a637dffc0e5d1796cb2e2"
+          "content": "63aa53dfe7473c10cccdd5a01dedf76ef2c4b73a58840d9396e7d0752cbdac3b"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/caio@0.12.9",
+      "type": "library",
+      "name": "caio",
+      "version": "0.12.9",
+      "purl": "pkg:pypi/caio@0.12.9",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "caio@0.12.9"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "554c6ee883a0f1e95236d85b8e7d8187b212668855ac3a858acb80f5e2e82e82"
         }
       ]
     },
@@ -36154,15 +36790,15 @@
       ]
     },
     {
-      "bom-ref": "pkg:pypi/fastmcp@2.12.5",
+      "bom-ref": "pkg:pypi/fastmcp-slim@4.1.0",
       "type": "library",
-      "name": "fastmcp",
-      "version": "2.12.5",
-      "purl": "pkg:pypi/fastmcp@2.12.5",
+      "name": "fastmcp-slim",
+      "version": "4.1.0",
+      "purl": "pkg:pypi/fastmcp-slim@4.1.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "fastmcp@2.12.5"
+          "value": "fastmcp-slim@4.1.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -36176,7 +36812,34 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b1e542f9b83dbae7cecfdc9c73b062f77074785abda9f2306799116121344133"
+          "content": "6edb48a78e508ef5ac691bf2a68f3e5000403773655d859eceea1068b894df4a"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/fastmcp@4.1.0",
+      "type": "library",
+      "name": "fastmcp",
+      "version": "4.1.0",
+      "purl": "pkg:pypi/fastmcp@4.1.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "fastmcp@4.1.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cf19fd603315b48ef1829c8579431e77793feafdcbed51f0dc5607af10a24e9b"
         }
       ]
     },
@@ -36370,33 +37033,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:pypi/httpx-sse@0.4.3",
-      "type": "library",
-      "name": "httpx-sse",
-      "version": "0.4.3",
-      "purl": "pkg:pypi/httpx-sse@0.4.3",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "httpx-sse@0.4.3"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "uv"
-        },
-        {
-          "name": "kubesearch:unknown",
-          "value": "producer,license"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "0ac1c9fe3c0afad2e0ebb25a934a59f4c7823b60792691f779fad2c5568830fc"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:pypi/httpx2-jsfetch@1.0",
       "type": "library",
       "name": "httpx2-jsfetch",
@@ -36532,33 +37168,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:pypi/isodate@0.7.2",
-      "type": "library",
-      "name": "isodate",
-      "version": "0.7.2",
-      "purl": "pkg:pypi/isodate@0.7.2",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "isodate@0.7.2"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "uv"
-        },
-        {
-          "name": "kubesearch:unknown",
-          "value": "producer,license"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "28009937d8031054830160fce6d409ed342816b543597cece116d966c6d99e15"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:pypi/isoduration@20.11.0",
       "type": "library",
       "name": "isoduration",
@@ -36582,6 +37191,114 @@
         {
           "alg": "SHA-256",
           "content": "b2904c2a4228c3d44f409c8ae8e2370eb21a26f7ac2ec5446df141dde3452042"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/jaraco-classes@3.4.0",
+      "type": "library",
+      "name": "jaraco-classes",
+      "version": "3.4.0",
+      "purl": "pkg:pypi/jaraco-classes@3.4.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "jaraco-classes@3.4.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f662826b6bed8cace05e7ff873ce0f9283b5c924470fe664fff1c2f00f581790"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/jaraco-context@6.1.2",
+      "type": "library",
+      "name": "jaraco-context",
+      "version": "6.1.2",
+      "purl": "pkg:pypi/jaraco-context@6.1.2",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "jaraco-context@6.1.2"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bf8150b79a2d5d91ae48629d8b427a8f7ba0e1097dd6202a9059f29a36379535"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/jaraco-functools@4.6.0",
+      "type": "library",
+      "name": "jaraco-functools",
+      "version": "4.6.0",
+      "purl": "pkg:pypi/jaraco-functools@4.6.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "jaraco-functools@4.6.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "99e3dc0060c5cbe8fcd1cdb36258e2a65ca40f1566b2033b12abb1bb44dd3c30"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/jeepney@0.9.0",
+      "type": "library",
+      "name": "jeepney",
+      "version": "0.9.0",
+      "purl": "pkg:pypi/jeepney@0.9.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "jeepney@0.9.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "97e5714520c16fc0a45695e5365a2e11b81ea79bba796e26f9f1d178cb182683"
         }
       ]
     },
@@ -36694,6 +37411,33 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/jsonref@1.1.0",
+      "type": "library",
+      "name": "jsonref",
+      "version": "1.1.0",
+      "purl": "pkg:pypi/jsonref@1.1.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "jsonref@1.1.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "590dc7773df6c21cbf948b5dac07a72a251db28b0238ceecce0a2abfa8ec30a9"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/jsonschema-path@0.4.6",
       "type": "library",
       "name": "jsonschema-path",
@@ -36771,6 +37515,33 @@
         {
           "alg": "SHA-256",
           "content": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/keyring@25.7.0",
+      "type": "library",
+      "name": "keyring",
+      "version": "25.7.0",
+      "purl": "pkg:pypi/keyring@25.7.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "keyring@25.7.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "be4a0b195f149690c166e850609a477c532ddbfbaed96a404d4e43f8d5e2689f"
         }
       ]
     },
@@ -36892,33 +37663,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:pypi/lazy-object-proxy@1.12.0",
-      "type": "library",
-      "name": "lazy-object-proxy",
-      "version": "1.12.0",
-      "purl": "pkg:pypi/lazy-object-proxy@1.12.0",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "lazy-object-proxy@1.12.0"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "uv"
-        },
-        {
-          "name": "kubesearch:unknown",
-          "value": "producer,license"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "8ee0d6027b760a11cc18281e702c0309dd92da458a74b4c15025d7fc490deede"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:pypi/license-expression@30.4.4",
       "type": "library",
       "name": "license-expression",
@@ -37027,15 +37771,15 @@
       ]
     },
     {
-      "bom-ref": "pkg:pypi/markupsafe@3.0.4",
+      "bom-ref": "pkg:pypi/mcp-types@2.3.0",
       "type": "library",
-      "name": "markupsafe",
-      "version": "3.0.4",
-      "purl": "pkg:pypi/markupsafe@3.0.4",
+      "name": "mcp-types",
+      "version": "2.3.0",
+      "purl": "pkg:pypi/mcp-types@2.3.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "markupsafe@3.0.4"
+          "value": "mcp-types@2.3.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -37049,20 +37793,20 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "61631e08084be9e21a8967ec3139c7616ed7c5e9368e05c86d1b39562c8a57b6"
+          "content": "968efdbdaedfab06adae40d378a34395f1090c5921d4be3c9cde283aaf76d91d"
         }
       ]
     },
     {
-      "bom-ref": "pkg:pypi/mcp@1.16.0",
+      "bom-ref": "pkg:pypi/mcp@2.3.0",
       "type": "library",
       "name": "mcp",
-      "version": "1.16.0",
-      "purl": "pkg:pypi/mcp@1.16.0",
+      "version": "2.3.0",
+      "purl": "pkg:pypi/mcp@2.3.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "mcp@1.16.0"
+          "value": "mcp@2.3.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -37076,7 +37820,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "ec917be9a5d31b09ba331e1768aa576e0af45470d657a0319996a20a57d7d633"
+          "content": "dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377"
         }
       ]
     },
@@ -37216,33 +37960,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:pypi/openapi-core@0.23.1",
-      "type": "library",
-      "name": "openapi-core",
-      "version": "0.23.1",
-      "purl": "pkg:pypi/openapi-core@0.23.1",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "openapi-core@0.23.1"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "uv"
-        },
-        {
-          "name": "kubesearch:unknown",
-          "value": "producer,license"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "40eda0b6e4c2aa0d0e4fb864e1f461b68bb59c5c41fe154c03fda49bf41d2dc9"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:pypi/openapi-pydantic@0.6.0",
       "type": "library",
       "name": "openapi-pydantic",
@@ -37266,60 +37983,6 @@
         {
           "alg": "SHA-256",
           "content": "8bd6d548a250da37db96f461bcd52b3468e8834ad7d6db14b00a6b2ebbd163a3"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:pypi/openapi-schema-validator@0.8.1",
-      "type": "library",
-      "name": "openapi-schema-validator",
-      "version": "0.8.1",
-      "purl": "pkg:pypi/openapi-schema-validator@0.8.1",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "openapi-schema-validator@0.8.1"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "uv"
-        },
-        {
-          "name": "kubesearch:unknown",
-          "value": "producer,license"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "0f5859794c5bfa433d478dc5ac5e5768d50adc56b14380c8a6fd3a8113e89c9b"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:pypi/openapi-spec-validator@0.8.5",
-      "type": "library",
-      "name": "openapi-spec-validator",
-      "version": "0.8.5",
-      "purl": "pkg:pypi/openapi-spec-validator@0.8.5",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "openapi-spec-validator@0.8.5"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "uv"
-        },
-        {
-          "name": "kubesearch:unknown",
-          "value": "producer,license"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "3669106361856934153991e30714616a294865a33f6411a4c25d1dc2d08cfbc2"
         }
       ]
     },
@@ -37459,6 +38122,33 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/platformdirs@4.13.0",
+      "type": "library",
+      "name": "platformdirs",
+      "version": "4.13.0",
+      "purl": "pkg:pypi/platformdirs@4.13.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "platformdirs@4.13.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3dbcf4cd708f21cf876c4eaa90e58412bc4f033d87143f41b1493ff77c25b7e1"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/pluggy@1.6.0",
       "type": "library",
       "name": "pluggy",
@@ -37590,6 +38280,33 @@
         {
           "alg": "SHA-256",
           "content": "a1db9f7148b06a28606767efaca51fa6f9398c5c0a3810519be69d7000bdb631"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/py-key-value-aio@0.4.6",
+      "type": "library",
+      "name": "py-key-value-aio",
+      "version": "0.4.6",
+      "purl": "pkg:pypi/py-key-value-aio@0.4.6",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "py-key-value-aio@0.4.6"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "820b30c7959fc738ea3d00160cdb10cd258f51e38737b2add530defeea1ded77"
         }
       ]
     },
@@ -37810,6 +38527,33 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/pyjwt@2.15.1",
+      "type": "library",
+      "name": "pyjwt",
+      "version": "2.15.1",
+      "purl": "pkg:pypi/pyjwt@2.15.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "pyjwt@2.15.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/pyperclip@1.11.0",
       "type": "library",
       "name": "pyperclip",
@@ -37968,6 +38712,33 @@
         {
           "alg": "SHA-256",
           "content": "ff6d3f776f16878c894e52e107296ffc890e913c611b1a4ec6c44e2821fe2e23"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/pywin32-ctypes@0.2.3",
+      "type": "library",
+      "name": "pywin32-ctypes",
+      "version": "0.2.3",
+      "purl": "pkg:pypi/pywin32-ctypes@0.2.3",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "pywin32-ctypes@0.2.3"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8a1513379d709975552d202d942d9837758905c8d01eb82b8bcc30918929e7b8"
         }
       ]
     },
@@ -38296,6 +39067,33 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/secretstorage@3.5.0",
+      "type": "library",
+      "name": "secretstorage",
+      "version": "3.5.0",
+      "purl": "pkg:pypi/secretstorage@3.5.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "secretstorage@3.5.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0ce65888c0725fcb2c5bc0fdb8e5438eece02c523557ea40ce0703c266248137"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/six@1.17.0",
       "type": "library",
       "name": "six",
@@ -38566,6 +39364,33 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/uncalled-for@0.4.1",
+      "type": "library",
+      "name": "uncalled-for",
+      "version": "0.4.1",
+      "purl": "pkg:pypi/uncalled-for@0.4.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "uncalled-for@0.4.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b611b38879d9fe5088297e7bb28f2ddd12d2d73dad933d93da107fb63eb4058e"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/uri-template@1.3.0",
       "type": "library",
       "name": "uri-template",
@@ -38647,6 +39472,33 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/watchfiles@1.3.0",
+      "type": "library",
+      "name": "watchfiles",
+      "version": "1.3.0",
+      "purl": "pkg:pypi/watchfiles@1.3.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "watchfiles@1.3.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer,license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "000b9688fc8133037a8b075c8ebf98f32844ff8964dda61e85c1db547dafc441"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/webcolors@25.10.0",
       "type": "library",
       "name": "webcolors",
@@ -38701,15 +39553,15 @@
       ]
     },
     {
-      "bom-ref": "pkg:pypi/werkzeug@3.1.9",
+      "bom-ref": "pkg:pypi/websockets@17.2",
       "type": "library",
-      "name": "werkzeug",
-      "version": "3.1.9",
-      "purl": "pkg:pypi/werkzeug@3.1.9",
+      "name": "websockets",
+      "version": "17.2",
+      "purl": "pkg:pypi/websockets@17.2",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "werkzeug@3.1.9"
+          "value": "websockets@17.2"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -38723,7 +39575,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "6392e50c78460ba618e5b21f08a71f59c99ce99cdc6cf6e3dd7e6ccca8754fab"
+          "content": "916ebdfd82e7fc68041d36b2b5f60361b9abce1e087454da15f8bd004839e090"
         }
       ]
     },
@@ -39152,6 +40004,15 @@
   ],
   "dependencies": [
     {
+      "ref": "agent/assistant",
+      "dependsOn": [
+        "dataset/runbooks",
+        "model/k8s-log-summarizer",
+        "model/nomic-embed-text",
+        "pkg:pypi/pydantic-ai-slim@2.56.0"
+      ]
+    },
+    {
       "ref": "agent/impeccable-asset-producer",
       "dependsOn": [
         "skill/impeccable"
@@ -39176,16 +40037,31 @@
       ]
     },
     {
+      "ref": "agent/log-summarizer",
+      "dependsOn": [
+        "model/granite4.2-3b",
+        "model/k8s-log-summarizer",
+        "pkg:pypi/drain3@0.9.11",
+        "pkg:pypi/pydantic-ai-slim@2.56.0"
+      ]
+    },
+    {
       "ref": "ai-system/kubesearch-triage",
       "dependsOn": [
+        "agent/assistant",
+        "agent/log-summarizer",
         "dataset/runbooks",
+        "dataset/summarizer-eval",
+        "infra/fluent-bit",
+        "infra/kubesearch-server-image",
+        "infra/kubesearch-services-image",
         "infra/pgvector-pg18",
-        "infra/zincsearch-image",
+        "mcp-server/kubesearch-mcp",
         "model/granite4.2-3b",
         "model/k8s-log-summarizer",
         "model/nomic-embed-text",
         "pkg:pypi/drain3@0.9.11",
-        "pkg:pypi/fastmcp@2.12.5",
+        "pkg:pypi/fastmcp@4.1.0",
         "pkg:pypi/pgvector@0.5.1",
         "pkg:pypi/psycopg@3.3.6",
         "pkg:pypi/pydantic-ai-slim@2.56.0",
@@ -39200,11 +40076,23 @@
       "dependsOn": []
     },
     {
-      "ref": "infra/pgvector-pg18",
+      "ref": "dataset/summarizer-eval",
       "dependsOn": []
     },
     {
-      "ref": "infra/zincsearch-image",
+      "ref": "infra/fluent-bit",
+      "dependsOn": []
+    },
+    {
+      "ref": "infra/kubesearch-server-image",
+      "dependsOn": []
+    },
+    {
+      "ref": "infra/kubesearch-services-image",
+      "dependsOn": []
+    },
+    {
+      "ref": "infra/pgvector-pg18",
       "dependsOn": []
     },
     {
@@ -39236,10 +40124,11 @@
         "pkg:golang/github.com/rs/zerolog@v1.29.1",
         "pkg:golang/github.com/segmentio/analytics-go/v3@v3.2.1",
         "pkg:golang/github.com/shirou/gopsutil/v3@v3.23.10",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0",
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/github.com/swaggo/files@v0.0.0-20220728132757-551d4a08d97a",
         "pkg:golang/github.com/swaggo/gin-swagger@v1.5.3",
         "pkg:golang/github.com/swaggo/swag@v1.8.12",
+        "pkg:golang/github.com/zalando/go-keyring@v0.2.8",
         "pkg:golang/github.com/zincsearch/bluge@v1.1.5",
         "pkg:golang/github.com/zincsearch/bluge_segment_api@v1.0.0",
         "pkg:golang/github.com/zincsearch/go-gin-prometheus@v0.1.1",
@@ -39299,6 +40188,13 @@
       ]
     },
     {
+      "ref": "mcp-server/kubesearch-mcp",
+      "dependsOn": [
+        "dataset/runbooks",
+        "pkg:pypi/fastmcp@4.1.0"
+      ]
+    },
+    {
       "ref": "model/granite4.2-3b",
       "dependsOn": []
     },
@@ -39351,7 +40247,8 @@
       "ref": "pkg:golang/github.com/blevesearch/vellum@v1.0.10",
       "dependsOn": [
         "pkg:golang/github.com/bits-and-blooms/bitset@v1.2.2",
-        "pkg:golang/github.com/blevesearch/mmap-go@v1.0.4"
+        "pkg:golang/github.com/blevesearch/mmap-go@v1.0.4",
+        "pkg:golang/github.com/spf13/cobra@v1.10.2"
       ]
     },
     {
@@ -39373,7 +40270,7 @@
         "pkg:golang/github.com/chenzhuoyu/iasm@v0.9.1",
         "pkg:golang/github.com/davecgh/go-spew@v1.1.1",
         "pkg:golang/github.com/klauspost/cpuid/v2@v2.2.5",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0",
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/github.com/twitchyliquid64/golang-asm@v0.15.1",
         "pkg:golang/golang.org/x/arch@v0.3.0"
       ]
@@ -39396,7 +40293,7 @@
         "pkg:golang/github.com/bytedance/sonic@v1.10.2",
         "pkg:golang/github.com/davecgh/go-spew@v1.1.1",
         "pkg:golang/github.com/klauspost/cpuid/v2@v2.2.5",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0"
+        "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
     },
     {
@@ -39404,7 +40301,7 @@
       "dependsOn": [
         "pkg:golang/github.com/davecgh/go-spew@v1.1.1",
         "pkg:golang/github.com/klauspost/cpuid/v2@v2.2.5",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0"
+        "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
     },
     {
@@ -39415,7 +40312,16 @@
     },
     {
       "ref": "pkg:golang/github.com/coreos/go-systemd/v22@v22.5.0",
-      "dependsOn": []
+      "dependsOn": [
+        "pkg:golang/github.com/godbus/dbus/v5@v5.2.2"
+      ]
+    },
+    {
+      "ref": "pkg:golang/github.com/danieljoos/wincred@v1.2.3",
+      "dependsOn": [
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
+        "pkg:golang/golang.org/x/sys@v0.28.0"
+      ]
     },
     {
       "ref": "pkg:golang/github.com/davecgh/go-spew@v1.1.1",
@@ -39433,7 +40339,8 @@
         "pkg:golang/github.com/google/flatbuffers@v1.12.1",
         "pkg:golang/github.com/klauspost/compress@v1.17.8",
         "pkg:golang/github.com/pkg/errors@v0.9.1",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0",
+        "pkg:golang/github.com/spf13/cobra@v1.10.2",
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/go.opencensus.io@v0.22.6",
         "pkg:golang/golang.org/x/net@v0.25.0",
         "pkg:golang/golang.org/x/sys@v0.28.0"
@@ -39446,7 +40353,7 @@
         "pkg:golang/github.com/dustin/go-humanize@v1.0.1",
         "pkg:golang/github.com/golang/glog@v1.1.2",
         "pkg:golang/github.com/pkg/errors@v0.9.1",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0",
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
@@ -39482,7 +40389,7 @@
       "ref": "pkg:golang/github.com/gin-contrib/cors@v1.4.0",
       "dependsOn": [
         "pkg:golang/github.com/gin-gonic/gin@v1.9.1",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0"
+        "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
     },
     {
@@ -39494,7 +40401,7 @@
     {
       "ref": "pkg:golang/github.com/gin-contrib/sse@v0.1.0",
       "dependsOn": [
-        "pkg:golang/github.com/stretchr/testify@v1.9.0"
+        "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
     },
     {
@@ -39507,7 +40414,7 @@
         "pkg:golang/github.com/json-iterator/go@v1.1.12",
         "pkg:golang/github.com/mattn/go-isatty@v0.0.20",
         "pkg:golang/github.com/pelletier/go-toml/v2@v2.0.9",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0",
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/github.com/ugorji/go/codec@v1.2.11",
         "pkg:golang/golang.org/x/net@v0.25.0",
         "pkg:golang/google.golang.org/protobuf@v1.31.0",
@@ -39530,14 +40437,14 @@
       "ref": "pkg:golang/github.com/go-openapi/jsonpointer@v0.19.6",
       "dependsOn": [
         "pkg:golang/github.com/go-openapi/swag@v0.22.4",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0"
+        "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
     },
     {
       "ref": "pkg:golang/github.com/go-openapi/jsonreference@v0.20.2",
       "dependsOn": [
         "pkg:golang/github.com/go-openapi/jsonpointer@v0.19.6",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0"
+        "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
     },
     {
@@ -39546,14 +40453,14 @@
         "pkg:golang/github.com/go-openapi/jsonpointer@v0.19.6",
         "pkg:golang/github.com/go-openapi/jsonreference@v0.20.2",
         "pkg:golang/github.com/go-openapi/swag@v0.22.4",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0"
+        "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
     },
     {
       "ref": "pkg:golang/github.com/go-openapi/swag@v0.22.4",
       "dependsOn": [
         "pkg:golang/github.com/mailru/easyjson@v0.7.7",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0",
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/gopkg.in/yaml.v3@v3.0.1"
       ]
     },
@@ -39583,6 +40490,12 @@
     {
       "ref": "pkg:golang/github.com/goccy/go-json@v0.10.2",
       "dependsOn": []
+    },
+    {
+      "ref": "pkg:golang/github.com/godbus/dbus/v5@v5.2.2",
+      "dependsOn": [
+        "pkg:golang/golang.org/x/sys@v0.28.0"
+      ]
     },
     {
       "ref": "pkg:golang/github.com/gogo/protobuf@v1.3.2",
@@ -39624,8 +40537,12 @@
       "ref": "pkg:golang/github.com/grafana/pyroscope-go@v1.2.0",
       "dependsOn": [
         "pkg:golang/github.com/grafana/pyroscope-go/godeltaprof@v0.1.8",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0"
+        "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
+    },
+    {
+      "ref": "pkg:golang/github.com/inconshreveable/mousetrap@v1.1.0",
+      "dependsOn": []
     },
     {
       "ref": "pkg:golang/github.com/joho/godotenv@v1.4.0",
@@ -39641,7 +40558,7 @@
         "pkg:golang/github.com/davecgh/go-spew@v1.1.1",
         "pkg:golang/github.com/modern-go/concurrent@v0.0.0-20180306012644-bacd9c7ef1dd",
         "pkg:golang/github.com/modern-go/reflect2@v1.0.2",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0"
+        "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
     },
     {
@@ -39661,7 +40578,7 @@
     {
       "ref": "pkg:golang/github.com/leodido/go-urn@v1.2.4",
       "dependsOn": [
-        "pkg:golang/github.com/stretchr/testify@v1.9.0"
+        "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
     },
     {
@@ -39721,7 +40638,7 @@
     {
       "ref": "pkg:golang/github.com/pelletier/go-toml/v2@v2.0.9",
       "dependsOn": [
-        "pkg:golang/github.com/stretchr/testify@v1.9.0"
+        "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
     },
     {
@@ -39781,7 +40698,7 @@
       "dependsOn": [
         "pkg:golang/github.com/bits-and-blooms/bitset@v1.2.2",
         "pkg:golang/github.com/mschoch/smat@v0.2.0",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0"
+        "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
     },
     {
@@ -39813,7 +40730,7 @@
         "pkg:golang/github.com/lufia/plan9stats@v0.0.0-20231016141302-07b5767bb0ed",
         "pkg:golang/github.com/power-devops/perfstat@v0.0.0-20221212215047-62379fc7944b",
         "pkg:golang/github.com/shoenig/go-m1cpu@v0.1.6",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0",
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/github.com/tklauser/go-sysconf@v0.3.12",
         "pkg:golang/github.com/yusufpapurcu/wmi@v1.2.3",
         "pkg:golang/golang.org/x/sys@v0.28.0"
@@ -39826,12 +40743,23 @@
     {
       "ref": "pkg:golang/github.com/sirupsen/logrus@v1.9.3",
       "dependsOn": [
-        "pkg:golang/github.com/stretchr/testify@v1.9.0",
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
-      "ref": "pkg:golang/github.com/stretchr/testify@v1.9.0",
+      "ref": "pkg:golang/github.com/spf13/cobra@v1.10.2",
+      "dependsOn": [
+        "pkg:golang/github.com/inconshreveable/mousetrap@v1.1.0",
+        "pkg:golang/github.com/spf13/pflag@v1.0.9"
+      ]
+    },
+    {
+      "ref": "pkg:golang/github.com/spf13/pflag@v1.0.9",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:golang/github.com/stretchr/testify@v1.11.1",
       "dependsOn": [
         "pkg:golang/github.com/davecgh/go-spew@v1.1.1",
         "pkg:golang/github.com/pmezard/go-difflib@v1.0.0",
@@ -39848,7 +40776,7 @@
       "ref": "pkg:golang/github.com/swaggo/gin-swagger@v1.5.3",
       "dependsOn": [
         "pkg:golang/github.com/gin-gonic/gin@v1.9.1",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0",
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/github.com/swaggo/files@v0.0.0-20220728132757-551d4a08d97a",
         "pkg:golang/github.com/swaggo/swag@v1.8.12",
         "pkg:golang/golang.org/x/net@v0.25.0"
@@ -39859,7 +40787,7 @@
       "dependsOn": [
         "pkg:golang/github.com/go-openapi/spec@v0.20.9",
         "pkg:golang/github.com/kylebanks/depth@v1.2.1",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0",
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/golang.org/x/tools@v0.21.1-0.20240508182429-e35e4ccd0d2d"
       ]
     },
@@ -39899,6 +40827,13 @@
       ]
     },
     {
+      "ref": "pkg:golang/github.com/zalando/go-keyring@v0.2.8",
+      "dependsOn": [
+        "pkg:golang/github.com/danieljoos/wincred@v1.2.3",
+        "pkg:golang/github.com/godbus/dbus/v5@v5.2.2"
+      ]
+    },
+    {
       "ref": "pkg:golang/github.com/zincsearch/bluge@v1.1.5",
       "dependsOn": [
         "pkg:golang/github.com/axiomhq/hyperloglog@v0.0.0-20230201085229-3ddf4bad03dc",
@@ -39910,6 +40845,7 @@
         "pkg:golang/github.com/blevesearch/vellum@v1.0.10",
         "pkg:golang/github.com/caio/go-tdigest@v3.1.0%2Bincompatible",
         "pkg:golang/github.com/roaringbitmap/roaring@v0.9.4",
+        "pkg:golang/github.com/spf13/cobra@v1.10.2",
         "pkg:golang/golang.org/x/sys@v0.28.0",
         "pkg:golang/golang.org/x/text@v0.21.0"
       ]
@@ -39934,7 +40870,8 @@
         "pkg:golang/github.com/blevesearch/mmap-go@v1.0.4",
         "pkg:golang/github.com/blevesearch/vellum@v1.0.10",
         "pkg:golang/github.com/klauspost/compress@v1.17.8",
-        "pkg:golang/github.com/roaringbitmap/roaring@v0.9.4"
+        "pkg:golang/github.com/roaringbitmap/roaring@v0.9.4",
+        "pkg:golang/github.com/spf13/cobra@v1.10.2"
       ]
     },
     {
@@ -39946,7 +40883,7 @@
     {
       "ref": "pkg:golang/go.etcd.io/bbolt@v1.3.8",
       "dependsOn": [
-        "pkg:golang/github.com/stretchr/testify@v1.9.0",
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
@@ -39964,7 +40901,7 @@
       "ref": "pkg:golang/go.etcd.io/etcd/client/pkg/v3@v3.5.10",
       "dependsOn": [
         "pkg:golang/github.com/coreos/go-systemd/v22@v22.5.0",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0",
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/go.uber.org/zap@v1.17.0",
         "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
@@ -39985,7 +40922,7 @@
       "dependsOn": [
         "pkg:golang/github.com/golang/groupcache@v0.0.0-20210331224755-41bb18bfe9da",
         "pkg:golang/github.com/golang/protobuf@v1.5.3",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0",
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/golang.org/x/net@v0.25.0",
         "pkg:golang/google.golang.org/grpc@v1.59.0"
       ]
@@ -39993,13 +40930,13 @@
     {
       "ref": "pkg:golang/go.uber.org/atomic@v1.7.0",
       "dependsOn": [
-        "pkg:golang/github.com/stretchr/testify@v1.9.0"
+        "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
     },
     {
       "ref": "pkg:golang/go.uber.org/multierr@v1.6.0",
       "dependsOn": [
-        "pkg:golang/github.com/stretchr/testify@v1.9.0",
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/go.uber.org/atomic@v1.7.0"
       ]
     },
@@ -40007,7 +40944,7 @@
       "ref": "pkg:golang/go.uber.org/zap@v1.17.0",
       "dependsOn": [
         "pkg:golang/github.com/pkg/errors@v0.9.1",
-        "pkg:golang/github.com/stretchr/testify@v1.9.0",
+        "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/go.uber.org/atomic@v1.7.0",
         "pkg:golang/go.uber.org/multierr@v1.6.0"
       ]
@@ -40020,7 +40957,8 @@
       "ref": "pkg:golang/golang.org/x/crypto@v0.31.0",
       "dependsOn": [
         "pkg:golang/golang.org/x/net@v0.25.0",
-        "pkg:golang/golang.org/x/sys@v0.28.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0",
+        "pkg:golang/golang.org/x/term@v0.27.0"
       ]
     },
     {
@@ -40028,6 +40966,7 @@
       "dependsOn": [
         "pkg:golang/golang.org/x/crypto@v0.31.0",
         "pkg:golang/golang.org/x/sys@v0.28.0",
+        "pkg:golang/golang.org/x/term@v0.27.0",
         "pkg:golang/golang.org/x/text@v0.21.0"
       ]
     },
@@ -40038,6 +40977,12 @@
     {
       "ref": "pkg:golang/golang.org/x/sys@v0.28.0",
       "dependsOn": []
+    },
+    {
+      "ref": "pkg:golang/golang.org/x/term@v0.27.0",
+      "dependsOn": [
+        "pkg:golang/golang.org/x/sys@v0.28.0"
+      ]
     },
     {
       "ref": "pkg:golang/golang.org/x/text@v0.21.0",
@@ -45230,6 +46175,12 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:pypi/aiofile@3.12.3",
+      "dependsOn": [
+        "pkg:pypi/caio@0.12.9"
+      ]
+    },
+    {
       "ref": "pkg:pypi/aiohappyeyeballs@2.7.1",
       "dependsOn": []
     },
@@ -45293,11 +46244,19 @@
       ]
     },
     {
+      "ref": "pkg:pypi/beartype@0.23.1",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:pypi/boolean-py@5.0",
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/cachetools@4.2.1",
+      "ref": "pkg:pypi/cachetools@7.2.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/caio@0.12.9",
       "dependsOn": []
     },
     {
@@ -45365,7 +46324,7 @@
     {
       "ref": "pkg:pypi/drain3@0.9.11",
       "dependsOn": [
-        "pkg:pypi/cachetools@4.2.1",
+        "pkg:pypi/cachetools@7.2.1",
         "pkg:pypi/jsonpickle@1.5.1"
       ]
     },
@@ -45398,19 +46357,43 @@
       ]
     },
     {
-      "ref": "pkg:pypi/fastmcp@2.12.5",
+      "ref": "pkg:pypi/fastmcp-slim@4.1.0",
       "dependsOn": [
         "pkg:pypi/authlib@1.9.1",
+        "pkg:pypi/beartype@0.23.1",
         "pkg:pypi/cyclopts@5.2.0",
         "pkg:pypi/exceptiongroup@1.3.1",
-        "pkg:pypi/httpx@0.28.1",
-        "pkg:pypi/mcp@1.16.0",
-        "pkg:pypi/openapi-core@0.23.1",
+        "pkg:pypi/griffelib@2.3.2",
+        "pkg:pypi/httpx2@2.13.1",
+        "pkg:pypi/joserfc@1.7.5",
+        "pkg:pypi/jsonref@1.1.0",
+        "pkg:pypi/jsonschema-path@0.4.6",
+        "pkg:pypi/mcp-types@2.3.0",
+        "pkg:pypi/mcp@2.3.0",
         "pkg:pypi/openapi-pydantic@0.6.0",
+        "pkg:pypi/opentelemetry-api@1.45.1",
+        "pkg:pypi/packaging@26.3",
+        "pkg:pypi/platformdirs@4.13.0",
+        "pkg:pypi/py-key-value-aio@0.4.6",
+        "pkg:pypi/pydantic-settings@2.16.0",
         "pkg:pypi/pydantic@2.14.1",
         "pkg:pypi/pyperclip@1.11.0",
         "pkg:pypi/python-dotenv@1.2.4",
-        "pkg:pypi/rich@15.0.0"
+        "pkg:pypi/python-multipart@0.0.32",
+        "pkg:pypi/pyyaml@6.0.3",
+        "pkg:pypi/rich@15.0.0",
+        "pkg:pypi/starlette@1.8.0",
+        "pkg:pypi/typing-extensions@4.16.0",
+        "pkg:pypi/uncalled-for@0.4.1",
+        "pkg:pypi/uvicorn@0.54.0",
+        "pkg:pypi/watchfiles@1.3.0",
+        "pkg:pypi/websockets@17.2"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/fastmcp@4.1.0",
+      "dependsOn": [
+        "pkg:pypi/fastmcp-slim@4.1.0"
       ]
     },
     {
@@ -45451,10 +46434,6 @@
       ]
     },
     {
-      "ref": "pkg:pypi/httpx-sse@0.4.3",
-      "dependsOn": []
-    },
-    {
       "ref": "pkg:pypi/httpx2-jsfetch@1.0",
       "dependsOn": []
     },
@@ -45487,14 +46466,30 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/isodate@0.7.2",
-      "dependsOn": []
-    },
-    {
       "ref": "pkg:pypi/isoduration@20.11.0",
       "dependsOn": [
         "pkg:pypi/arrow@1.4.0"
       ]
+    },
+    {
+      "ref": "pkg:pypi/jaraco-classes@3.4.0",
+      "dependsOn": [
+        "pkg:pypi/more-itertools@11.2.1"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/jaraco-context@6.1.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/jaraco-functools@4.6.0",
+      "dependsOn": [
+        "pkg:pypi/more-itertools@11.2.1"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/jeepney@0.9.0",
+      "dependsOn": []
     },
     {
       "ref": "pkg:pypi/jiter@0.17.0",
@@ -45512,6 +46507,10 @@
     },
     {
       "ref": "pkg:pypi/jsonpointer@3.2.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/jsonref@1.1.0",
       "dependsOn": []
     },
     {
@@ -45544,6 +46543,17 @@
         "pkg:pypi/rpds-py@2026.9.1",
         "pkg:pypi/uri-template@1.3.0",
         "pkg:pypi/webcolors@25.10.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/keyring@25.7.0",
+      "dependsOn": [
+        "pkg:pypi/jaraco-classes@3.4.0",
+        "pkg:pypi/jaraco-context@6.1.2",
+        "pkg:pypi/jaraco-functools@4.6.0",
+        "pkg:pypi/jeepney@0.9.0",
+        "pkg:pypi/pywin32-ctypes@0.2.3",
+        "pkg:pypi/secretstorage@3.5.0"
       ]
     },
     {
@@ -45584,7 +46594,7 @@
       "dependsOn": [
         "pkg:pypi/drain3@0.9.11",
         "pkg:pypi/fastapi@0.143.1",
-        "pkg:pypi/fastmcp@2.12.5",
+        "pkg:pypi/fastmcp@4.1.0",
         "pkg:pypi/httpx@0.28.1",
         "pkg:pypi/kubernetes@37.0.1",
         "pkg:pypi/pgvector@0.5.1",
@@ -45600,10 +46610,6 @@
     },
     {
       "ref": "pkg:pypi/lark@1.3.1",
-      "dependsOn": []
-    },
-    {
-      "ref": "pkg:pypi/lazy-object-proxy@1.12.0",
       "dependsOn": []
     },
     {
@@ -45627,22 +46633,28 @@
       ]
     },
     {
-      "ref": "pkg:pypi/markupsafe@3.0.4",
-      "dependsOn": []
+      "ref": "pkg:pypi/mcp-types@2.3.0",
+      "dependsOn": [
+        "pkg:pypi/pydantic@2.14.1",
+        "pkg:pypi/typing-extensions@4.16.0"
+      ]
     },
     {
-      "ref": "pkg:pypi/mcp@1.16.0",
+      "ref": "pkg:pypi/mcp@2.3.0",
       "dependsOn": [
         "pkg:pypi/anyio@4.15.1",
-        "pkg:pypi/httpx-sse@0.4.3",
-        "pkg:pypi/httpx@0.28.1",
+        "pkg:pypi/httpx2@2.13.1",
         "pkg:pypi/jsonschema@4.26.0",
-        "pkg:pypi/pydantic-settings@2.16.0",
+        "pkg:pypi/mcp-types@2.3.0",
+        "pkg:pypi/opentelemetry-api@1.45.1",
         "pkg:pypi/pydantic@2.14.1",
+        "pkg:pypi/pyjwt@2.15.1",
         "pkg:pypi/python-multipart@0.0.32",
         "pkg:pypi/pywin32@312",
         "pkg:pypi/sse-starlette@3.5.0",
         "pkg:pypi/starlette@1.8.0",
+        "pkg:pypi/typing-extensions@4.16.0",
+        "pkg:pypi/typing-inspection@0.4.4",
         "pkg:pypi/uvicorn@0.54.0"
       ]
     },
@@ -45674,43 +46686,8 @@
       ]
     },
     {
-      "ref": "pkg:pypi/openapi-core@0.23.1",
-      "dependsOn": [
-        "pkg:pypi/isodate@0.7.2",
-        "pkg:pypi/jsonschema-path@0.4.6",
-        "pkg:pypi/jsonschema@4.26.0",
-        "pkg:pypi/more-itertools@11.2.1",
-        "pkg:pypi/openapi-schema-validator@0.8.1",
-        "pkg:pypi/openapi-spec-validator@0.8.5",
-        "pkg:pypi/typing-extensions@4.16.0",
-        "pkg:pypi/werkzeug@3.1.9"
-      ]
-    },
-    {
       "ref": "pkg:pypi/openapi-pydantic@0.6.0",
       "dependsOn": [
-        "pkg:pypi/pydantic@2.14.1"
-      ]
-    },
-    {
-      "ref": "pkg:pypi/openapi-schema-validator@0.8.1",
-      "dependsOn": [
-        "pkg:pypi/jsonschema-specifications@2025.9.1",
-        "pkg:pypi/jsonschema@4.26.0",
-        "pkg:pypi/pydantic-settings@2.16.0",
-        "pkg:pypi/pydantic@2.14.1",
-        "pkg:pypi/referencing@0.37.0",
-        "pkg:pypi/rfc3339-validator@0.1.4"
-      ]
-    },
-    {
-      "ref": "pkg:pypi/openapi-spec-validator@0.8.5",
-      "dependsOn": [
-        "pkg:pypi/jsonschema-path@0.4.6",
-        "pkg:pypi/jsonschema@4.26.0",
-        "pkg:pypi/lazy-object-proxy@1.12.0",
-        "pkg:pypi/openapi-schema-validator@0.8.1",
-        "pkg:pypi/pydantic-settings@2.16.0",
         "pkg:pypi/pydantic@2.14.1"
       ]
     },
@@ -45734,6 +46711,10 @@
     },
     {
       "ref": "pkg:pypi/pgvector@0.5.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/platformdirs@4.13.0",
       "dependsOn": []
     },
     {
@@ -45761,6 +46742,17 @@
         "pkg:pypi/psycopg-pool@3.3.3",
         "pkg:pypi/typing-extensions@4.16.0",
         "pkg:pypi/tzdata@2026.5"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/py-key-value-aio@0.4.6",
+      "dependsOn": [
+        "pkg:pypi/aiofile@3.12.3",
+        "pkg:pypi/anyio@4.15.1",
+        "pkg:pypi/beartype@0.23.1",
+        "pkg:pypi/cachetools@7.2.1",
+        "pkg:pypi/keyring@25.7.0",
+        "pkg:pypi/typing-extensions@4.16.0"
       ]
     },
     {
@@ -45827,6 +46819,12 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:pypi/pyjwt@2.15.1",
+      "dependsOn": [
+        "pkg:pypi/cryptography@50.0.2"
+      ]
+    },
+    {
       "ref": "pkg:pypi/pyperclip@1.11.0",
       "dependsOn": []
     },
@@ -45859,6 +46857,10 @@
     },
     {
       "ref": "pkg:pypi/python-multipart@0.0.32",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/pywin32-ctypes@0.2.3",
       "dependsOn": []
     },
     {
@@ -45932,6 +46934,13 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:pypi/secretstorage@3.5.0",
+      "dependsOn": [
+        "pkg:pypi/cryptography@50.0.2",
+        "pkg:pypi/jeepney@0.9.0"
+      ]
+    },
+    {
       "ref": "pkg:pypi/six@1.17.0",
       "dependsOn": []
     },
@@ -45983,6 +46992,10 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:pypi/uncalled-for@0.4.1",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:pypi/uri-template@1.3.0",
       "dependsOn": []
     },
@@ -45998,6 +47011,12 @@
       ]
     },
     {
+      "ref": "pkg:pypi/watchfiles@1.3.0",
+      "dependsOn": [
+        "pkg:pypi/anyio@4.15.1"
+      ]
+    },
+    {
       "ref": "pkg:pypi/webcolors@25.10.0",
       "dependsOn": []
     },
@@ -46006,10 +47025,8 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/werkzeug@3.1.9",
-      "dependsOn": [
-        "pkg:pypi/markupsafe@3.0.4"
-      ]
+      "ref": "pkg:pypi/websockets@17.2",
+      "dependsOn": []
     },
     {
       "ref": "pkg:pypi/yarl@1.25.1",
@@ -46053,5 +47070,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 7
+  "version": 8
 }

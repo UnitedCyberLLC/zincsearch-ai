@@ -70,7 +70,8 @@ Template:
 
 ## ADR-003: Log collection with Fluent Bit (already in repo)
 - Date: 2026-10-13
-- Status: Proposed
+- Status: Partially implemented (2026-10-14): the shipper now uses an ingest-scoped token and a digest-pinned image
+  (ADR-021). Not done: the K8s API audit log source and the `modify` normalization for ADR-009.
 - Context: `k8s/ingest-fluent-bit.yaml` already tails `kube.*` and ships to ZincSearch, but it
   authenticates as `admin`.
 - Decision: Run Fluent Bit as a DaemonSet with the kubernetes filter, multiline parsers, and a
@@ -309,6 +310,108 @@ Template:
 - Consequences: Every AI-related change touches `ai-bom/`. Python tooling uses `uv`. The signing key
   is a project key outside the repo; keyless CI signing is the follow-up.
 - Verify: `uv run --package kubesearch-aibom aibom check` and `pytest tools/aibom` (25 tests).
+
+---
+
+## ADR-016: A Python core service behind the Go server, with a signed identity
+- Date: 2026-10-14
+- Status: Accepted
+- Context: Alerts, findings, approvals, the assistant and report ingestion need PostgreSQL, PydanticAI and FastMCP, which
+  are Python. Authentication, roles, sessions and the log index already live in the Go server and must stay the single place
+  where a credential is judged.
+- Decision: The Go server remains the only entry point. `/api/v1/*` is proxied to the core service (FastAPI) after the caller is
+  authenticated. The core service never sees a credential: the server forwards `X-KS-Identity` (user, role, scope, method,
+  timestamp) with an HMAC-SHA256 signature over a shared secret, valid for 60 seconds. The core service fails closed without the
+  secret. The permission needed is chosen from the method and path; a request path that is not canonical (dot segments, empty
+  segments, backslash, control characters) is refused so the check and the forwarded request cannot disagree. The MCP server
+  and the scheduled agent are separate processes from the same image.
+- Alternatives: port everything to Go (no PydanticAI or FastMCP equivalent; large rewrite); let the core service authenticate
+  (a second credential system to keep in step); OIDC/mTLS between the two (heavier than one in-cluster hop needs, and
+  NetworkPolicy already restricts who can reach the core).
+- Consequences: One more pod and a shared secret to rotate. A bug in the path check or the signature check is an
+  authorisation bug, so both have tests on each side with a shared signature vector, and an end-to-end test drives the real
+  chain. The proxy found and fixed a path-traversal risk during review (commit bb31780).
+- Verify: `go test ./pkg/routes ./pkg/auth`, `pytest services/tests/test_security.py`, `pytest -m e2e`.
+
+## ADR-017: API tokens with scopes
+- Date: 2026-10-14
+- Status: Accepted
+- Context: The CLI, scripts, Fluent Bit and the MCP server need credentials that are not a person's password and not an
+  admin account (ADR-003, ADR-013).
+- Decision: Tokens `ksat_<id>.<secret>` with 256-bit secrets, stored as SHA-256 only, with an expiry (90 days by default, one
+  year at most), at most 20 live per user, and revoked when the user is deleted. Three scopes narrow the owner's role:
+  `read`, `approve` (read, ask, decide) and `ingest` (write logs and reports, read nothing). A token cannot create tokens.
+  Scope is enforced in the middleware in addition to the role check, so a token never exceeds its owner.
+- Alternatives: reuse HTTP Basic with a service user (all-or-nothing, password in manifests); JWTs (no revocation without
+  state); OAuth client credentials (an authorization server we do not run).
+- Consequences: Tokens are persisted in the metadata store and survive restarts, unlike sessions. Last-used time is in memory
+  only. There is no per-token rate limit yet and login still has no lockout (ADR-013).
+- Verify: `go test ./pkg/auth ./pkg/routes`; the end-to-end test checks that a read token cannot ingest, an ingest token cannot
+  read, and neither can mint tokens.
+
+## ADR-018: Data dropout as a first-class status
+- Date: 2026-10-14
+- Status: Accepted
+- Context: A log pipeline that stops silently is worse than one that fails loudly. The logo's red state was meant to cover
+  "data dropout", and `/healthz` only says the process is alive.
+- Decision: The server counts accepted writes per index (`core.Index` create and update) and `GET /api/status` reports
+  `ok`, `degraded` (the core service is configured but unreachable) or `critical` (nothing accepted for longer than
+  `ZINC_INGEST_STALE_AFTER`, 15 minutes by default, 0 disables). A fresh server reports ingest `never`, which is not a fault.
+  The console polls `/api/status` every 10 seconds when signed in and `/healthz` otherwise; the minimal logo is cyan and
+  purple when healthy, amber for degraded or one failed probe, red for critical or two failed probes.
+- Alternatives: derive staleness from index document timestamps (needs a query per poll and trusts the log's own clock);
+  Prometheus alerts only (not visible in the console).
+- Consequences: The tracker is in memory, so a restart returns to `never` until the next write. A namespace that is quiet but
+  healthy is not detected separately; staleness is global per server.
+- Verify: `go test ./pkg/status ./pkg/handlers/status`; the end-to-end test lets writes stop and sees `critical`.
+
+## ADR-020: Approvals are decided by someone else, from a diff the server computed
+- Date: 2026-10-14
+- Status: Accepted (refines ADR-010)
+- Context: ADR-010 says the system proposes and a human approves. Two failure modes remained: a model or caller could write
+  the text the human reads, and the same person could approve what they proposed through a second credential.
+- Decision: Proposals are limited to two typed actions (`restart_pod` for a pod that has a controller, `scale_deployment` to
+  1 to 10 replicas), never in `kube-system`, `kube-public` or `kube-node-lease`. The diff and blast radius are computed from the
+  live cluster; a request that supplies them is rejected. A proposal can be decided once, before it expires, by a different
+  *user* than its creator (compared by user, so session, token and Basic credentials of one person count as one). These checks
+  live in `decide()`, so the API, MCP and CLI all get them. Level 2 (default) records the decision and changes nothing.
+  Level 3 executes only when `KUBESEARCH_AUTONOMY=L3` and `KUBESEARCH_L3_EXECUTE=true`, checked again at approval time.
+  Every step is appended to a hash-chained audit log that the database refuses to update or delete.
+- Alternatives: allow self-approval with a second confirmation (weaker); free-form kubectl actions (unbounded).
+- Consequences: A one-person cluster cannot approve its own proposals made through the console or CLI; agent proposals have no
+  human creator, so the sole operator can approve those. The audit chain detects tampering by a database superuser but cannot
+  prevent it. Two automated security reviews of earlier commits found the traversal and the self-approval holes; both are fixed.
+- Verify: `pytest services/tests/test_repo.py`, `test_api.py`, `test_e2e.py`.
+
+## ADR-021: Ship logs with an ingest-only token; run the services hardened
+- Date: 2026-10-14
+- Status: Accepted (resolves ADR-003 for the shipper and the committed passwords)
+- Decision: Fluent Bit uses the `http` output to `/api/k8s-logs/_multi` with a bearer token from a Secret; the image is pinned by
+  digest and limited to 64 Mi. The manifests no longer contain a password (the StatefulSet and Helm chart require one), and the
+  server image is built from this repository instead of the upstream `latest` image. The services have a digest-pinned base
+  image, run as a non-root user with a read-only root filesystem and all capabilities dropped, each with requests and limits,
+  default-deny NetworkPolicies, and read-only RBAC with no access to Secrets. Autonomy stays L2.
+- Verified: Fluent Bit v5.1.4 shipped lines to a running server with an ingest token and they were indexed with `@timestamp`;
+  the services image ran read-only against PostgreSQL and rejected an unsigned request; every manifest passes a client-side
+  dry run against a MicroK8s API server. **Not** verified: applying the manifests as a set on a cluster, the NetworkPolicies in
+  a CNI that enforces them, and the egress rules for Ollama (left open on port 11434, to be narrowed).
+- Consequences: One index (`k8s-logs`) instead of daily indexes, because the HTTP output cannot template the name; retention is
+  a periodic delete-by-query. Fluent Bit still runs as root to read `/var/log/containers`.
+
+## ADR-022: The `kubesearch` CLI
+- Date: 2026-10-14
+- Status: Accepted (implements docs/CLI_PLAN.md phases 3 and 4, and `ask` and `ingest` from phase 5)
+- Decision: One Go binary (`cmd/kubesearch`, cobra) that talks to the public API only. Tokens live in the OS keyring, never a
+  file; the config file holds the server URL and TLS options. `login --user` exchanges a password for a scoped token and
+  discards the password; `login --token-stdin` stores an existing one. Output is a table on a terminal and NDJSON when piped.
+  Everything that came from the server is stripped of terminal control sequences and bidirectional characters before it is
+  printed (fuzzed). `approve` shows the diff and demands the proposal id be retyped (or `--confirm ID` without a terminal), and
+  refuses a connection with TLS verification off. Exit codes are stable (0, 1, 2 usage, 3 unauthorized, 4 not found, 5
+  unreachable).
+- Not built yet from the plan: `logs tail` uses polling rather than streaming, no `kubectl` plugin or krew entry, no release
+  pipeline (GoReleaser, cosign signing of the binary), no shell-completion packaging beyond cobra's.
+- Verify: `go test ./internal/cli` (including `-race` and a 15 s fuzz run, 277k executions), and the end-to-end test drives the
+  real binary.
 
 ---
 

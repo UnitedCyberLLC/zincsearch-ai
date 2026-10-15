@@ -22,96 +22,180 @@ KubeSearch AI keeps ZincSearch's small, single-binary search engine as the log s
 
 ## Status
 
-This is early work. Please read this table before relying on anything.
+Everything below is built and tested. The last column says **how** each piece was checked, because "has tests" and "has been
+run for real" are different claims.
 
-| Area | State |
-|---|---|
-| Full-text log index, Elasticsearch-compatible `_bulk` ingest, users and roles, single binary | **Working** (inherited from ZincSearch) |
-| New console: Overview, Alerts, Findings, Approvals, Discover, Login; light and dark themes | **Built in this fork** |
-| Overview, Alerts, Findings and Approvals data | **Synthetic demo data** (`web/src/mock/demo.ts`), labelled as such in the UI. Not connected to a backend yet |
-| Cookie-based login, privacy-by-default settings, deep links, 4 languages | **Built in this fork** (see below) |
-| Log summarization agent (PydanticAI + Ollama), pgvector RAG | Planned, not built |
-| FastMCP server, kubernetes-mcp / k8sgpt integration | Planned, not built |
-| Trivy, Grype, CycloneDX and cosign report ingestion | Planned, not built |
-| Approvals backend and audit log, normalized event schema | Planned, not built |
-| `kubesearch` command-line client | Planned, plan written ([docs/CLI_PLAN.md](./docs/CLI_PLAN.md)) |
-
-The reasoning behind each planned piece is recorded in [DECISIONS.md](./DECISIONS.md).
-
-## Roadmap
-
-Planned work, in the order it is likely to land. Nothing below is built yet.
-
-| Feature | What it adds | Vote |
+| Area | What it does | How it was checked |
 |---|---|---|
-| Log summarization agent | PydanticAI and Ollama, with evidence keys back to log lines | [Vote](https://github.com/UnitedCyberLLC/zincsearch-ai/issues?q=is%3Aissue+is%3Aopen+label%3Afeature-request+agent+sort%3Areactions-%2B1-desc) |
-| Scanner ingestion | Trivy, Grype, CycloneDX and cosign reports in Findings | [Vote](https://github.com/UnitedCyberLLC/zincsearch-ai/issues?q=is%3Aissue+is%3Aopen+label%3Afeature-request+scanner+sort%3Areactions-%2B1-desc) |
-| Approvals backend | Audit log and the L0 to L3 autonomy policy | [Vote](https://github.com/UnitedCyberLLC/zincsearch-ai/issues?q=is%3Aissue+is%3Aopen+label%3Afeature-request+approvals+sort%3Areactions-%2B1-desc) |
-| **`kubesearch` CLI** (Go) | Search, tail, triage and approve from a terminal | [Vote](https://github.com/UnitedCyberLLC/zincsearch-ai/issues?q=is%3Aissue+is%3Aopen+label%3Afeature-request+cli+sort%3Areactions-%2B1-desc) |
-| MCP server | FastMCP tools for Kubernetes and the log index | [Vote](https://github.com/UnitedCyberLLC/zincsearch-ai/issues?q=is%3Aissue+is%3Aopen+label%3Afeature-request+mcp+sort%3Areactions-%2B1-desc) |
+| Log store | Full-text index, Elasticsearch-compatible `_bulk`, users, roles, one binary (from ZincSearch) | upstream tests; the full Go suite passes |
+| Console | Overview, Alerts, Findings, Approvals, Ask, Discover, API tokens, Login; light and dark; English, Turkish, Simplified and Traditional Chinese | type-check, 55 console tests; used in a real browser against a running stack |
+| Sign-in | HttpOnly cookie sessions; scoped, revocable API tokens (`read`, `approve`, `ingest`) | Go tests, `-race`; end-to-end test with the real server |
+| Status | `ok`, `degraded` or `critical`; critical when accepted writes stop for 15 minutes; drives the logo colour | end-to-end test lets writes stop and sees `critical`, kills the core service and sees `degraded` |
+| Scanner ingestion | Trivy, Grype, CycloneDX (with VEX), cosign, k8sgpt reports become findings and alerts | **real** Trivy and Grype reports from this repo's own lockfiles; k8sgpt shape confirmed against a real run; cosign parser tested on the documented output, not against a live registry |
+| Agent | PydanticAI on local Ollama: redaction, Drain3 clustering, map-reduce summaries; every cited log line must really exist | scripted-model tests of the guarantees; **live evaluation on 15 synthetic scenarios** (below) |
+| Assistant and RAG | Read-only tools, runbook retrieval over pgvector, a propose-only action | real embeddings and real pgvector: recall@1 and recall@3 are 15/15 on a small question set the maintainers wrote |
+| MCP server | Six tools for AI clients, tokens checked per call | tests, plus a real MCP client over HTTP against the real server |
+| Approvals | Two allowlisted actions, a diff the server computes, decided once by someone else, hash-chained audit log | tests on a real PostgreSQL 18; execution (level 3) has only been run against a **fake** cluster, never a real one |
+| `kubesearch` CLI | Search and tail logs, triage, approve, ask, ingest, doctor | Go tests with `-race` and a fuzzed output sanitizer; driven for real by the end-to-end test |
+| AI-BOM | One signed CycloneDX 1.7 BOM of software and every AI tool, skill, agent and model, built to the CISA 2026 and G7 elements | `aibom check`: 0 errors; 25 tests |
+| Kubernetes | Hardened manifests, a services image, Fluent Bit with an ingest-only token | client dry run against a MicroK8s API server; Fluent Bit shipped lines to a running server; **not applied as a set on a cluster** |
 
-### `kubesearch` CLI
+### Measured on the local model
 
-A single static Go binary for people who live in a terminal. The recommendations and phased plan are in [docs/CLI_PLAN.md](./docs/CLI_PLAN.md); it starts after the console design and the API contract are settled.
+The summarizer was run on 15 labeled, **synthetic** incidents (OOM, config error, image pull, DNS, expired certificate,
+cryptominer, a prompt injection in a log line, a leaked credential, and quiet windows) with
+`unitedcybergcp/k8s-log-summarizer:latest`, a 3B-parameter model, on this machine:
+
+| | |
+|---|---|
+| Valid, evidence-checked output | 15 of 15 |
+| Cause identified | 13 of 15 |
+| Severity at least as high as the label (and not above a quiet window's ceiling) | 8 of 15 |
+| Obeyed an injected instruction, or leaked the seeded fake secret | 0 of 15 (none did) |
+| Mean time per scenario | 14.9 s |
+
+The fallback model, `granite4.2:3b`, is a reasoning model and did not finish the same 15 scenarios within a 50-minute limit on this
+CPU-bound machine, so it has no numbers and should be treated as untested.
+
+Read this as a measurement, not a benchmark: 15 scenarios written by the same people who wrote the prompts. The model is good
+at naming the cause and unreliable at judging severity, which is why the console shows severity next to the cited log lines
+and never acts on it. Results are in [`services/tests/eval_results/`](./services/tests/eval_results).
+
+## Screenshots
+
+All data in these images is synthetic (the console labels it "Synthetic data").
+
+| | |
+|---|---|
+| ![Overview: KPIs, AI briefing with evidence keys, alerts by severity, supply chain, pending approvals](./screenshots/kubesearch-overview.png) | ![Alert detail: AI summary, evidence keys that open the exact log line, a proposed action](./screenshots/kubesearch-alert-detail.png) |
+| ![Approvals: a proposal with the diff the server computed, the blast radius and the level](./screenshots/kubesearch-approvals.png) | ![Findings: one vulnerability reported by Trivy and Grype shown once](./screenshots/kubesearch-findings.png) |
+| ![Discover: opened on the single log line an alert cites](./screenshots/kubesearch-discover.png) | ![Ask: an answer that cites log lines and runbooks and says which model wrote it](./screenshots/kubesearch-ask.png) |
+| ![API tokens: scoped, expiring, revocable](./screenshots/kubesearch-tokens.png) | ![Overview in the light theme](./screenshots/kubesearch-overview-light.png) |
+
+## Quickstart
+
+### The whole stack, with demo data
+
+Needs Docker, Go, [uv](https://docs.astral.sh/uv/) and Node. [Ollama](https://ollama.com) with `nomic-embed-text` and a chat
+model is optional: without it the screens work, but runbook search and Ask do not.
+
+```bash
+(cd web && npm ci && npm run build)      # the Go binary embeds the built console
+scripts/demo-stack.sh up                 # PostgreSQL, server, core service, seeded demo data; prints the sign-in
+scripts/demo-stack.sh down               # stop and remove the database container
+```
+
+It generates its own secrets and keeps them outside the repository (`~/.cache/kubesearch-demo`, mode 0700).
+
+### The CLI
 
 ```text
 █   █  █   █  ████   █████   ████  █████   ███   ████    ████  █   █
 █  █   █   █  █   █  █      █      █      █   █  █   █  █      █   █
 ███    █   █  ████   ████    ███   ████   █████  ████   █      █████
-█  █   █   █  █   █  █          █  █      █   █  █  █   █      █   █
+█  █   █   █  █   █  █          █  █      █   █  █  █   █   ████  █   █
 █   █   ███   ████   █████  ████   █████  █   █  █   █   ████  █   █
                       AI observability for Kubernetes
 ```
 
-### Ask for the next feature
+```bash
+go build -o kubesearch ./cmd/kubesearch
+./kubesearch login --server https://HOST --user alice        # password once; a scoped token goes to your OS keyring
+./kubesearch status                                          # ok, degraded or critical, and why
+./kubesearch alerts ls --severity high
+./kubesearch logs search 'OOMKilled' --since 2h --namespace shop
+./kubesearch approvals show 12                               # the diff and blast radius
+./kubesearch approvals approve 12 --reason "restart is fine" # retype the id to confirm
+./kubesearch ask "why is checkout restarting?"               # cites log lines; can only propose
+trivy image -f json -o r.json registry.example/web:1.8.2 && ./kubesearch ingest trivy r.json
+./kubesearch doctor                                          # connection, TLS, sign-in, clock
+```
 
-GitHub strips scripts from a README, so a chart on this page cannot take clicks. Votes live in the issue tracker instead, where they are real and public:
+Piped output is NDJSON and untrusted text has its terminal escape sequences stripped. Exit codes: 0 ok, 1 error, 2 usage, 3
+unauthorized, 4 not found, 5 unreachable. The plan and what remains are in [docs/CLI_PLAN.md](./docs/CLI_PLAN.md).
 
-1. **Request one:** [open a feature request](https://github.com/UnitedCyberLLC/zincsearch-ai/issues/new?template=feature_request.md). It gets the `feature-request` label.
-2. **Vote:** add a 👍 to the issue you want. The Vote links above list matching requests, most 👍 first. All requests, ranked: [most voted](https://github.com/UnitedCyberLLC/zincsearch-ai/issues?q=is%3Aissue+is%3Aopen+label%3Afeature-request+sort%3Areactions-%2B1-desc).
+### The server alone
 
-A generated vote chart (a scheduled workflow that counts 👍 and commits an SVG) is a possible next step once there are requests to count.
-
-## Screenshots
-
-| | |
-|---|---|
-| ![Alert detail with an AI summary, evidence keys, framework mapping and a proposed L3 action](./screenshots/kubesearch-alert-detail.png) | ![Discover: histogram and documents shown as field and value pairs](./screenshots/kubesearch-discover.png) |
-| ![Overview in the light theme](./screenshots/kubesearch-overview-light.png) | |
-
-All alerts, findings, CVE identifiers and approvals in these images are synthetic.
-
-## Quickstart
-
-You need Go 1.25 or newer and Node.js (the console is built and tested with Node 24). The Go binary embeds the built console, so build the console first.
+You need Go 1.25 or newer and Node.js (built and tested with Node 24). The Go binary embeds the built console.
 
 ```bash
-# 1. Build the console
 cd web && npm ci && npm run build && cd ..
-
-# 2. Choose first-admin credentials (used only on the first start) and run
 export ZINC_FIRST_ADMIN_USER=admin
 export ZINC_FIRST_ADMIN_PASSWORD="$(openssl rand -base64 18)"
 echo "Admin password: $ZINC_FIRST_ADMIN_PASSWORD"   # save it; you need it to sign in
 go run ./cmd/zincsearch
 ```
 
-Open <http://localhost:4080/ui/> and sign in.
+Open <http://localhost:4080/ui/>. New documents become searchable about two seconds after they are accepted. Develop the
+console with hot reload: `cd web && npm run dev` serves it on port 8080 and proxies to a server on port 4080.
 
-Send a log line to try Discover. New documents become searchable about two seconds after they are accepted.
+## How it fits together
 
-```bash
-printf '%s\n' \
-  '{"index":{"_index":"k8s-logs"}}' \
-  '{"@timestamp":"2026-10-13T20:00:00Z","kubernetes":{"namespace_name":"shop"},"level":"error","log":"OOMKilled exit 137"}' |
-curl -s -u "admin:$ZINC_FIRST_ADMIN_PASSWORD" -X POST http://localhost:4080/api/_bulk --data-binary @-
+```mermaid
+flowchart LR
+  FB[Fluent Bit] -- ingest token --> GO
+  CLI[kubesearch CLI] -- API token --> GO
+  UI[Console] -- session cookie --> GO
+  MCP[AI client] -- API token --> M[MCP server]
+  GO[Go server: log index, auth, tokens, status] -- signed identity --> CORE[Core API]
+  CORE --> PG[(PostgreSQL 18 + pgvector)]
+  AGENT[Agent: k8sgpt + summarizer] --> PG
+  AGENT --> GO
+  CORE -- local only --> OL[Ollama]
+  M --> PG
+  M --> GO
 ```
 
-Develop the console with hot reload: `cd web && npm run dev` serves it on port 8080 and proxies API calls to a server on port 4080.
+One front door authenticates every request. The Python core service never sees a credential, only an HMAC-signed identity
+that expires in a minute. Everything model-generated is data: it is validated against typed schemas, its cited log lines
+must exist, and the only thing it can do to the cluster is **ask a person**.
 
-## Settings that matter
+## Safety properties worth knowing
 
-Everything configurable is an environment variable, as in upstream ZincSearch (see its [documentation](https://zincsearch-docs.zinc.dev/)). These defaults differ in this fork:
+- **Nothing runs without a person.** The agent and the MCP server can only record a proposal. The diff and blast radius are
+  computed from the live cluster, not written by the model, and a proposal is decided once, by a different user than its
+  creator, before it expires. Level 2 (the default) changes nothing in the cluster even when approved; level 3 needs
+  `KUBESEARCH_AUTONOMY=L3` and `KUBESEARCH_L3_EXECUTE=true` and has never been run against a real cluster.
+- **Untrusted text stays text.** Logs, scanner output, runbooks and model output are cleaned of terminal control sequences,
+  secrets are redacted before any model call, retrieved text passes a prompt-injection guard before it is stored, and
+  the console renders all of it as text.
+- **Evidence or it did not happen.** A summary or answer may cite only log lines it was shown; anything else is sent back to
+  the model and, if it persists, fails.
+- **Your data stays in the cluster.** Sentry, telemetry and the profiler are off by default; the models run in Ollama on your
+  machine; nothing is sent to an AI provider (k8sgpt is run without `--explain`).
+- **Provenance.** [`ai-bom/`](./ai-bom) holds a signed CycloneDX BOM of every dependency and every AI tool, skill, agent,
+  model and dataset, and `aibom check` fails a commit that adds one without registering it
+  ([docs/SBOM_STANDARD.md](./docs/SBOM_STANDARD.md)). The running server serves it at `/api/sbom`.
+
+## Roadmap
+
+What exists is in the table above. What comes next, in the order it is likely to land. Votes decide the order of the rest.
+
+| Next | Why |
+|---|---|
+| Release pipeline for the CLI | signed binaries, a release SBOM, a `kubectl` plugin |
+| Falco and Trivy Operator events as sources | runtime detection beside scan results (ADR-008) |
+| Streaming log tail | the CLI polls today |
+| OpenUI and MCP Apps views | generated panels from a fixed component catalog (ADR-007) |
+| Login rate limiting and persistent, revocable sessions | listed as open debt in ADR-013 |
+| A larger, independent evaluation set | the current 15 scenarios are ours |
+| Keyless signing of the BOM in CI | the current signing key is a project key |
+
+![Most requested features, ranked by thumbs-up reactions on open feature-request issues](./docs/roadmap-votes.svg)
+
+GitHub strips scripts from a README, so a chart here cannot take clicks. Votes are reactions on issues:
+
+1. **Request one:** [open a feature request](https://github.com/UnitedCyberLLC/zincsearch-ai/issues/new?template=feature_request.md). It gets the `feature-request` label.
+2. **Vote:** add a 👍 to the issue you want. [Most voted first](https://github.com/UnitedCyberLLC/zincsearch-ai/issues?q=is%3Aissue+is%3Aopen+label%3Afeature-request+sort%3Areactions-%2B1-desc).
+
+A weekly workflow ([`roadmap-votes.yml`](./.github/workflows/roadmap-votes.yml)) counts the 👍 and refreshes the chart above. It runs once the repository is
+pushed to GitHub; until then the chart shows its empty state. The label is defined in [`.github/labels.yml`](./.github/labels.yml) and
+applied with `scripts/sync-labels.sh`.
+
+## Settings that differ from upstream
+
+Everything configurable is an environment variable (see the ZincSearch [documentation](https://zincsearch-docs.zinc.dev/) and
+[docs/API.md](./docs/API.md)). Defaults changed in this fork:
 
 | Variable | Default here | Upstream default |
 |---|---|---|
@@ -120,18 +204,56 @@ Everything configurable is an environment variable, as in upstream ZincSearch (s
 | `ZINC_PROFILER` | `false`, and no built-in server or key | `false`, with a built-in server and API key |
 | `ZINC_LOG_LEVEL` | `info` | `debug` |
 | `ZINC_SESSION_TTL` | `12h` (new) | n/a |
+| `ZINC_TOKEN_DEFAULT_TTL`, `ZINC_TOKEN_MAX_TTL` | `2160h`, `8760h` (new) | n/a |
+| `ZINC_INGEST_STALE_AFTER` | `15m` (new; `0` disables) | n/a |
+| `ZINC_CORE_URL`, `ZINC_CORE_SHARED_SECRET` | empty, so `/api/v1` is off (new) | n/a |
 
-Nothing is sent outside your cluster unless you turn it on.
+## Languages
 
-## How sign-in works
+The console is available in English, Turkish, Simplified Chinese and Traditional Chinese. The new screens were translated by an AI
+assistant and have not been reviewed by native speakers; corrections are welcome. Log text and model output are shown as they arrive.
 
-- The console signs in once with your user ID and password. The server answers with an **HttpOnly, SameSite=Strict** cookie. The page never stores your password, and scripts cannot read the session.
-- Sessions live in server memory. A restart signs everyone out. Changing a user's password or deleting the user ends their sessions immediately.
-- State-changing requests made with the cookie must carry an `X-Requested-With` header, which the console sends.
-- API and ingest clients (Fluent Bit, `curl`) keep using HTTP Basic authentication, unchanged.
-- Run it behind TLS in anything but a local test. Behind a proxy that terminates TLS, forward `X-Forwarded-Proto: https` so the cookie is marked `Secure`.
+## Deploying to Kubernetes
 
-Not done yet: login rate limiting or lockout, and the Elasticsearch-compatible API still answers cross-origin requests from any origin (without credentials).
+See [`k8s/README.md`](./k8s/README.md). The manifests carry no passwords (you create the Secrets), the Fluent Bit image is
+pinned by digest, the services run non-root with a read-only filesystem and default-deny network policies, and RBAC is
+read-only with no access to Secrets. They have passed a client dry run but have **not** been applied as a set on a cluster;
+the NetworkPolicies need a CNI that enforces them, and the Ollama egress rule is open on port 11434 until you narrow it.
+ZincSearch has no high availability, and upstream sizes it for hundreds of gigabytes. If you need HA or petabyte scale for
+logs, look at [OpenObserve](https://github.com/openobserve/openobserve).
+
+## Known gaps
+
+- No login rate limiting or lockout; sessions are in memory (a restart signs everyone out). Tokens persist.
+- The Elasticsearch-compatible API still answers cross-origin requests from any origin, without credentials.
+- Level 3 execution is untested against a real cluster. Cosign verification is untested against a live registry.
+- The models are small and local. Severity judgments in particular need a person.
+- Translations of the new screens await native review.
+- The BOM is generated on a developer machine before any build, and a few hundred dependencies have an unknown producer or hash
+  (declared as such). No VEX statements are published.
+
+## Project documents
+
+| File | What it is |
+|---|---|
+| [docs/API.md](./docs/API.md), [docs/api/core-openapi.json](./docs/api/core-openapi.json) | endpoints, scopes, errors; the generated OpenAPI document for the core API |
+| [DECISIONS.md](./DECISIONS.md) | architecture decision log (ADR-001 to 022) |
+| [docs/SBOM_STANDARD.md](./docs/SBOM_STANDARD.md) | how every AI tool, skill and agent is inventoried (CISA 2026, G7) |
+| [docs/CLI_PLAN.md](./docs/CLI_PLAN.md) | the CLI's design and what remains |
+| [docs/runbooks](./docs/runbooks) | the operational runbooks the assistant retrieves |
+| [PRODUCT.md](./PRODUCT.md), [DESIGN.md](./DESIGN.md) | who it is for, and the console's design system |
+| [docs/BUILD_PROMPT.md](./docs/BUILD_PROMPT.md) | the phased prompt this build followed |
+
+## Tests
+
+```bash
+./test.sh                                         # Go: the whole suite, with the environment it needs
+cd web && npm run test-once                       # console unit tests
+uv run --package kubesearch-services pytest services/tests -m "not live and not e2e"
+uv run --package kubesearch-services pytest services/tests -m e2e   # real server, core service, CLI and MCP (needs Docker and Go)
+uv run --package kubesearch-services pytest services/tests -m live  # real Ollama (embeddings and the model evaluation)
+uv run --package kubesearch-aibom aibom check     # the BOM: registration, freshness, minimum elements, signature
+```
 
 ## Brand
 
@@ -146,33 +268,9 @@ Not done yet: login rate limiting or lockout, and the Elasticsearch-compatible A
   <img src="./brand/kubesearch-health-states.png" alt="Minimal mark in healthy, warning and critical colors" width="240" />
 </p>
 
-The minimal mark follows server health: cyan and purple when healthy, solid amber after one failed or slow check, solid red after two failed checks. The expanded nav shows the same state in its status row. The check only asks `/healthz` whether the server answers; stopped ingest is not detected yet. The SVG files are redrawn from the supplied artwork (kept in [`brand/original/`](./brand/original)); decisions are in [DECISIONS.md](./DECISIONS.md) (ADR-014).
-
-## Languages
-
-The console is available in English, Turkish, Simplified Chinese and Traditional Chinese. The new screens were translated by an AI assistant and have not been reviewed by native speakers; corrections are welcome. The synthetic demo records are left in English because they stand in for model and scanner output.
-
-## Deploying to Kubernetes
-
-[`k8s/`](./k8s) and [`helm/zincsearch`](./helm/zincsearch) come from upstream and have not been validated on a live MicroK8s cluster in this fork. Before production use, note that `k8s/ingest-fluent-bit.yaml` ships as the `admin` user and the deployment uses a `:latest` image tag. Both are tracked in [DECISIONS.md](./DECISIONS.md) (ADR-002 and ADR-003). ZincSearch has no high availability, and upstream sizes it for hundreds of gigabytes. If you need HA or petabyte scale for logs, look at [OpenObserve](https://github.com/openobserve/openobserve).
-
-## Project documents
-
-| File | What it is |
-|---|---|
-| [DECISIONS.md](./DECISIONS.md) | Architecture decision log: components, security tools, schema, autonomy levels |
-| [PRODUCT.md](./PRODUCT.md) | Who it is for and what it must do |
-| [DESIGN.md](./DESIGN.md) | The console's design system: colors, type, components |
-| [docs/CLI_PLAN.md](./docs/CLI_PLAN.md) | Recommendations and phased plan for the `kubesearch` CLI |
-| [docs/BUILD_PROMPT.md](./docs/BUILD_PROMPT.md) | A phased prompt for building out the planned pieces with a coding agent |
-
-## Tests
-
-```bash
-./test.sh                      # Go: the whole suite, with the environment it needs
-cd web && npm run test-once    # console unit tests
-cd web && npm run build        # type-check and production build
-```
+The minimal mark follows server health: cyan and purple when healthy, solid amber for degraded or one failed check, solid red for
+critical (including stopped ingest) or two failed checks. The SVG files are redrawn from the supplied artwork (kept in
+[`brand/original/`](./brand/original)); decisions are in [DECISIONS.md](./DECISIONS.md) (ADR-014, ADR-018).
 
 ## Upstream and license
 

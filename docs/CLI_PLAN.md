@@ -1,8 +1,8 @@
 # kubesearch CLI: recommendations and implementation plan
 
-Status: **proposal.** Nothing here is built. The CLI follows the console design and
-the backend API for alerts, findings and approvals, because it is a second client of
-the same API and must not invent its own.
+Status: **built in part** (see ADR-022). The CLI, API tokens, the status endpoint, the alerts, findings, approvals,
+`ask` and `ingest` APIs, and the commands that use them exist and are tested end to end. What is still a plan is marked
+below. The CLI is a second client of the same API as the console and does not invent its own.
 
 ## Goal
 
@@ -93,14 +93,17 @@ set to anything other than the plain version line.
 
 ## Phasing
 
-1. After the frontend design is final: freeze the API v1 contract (alerts, findings,
-   approvals, status) and publish its OpenAPI document.
-2. Server: API tokens and the audit log.
-3. CLI skeleton: config, keyring, `login`, `status`, `logs search`, output formats,
-   sanitizer, tests.
-4. Triage commands: `alerts`, `findings`, `approvals`.
-5. `ask` and `ingest`.
-6. Release pipeline: GoReleaser, cosign, SBOM, krew.
+1. Freeze the API v1 contract and publish its OpenAPI document. **Done:** `docs/API.md`, `docs/api/core-openapi.json`.
+2. Server: API tokens and the audit log. **Done** (ADR-017, ADR-020).
+3. CLI skeleton: config, keyring, `login`, `status`, `logs search`, output formats, sanitizer, tests. **Done.**
+4. Triage commands: `alerts`, `findings`, `approvals`. **Done.**
+5. `ask` and `ingest`. **Done.** Also `logs tail` (polling), `doctor`, `sbom`, `context`.
+6. Release pipeline: GoReleaser, cosign signing of the binary, SBOM of the release, krew. **Not done.**
+
+Differences from the plan above: `login --user` exchanges a password for a scoped token (the plan assumed tokens existed
+already); `approve` requires retyping the proposal id rather than offering `--yes`; `logs tail` polls `_search` because
+the server has no streaming endpoint; `kubesearch mcp serve` was not added (the MCP server is `kubesearch-mcp` in the
+services package).
 
 ## Open questions
 

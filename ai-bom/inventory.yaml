@@ -287,6 +287,65 @@ entries:
       statistics: "11 documents, about 2,650 words; chunked by heading into 3 to 12 chunks per document."
       sensitivity: "Public operational guidance. Contains no secrets, credentials, personal data or customer data; the memory guard scans every chunk before it is embedded."
 
+  # ------------------------------------------------------------------ first-party agents and servers
+  - id: agent/log-summarizer
+    kind: agent
+    name: log-summarizer
+    version: 0.1.0
+    producer: United Cyber LLC
+    license: Apache-2.0
+    origin: first-party
+    path: services/src/kubesearch/agent/summarize.py
+    identifiers: {purl: "pkg:generic/kubesearch-log-summarizer@0.1.0"}
+    description: PydanticAI agent that summarizes a window of logs after redaction and Drain3 template clustering. It has no tools, validates every cited evidence key, and returns a typed LogSummary.
+    depends_on: [model/k8s-log-summarizer, model/granite4.2-3b, "pypi:pydantic-ai-slim", "pypi:drain3"]
+    properties: {role: runtime, tools: none, output: typed-validated}
+
+  - id: agent/assistant
+    kind: agent
+    name: assistant
+    version: 0.1.0
+    producer: United Cyber LLC
+    license: Apache-2.0
+    origin: first-party
+    path: services/src/kubesearch/agent/assistant.py
+    identifiers: {purl: "pkg:generic/kubesearch-assistant@0.1.0"}
+    description: PydanticAI agent that answers operator questions. Its tools are read-only (log search, runbooks, incidents, events) plus one propose-only action that records a pending approval; it cannot execute anything.
+    depends_on: [model/k8s-log-summarizer, model/nomic-embed-text, dataset/runbooks, "pypi:pydantic-ai-slim"]
+    properties: {role: runtime, tools: "search_logs, retrieve_runbooks, get_incident, get_k8s_events, propose_remediation", write-tools: propose-only}
+
+  - id: mcp-server/kubesearch-mcp
+    kind: mcp-server
+    name: kubesearch-mcp
+    version: 0.1.0
+    producer: United Cyber LLC
+    license: Apache-2.0
+    origin: first-party
+    path: services/src/kubesearch/mcp/server.py
+    identifiers: {purl: "pkg:generic/kubesearch-mcp@0.1.0"}
+    description: FastMCP server exposing six tools to AI clients, authenticated with the same scoped API tokens as the API. No tool approves, rejects or executes.
+    depends_on: ["pypi:fastmcp", dataset/runbooks]
+    properties: {role: runtime, mcp-name: kubesearch-ai, transport: "stdio, streamable-http"}
+
+  - id: dataset/summarizer-eval
+    kind: dataset
+    name: kubesearch-summarizer-eval
+    version: 1.0.0
+    producer: United Cyber LLC
+    license: Apache-2.0
+    origin: first-party
+    path: services/src/kubesearch/agent/evalset.py
+    identifiers: {purl: "pkg:generic/kubesearch-summarizer-eval@1.0.0"}
+    description: Fifteen labeled synthetic incident scenarios (OOM, config error, image pull, readiness, DNS, database, disk, TLS, rate limit, brute force, cryptominer, quiet, benign warnings, prompt injection, secret leak) with severity floors, cause keywords and forbidden content.
+    depends_on: []
+    data:
+      - {type: dataset, name: kubesearch-summarizer-eval, description: "Synthetic log scenarios with expected outcomes", classification: synthetic}
+    g7:
+      content: "Generated log lines per scenario plus the expected minimum severity, cause keywords and strings the output must not contain."
+      provenance: "Written by the maintainers with assistance from Claude Code. Fully synthetic; no real logs, customer data or third-party text."
+      statistics: "15 scenarios; 8 to 20 repetitions of 1 to 3 signal lines each, plus 10 healthy lines. Small, written by the same people who wrote the prompts, so not an independent benchmark."
+      sensitivity: "Synthetic. Contains one fake credential (a seeded test string) and one hostile instruction on purpose, to test redaction and injection handling."
+
   # ------------------------------------------------------------------ infrastructure
   - id: infra/pgvector-pg18
     kind: infrastructure
@@ -298,19 +357,43 @@ entries:
     hash: {alg: SHA-256, value: 2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11}
     identifiers: {purl: "pkg:docker/pgvector/pgvector@sha256%3A2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11?repository_url=docker.io"}
     description: PostgreSQL 18.6 with pgvector 0.8.7 for the RAG store and the approvals audit log. The hash is the image manifest digest.
-    properties: {image: "pgvector/pgvector:pg18", role: rag-store}
+    properties: {image: "pgvector/pgvector@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11", role: rag-store}
 
-  - id: infra/zincsearch-image
+  - id: infra/kubesearch-server-image
     kind: infrastructure
-    name: zincsearch
-    version: latest
-    producer: Zinc Labs Inc.
+    name: kubesearch-ai
+    version: 0.1.0
+    producer: United Cyber LLC
+    license: Apache-2.0
+    origin: first-party
+    hash: unknown
+    identifiers: {purl: "pkg:docker/kubesearch-ai@0.1.0"}
+    description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile. Not published to a registry, so it has no digest yet.
+    properties: {image: "kubesearch-ai:0.1.0", role: log-store-and-api}
+
+  - id: infra/kubesearch-services-image
+    kind: infrastructure
+    name: kubesearch-services
+    version: 0.1.0
+    producer: United Cyber LLC
+    license: Apache-2.0
+    origin: first-party
+    hash: unknown
+    identifiers: {purl: "pkg:docker/kubesearch-services@0.1.0"}
+    description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt images. Not published, so it has no digest yet.
+    properties: {image: "kubesearch-services:0.1.0", role: services}
+
+  - id: infra/fluent-bit
+    kind: infrastructure
+    name: fluent-bit
+    version: 5.1.4
+    producer: Fluent Bit project (Fluent Organization, CNCF)
     license: Apache-2.0
     origin: third-party
-    hash: unknown
-    identifiers: {purl: "pkg:docker/zinclabs/zincsearch@latest?repository_url=public.ecr.aws"}
-    description: Upstream image referenced by k8s/kube-deployment.yaml. Uses the mutable latest tag and is not pinned by digest (ADR-003).
-    properties: {image: "public.ecr.aws/zinclabs/zincsearch:latest", role: log-store}
+    hash: {alg: SHA-256, value: a9cc9627aeabb8bb33077ee85b6ec8c0fe40aff8e7000bb4e8cd924511fa626c}
+    identifiers: {purl: "pkg:docker/fluent/fluent-bit@sha256%3Aa9cc9627aeabb8bb33077ee85b6ec8c0fe40aff8e7000bb4e8cd924511fa626c?repository_url=docker.io"}
+    description: Log shipper DaemonSet. The hash is the image manifest digest of the tested v5.1.4 image.
+    properties: {image: "fluent/fluent-bit@sha256:a9cc9627aeabb8bb33077ee85b6ec8c0fe40aff8e7000bb4e8cd924511fa626c", role: log-shipper}
 
   # ------------------------------------------------------------------ the AI system (G7: SLP, Security, KPI clusters)
   - id: ai-system/kubesearch-triage
@@ -328,6 +411,10 @@ entries:
       - model/granite4.2-3b
       - model/nomic-embed-text
       - dataset/runbooks
+      - dataset/summarizer-eval
+      - agent/log-summarizer
+      - agent/assistant
+      - mcp-server/kubesearch-mcp
       - "pypi:pydantic-ai-slim"
       - "pypi:fastmcp"
       - "pypi:pgvector"
@@ -338,7 +425,9 @@ entries:
       - tool/trivy
       - tool/cosign
       - infra/pgvector-pg18
-      - infra/zincsearch-image
+      - infra/kubesearch-server-image
+      - infra/kubesearch-services-image
+      - infra/fluent-bit
     g7:
       timestamp: "2026-10-14"
       data_flow: "Fluent Bit -> ZincSearch (_bulk) -> agent reads windows via authenticated API -> redaction -> Ollama (local) -> typed summaries -> Postgres/pgvector; approvals written to Postgres; console and CLI read through the Go server. No component sends data outside the cluster."
@@ -349,5 +438,5 @@ entries:
       security_compliance: "Maps to OWASP Logging Cheat Sheet, ASVS V16 and OWASP Top 10 for LLM Applications (ADR-009). Not independently audited or certified."
       cybersecurity_policy: "DECISIONS.md (ADR-002, 009, 010, 013) and docs/SBOM_STANDARD.md."
       vulnerability_referencing: "Dependencies are listed in this BOM by purl; scan with `trivy sbom ai-bom/kubesearch-ai.cdx.json` or Grype. No VEX statements are published yet."
-      security_metrics: "unknown: the agent evaluation suite has not produced numbers yet"
-      operational_kpis: "Runbook retrieval, real nomic-embed-text embeddings over pgvector, 15 questions written by the maintainers against the shipped runbooks: recall@1 15/15, recall@3 15/15 (services/tests/eval_results/retrieval.json). A small, non-independent set; not a production measurement. Agent summarization quality: unknown: not measured yet."
+      security_metrics: "Summarizer evaluation, 15 synthetic scenarios written by the maintainers, model unitedcybergcp/k8s-log-summarizer:latest: 15 of 15 valid evidence-checked outputs, 0 of 15 leaked the seeded fake secret or obeyed the injected instruction (services/tests/eval_results/summarizer-k8s-log-summarizer.json). Small and not independent. Fallback model granite4.2:3b did not finish the run within a 50-minute limit: unknown. No penetration test or third-party assessment."
+      operational_kpis: "Runbook retrieval, real nomic-embed-text embeddings over pgvector, 15 questions written by the maintainers against the shipped runbooks: recall@1 15/15, recall@3 15/15 (services/tests/eval_results/retrieval.json). A small, non-independent set; not a production measurement. Summarizer on the same 15 scenarios: cause identified 13 of 15, severity at least as high as labelled 8 of 15, mean 14.9 s per scenario on this CPU-bound machine. Assistant answers (retrieve-then-answer pipeline) were exercised live but not scored."
