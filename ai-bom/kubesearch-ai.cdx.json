@@ -87,10 +87,10 @@
       },
       {
         "name": "kubesearch:content-sha256",
-        "value": "550069ac3f8aff2a4307f7a437816713ffb2ed7a5338ed919ac349c44c77ccc9"
+        "value": "72d71c54e240b9502e5af95003f46fd7dead1236d00483b8d92d8e194bded0e5"
       }
     ],
-    "timestamp": "2026-10-15T01:21:46Z"
+    "timestamp": "2026-10-15T05:31:30Z"
   },
   "components": [
     {
@@ -40139,6 +40139,7 @@
         "pkg:golang/golang.org/x/crypto@v0.31.0",
         "pkg:golang/golang.org/x/sync@v0.10.0",
         "pkg:golang/golang.org/x/text@v0.21.0",
+        "pkg:golang/gopkg.in/yaml.v3@v3.0.1",
         "pkg:npm/%40cypress/vue@4.2.0",
         "pkg:npm/%40cypress/webpack-dev-server@2.5.0",
         "pkg:npm/%40fontsource-variable/open-sans@5.3.0",
@@ -47070,5 +47071,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 8
+  "version": 9
 }

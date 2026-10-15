@@ -115,6 +115,46 @@ export interface ApiToken {
   last_used_at?: string;
 }
 
+export interface ChannelStats {
+  configured: boolean;
+  host?: string | null;
+  sent: number;
+  pending: number;
+  failed: number;
+  last_sent_at: string | null;
+  last_error: string | null;
+}
+
+export interface ApiIntegrations {
+  min_severity: string;
+  channels: { mattermost: ChannelStats; keep: ChannelStats };
+}
+
+export interface ApiNotification {
+  id: number;
+  alert_id: number | null;
+  channel: "mattermost" | "keep";
+  event: string;
+  status: "pending" | "sent" | "failed";
+  attempts: number;
+  last_error: string | null;
+  created_at: string;
+  sent_at: string | null;
+}
+
+export interface ApiAgent {
+  name: string;
+  kind: string;
+  version: string | null;
+  node: string | null;
+  cluster: string | null;
+  pods: number;
+  lines_total: number;
+  errors_total: number;
+  started_at: string;
+  last_seen: string;
+}
+
 export interface Answer {
   answer: { text: string; evidence: string[]; runbooks: string[] };
   model: string;
@@ -140,6 +180,10 @@ export const core = {
   approve: (id: number, reason: string) => post<ApiApproval>(`/api/v1/approvals/${id}/approve`, { reason }),
   reject: (id: number, reason: string) => post<ApiApproval>(`/api/v1/approvals/${id}/reject`, { reason }),
   ask: (question: string) => post<Answer>("/api/v1/ask", { question }),
+  integrations: () => get<ApiIntegrations>("/api/v1/integrations"),
+  testIntegration: (kind: "mattermost" | "keep") => post<{ sent: boolean }>(`/api/v1/integrations/${kind}/test`),
+  notifications: () => get<ApiNotification[]>("/api/v1/notifications", { limit: 20 }),
+  agents: () => get<ApiAgent[]>("/api/v1/agents"),
   tokens: () => get<ApiToken[]>("/api/tokens"),
   createToken: (name: string, scope: string, ttlHours: number) =>
     post<{ token: string; info: ApiToken }>("/api/tokens", { name, scope, ttl_hours: ttlHours }),

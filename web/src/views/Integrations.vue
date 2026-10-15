@@ -1,0 +1,240 @@
+<template>
+  <q-page class="ks-page">
+    <header class="ks-pagehead">
+      <div>
+        <h1 class="ks-page-title">{{ t("ks.integrations.title") }}</h1>
+        <p class="ks-pagehead__sub">{{ t("ks.integrations.subtitle") }}</p>
+      </div>
+    </header>
+
+    <ks-state :loading="loading" :loaded="true" :error="error" @retry="reloadAll" />
+
+    <section v-for="g in groups" :key="g.id" class="ks-igroup" :aria-labelledby="`ig-${g.id}`">
+      <h2 :id="`ig-${g.id}`" class="ks-igroup__title">{{ g.title }}</h2>
+      <div class="ks-igrid">
+        <article v-for="c in g.cards" :key="c.id" class="ks-icard" :data-cy="`integration-${c.id}`">
+          <header class="ks-icard__head">
+            <q-icon :name="c.icon" size="22px" class="ks-icard__icon" aria-hidden="true" />
+            <h3 class="ks-icard__title">{{ c.title }}</h3>
+            <span class="ks-badge" :class="`ks-badge--${c.state}`">{{ stateLabel(c.state) }}</span>
+          </header>
+          <p class="ks-icard__desc">{{ c.desc }}</p>
+
+          <dl v-if="c.stats" class="ks-icard__stats">
+            <div><dt>{{ t("ks.integrations.sent") }}</dt><dd>{{ c.stats.sent }}</dd></div>
+            <div><dt>{{ t("ks.integrations.pending") }}</dt><dd>{{ c.stats.pending }}</dd></div>
+            <div><dt>{{ t("ks.integrations.failed") }}</dt><dd>{{ c.stats.failed }}</dd></div>
+            <div><dt>{{ t("ks.integrations.lastSent") }}</dt><dd>{{ c.stats.last_sent_at ? ago(c.stats.last_sent_at) : t("ks.integrations.never") }}</dd></div>
+          </dl>
+          <p v-if="c.stats && c.stats.last_error" class="ks-icard__error" role="status">
+            {{ t("ks.integrations.lastError") }}: {{ c.stats.last_error }}
+          </p>
+          <p v-if="c.note" class="ks-icard__note">{{ c.note }}</p>
+
+          <div class="ks-icard__actions">
+            <q-btn v-if="c.test" outline dense no-caps color="primary" icon="send" :label="t('ks.integrations.test')" :loading="testing === c.id" @click="c.test && runTest(c.test)" />
+            <q-btn v-if="c.link" flat dense no-caps color="primary" icon-right="arrow_forward" :label="t('ks.integrations.open')" :to="c.link" />
+            <q-btn v-if="c.setup" flat dense no-caps color="primary" :icon-right="open[c.id] ? 'expand_less' : 'expand_more'" :label="open[c.id] ? t('ks.integrations.hide') : t('ks.integrations.setup')" :aria-expanded="!!open[c.id]" @click="open[c.id] = !open[c.id]" />
+          </div>
+          <div v-if="c.setup && open[c.id]" class="ks-icard__setup">
+            <p v-if="c.env" class="ks-muted">{{ t("ks.integrations.envNote") }}</p>
+            <pre class="ks-code ks-mono" tabindex="0">{{ c.setup }}</pre>
+            <q-btn flat dense no-caps color="primary" icon="content_copy" :label="copied === c.id ? t('ks.integrations.copied') : t('ks.integrations.copy')" @click="c.setup && copy(c.id, c.setup)" />
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="ks-panel q-mt-lg">
+      <header class="ks-panel__head"><h2 class="ks-panel__title">{{ t("ks.integrations.agentsTitle") }}</h2></header>
+      <q-table flat class="ks-table" :rows="agents" :columns="agentCols" row-key="name" hide-pagination :pagination="{ rowsPerPage: 0 }" :no-data-label="t('ks.integrations.agentsNone')" />
+    </section>
+
+    <section class="ks-panel q-mt-lg">
+      <header class="ks-panel__head"><h2 class="ks-panel__title">{{ t("ks.integrations.deliveriesTitle") }}</h2></header>
+      <q-table flat class="ks-table" :rows="deliveries" :columns="deliveryCols" row-key="id" hide-pagination :pagination="{ rowsPerPage: 0 }" :no-data-label="t('ks.integrations.deliveriesNone')">
+        <template #body-cell-status="props">
+          <q-td :props="props"><span class="ks-tag" :title="props.row.last_error || ''">{{ props.value }}</span></q-td>
+        </template>
+      </q-table>
+    </section>
+  </q-page>
+</template>
+
+<script lang="ts">
+import type { QTableColumn } from "quasar";
+import { computed, defineComponent, reactive, ref } from "vue";
+import { useQuasar } from "quasar";
+import { useI18n } from "vue-i18n";
+import KsState from "../components/ks/KsState.vue";
+import { useAsync } from "../composables/useAsync";
+import { core, type ChannelStats } from "../services/core";
+
+type CardState = "active" | "off" | "attention" | "waiting" | "available";
+interface Card {
+  id: string;
+  icon: string;
+  title: string;
+  desc: string;
+  state: CardState;
+  stats?: ChannelStats;
+  note?: string;
+  test?: "mattermost" | "keep";
+  link?: string;
+  setup?: string;
+  env?: boolean;
+}
+
+const origin = window.location.origin;
+
+export default defineComponent({
+  name: "PageIntegrations",
+  components: { KsState },
+  setup() {
+    const $q = useQuasar();
+    const { t } = useI18n();
+    const ints = useAsync(() => core.integrations(), null as Awaited<ReturnType<typeof core.integrations>> | null);
+    const agentsQ = useAsync(() => core.agents(), [] as Awaited<ReturnType<typeof core.agents>>);
+    const deliveriesQ = useAsync(() => core.notifications(), [] as Awaited<ReturnType<typeof core.notifications>>);
+    const status = useAsync(() => core.status(), null as Awaited<ReturnType<typeof core.status>> | null);
+    const server = useAsync(() => core.serverStatus(), null as Awaited<ReturnType<typeof core.serverStatus>> | null);
+
+    const loading = computed(() => ints.loading.value || agentsQ.loading.value);
+    const error = computed(() => ints.error.value);
+    const reloadAll = async () => {
+      await Promise.all([ints.reload(), agentsQ.reload(), deliveriesQ.reload(), status.reload(), server.reload()]);
+    };
+
+    const open = reactive<Record<string, boolean>>({});
+    const copied = ref("");
+    const testing = ref("");
+
+    const ago = (iso: string) => {
+      const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+      if (s < 90) return `${Math.round(s)}s`;
+      if (s < 5400) return `${Math.round(s / 60)}m`;
+      if (s < 129600) return `${Math.round(s / 3600)}h`;
+      return `${Math.round(s / 86400)}d`;
+    };
+    const channelState = (c?: ChannelStats): CardState => (!c || !c.configured ? "off" : c.failed > 0 || (c.pending > 0 && c.last_error) ? "attention" : "active");
+
+    const agentFresh = computed(() => agentsQ.data.value.some((a) => Date.now() - new Date(a.last_seen).getTime() < 5 * 60_000));
+    const mm = computed(() => ints.data.value?.channels.mattermost);
+    const keep = computed(() => ints.data.value?.channels.keep);
+    const minSev = computed(() => ints.data.value?.min_severity ?? "high");
+
+    const groups = computed(() => {
+      const sev = t("ks.integrations.minSeverity", { severity: minSev.value });
+      const alerting: Card[] = [
+        {
+          id: "keep", icon: "notifications_active", title: "Keep", desc: t("ks.integrations.keepDesc"), state: channelState(keep.value), stats: keep.value?.configured ? keep.value : undefined,
+          note: keep.value?.configured ? `${keep.value.host ?? ""} · ${sev}` : undefined, test: keep.value?.configured ? "keep" : undefined, env: true,
+          setup: "KUBESEARCH_KEEP_URL=http://keep-backend.keep.svc:8080\nKUBESEARCH_KEEP_API_KEY=<a Keep API key that may write alerts>\nKUBESEARCH_NOTIFY_MIN_SEVERITY=high\nKUBESEARCH_CONSOLE_URL=" + origin,
+        },
+        {
+          id: "mattermost", icon: "forum", title: "Mattermost", desc: t("ks.integrations.mattermostDesc"), state: channelState(mm.value), stats: mm.value?.configured ? mm.value : undefined,
+          note: mm.value?.configured ? sev : undefined, test: mm.value?.configured ? "mattermost" : undefined, env: true,
+          setup: "KUBESEARCH_MATTERMOST_WEBHOOK_URL=https://chat.example.com/hooks/<webhook id>\nKUBESEARCH_NOTIFY_MIN_SEVERITY=high\nKUBESEARCH_CONSOLE_URL=" + origin,
+        },
+      ];
+      const collection: Card[] = [
+        {
+          id: "agent", icon: "memory", title: t("ks.cli.goAgent"), desc: t("ks.integrations.agentDesc"), state: agentFresh.value ? "active" : agentsQ.data.value.length ? "attention" : "available", link: undefined,
+          setup: `# create an ingest token on the API tokens page, then:\nexport KUBESEARCH_INGEST_TOKEN=ksat_...\nkubesearch-agent --server ${origin} --cluster my-cluster --exclude-namespaces kube-system\n\n# read and redact without sending anything:\nkubesearch-agent --server ${origin} --dry-run --once`,
+        },
+        {
+          id: "fluentbit", icon: "stream", title: "Fluent Bit", desc: t("ks.integrations.fluentbitDesc"), state: server.data.value?.ingest.state === "ok" ? "active" : server.data.value?.ingest.state === "stale" ? "attention" : "waiting",
+          setup: "kubectl apply -f k8s/fluent-bit-daemonset.yaml\n# the DaemonSet reads its ingest token from the kubesearch-ingest Secret",
+        },
+      ];
+      const ex = (what: string, file: string) => `kubesearch ingest ${what} ${file}`;
+      const scanners: Card[] = [
+        { id: "trivy", icon: "bug_report", title: "Trivy", desc: t("ks.integrations.trivyDesc"), state: "available", setup: `trivy image --format json -o trivy.json IMAGE\n${ex("trivy", "trivy.json")}` },
+        { id: "grype", icon: "bug_report", title: "Grype", desc: t("ks.integrations.grypeDesc"), state: "available", setup: `grype IMAGE -o json > grype.json\n${ex("grype", "grype.json")}` },
+        { id: "cosign", icon: "verified", title: "cosign", desc: t("ks.integrations.cosignDesc"), state: "available", setup: `cosign verify IMAGE --key cosign.pub --output json > cosign.json\n${ex("cosign", "cosign.json")}` },
+        { id: "cyclonedx", icon: "inventory_2", title: "CycloneDX", desc: t("ks.integrations.cyclonedxDesc"), state: "available", setup: ex("cyclonedx", "bom.cdx.json") },
+        { id: "k8sgpt", icon: "troubleshoot", title: "k8sgpt", desc: t("ks.integrations.k8sgptDesc"), state: "available", setup: `k8sgpt analyze --output json > k8sgpt.json\n${ex("k8sgpt", "k8sgpt.json")}\n# or let kubesearch-agent run it on a schedule` },
+      ];
+      const ollama = status.data.value?.ollama;
+      const tooling: Card[] = [
+        { id: "ollama", icon: "psychology", title: "Ollama", desc: t("ks.integrations.ollamaDesc"), state: ollama ? (ollama.reachable && !ollama.models_missing.length ? "active" : "attention") : "waiting",
+          note: ollama?.models_missing.length ? ollama.models_missing.join(", ") : undefined },
+        { id: "mcp", icon: "extension", title: "MCP server", desc: t("ks.integrations.mcpDesc"), state: "available", setup: `kubesearch-mcp --transport http  # streamable HTTP on :8091, bearer-token auth\n# client: { "url": "http://HOST:8091/mcp", "headers": { "Authorization": "Bearer ksat_..." } }` },
+        { id: "cli", icon: "terminal", title: "kubesearch CLI", desc: t("ks.integrations.cliDesc"), state: "available", link: "/cli" },
+        { id: "sbom", icon: "fact_check", title: t("ks.integrations.sbomTitle"), desc: t("ks.integrations.sbomDesc"), state: "available", setup: `curl -s ${origin}/api/sbom -o kubesearch-ai.cdx.json\ncurl -s ${origin}/api/sbom/signature -o kubesearch-ai.cdx.json.sig\ncurl -s ${origin}/api/sbom/key -o cosign.pub\ncosign verify-blob --key cosign.pub --signature kubesearch-ai.cdx.json.sig kubesearch-ai.cdx.json` },
+      ];
+      return [
+        { id: "alerting", title: t("ks.integrations.groupAlerting"), cards: alerting },
+        { id: "collection", title: t("ks.integrations.groupCollection"), cards: collection },
+        { id: "scanners", title: t("ks.integrations.groupScanners"), cards: scanners },
+        { id: "tooling", title: t("ks.integrations.groupTooling"), cards: tooling },
+      ];
+    });
+
+    const stateLabel = (s: CardState) =>
+      ({ active: t("ks.integrations.active"), off: t("ks.integrations.notConfigured"), attention: t("ks.integrations.attention"), waiting: t("ks.integrations.waiting"), available: t("ks.integrations.available") })[s];
+
+    const copy = async (id: string, text: string) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        copied.value = id;
+        setTimeout(() => (copied.value = ""), 2000);
+      } catch {
+        /* the text is selectable on screen */
+      }
+    };
+
+    const runTest = async (kind: "mattermost" | "keep") => {
+      testing.value = kind;
+      try {
+        await core.testIntegration(kind);
+        $q.notify({ message: t("ks.integrations.testSent"), color: "positive", position: "bottom-right" });
+      } catch (e: any) {
+        const detail = String(e?.response?.data?.detail || "").slice(0, 160);
+        $q.notify({ message: `${t("ks.integrations.testFailed")}${detail ? `: ${detail}` : ""}`, color: "negative", position: "bottom-right" });
+      } finally {
+        testing.value = "";
+        await Promise.all([ints.reload(), deliveriesQ.reload()]);
+      }
+    };
+
+    const agentCols: QTableColumn[] = [
+      { name: "name", label: t("ks.integrations.agentName"), field: "name", align: "left", sortable: true },
+      { name: "node", label: t("ks.integrations.agentNode"), field: "node", align: "left", format: (v: string | null) => v || "–" },
+      { name: "pods", label: t("ks.integrations.agentPods"), field: "pods", align: "right" },
+      { name: "lines", label: t("ks.integrations.agentLines"), field: "lines_total", align: "right", format: (v: number) => v.toLocaleString() },
+      { name: "seen", label: t("ks.integrations.agentSeen"), field: "last_seen", align: "left", format: (v: string) => ago(v) },
+    ];
+    const deliveryCols: QTableColumn[] = [
+      { name: "time", label: t("ks.integrations.colTime"), field: "created_at", align: "left", format: (v: string) => v.replace("T", " ").slice(0, 19) },
+      { name: "channel", label: t("ks.integrations.colChannel"), field: "channel", align: "left" },
+      { name: "event", label: t("ks.integrations.colEvent"), field: "event", align: "left" },
+      { name: "status", label: t("ks.integrations.colStatus"), field: "status", align: "left" },
+    ];
+
+    return { t, groups, loading, error, reloadAll, open, copied, testing, ago, stateLabel, copy, runTest, agents: agentsQ.data, deliveries: deliveriesQ.data, agentCols, deliveryCols };
+  },
+});
+</script>
+
+<style scoped lang="scss">
+.ks-igroup { margin-top: 24px; }
+.ks-igroup__title { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ks-text-2); margin: 0 0 10px; }
+.ks-igrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.ks-icard { background: var(--ks-panel); border: 1px solid var(--ks-border); border-radius: var(--ks-radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.ks-icard__head { display: flex; align-items: center; gap: 10px; }
+.ks-icard__icon { color: var(--ks-action); }
+.ks-icard__title { font-size: 15px; font-weight: 600; margin: 0; flex: 1; }
+.ks-icard__desc { margin: 0; color: var(--ks-text-2); line-height: 1.45; }
+.ks-icard__note { margin: 0; color: var(--ks-text-3); font-size: 12px; overflow-wrap: anywhere; }
+.ks-icard__error { margin: 0; color: var(--ks-sev-high); font-size: 12px; overflow-wrap: anywhere; }
+.ks-icard__stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; div { min-width: 0; } dt { font-size: 11px; color: var(--ks-text-3); } dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; } }
+.ks-icard__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+.ks-icard__setup { border-top: 1px solid var(--ks-border); padding-top: 8px; }
+.ks-code { background: var(--ks-panel-2); border: 1px solid var(--ks-border); border-radius: var(--ks-radius); padding: 10px 12px; margin: 6px 0; overflow-x: auto; font-size: 12px; line-height: 1.5; white-space: pre; }
+.ks-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ks-border-strong); color: var(--ks-text-2); }
+.ks-badge--active { color: var(--ks-sev-low); border-color: currentColor; }
+.ks-badge--attention { color: var(--ks-sev-high); border-color: currentColor; }
+.ks-badge--waiting { color: var(--ks-sev-medium); border-color: currentColor; }
+@media (prefers-reduced-motion: no-preference) { .ks-icard { transition: border-color 0.15s; } .ks-icard:hover { border-color: var(--ks-border-strong); } }
+</style>
