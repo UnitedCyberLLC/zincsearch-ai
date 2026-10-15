@@ -155,6 +155,37 @@ export interface ApiAgent {
   last_seen: string;
 }
 
+export type UpdateState = "up_to_date" | "update_available" | "update_required" | "security_update_required" | "unknown_version";
+
+export interface ReleaseInfo {
+  version: string;
+  date: string;
+  title: string;
+  notes: string[];
+  security?: { severity: string; cves: string[]; summary?: string };
+}
+
+export interface ApiAbout {
+  version: { version: string; build: string; commit_hash: string; branch: string; build_date: string; go_version: string; os: string; arch: string };
+  frequency_options: ("daily" | "monthly")[];
+  update?: {
+    state: UpdateState;
+    current: string;
+    latest: string;
+    minimum_supported: string;
+    newer: ReleaseInfo[];
+    security: { required: boolean; severity?: string; cves: string[]; versions: string[]; summary?: string };
+    source: "embedded" | "remote";
+    feed_configured: boolean;
+    verified: boolean;
+    checked_at?: string;
+    next_check_at?: string;
+    error?: string;
+    frequency: "daily" | "monthly";
+    releases: ReleaseInfo[];
+  };
+}
+
 export interface Answer {
   answer: { text: string; evidence: string[]; runbooks: string[]; steps?: string[]; commands?: string[] };
   model: string;
@@ -177,6 +208,9 @@ const post = async <T>(path: string, body?: unknown): Promise<T> =>
 
 export const core = {
   serverStatus: () => get<ApiServerStatus>("/api/status"),
+  about: () => get<ApiAbout>("/api/about"),
+  setUpdateFrequency: async (frequency: "daily" | "monthly") => (await http().put("/api/about/updates", { frequency })).data as ApiAbout,
+  checkUpdates: () => post<ApiAbout>("/api/about/updates/check"),
   status: () => get<ApiCoreStatus>("/api/v1/status"),
   overview: (hours: number) => get<ApiOverview>("/api/v1/overview", { hours }),
   alerts: (params: Record<string, unknown> = {}) =>

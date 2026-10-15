@@ -2,17 +2,17 @@
   <div v-if="loading && !loaded" class="ks-state" role="status">{{ t("ks.core.loading") }}</div>
   <div v-else-if="error" class="ks-panel ks-state ks-state--error" role="alert">
     <div>
-      <strong>{{ error === "denied" ? t("ks.core.deniedTitle") : t("ks.core.unavailableTitle") }}</strong>
-      <p>{{ error === "denied" ? t("ks.core.denied") : error === "unavailable" ? t("ks.core.unavailable") : t("ks.core.failed") }}</p>
+      <strong>{{ title }}</strong>
+      <p>{{ text }}</p>
     </div>
     <q-btn outline no-caps color="primary" :label="t('ks.core.retry')" @click="$emit('retry')" />
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, type PropType } from "vue";
+import { computed, defineComponent, ref, watch, type PropType } from "vue";
 import { useI18n } from "vue-i18n";
-import type { LoadError } from "../../services/core";
+import { core, type LoadError } from "../../services/core";
 
 // The one place the screens say "this data could not be loaded", so the wording and the retry are consistent.
 export default defineComponent({
@@ -23,9 +23,35 @@ export default defineComponent({
     error: { type: String as PropType<LoadError | null>, default: null },
   },
   emits: ["retry"],
-  setup() {
+  setup(props) {
     const { t } = useI18n();
-    return { t };
+    // When the core service is the problem, ask the server why: "not set up" and "set up but not answering" need different fixes.
+    const reason = ref<"not_configured" | "down" | "">("");
+    watch(
+      () => props.error,
+      async (e) => {
+        reason.value = "";
+        if (e !== "unavailable") return;
+        try {
+          const st = await core.serverStatus();
+          reason.value = !st.core.configured ? "not_configured" : st.core.state !== "ok" ? "down" : "";
+        } catch {
+          /* the generic message stands */
+        }
+      },
+      { immediate: true }
+    );
+    const title = computed(() =>
+      props.error === "denied" ? t("ks.core.deniedTitle") : reason.value === "not_configured" ? t("ks.core.notConfiguredTitle") : reason.value === "down" ? t("ks.core.downTitle") : t("ks.core.unavailableTitle")
+    );
+    const text = computed(() =>
+      props.error === "denied"
+        ? t("ks.core.denied")
+        : props.error === "unavailable"
+          ? reason.value === "not_configured" ? t("ks.core.notConfigured") : reason.value === "down" ? t("ks.core.down") : t("ks.core.unavailable")
+          : t("ks.core.failed")
+    );
+    return { t, title, text };
   },
 });
 </script>

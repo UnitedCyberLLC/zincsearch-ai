@@ -1,6 +1,7 @@
 <template>
   <q-layout view="hHh Lpr lFf" class="ks-shell">
     <q-header class="ks-header">
+      <ks-update-banner />
       <q-toolbar class="ks-toolbar">
         <q-btn
           flat
@@ -199,6 +200,7 @@
 <script lang="ts">
 import MenuLink from "../components/MenuLink.vue";
 import KsLogo from "../components/ks/KsLogo.vue";
+import KsUpdateBanner from "../components/ks/UpdateBanner.vue";
 import { health, healthReasons, watchHealth } from "../utils/health";
 import { busy } from "../utils/busy";
 import { useI18n } from "vue-i18n";
@@ -219,6 +221,7 @@ export default {
 
   components: {
     KsLogo,
+    KsUpdateBanner,
     MenuLink,
   },
 

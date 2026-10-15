@@ -56,7 +56,7 @@ var (
 var readPermissions = []string{
 	"index.List", "index.IndexNameList", "index.Get", "index.Exists", "index.GetMapping", "index.GetSettings",
 	"search.SearchV1", "search.SearchDSL", "search.MultipleSearch", "document.Get",
-	"status.Get", "sbom.Get", "core.Read",
+	"status.Get", "sbom.Get", "about.Get", "core.Read",
 }
 
 var scopePermissions = map[string]map[string]struct{}{

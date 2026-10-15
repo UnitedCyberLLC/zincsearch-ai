@@ -1,0 +1,18 @@
+{
+  "product": "kubesearch-ai",
+  "minimum_supported": "0.1.0",
+  "releases": [
+    {
+      "version": "0.1.0",
+      "date": "2026-10-15",
+      "title": "First KubeSearch AI release",
+      "notes": [
+        "Log search, alerts, findings, approvals and an assistant on a single node, with local models only.",
+        "Scanner ingestion for Trivy, Grype, CycloneDX, cosign and k8sgpt.",
+        "Alert delivery to Mattermost and Keep, and the kubesearch-agent log shipper.",
+        "A chat interface that answers for MicroK8s, kind, minikube, Docker Desktop, K3s and upstream Kubernetes.",
+        "A signed CycloneDX 1.7 bill of materials covering the CISA 2026 and G7 SBOM for AI elements."
+      ]
+    }
+  ]
+}

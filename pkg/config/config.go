@@ -64,11 +64,15 @@ type config struct {
 	IngestStaleAfter          time.Duration `env:"ZINC_INGEST_STALE_AFTER,default=15m"`  // no accepted write for this long is reported as data dropout; 0 disables
 	CoreURL                   string        `env:"ZINC_CORE_URL,default="`               // base URL of the KubeSearch core service; empty disables /api/v1
 	CoreSharedSecret          string        `env:"ZINC_CORE_SHARED_SECRET,default="`     // HMAC key shared with the core service; required when ZINC_CORE_URL is set
-	LogLevel                  string        `env:"ZINC_LOG_LEVEL,default=info"`
-	Cluster                   cluster
-	Shard                     shard
-	Etcd                      etcd
-	Plugin                    plugin
+	// UpdateFeedURL is an https release feed (feed.json, with feed.json.sig beside it). Empty: no outbound update check.
+	UpdateFeedURL string `env:"ZINC_UPDATE_FEED_URL"`
+	// UpdatePubKeyFile is the PEM public key that signs the feed. Empty: the key that signs the bill of materials.
+	UpdatePubKeyFile string `env:"ZINC_UPDATE_PUBKEY_FILE"`
+	LogLevel         string `env:"ZINC_LOG_LEVEL,default=info"`
+	Cluster          cluster
+	Shard            shard
+	Etcd             etcd
+	Plugin           plugin
 }
 
 type cluster struct {

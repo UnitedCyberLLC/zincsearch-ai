@@ -30,6 +30,7 @@ import (
 
 	"github.com/zincsearch/zincsearch"
 	"github.com/zincsearch/zincsearch/pkg/config"
+	abouthandler "github.com/zincsearch/zincsearch/pkg/handlers/about"
 	"github.com/zincsearch/zincsearch/pkg/handlers/auth"
 	corehandler "github.com/zincsearch/zincsearch/pkg/handlers/core"
 	"github.com/zincsearch/zincsearch/pkg/handlers/document"
@@ -115,6 +116,10 @@ func SetRoutes(r *gin.Engine) {
 
 	// operator status, signed bill of materials, and the core service (alerts, findings, approvals, agent)
 	r.GET("/api/status", AuthMiddleware("status.Get"), statushandler.Get)
+	initUpdates()
+	r.GET("/api/about", AuthMiddleware("about.Get"), abouthandler.Get)
+	r.PUT("/api/about/updates", AuthMiddleware("about.Update"), abouthandler.SetFrequency)
+	r.POST("/api/about/updates/check", AuthMiddleware("about.Update"), abouthandler.CheckNow)
 	r.GET("/api/sbom", AuthMiddleware("sbom.Get"), serveSBOM("kubesearch-ai.cdx.json", "application/vnd.cyclonedx+json; version=1.7"))
 	r.GET("/api/sbom/signature", AuthMiddleware("sbom.Get"), serveSBOM("kubesearch-ai.cdx.json.sig", "text/plain; charset=utf-8"))
 	r.GET("/api/sbom/key", AuthMiddleware("sbom.Get"), serveSBOM("cosign.pub", "text/plain; charset=utf-8"))

@@ -371,3 +371,65 @@ func TestCoreProxyLimitsBodySize(t *testing.T) {
 	r.ServeHTTP(w, req)
 	assert.NotEqual(t, http.StatusOK, w.Code)
 }
+
+func TestAboutEndpoints(t *testing.T) {
+	r := fullRouter(t)
+	session := apiUser(t, "aboutadmin")
+
+	w := request(r, http.MethodGet, "/api/about", "", session)
+	assert.Equal(t, http.StatusOK, w.Code, w.Body.String())
+	var body struct {
+		Version struct {
+			Version string `json:"version"`
+		} `json:"version"`
+		Update struct {
+			State          string `json:"state"`
+			Source         string `json:"source"`
+			FeedConfigured bool   `json:"feed_configured"`
+			Frequency      string `json:"frequency"`
+		} `json:"update"`
+		Options []string `json:"frequency_options"`
+	}
+	assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &body))
+	assert.Equal(t, meta.Version, body.Version.Version)
+	assert.Equal(t, "up_to_date", body.Update.State, "no remote feed: compared with the releases built in")
+	assert.Equal(t, "embedded", body.Update.Source)
+	assert.False(t, body.Update.FeedConfigured)
+	assert.Equal(t, []string{"daily", "monthly"}, body.Options)
+
+	t.Run("the schedule is daily or monthly, nothing else", func(t *testing.T) {
+		assert.Equal(t, http.StatusOK, request(r, http.MethodPut, "/api/about/updates", `{"frequency":"monthly"}`, session).Code)
+		w := request(r, http.MethodGet, "/api/about", "", session)
+		assert.Contains(t, w.Body.String(), `"frequency":"monthly"`)
+		for _, bad := range []string{`{"frequency":"hourly"}`, `{"frequency":""}`, `{}`, `not json`} {
+			assert.Equal(t, http.StatusBadRequest, request(r, http.MethodPut, "/api/about/updates", bad, session).Code, bad)
+		}
+		assert.Equal(t, http.StatusOK, request(r, http.MethodPut, "/api/about/updates", `{"frequency":"daily"}`, session).Code)
+	})
+
+	t.Run("checking now with no feed configured says so", func(t *testing.T) {
+		assert.Equal(t, http.StatusConflict, request(r, http.MethodPost, "/api/about/updates/check", "", session).Code)
+	})
+
+	t.Run("a read token can read it but cannot change it", func(t *testing.T) {
+		w := request(r, http.MethodPost, "/api/tokens", `{"name":"about","scope":"read","ttl_hours":1}`, session)
+		var created struct {
+			Token string `json:"token"`
+		}
+		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &created))
+		assert.Equal(t, http.StatusOK, request(r, http.MethodGet, "/api/about", "", bearer(created.Token)).Code)
+		assert.Equal(t, http.StatusForbidden, request(r, http.MethodPut, "/api/about/updates", `{"frequency":"daily"}`, bearer(created.Token)).Code)
+	})
+
+	t.Run("a user who is not an administrator cannot change it", func(t *testing.T) {
+		auth.ZINC_CACHED_USERS.Set("aboutviewer", &meta.User{ID: "aboutviewer", Name: "v", Role: "viewer"})
+		defer auth.ZINC_CACHED_USERS.Delete("aboutviewer")
+		sess, _ := auth.ZINC_SESSIONS.Create("aboutviewer", time.Hour)
+		h := map[string]string{"Cookie": auth.SessionCookieName + "=" + sess, "X-Requested-With": "KubeSearch", "Content-Type": "application/json"}
+		assert.Equal(t, http.StatusForbidden, request(r, http.MethodPut, "/api/about/updates", `{"frequency":"monthly"}`, h).Code)
+	})
+
+	t.Run("anonymous callers are refused", func(t *testing.T) {
+		assert.Equal(t, http.StatusUnauthorized, request(r, http.MethodGet, "/api/about", "", nil).Code)
+	})
+}
