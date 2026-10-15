@@ -1,0 +1,146 @@
+from __future__ import annotations
+
+import json
+
+import httpx
+import pytest
+
+from kubesearch import notify, repo
+from kubesearch.config import Settings
+from kubesearch.models import AlertIn
+
+MM = "http://127.0.0.1:8065/hooks/abc123"
+KEEP = "http://127.0.0.1:8080"
+
+
+def cfg(monkeypatch, **kw):
+    from kubesearch import config
+
+    env = {"KUBESEARCH_MATTERMOST_WEBHOOK_URL": MM, "KUBESEARCH_KEEP_URL": KEEP, "KUBESEARCH_KEEP_API_KEY": "keepkey-123",
+           "KUBESEARCH_CONSOLE_URL": "https://ks.example.test", **kw}
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    config.get_settings.cache_clear()
+    return Settings(core_shared_secret="x")
+
+
+def alert(**kw):
+    base = dict(fingerprint="fp-n1", title="Pod shop/checkout: CrashLoopBackOff", severity="high", source="k8sgpt", namespace="shop", workload="checkout")
+    return AlertIn(**{**base, **kw})
+
+
+def test_alert_lifecycle_queues_each_event_once_per_channel(db, monkeypatch):
+    cfg(monkeypatch)
+    with db.transaction():
+        aid, _ = repo.upsert_alert(db, alert(severity="high"), "system")
+        repo.upsert_alert(db, alert(severity="high"), "system")  # same alert again: no new notification
+        repo.upsert_alert(db, alert(severity="critical"), "system")  # escalation
+        repo.set_alert_status(db, aid, "resolved", "user:a")
+        repo.upsert_alert(db, alert(severity="critical"), "system")  # reopened
+    rows = db.execute("SELECT channel, event FROM notifications ORDER BY id").fetchall()
+    events = [(r["channel"], r["event"]) for r in rows]
+    for ch in ("mattermost", "keep"):
+        assert [e for c, e in events if c == ch] == ["firing", "escalated", "resolved", "reopened"]
+
+
+def test_below_threshold_demo_and_unconfigured_do_not_notify(db, monkeypatch):
+    cfg(monkeypatch)
+    with db.transaction():
+        repo.upsert_alert(db, alert(fingerprint="low1", severity="medium"), "system")
+        repo.upsert_alert(db, alert(fingerprint="seed-demo:x", severity="critical"), "system")
+    assert db.execute("SELECT count(*) AS n FROM notifications").fetchone()["n"] == 0
+    for k in ("KUBESEARCH_MATTERMOST_WEBHOOK_URL", "KUBESEARCH_KEEP_URL", "KUBESEARCH_KEEP_API_KEY"):
+        monkeypatch.delenv(k)
+    from kubesearch import config
+
+    config.get_settings.cache_clear()
+    with db.transaction():
+        repo.upsert_alert(db, alert(fingerprint="crit1", severity="critical"), "system")
+    assert db.execute("SELECT count(*) AS n FROM notifications").fetchone()["n"] == 0
+
+
+def test_delivery_formats_and_secrets(db, monkeypatch):
+    s = cfg(monkeypatch)
+    with db.transaction():
+        repo.upsert_alert(db, alert(title="@channel `rm -rf` [click](http://evil.test) **now**", summary="line1\nline2 @all"), "system")
+    seen: list[httpx.Request] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen.append(req)
+        return httpx.Response(200)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        with db.transaction():
+            out = notify.run_due(db, s, client)
+    assert out == {"sent": 2, "retried": 0, "failed": 0}
+    mm = next(r for r in seen if r.url.port == 8065)
+    keep = next(r for r in seen if r.url.port == 8080)
+    text = json.loads(mm.content)["text"]
+    assert "@channel" not in text and "@all" not in text, "mentions are broken up"
+    assert "[click](" not in text and "\\`rm" in text and "\\[click\\]" in text, "markdown from alert text is escaped"
+    assert "https://ks.example.test/alerts/" in text
+    assert keep.headers["X-API-KEY"] == "keepkey-123" and keep.url.path == "/alerts/event"
+    body = json.loads(keep.content)
+    assert body["status"] == "firing" and body["severity"] == "high" and body["fingerprint"] == "fp-n1" and body["source"] == ["kubesearch-ai"]
+    stored = json.dumps(db.execute("SELECT payload, last_error FROM notifications").fetchall(), default=str)
+    assert "keepkey-123" not in stored and "abc123" not in stored, "secrets never reach the outbox"
+
+
+def test_resolve_sends_resolved_to_keep(db, monkeypatch):
+    s = cfg(monkeypatch)
+    with db.transaction():
+        aid, _ = repo.upsert_alert(db, alert(), "system")
+        repo.set_alert_status(db, aid, "resolved", "user:a")
+    bodies = []
+
+    def handler(req):
+        if req.url.port == 8080:
+            bodies.append(json.loads(req.content))
+        return httpx.Response(202)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        with db.transaction():
+            notify.run_due(db, s, client)
+    assert sorted(b["status"] for b in bodies) == ["firing", "resolved"]
+    assert len({b["fingerprint"] for b in bodies}) == 1
+
+
+def test_failures_retry_with_backoff_then_give_up(db, monkeypatch):
+    s = cfg(monkeypatch, KUBESEARCH_KEEP_URL="")
+    with db.transaction():
+        repo.upsert_alert(db, alert(), "system")
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500, text="boom secret-in-body")))
+    with db.transaction():
+        assert notify.run_due(db, s, client)["retried"] == 1
+    row = db.execute("SELECT * FROM notifications").fetchone()
+    assert row["status"] == "pending" and row["attempts"] == 1 and row["last_error"] == "mattermost answered HTTP 500"
+    assert "secret-in-body" not in row["last_error"]
+    with db.transaction():
+        assert notify.run_due(db, s, client)["retried"] == 0, "not due yet"
+        db.execute("UPDATE notifications SET attempts=%s, next_attempt_at=now()", (notify.MAX_ATTEMPTS - 1,))
+        assert notify.run_due(db, s, client)["failed"] == 1
+    assert db.execute("SELECT status FROM notifications").fetchone()["status"] == "failed"
+
+
+def test_redirects_are_not_followed_and_bad_urls_refused(db, monkeypatch):
+    s = cfg(monkeypatch)
+    calls = []
+
+    def handler(req):
+        calls.append(str(req.url))
+        return httpx.Response(302, headers={"Location": "http://169.254.169.254/latest/meta-data/"})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=False)
+    with pytest.raises(notify.NotifyError, match="HTTP 302"):
+        notify.deliver(s, "mattermost", {"event": "test", "title": "t", "severity": "info", "alert_id": None}, client)
+    assert calls == [MM]
+    for bad in ("ftp://example.test/x", "http://169.254.169.254/latest", "http://user:pw@127.0.0.1/x", "http:///x"):
+        with pytest.raises(notify.NotifyError):
+            notify.validate_url(bad)
+    assert notify.validate_url("http://127.0.0.1:8080/x")
+
+
+def test_clean_text():
+    assert notify.clean("a\x00b‮txt", 50) == "a b txt"
+    assert "@⁠here" in notify.clean("@here", 50)
+    assert len(notify.clean("x" * 1000, 20)) == 20

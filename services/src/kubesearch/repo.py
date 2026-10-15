@@ -9,8 +9,8 @@ import psycopg
 from psycopg.types.json import Jsonb
 from pydantic import TypeAdapter
 
-from . import actions, db
-from .config import Settings
+from . import actions, db, notify
+from .config import Settings, get_settings
 from .security import Identity
 from .kube import Kube
 from .models import SEVERITY_ORDER, Action, AlertIn, ParsedReport, ProposalIn
@@ -38,6 +38,7 @@ class Forbidden(PermissionError):
 
 # ------------------------------------------------------------------ alerts
 def upsert_alert(conn: Conn, a: AlertIn, actor: str) -> tuple[int, bool]:
+    before = conn.execute("SELECT severity, status FROM alerts WHERE fingerprint=%s FOR UPDATE", (a.fingerprint,)).fetchone()
     row = conn.execute(
         """
         INSERT INTO alerts (fingerprint, title, severity, source, namespace, workload, summary, evidence, threat)
@@ -59,6 +60,14 @@ def upsert_alert(conn: Conn, a: AlertIn, actor: str) -> tuple[int, bool]:
     assert row is not None
     if row["inserted"]:
         db.audit(conn, actor, "alert.create", "alert", row["id"], {"source": a.source, "severity": a.severity})
+    after = conn.execute("SELECT * FROM alerts WHERE id=%s", (row["id"],)).fetchone()
+    assert after is not None
+    if before is None:
+        notify.enqueue(conn, get_settings(), after, "firing")
+    elif before["status"] == "resolved":
+        notify.enqueue(conn, get_settings(), after, "reopened")
+    elif SEVERITY_ORDER[after["severity"]] > SEVERITY_ORDER[before["severity"]]:
+        notify.enqueue(conn, get_settings(), after, "escalated")
     return row["id"], row["inserted"]
 
 
@@ -95,6 +104,8 @@ def set_alert_status(conn: Conn, alert_id: int, status: str, actor: str) -> dict
     if not row:
         raise NotFound(f"alert {alert_id}")
     db.audit(conn, actor, "alert.status", "alert", alert_id, {"status": status})
+    if status == "resolved":
+        notify.enqueue(conn, get_settings(), row, "resolved")
     return row
 
 

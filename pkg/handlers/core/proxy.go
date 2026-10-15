@@ -96,6 +96,8 @@ func Permission(method, path string) string {
 		return PermApprove
 	case method == http.MethodPost && len(segs) == 2 && segs[0] == "ingest":
 		return PermIngest
+	case method == http.MethodPost && len(segs) == 2 && segs[0] == "agents" && segs[1] == "heartbeat":
+		return PermIngest // a log-shipping agent holds an ingest token and nothing else
 	}
 	return PermWrite
 }

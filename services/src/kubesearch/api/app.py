@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from pydantic_ai.models import Model
 
-from .. import db, repo
+from .. import db, notify, repo
 from ..agent import assistant, summarize
 from ..config import Settings, get_settings
 from ..ingest import ReportError, parse_report
@@ -64,6 +64,17 @@ class AskBody(BaseModel):
     question: str = Field(min_length=3, max_length=2000)
 
 
+class HeartbeatBody(BaseModel):
+    name: str = Field(min_length=1, max_length=63, pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+    kind: str = Field(default="kubesearch-agent", max_length=40, pattern=r"^[A-Za-z0-9._-]+$")
+    version: str | None = Field(default=None, max_length=40)
+    node: str | None = Field(default=None, max_length=253)
+    cluster: str | None = Field(default=None, max_length=100)
+    pods: int = Field(default=0, ge=0, le=100000)
+    lines_total: int = Field(default=0, ge=0)
+    errors_total: int = Field(default=0, ge=0)
+
+
 class SummarizeBody(BaseModel):
     minutes: int = Field(default=15, ge=1, le=1440)
     namespace: str | None = Field(default=None, max_length=63, pattern=r"^[a-z0-9-]*$")
@@ -88,8 +99,22 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
         if migrate_on_start:
             with db.pool().connection() as conn:
                 db.migrate(conn)
+        task = asyncio.create_task(_deliver_loop()) if any(notify.configured(svc.settings).values()) else None
         yield
+        if task:
+            task.cancel()
         db.close_pool()
+
+    async def _deliver_loop() -> None:  # pragma: no cover - timing loop; run_due is tested directly
+        while True:
+            try:
+                def once() -> None:
+                    with db.connection() as conn:
+                        notify.run_due(conn, svc.settings)
+                await asyncio.to_thread(once)
+            except Exception:  # noqa: BLE001 - delivery problems must not take the API down
+                pass
+            await asyncio.sleep(15)
 
     app = FastAPI(title="KubeSearch AI core", version="0.1.0", docs_url=None, redoc_url=None, openapi_url="/v1/openapi.json", lifespan=lifespan)
     app.state.services = svc
@@ -269,6 +294,58 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
             return await asyncio.to_thread(run)
         except Exception as e:  # noqa: BLE001
             raise HTTPException(502, f"runbook search unavailable ({type(e).__name__})")
+
+    # ------------------------------------------------------------------ integrations, notifications, agents
+    @app.get("/v1/integrations", tags=["integrations"])
+    def integrations(_: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """Which alert channels are configured (never their secrets) and how their deliveries are going."""
+        on = notify.configured(svc.settings)
+        with db.connection() as conn:
+            st = notify.stats(conn)
+        host = lambda u: (u.split("://", 1)[-1].split("/", 1)[0] if u else None)  # noqa: E731
+        return {
+            "min_severity": svc.settings.notify_min_severity,
+            "channels": {
+                "mattermost": {"configured": on["mattermost"], **st["mattermost"]},
+                "keep": {"configured": on["keep"], "host": host(svc.settings.keep_url), **st["keep"]},
+            },
+        }
+
+    @app.post("/v1/integrations/{kind}/test", tags=["integrations"])
+    async def integration_test(kind: Literal["mattermost", "keep"], who: Identity = Depends(current_identity)) -> dict[str, Any]:
+        if not notify.configured(svc.settings)[kind]:
+            raise HTTPException(409, f"{kind} is not configured")
+        payload = {"event": "test", "alert_id": None, "title": "KubeSearch AI test notification", "severity": "info", "status": "open", "namespace": None,
+                   "workload": None, "fingerprint": "kubesearch-ai:test", "source": "manual", "summary": f"Sent by {who.user} from the console."}
+        try:
+            await asyncio.to_thread(notify.deliver, svc.settings, kind, payload)
+        except notify.NotifyError as e:
+            raise HTTPException(502, str(e)) from None
+        with db.connection() as conn, conn.transaction():
+            db.audit(conn, who.actor, "integration.test", "integration", kind, {})
+        return {"sent": True}
+
+    @app.get("/v1/notifications", tags=["integrations"])
+    def notifications(limit: int = Query(50, ge=1, le=200), _: Identity = Depends(current_identity)) -> list[dict[str, Any]]:
+        with db.connection() as conn:
+            return notify.list_recent(conn, limit)
+
+    @app.get("/v1/agents", tags=["agents"])
+    def agents(_: Identity = Depends(current_identity)) -> list[dict[str, Any]]:
+        with db.connection() as conn:
+            return conn.execute("SELECT name, kind, version, node, cluster, pods, lines_total, errors_total, started_at, last_seen FROM agents ORDER BY last_seen DESC LIMIT 200").fetchall()
+
+    @app.post("/v1/agents/heartbeat", tags=["agents"])
+    def heartbeat(body: HeartbeatBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
+        with db.connection() as conn, conn.transaction():
+            conn.execute(
+                """INSERT INTO agents (name, kind, version, node, cluster, pods, lines_total, errors_total, registered_by)
+                   VALUES (%(name)s,%(kind)s,%(version)s,%(node)s,%(cluster)s,%(pods)s,%(lines_total)s,%(errors_total)s,%(by)s)
+                   ON CONFLICT (name) DO UPDATE SET kind=EXCLUDED.kind, version=EXCLUDED.version, node=EXCLUDED.node, cluster=EXCLUDED.cluster,
+                       pods=EXCLUDED.pods, lines_total=EXCLUDED.lines_total, errors_total=EXCLUDED.errors_total, last_seen=now()""",
+                {**body.model_dump(), "by": who.actor},
+            )
+        return {"ok": True}
 
     @app.get("/v1/audit", tags=["audit"])
     def audit(limit: int = Query(100, ge=1, le=500), _: Identity = Depends(current_identity)) -> list[dict[str, Any]]:

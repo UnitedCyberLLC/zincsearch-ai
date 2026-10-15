@@ -44,6 +44,12 @@ class Settings(BaseSettings):
     # (reliable on small local models). "tools": the model chooses tool calls itself (needs a model that follows the
     # tool protocol well).
     assistant_mode: str = "pipeline"
+    # Alert delivery. Both are off until configured. The secrets are read from the environment only and never stored.
+    mattermost_webhook_url: SecretStr = SecretStr("")  # an incoming webhook (the URL is the credential)
+    keep_url: str = ""  # e.g. http://keep-backend.keep.svc:8080
+    keep_api_key: SecretStr = SecretStr("")  # sent as X-API-KEY
+    notify_min_severity: str = "high"  # alerts below this are not sent
+    console_url: str = ""  # used to link back from a notification
     max_log_docs: int = 2000  # documents fetched per summarization window
     request_timeout_s: float = 600.0  # a CPU-only model can take minutes
 
