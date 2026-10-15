@@ -7,7 +7,7 @@ if ! command -v uv >/dev/null 2>&1; then
   echo "pre-commit: uv is not installed; cannot run aibom check" >&2
   exit 1
 fi
-uv run --quiet --package kubesearch-aibom aibom check || {
-  echo "pre-commit: aibom check failed. Run 'uv run --package kubesearch-aibom aibom build', then re-stage ai-bom/." >&2
+scripts/bom.sh check || {
+  echo "pre-commit: the BOM check failed. Run 'scripts/bom.sh build', and 'scripts/bom.sh sign' in your own terminal, then re-stage ai-bom/." >&2
   exit 1
 }

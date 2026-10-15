@@ -24,7 +24,7 @@ Read `docs/SBOM_STANDARD.md` first. Do this in the same change that adds the com
 5. For a skill from `npx skills add`, copy `computedHash` from `skills-lock.json` into
    `properties.skills-lock-hash`.
 6. Run, from the repository root:
-   `uv run --package kubesearch-aibom aibom build` then `uv run --package kubesearch-aibom aibom check`.
+   `scripts/bom.sh build` then `scripts/bom.sh check`. Signing (`scripts/bom.sh sign`) needs the key passphrase and is run by the owner in a terminal.
    Fix every error. Commit `ai-bom/` together with the change.
 
 Python in this repository always runs through `uv`.

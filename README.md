@@ -40,7 +40,7 @@ run for real" are different claims.
 | MCP server | Six tools for AI clients, tokens checked per call | tests, plus a real MCP client over HTTP against the real server |
 | Approvals | Two allowlisted actions, a diff the server computes, decided once by someone else, hash-chained audit log | tests on a real PostgreSQL 18; execution (level 3) has only been run against a **fake** cluster, never a real one |
 | `kubesearch` CLI | Search and tail logs, triage, approve, ask, ingest, doctor | Go tests with `-race` and a fuzzed output sanitizer; driven for real by the end-to-end test |
-| AI-BOM | One signed CycloneDX 1.7 BOM of software and every AI tool, skill, agent and model, built to the CISA 2026 and G7 elements | `aibom check`: 0 errors; 25 tests |
+| AI-BOM | One signed CycloneDX 1.7 BOM of software and every AI tool, skill, agent and model, built to the CISA 2026 and G7 elements | `scripts/bom.sh check`: 0 errors (the shared aibom tool; coverage per element in `scripts/bom.sh report`) |
 | Kubernetes | Hardened manifests, a services image, Fluent Bit with an ingest-only token | client dry run against a MicroK8s API server; Fluent Bit shipped lines to a running server; **not applied as a set on a cluster** |
 
 ### Measured on the local model
@@ -261,7 +261,7 @@ cd web && npm run test-once                       # console unit tests
 uv run --package kubesearch-services pytest services/tests -m "not live and not e2e"
 uv run --package kubesearch-services pytest services/tests -m e2e   # real server, core service, CLI and MCP (needs Docker and Go)
 uv run --package kubesearch-services pytest services/tests -m live  # real Ollama (embeddings and the model evaluation)
-uv run --package kubesearch-aibom aibom check     # the BOM: registration, freshness, minimum elements, signature
+scripts/bom.sh check                              # the BOM: registration, freshness, minimum elements, signature
 ```
 
 ## Brand

@@ -4,7 +4,25 @@
 #
 # Rules: register an item in the same commit that adds it. A value you cannot verify is
 # written as `unknown`, never guessed; the BOM then declares it unknown explicitly.
-schema: kubesearch-aibom-inventory/1
+schema: unitedcyber-aibom-inventory/1
+
+config:
+  bom: ai-bom/kubesearch-ai.cdx.json
+  public_key: ai-bom/cosign.pub
+  scan: [.]
+  skip_dirs: ["node_modules", "web/node_modules", ".venv", ".git", "dist", "web/dist"]
+  npm_lockfiles: [web/package-lock.json]
+  uv_lockfiles: [uv.lock]
+  skill_dirs: [.claude/skills]
+  agent_dirs: [.claude/agents]
+  skills_locks: [skills-lock.json]
+  model_sources:
+    - path: services/src/kubesearch/config.py
+      format: regex
+      pattern: '^\s*(?:\w*MODEL\w*)\s*(?::[^=]+)?=\s*"([^"]+)"'
+  image_manifests:
+    - k8s/*.yaml
+
 
 sbom:
   author: United Cyber LLC          # the entity that runs the tool; confirm the legal name

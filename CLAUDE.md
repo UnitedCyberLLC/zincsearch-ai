@@ -3,11 +3,11 @@
 These add to the parent `../CLAUDE.md` (OpenWiki). Both apply.
 
 - **Python uses `uv`.** `uv sync`, `uv run`, `uv add`. Do not use `pip` or `python -m venv` directly.
-  The workspace root is `pyproject.toml`; members are `services/` and `tools/aibom/`. Python is pinned
+  The workspace root is `pyproject.toml`; the member is `services/`. Python is pinned
   to 3.12 in `.python-version`.
 - **Register every AI tool, skill, agent, MCP server, model and dataset in `ai-bom/inventory.yaml`
-  in the same commit** that adds it, then run `uv run --package kubesearch-aibom aibom build` and
-  `aibom check`. Read `docs/SBOM_STANDARD.md`. Use the `aibom-register` skill. Never guess a producer,
+  in the same commit** that adds it, then run `scripts/bom.sh build` and
+  `scripts/bom.sh check` (the shared aibom tool at `~/ai-observability/tools/aibom`). Read `docs/SBOM_STANDARD.md`. Use the `aibom-register` skill. Never guess a producer,
   version, license or hash; write `unknown`.
 - Enable the hook once per clone: `git config core.hooksPath .githooks`.
 - This project uses local git. Do not push, and do not change the GitHub remote or repository.

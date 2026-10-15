@@ -21,7 +21,7 @@ Neither document is a compliance regime and this project has not been audited ag
 2. **Never guess a value.** Write `unknown`. The BOM then declares the field unknown explicitly, as
    CISA's *Explicitly Identifying Unknown Information* requires. Do not invent a producer, a
    version, a license or a hash.
-3. **Run `uv run --package kubesearch-aibom aibom build`** after changing the registry, a lockfile,
+3. **Run `scripts/bom.sh build`** after changing the registry, a lockfile,
    or any registered file. It rewrites and re-signs the BOM only if the content changed.
 4. **`aibom check` must pass before a commit.** `.githooks/pre-commit` runs it
    (`git config core.hooksPath .githooks`). CI should run the same command.
@@ -34,12 +34,54 @@ the CycloneDX schema, and the detached cosign signature.
 ## Commands
 
 ```bash
-uv sync --package kubesearch-aibom            # once
-uv run --package kubesearch-aibom aibom build        # regenerate when sources changed, then sign
-uv run --package kubesearch-aibom aibom check        # what the hook and CI run
-uv run --package kubesearch-aibom aibom report       # coverage and declared-unknown counts
-uv run --package kubesearch-aibom aibom refresh-npm  # re-read licenses/authors from web/node_modules
+scripts/bom.sh build      # regenerate when sources changed (no signing)
+scripts/bom.sh check      # what the hook and CI run
+scripts/bom.sh report     # coverage and declared-unknown counts per standard
+scripts/bom.sh score      # optional: sbomqs and cyclonedx-cli, if installed
+scripts/bom.sh release    # build, sign (asks for the key passphrase), check, verify: run it in your own terminal
 ```
+
+`scripts/bom.sh` runs the shared aibom tool (`~/ai-observability/tools/aibom`, override with `AIBOM_TOOL`). Signing uses the
+United Cyber LLC key `~/.config/unitedcyber/cosign.key`; the passphrase is typed once, held in that process's environment and
+never written down. Until that key signs the BOM, `ai-bom/cosign.pub` is the project's older key and the signature on disk is
+from it.
+
+## Automation: what runs when
+
+| Step | When | Command | Needs a person |
+|---|---|---|---|
+| Rebuild from the registry, lockfiles and registered files | every commit that touches them | `scripts/bom.sh build` (the pre-commit hook fails if the BOM is stale) | no |
+| Check registration, freshness, every minimum element, schema, signature | every commit | `scripts/bom.sh check` (pre-commit hook) | no |
+| Score quality | on demand, and in CI | `scripts/bom.sh score` (sbomqs, cyclonedx-cli when installed) | no |
+| Sign and verify | at release, never in a hook | `scripts/bom.sh release` | yes: the passphrase |
+| Rebuild, check and sign unattended | in CI | `.forgejo/workflows/bom.yml` (configuration only, not run; see below) | a CI secret |
+
+Signing stays out of the commit hook on purpose: a hook cannot prompt safely, and a key that a hook can use without a prompt is a
+key that anything running as you can use. For unattended signing, use a self-hosted CI runner that holds the key as a secret, or
+cosign keyless signing if the project moves to a host with an OIDC identity (it needs outbound access to Sigstore and the public
+Rekor log).
+
+### What is available in October 2026 (research, 2026-10-15; verify before relying on it)
+
+- **Format.** CycloneDX 1.7 is the latest ratified version (released 2025-10-21, standardized as ECMA-424 2nd edition in December
+  2025). A 2.0 is a stated direction, not released. This BOM is 1.7.
+- **Generators.** cdxgen (Apache-2.0) covers many ecosystems, emits 1.7, can sign (JSF) and has an `aibom` mode that finds models,
+  prompts and MCP configurations. cyclonedx-python, cyclonedx-npm and cyclonedx-gomod each do one ecosystem; a corpus study found
+  cyclonedx-npm and cyclonedx-py output often lacks hashes. Syft and Trivy generate from source and images.
+- **Scoring.** sbomqs (Apache-2.0) scores 0 to 10 against NTIA, BSI TR-03183-2, FSCT and other profiles. Its README does not mention
+  CISA 2026, so treat CISA 2026 scoring there as unverified and read its release notes. `sbom-truth-check` (MIT, created
+  2026-09-24, no releases) grades a BOM against the 2026 CISA elements and diffs it against lockfiles; it is new, so pin a commit
+  and read the code first. No official CISA conformance checker was found.
+- **AI-BOM.** G7 "SBOM for AI: Minimum Elements" was published 2026-05-12 (seven clusters, no serialization defined). Tools that
+  emit AI-BOMs as CycloneDX: the OWASP AIBOM Generator (Hugging Face models), cdxgen `aibom`, BomLens (advisory G7 check). The
+  direction of travel is discovery of unregistered models, prompts, MCP configurations and agents, which is what this
+  registry's `config.model_sources` and the skill/agent directories do for this project.
+- **Signing and attestation.** cosign 3.x defaults to the bundle format; SLSA v1.2 is current (provenance predicate is still v1);
+  `cosign attest --type cyclonedx` attaches a BOM to an image. Key-based `cosign sign-blob` works without a transparency log, at
+  the cost of managing the key yourself.
+
+The in-repo tool this project used before (`tools/aibom`) was retired in favour of the shared one; its history is in git.
+
 
 ## CISA 2026 minimum elements: where each one lives
 

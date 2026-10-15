@@ -10,7 +10,6 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
 # The workspace needs every member's pyproject to resolve; only the services package is installed.
 COPY pyproject.toml uv.lock .python-version ./
-COPY tools/aibom/pyproject.toml tools/aibom/pyproject.toml
 COPY services/pyproject.toml services/pyproject.toml
 COPY services/src services/src
 RUN uv sync --frozen --no-dev --no-editable --package kubesearch-services

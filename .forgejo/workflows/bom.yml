@@ -1,0 +1,29 @@
+# CONFIGURATION ONLY. This project uses local git for now; nothing here has been run.
+# It rebuilds, checks and scores the SBOM and AI-BOM on every push, and signs and verifies on a version tag.
+# The signing key lives only in the CI secret store: KUBESEARCH_BOM_KEY_B64 (base64 of the cosign key) and COSIGN_PASSWORD.
+name: bom
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  bom:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Check the BOM (registration, freshness, minimum elements, signature)
+        run: scripts/bom.sh check
+      - name: Quality scores (skipped when sbomqs and cyclonedx-cli are not installed on the runner)
+        run: scripts/bom.sh score
+      - name: Sign and verify on a tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          KUBESEARCH_BOM_KEY_B64: ${{ secrets.KUBESEARCH_BOM_KEY_B64 }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          umask 077
+          key="$(mktemp)"; trap 'rm -f "$key"' EXIT
+          printf '%s' "$KUBESEARCH_BOM_KEY_B64" | base64 -d > "$key"
+          KUBESEARCH_BOM_KEY="$key" scripts/bom.sh release
