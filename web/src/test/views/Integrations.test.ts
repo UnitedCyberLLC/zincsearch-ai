@@ -15,6 +15,7 @@ vi.mock("../../services/core", () => ({
     status: vi.fn(),
     serverStatus: vi.fn(),
     testIntegration: vi.fn(),
+    createToken: vi.fn(),
   },
   classify: () => "other",
 }));
@@ -77,5 +78,26 @@ describe("Integrations", () => {
     expect(w.get('[data-cy="integration-agent"]').text()).toContain("Active");
     expect(w.text()).toContain("node-a");
     expect(w.text()).toContain("12,345");
+  });
+
+  it("connects a cluster: mints an ingest token, shows commands once, and forgets the secret when done", async () => {
+    mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
+    mocks.createToken.mockResolvedValue({ token: "ksat_0123456789abcdef.secretsecretsecretsecret", info: {} });
+    const w = await mountIt();
+    await w.get('[data-cy="integration-agent"] [data-cy="connect-agent"]').trigger("click");
+    await flushPromises();
+    const dialog = () => document.body.querySelector('[data-cy="connect-dialog"]') as HTMLElement;
+    expect(dialog()).toBeTruthy();
+    const create = Array.from(dialog().querySelectorAll("button")).find((b) => b.textContent?.includes("Create token")) as HTMLElement;
+    create.click();
+    await flushPromises();
+    expect(mocks.createToken).toHaveBeenCalledWith(expect.stringMatching(/^connect-\d{4}-\d{2}-\d{2}$/), "ingest", 90 * 24);
+    expect(dialog().textContent).toContain("ksat_0123456789abcdef.secretsecretsecretsecret");
+    expect(dialog().querySelector('[data-cy="connect-fluent"]')?.textContent).toContain("/api/k8s-logs/_multi");
+    expect(dialog().textContent).toContain("kubesearch-agent --server");
+    const done = Array.from(dialog().querySelectorAll("button")).find((b) => b.textContent?.includes("I have stored it")) as HTMLElement;
+    done.click();
+    await flushPromises();
+    expect(document.body.textContent).not.toContain("secretsecretsecretsecret");
   });
 });

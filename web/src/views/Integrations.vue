@@ -33,6 +33,7 @@
 
           <div class="ks-icard__actions">
             <q-btn v-if="c.test" outline dense no-caps color="primary" icon="send" :label="t('ks.integrations.test')" :loading="testing === c.id" @click="c.test && runTest(c.test)" />
+            <q-btn v-if="c.connect" outline dense no-caps color="primary" icon="link" :label="t('ks.integrations.connect')" :data-cy="`connect-${c.id}`" @click="openConnect" />
             <q-btn v-if="c.link" flat dense no-caps color="primary" icon-right="arrow_forward" :label="t('ks.integrations.open')" :to="c.link" />
             <q-btn v-if="c.setup" flat dense no-caps color="primary" :icon-right="open[c.id] ? 'expand_less' : 'expand_more'" :label="open[c.id] ? t('ks.integrations.hide') : t('ks.integrations.setup')" :aria-expanded="!!open[c.id]" @click="open[c.id] = !open[c.id]" />
           </div>
@@ -44,6 +45,32 @@
         </article>
       </div>
     </section>
+
+    <q-dialog v-model="connectOpen" persistent>
+      <q-card class="ks-dialog ks-connect" data-cy="connect-dialog">
+        <q-card-section>
+          <h2 class="ks-dialog__title">{{ t("ks.integrations.connectTitle") }}</h2>
+          <template v-if="!connectToken">
+            <p>{{ t("ks.integrations.connectText") }}</p>
+            <q-select v-model="connectDays" dense outlined emit-value map-options :options="dayOptions" :label="t('ks.tokens.lifetime')" />
+          </template>
+          <template v-else>
+            <p class="ks-muted">{{ t("ks.integrations.connectShown") }}</p>
+            <h3>{{ t("ks.integrations.connectAgent") }}</h3>
+            <pre class="ks-code ks-mono" tabindex="0" data-cy="connect-agent">{{ agentCommand }}</pre>
+            <h3>{{ t("ks.integrations.connectFluent") }}</h3>
+            <pre class="ks-code ks-mono" tabindex="0" data-cy="connect-fluent">{{ fluentBlock }}</pre>
+            <h3>{{ t("ks.integrations.connectTest") }}</h3>
+            <pre class="ks-code ks-mono" tabindex="0">{{ testCommand }}</pre>
+          </template>
+        </q-card-section>
+        <q-card-actions align="right">
+          <q-btn v-if="connectToken" outline no-caps color="primary" icon="content_copy" :label="copied === 'all' ? t('ks.integrations.copied') : t('ks.integrations.copyAll')" @click="copy('all', allText)" />
+          <q-btn flat no-caps :label="connectToken ? t('ks.tokens.done') : t('ks.approvals.cancel')" @click="closeConnect" />
+          <q-btn v-if="!connectToken" unelevated no-caps color="primary" :label="t('ks.integrations.connectCreate')" :loading="connecting" @click="createConnection" />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
 
     <section class="ks-panel q-mt-lg">
       <header class="ks-panel__head"><h2 class="ks-panel__title">{{ t("ks.integrations.agentsTitle") }}</h2></header>
@@ -80,6 +107,7 @@ interface Card {
   stats?: ChannelStats;
   note?: string;
   test?: ChannelKind;
+  connect?: boolean;
   link?: string;
   setup?: string;
   env?: boolean;
@@ -138,11 +166,11 @@ export default defineComponent({
       ];
       const collection: Card[] = [
         {
-          id: "agent", icon: "memory", title: t("ks.cli.goAgent"), desc: t("ks.integrations.agentDesc"), state: agentFresh.value ? "active" : agentsQ.data.value.length ? "attention" : "available", link: undefined,
+          id: "agent", icon: "memory", title: t("ks.cli.goAgent"), desc: t("ks.integrations.agentDesc"), state: agentFresh.value ? "active" : agentsQ.data.value.length ? "attention" : "available", connect: true,
           setup: `# create an ingest token on the API tokens page, then:\nexport KUBESEARCH_INGEST_TOKEN=ksat_...\nkubesearch-agent --server ${origin} --cluster my-cluster --exclude-namespaces kube-system\n\n# read and redact without sending anything:\nkubesearch-agent --server ${origin} --dry-run --once`,
         },
         {
-          id: "fluentbit", icon: "stream", title: "Fluent Bit", desc: t("ks.integrations.fluentbitDesc"), state: server.data.value?.ingest.state === "ok" ? "active" : server.data.value?.ingest.state === "stale" ? "attention" : "waiting",
+          id: "fluentbit", icon: "stream", title: "Fluent Bit", desc: t("ks.integrations.fluentbitDesc"), connect: true, state: server.data.value?.ingest.state === "ok" ? "active" : server.data.value?.ingest.state === "stale" ? "attention" : "waiting",
           setup: "kubectl apply -f k8s/fluent-bit-daemonset.yaml\n# the DaemonSet reads its ingest token from the kubesearch-ingest Secret",
         },
       ];
@@ -183,6 +211,33 @@ export default defineComponent({
       }
     };
 
+    // "Connect": mint an ingest-scope token (it can write logs and read nothing), show it once with ready-to-paste commands.
+    const connectOpen = ref(false);
+    const connectToken = ref("");
+    const connectDays = ref(90);
+    const connecting = ref(false);
+    const dayOptions = [30, 90, 365].map((n) => ({ label: t("ks.tokens.days", { n }), value: n }));
+    const openConnect = () => { connectToken.value = ""; connectOpen.value = true; };
+    const closeConnect = () => { connectToken.value = ""; connectOpen.value = false; }; // the secret leaves the page when acknowledged
+    const createConnection = async () => {
+      connecting.value = true;
+      try {
+        const r = await core.createToken(`connect-${new Date().toISOString().slice(0, 10)}`, "ingest", connectDays.value * 24);
+        connectToken.value = r.token;
+      } catch (e: any) {
+        $q.notify({ message: String(e?.response?.data?.error || t("ks.core.failed")).slice(0, 200), color: "negative", position: "bottom-right" });
+      } finally {
+        connecting.value = false;
+      }
+    };
+    const loc = window.location;
+    const agentCommand = computed(() => `export KUBESEARCH_INGEST_TOKEN=${connectToken.value}\nkubesearch-agent --server ${origin} --cluster my-cluster --exclude-namespaces kube-system`);
+    const fluentBlock = computed(() =>
+      `[OUTPUT]\n    Name              http\n    Match             *\n    Host              ${loc.hostname}\n    Port              ${loc.port || (loc.protocol === "https:" ? "443" : "80")}\n    tls               ${loc.protocol === "https:" ? "On" : "Off"}\n    URI               /api/k8s-logs/_multi\n    Format            json_lines\n    json_date_key     @timestamp\n    json_date_format  iso8601\n    Header            Authorization Bearer ${connectToken.value}\n    Header            Content-Type application/x-ndjson`
+    );
+    const testCommand = computed(() => `curl -s -X POST ${origin}/api/k8s-logs/_multi -H "Authorization: Bearer ${connectToken.value}" -H 'Content-Type: application/x-ndjson' --data-binary $'{"@timestamp":"2026-01-01T00:00:00Z","log":"hello from curl"}\n'`);
+    const allText = computed(() => `${agentCommand.value}\n\n${fluentBlock.value}\n\n${testCommand.value}\n`);
+
     const runTest = async (kind: ChannelKind) => {
       testing.value = kind;
       try {
@@ -211,7 +266,7 @@ export default defineComponent({
       { name: "status", label: t("ks.integrations.colStatus"), field: "status", align: "left" },
     ];
 
-    return { t, groups, loading, error, reloadAll, open, copied, testing, ago, stateLabel, copy, runTest, agents: agentsQ.data, deliveries: deliveriesQ.data, agentCols, deliveryCols };
+    return { t, connectOpen, connectToken, connectDays, connecting, dayOptions, openConnect, closeConnect, createConnection, agentCommand, fluentBlock, testCommand, allText, groups, loading, error, reloadAll, open, copied, testing, ago, stateLabel, copy, runTest, agents: agentsQ.data, deliveries: deliveriesQ.data, agentCols, deliveryCols };
   },
 });
 </script>

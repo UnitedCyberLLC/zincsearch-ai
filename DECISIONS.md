@@ -463,6 +463,16 @@ Template:
   path or root access, so it works where `/var/log/pods` is not readable (this host), at the cost of polling the API.
   It uses plain `net/http` rather than client-go to keep the server module small.
 - Interpretation: "go-agent integration" was taken to mean this. If a different Go agent was meant, say so.
+- Agent or Fluent Bit, and what a shipper must do (2026-10-15): keep both and do not embed Fluent Bit in the agent. Embedding would ship a
+  C binary, a second configuration language and its vulnerability surface inside a small Go program. They fit different places:
+  Fluent Bit as a DaemonSet for volume on nodes where `/var/log` is readable; `kubesearch-agent` where it is not (MicroK8s as a
+  non-root user, managed clusters that hide node files) and for small clusters. Either way a shipper has to: authenticate with an
+  ingest-only token and nothing else; redact secrets before a line leaves the node (the agent does; Fluent Bit would need a filter,
+  which is a gap in the shipped manifest); send `@timestamp` and the `kubernetes.*` fields the console and the assistant search;
+  not lose lines on a failed send (cursors move after success); batch and cap sizes; exclude noisy namespaces; and report in
+  (heartbeat) so the console can show what is connected. To make connecting easy, Integrations has a "Connect" button that mints an
+  ingest token (shown once, then dropped from the page) and prints the agent command, a Fluent Bit `[OUTPUT]` block and a curl check
+  for this server's address.
 
 ## ADR-026: Distribution-aware answers from fetched official documentation
 - Date: 2026-10-15
