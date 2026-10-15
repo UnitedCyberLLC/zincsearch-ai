@@ -204,6 +204,7 @@ import searchService from "../../services/search";
 import HighLight from "../HighLight.vue";
 import { byString, deepKeys } from "../../utils/json";
 import { PALETTES, settings } from "../../composables/useSettings";
+import { escapeLabel } from "../../utils/escape";
 
 export default defineComponent({
   name: "SearchResult",
@@ -358,7 +359,7 @@ export default defineComponent({
     const topSeries = computed(() => topCounts.value.map((e) => e[1]));
     const topOptions = computed(() => ({
       chart: { background: "transparent", ...chartTheme().chart },
-      labels: topCounts.value.map((e) => e[0]),
+      labels: topCounts.value.map((e) => escapeLabel(e[0])), // log values reach the chart as HTML: escape them
       colors: [...PALETTES[settings.charts.palette], "#6b7686", "#a9b3c1", "#4c9dff"],
       legend: { position: "right", fontSize: "11px" },
       dataLabels: { enabled: settings.charts.labels },
