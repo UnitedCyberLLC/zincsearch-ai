@@ -87,10 +87,10 @@
       },
       {
         "name": "kubesearch:content-sha256",
-        "value": "6f0174b6a96b663a7dbf6e79b6ca3ab13ce2698ea3a9bd0df3b8408e57c0f577"
+        "value": "71f1c3c30f94b1512797f4d1294ef114f9a08fc289b9a3d72bcc4584411a983e"
       }
     ],
-    "timestamp": "2026-10-15T06:01:10Z"
+    "timestamp": "2026-10-15T06:30:10Z"
   },
   "components": [
     {
@@ -113,7 +113,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "464e3f63ddf2d3534912b05e77bdb9aacf573e28f74e3d779fe10b7b8346487e"
+          "content": "8079687d137d340ab0b636f75eb6be1b0bf480c2ba0aa873b7ca55227b68604d"
         }
       ],
       "properties": [
@@ -47262,5 +47262,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 12
+  "version": 13
 }

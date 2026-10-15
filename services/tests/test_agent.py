@@ -638,3 +638,22 @@ async def test_the_users_words_override_the_detected_distribution(db):
     deps = pdeps(FakeZinc(docs(2, 3)), kube=NodeKube(), embedder=e)
     await assistant.ask(deps.settings, "on minikube how do I read node service logs?", deps, answering({"text": "ok", "evidence": ["k8s-logs/err0"]}, seen))
     assert "Assume this distribution: minikube" in seen[0] and "[doc doc-minikube" in seen[0]
+
+
+def test_citations_are_put_in_the_right_list_but_never_invented():
+    from kubesearch.agent.schemas import Answer
+    keys, slugs = {"k8s-logs/a1", "k8s-logs/a2"}, {"crashloopbackoff", "doc-microk8s-x-123abc"}
+    out = assistant.canonical_citations(
+        Answer(text="x", evidence=["k8s-logs/a1", "runbook: crashloopbackoff › Likely causes: memory", "doc-microk8s-x-123abc", "k8s-logs/zzz"], runbooks=["k8s-logs/a2", "Runbook crashloopbackoff"]),
+        keys, slugs)
+    assert out.evidence == ["k8s-logs/a1", "k8s-logs/zzz", "k8s-logs/a2"], "an unknown key stays so validation can reject it"
+    assert out.runbooks == ["crashloopbackoff", "doc-microk8s-x-123abc"]
+    bad = assistant.canonical_citations(Answer(text="x", evidence=["runbook: not-a-slug"]), keys, slugs)
+    assert bad.evidence == ["runbook: not-a-slug"] and bad.runbooks == []
+
+
+def test_citations_named_only_in_the_prose_are_picked_up_when_they_exist():
+    from kubesearch.agent.schemas import Answer
+    out = assistant.canonical_citations(Answer(text="OOMKilled, see k8s-logs/a1 and runbook crashloopbackoff, not k8s-logs/a10 or crashloopbackoff2."),
+                                        {"k8s-logs/a1", "k8s-logs/a10x"}, {"crashloopbackoff"})
+    assert out.evidence == ["k8s-logs/a1"] and out.runbooks == ["crashloopbackoff"]

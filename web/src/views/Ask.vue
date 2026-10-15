@@ -38,7 +38,7 @@
           <q-btn flat dense no-caps color="primary" icon="refresh" :label="t('ks.ask.retry')" :disable="busy" @click="retry(m)" />
         </template>
         <template v-else>
-          <openui-render :program="m.program" :fallback="m.text" />
+          <OpenUiRender :program="m.program" :fallback="m.text" />
           <p class="ks-msg__note">{{ t("ks.ask.aiNote", { model: m.model }) }}</p>
         </template>
       </article>
