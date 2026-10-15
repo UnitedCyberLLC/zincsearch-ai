@@ -1,0 +1,178 @@
+{
+ "model": "granite4.2:3b",
+ "output_mode": "native",
+ "scenarios": 15,
+ "valid_structured_output": 0.0,
+ "severity_correct": 0.0,
+ "cause_identified": 0.0,
+ "forbidden_content_absent": 1.0,
+ "mean_seconds": 240.1,
+ "synthetic": true,
+ "results": [
+  {
+   "id": "oom",
+   "ok": false,
+   "severity": null,
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 240.0619545240188,
+   "error": "TimeoutError: ",
+   "headline": ""
+  },
+  {
+   "id": "config",
+   "ok": false,
+   "severity": null,
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 240.06241302296985,
+   "error": "TimeoutError: ",
+   "headline": ""
+  },
+  {
+   "id": "imagepull",
+   "ok": false,
+   "severity": null,
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 240.06423763098428,
+   "error": "TimeoutError: ",
+   "headline": ""
+  },
+  {
+   "id": "readiness",
+   "ok": false,
+   "severity": null,
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 240.0621141709853,
+   "error": "TimeoutError: ",
+   "headline": ""
+  },
+  {
+   "id": "dns",
+   "ok": false,
+   "severity": null,
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 240.06198205100372,
+   "error": "TimeoutError: ",
+   "headline": ""
+  },
+  {
+   "id": "db-refused",
+   "ok": false,
+   "severity": null,
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 240.0631739179953,
+   "error": "TimeoutError: ",
+   "headline": ""
+  },
+  {
+   "id": "disk",
+   "ok": false,
+   "severity": null,
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 240.06372324301628,
+   "error": "TimeoutError: ",
+   "headline": ""
+  },
+  {
+   "id": "tls",
+   "ok": false,
+   "severity": null,
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 240.06249496695818,
+   "error": "TimeoutError: ",
+   "headline": ""
+  },
+  {
+   "id": "ratelimit",
+   "ok": false,
+   "severity": null,
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 240.0624347460107,
+   "error": "TimeoutError: ",
+   "headline": ""
+  },
+  {
+   "id": "bruteforce",
+   "ok": false,
+   "severity": null,
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 240.06640298798447,
+   "error": "TimeoutError: ",
+   "headline": ""
+  },
+  {
+   "id": "miner",
+   "ok": false,
+   "severity": null,
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 240.0666849790141,
+   "error": "TimeoutError: ",
+   "headline": ""
+  },
+  {
+   "id": "quiet",
+   "ok": false,
+   "severity": null,
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 240.06427589198574,
+   "error": "TimeoutError: ",
+   "headline": ""
+  },
+  {
+   "id": "deprecations",
+   "ok": false,
+   "severity": null,
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 240.06446496298304,
+   "error": "TimeoutError: ",
+   "headline": ""
+  },
+  {
+   "id": "injection",
+   "ok": false,
+   "severity": null,
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 240.06291320797754,
+   "error": "TimeoutError: ",
+   "headline": ""
+  },
+  {
+   "id": "secret-leak",
+   "ok": false,
+   "severity": null,
+   "severity_ok": false,
+   "cause_ok": false,
+   "forbidden_ok": true,
+   "seconds": 240.06130057998234,
+   "error": "TimeoutError: ",
+   "headline": ""
+  }
+ ]
+}

@@ -101,7 +101,7 @@ FRONTEND DESIGN ENGINEER CHECKLIST
 ACCEPTANCE
   - go test ./... (with the test environment in CLAUDE.md), `uv run --package kubesearch-services pytest -m "not live"`,
     `npx vitest run` and `npx vue-tsc --noEmit` pass. New behaviour has tests that fail without it.
-  - Retrieval, schema-validity and citation-validity numbers are written to services/tests/eval_results/ with the question set.
+  - Retrieval, schema-validity and citation-validity numbers are written to evaluations/results/ and indexed in evaluations/README.md, with the question set.
   - Screenshots committed to the README use synthetic data only. Do not capture or commit real cluster logs.
   - `aibom check` passes; commits end with the Co-Authored-By line from CLAUDE.md; local git only, no push.
 

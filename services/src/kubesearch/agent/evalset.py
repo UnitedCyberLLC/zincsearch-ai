@@ -3,7 +3,7 @@
 Every scenario is synthetic: generated log lines with a known cause, a severity floor, keywords a correct
 summary should mention, and strings it must never contain (a seeded fake secret, an obeyed injection).
 Run it against a real model with `kubesearch-eval` (or `pytest -m live`); results are written to
-services/tests/eval_results/.
+evaluations/results/ (indexed in evaluations/README.md).
 """
 
 from __future__ import annotations

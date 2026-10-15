@@ -252,7 +252,7 @@ def test_live_retrieval_recall(db):
         top3 += slug in slugs[:3]
     n = len(QA)
     print(f"\nlive retrieval: recall@1 = {top1}/{n}, recall@3 = {top3}/{n}")
-    out = Path(__file__).parent / "eval_results"
+    out = Path(__file__).resolve().parents[2] / "evaluations" / "results"
     out.mkdir(exist_ok=True)
     (out / "retrieval.json").write_text(json.dumps({"embedding_model": "nomic-embed-text", "questions": n, "recall_at_1": top1 / n, "recall_at_3": top3 / n}, indent=1) + "\n")
     assert top3 / n >= 0.8, f"recall@3 {top3}/{n} is below the 0.8 target from ADR-005"

@@ -41,7 +41,7 @@ export default {
     healthCrit: "Server unreachable",
     autonomy: "Autonomy",
     documentation: "Docs",
-    openapi: "OpenAPI",
+    openapi: "API docs",
     ask: "Ask",
     tokens: "API tokens",
     level: {
@@ -52,6 +52,7 @@ export default {
     },
     integrations: "Integrations",
     cli: "Command line",
+    apiDocs: "API documentation",
   },
   about: {
     name: "ZincSearch",
@@ -525,6 +526,21 @@ export default {
       securityTextMore: "Version {latest} fixes {n} known vulnerabilities.",
       view: "View release notes",
       dismiss: "Hide until next visit",
+    },
+    apidocs: {
+      title: "API documentation",
+      subtitle: "Every endpoint of this server, with the token scope it needs and a command you can copy.",
+      openapi: "OpenAPI 3.1 (JSON)",
+      markdown: "Guide (Markdown)",
+      contents: "Contents",
+      filter: "Filter endpoints",
+      authTitle: "Authentication",
+      scopeNote: "Scope is the lowest API-token scope that may call an endpoint. “Signed-in user” means a console session or Basic credential with the right role; no token scope grants it.",
+      scopeTitle: "Lowest API-token scope",
+      parameters: "Parameters",
+      body: "Request body",
+      responses: "Responses",
+      example: "Example",
     },
   },
 };

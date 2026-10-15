@@ -120,6 +120,8 @@ func SetRoutes(r *gin.Engine) {
 	r.GET("/api/about", AuthMiddleware("about.Get"), abouthandler.Get)
 	r.PUT("/api/about/updates", AuthMiddleware("about.Update"), abouthandler.SetFrequency)
 	r.POST("/api/about/updates/check", AuthMiddleware("about.Update"), abouthandler.CheckNow)
+	r.GET("/api/openapi.json", AuthMiddleware("about.Get"), serveAPIDoc("kubesearch-openapi.json", "application/json; charset=utf-8"))
+	r.GET("/api/docs.md", AuthMiddleware("about.Get"), serveAPIDoc("API.md", "text/markdown; charset=utf-8"))
 	r.GET("/api/sbom", AuthMiddleware("sbom.Get"), serveSBOM("kubesearch-ai.cdx.json", "application/vnd.cyclonedx+json; version=1.7"))
 	r.GET("/api/sbom/signature", AuthMiddleware("sbom.Get"), serveSBOM("kubesearch-ai.cdx.json.sig", "text/plain; charset=utf-8"))
 	r.GET("/api/sbom/key", AuthMiddleware("sbom.Get"), serveSBOM("cosign.pub", "text/plain; charset=utf-8"))

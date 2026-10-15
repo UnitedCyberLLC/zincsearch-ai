@@ -17,6 +17,7 @@ import Ask from "../views/Ask.vue";
 import Tokens from "../views/Tokens.vue";
 import Integrations from "../views/Integrations.vue";
 import Cli from "../views/Cli.vue";
+import ApiDocs from "../views/ApiDocs.vue";
 
 const routes = [
   {
@@ -60,6 +61,11 @@ const routes = [
         path: "integrations",
         name: "integrations",
         component: Integrations,
+      },
+      {
+        path: "api-docs",
+        name: "api-docs",
+        component: ApiDocs,
       },
       {
         path: "cli",

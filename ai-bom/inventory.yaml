@@ -185,6 +185,21 @@ entries:
       role: build-and-scan
       probe: "sha256 of ~/.local/bin/trivy on the build host"
 
+  - id: tool/promptfoo
+    kind: tool
+    name: promptfoo
+    version: 0.124.1
+    producer: Promptfoo (github.com/promptfoo/promptfoo)
+    license: MIT
+    origin: third-party
+    identifiers: {purl: "pkg:npm/promptfoo@0.124.1"}
+    description: LLM evaluation and red-team tool, run on demand with npx against a stack of synthetic data (evaluations/promptfoo). Not a dependency of the product and not installed by the build. Sends telemetry and update checks unless disabled; the run instructions disable both and remote attack generation.
+    external_references:
+      - {type: vcs, url: "https://github.com/promptfoo/promptfoo"}
+    properties:
+      role: evaluation
+      probe: "version pinned in evaluations/promptfoo/README.md; not installed locally"
+
   - id: tool/cosign
     kind: tool
     name: cosign

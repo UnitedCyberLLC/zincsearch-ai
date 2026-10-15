@@ -7,7 +7,7 @@
       </div>
       <div class="ks-pagehead__actions">
         <q-btn outline no-caps color="primary" icon="vpn_key" :label="t('ks.cli.tokens')" to="/tokens" />
-        <q-btn flat no-caps color="primary" icon="description" :label="t('ks.cli.docs')" href="/swagger/index.html" target="_blank" rel="noopener" />
+        <q-btn flat no-caps color="primary" icon="description" :label="t('ks.cli.docs')" to="/api-docs" />
       </div>
     </header>
 

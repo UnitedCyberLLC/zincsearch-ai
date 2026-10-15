@@ -12,7 +12,7 @@ from kubesearch.agent import evalset
 from kubesearch.agent.schemas import LogSummary
 from kubesearch.config import Settings
 
-OUT = Path(__file__).parent / "eval_results"
+OUT = Path(__file__).resolve().parents[2] / "evaluations" / "results"
 
 
 def test_scenarios_are_well_formed():

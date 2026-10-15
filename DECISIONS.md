@@ -461,6 +461,7 @@ Template:
 ## ADR-026: Distribution-aware answers from fetched official documentation
 - Date: 2026-10-15
 - Status: Accepted
+- Evidence: EV-004 (not measured)
 - Decision: The assistant detects the distribution (MicroK8s, kind, minikube, Docker Desktop, K3s, upstream) from node facts,
   the `KUBESEARCH_DISTRO` setting or the console selector, and the user's own words. The words win, then the selector or setting, then detection.
   `kubesearch-docs` fetches the official pages listed in `distro.py` from seven allowlisted hosts over https, strips format
@@ -479,6 +480,63 @@ Template:
   Ollama for an hour.)
 - Found while building it: K3s pages carry zero-width spaces after headings, which the memory guard rightly refused (44 chunks
   quarantined). The fetcher now removes format characters from fetched text.
+
+## ADR-027: Evaluations live in their own folder and are tracked beside decisions
+- Date: 2026-10-15
+- Status: Accepted
+- Decision: Measurements move out of `services/tests/eval_results/` into `evaluations/` (one `EV-NNN` file per evaluation, raw JSON in
+  `evaluations/results/`, an index in `evaluations/README.md`). A decision here cites its evidence (`Evidence: EV-002`) and an evaluation
+  cites the decisions it affects, so the two files change independently. Each evaluation has a run table, a status ("Measured",
+  "Planned", "Not measured") and a Limits section. A re-run adds a row.
+- Evidence: EV-001 retrieval (15/15), EV-002 summarizer primary model (valid 15/15, cause 13/15, severity 8/15, leaks 0/15), EV-003
+  fallback model (**0/15 valid**, 240 s each: the configured fallback does not work in native output mode), EV-004 chatbot per
+  distribution (not measured), EV-005 promptfoo red team (planned), EV-006 API rate limits (planned).
+- Consequence for ADR-004: the fallback model is non-functional as configured until a configuration passes EV-003.
+
+## ADR-028: Update checks, the About page and the security banner
+- Date: 2026-10-15
+- Status: Accepted
+- Decision: The Go server compares its version (default `0.1.0`, overridable by ldflags) with a release feed: the releases embedded
+  in the binary (`releases/feed.json`), plus an optional remote feed (`ZINC_UPDATE_FEED_URL`, https or loopback http only, no
+  redirects, 512 KiB) that is used only if its detached cosign signature (`<url>.sig`) verifies against the configured public key
+  (default: the key that signs the BOM). With no feed URL nothing leaves the server. An administrator chooses how often to check:
+  **daily or monthly, nothing else**; the choice and the last verified remote feed live in one 0600 JSON file in the data directory.
+  A failed or tampered fetch keeps the last good feed, so an outage cannot clear a security notice. States: up to date, update
+  available, update required (below the feed's minimum supported version), security update required (a newer release lists CVEs,
+  which wins over the others) and unknown version (a development build). A security state drops a banner down in the console,
+  hidden until the next browser session when dismissed and back for a different release. Feed text is validated strictly (unknown
+  fields, bad versions, non-CVE ids are rejected) and shown as text.
+- Not done: the project has no release host yet, so no real remote feed exists; the signing step for a feed is the same
+  `cosign sign-blob` used for the BOM and is not scripted.
+- Also fixed: when the core service is the problem the console now says whether it is not configured (no `ZINC_CORE_URL`) or
+  configured but not answering, instead of one message for both.
+
+## ADR-029: KubeSearch's own API documentation
+- Date: 2026-10-15
+- Status: Accepted
+- Decision: The header "OpenAPI" link no longer opens ZincSearch's upstream Swagger page (it describes the engine, not this product).
+  `scripts/build_openapi.py` merges the FastAPI-generated core description with a hand-written description of the Go endpoints into
+  `docs/api/kubesearch-openapi.json` (OpenAPI 3.1, with `x-ks-scope`, the lowest API-token scope for each operation, mirroring the
+  Go proxy's rules). The Go server embeds it and `docs/API.md` and serves them at `/api/openapi.json` and `/api/docs.md` to any
+  signed-in caller; the console renders it at `/ui/api-docs` with its own small renderer (no CDN, no third-party script, text only).
+  OpenAPI is a specification and FastAPI is the Python framework that produces one; the Go server is not FastAPI, which is why the
+  two descriptions are merged. Scalar, Redoc and Swagger UI were considered; a first-party renderer avoids vendoring a multi-megabyte
+  bundle with default CDN fonts, a proxy and an optional AI agent. The prompt for extending this is `docs/prompts/API_DOCS.md`.
+- Not done: the `/es/*` Elasticsearch-compatible surface is only partly described; no linting has been run; rate limits (EV-006).
+
+## ADR-030: The shared aibom tool and an automated BOM process
+- Date: 2026-10-15
+- Status: Accepted (the owner asked for it in this session)
+- Decision: The project uses the shared `aibom` tool (`~/ai-observability/tools/aibom`, schema `unitedcyber-aibom-inventory/1`
+  with a `config:` block) through `scripts/bom.sh`; the in-repo copy (`tools/aibom`) is retired. The pre-commit hook runs
+  `scripts/bom.sh check` (registration, freshness, minimum elements, schema, signature). `build` never signs, because the shared
+  tool's default build prompts for the key passphrase and hangs without a terminal. Signing is `scripts/bom.sh release`, run by the
+  owner (passphrase typed once, held in that process's environment). `.forgejo/workflows/bom.yml` is configuration only for
+  unattended signing on a tag with a CI secret. Until the United Cyber LLC key signs it, the BOM on disk is signed with the
+  project's older key, which has an empty passphrase and verifies against `ai-bom/cosign.pub`; that key is not retired yet.
+- Research (2026-10-15, in docs/SBOM_STANDARD.md): CycloneDX 1.7 is current; cdxgen has an AI-BOM mode; sbomqs scores quality but
+  its CISA 2026 coverage is unverified; no official CISA checker was found; G7 SBOM for AI was published 2026-05-12.
+- Not done: sbomqs and cyclonedx-cli are optional (`scripts/bom.sh score`) and not installed here; no 2026 CISA scoring was run.
 
 ---
 

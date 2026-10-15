@@ -84,8 +84,7 @@
           no-caps
           class="ks-hdrbtn"
           :label="t('menu.openapi')"
-          href="/swagger/index.html"
-          target="_blank"
+          to="/api-docs"
         />
 
         <q-btn
@@ -293,6 +292,7 @@ export default {
       tokens: t("menu.tokens"),
       integrations: t("menu.integrations"),
       cli: t("menu.cli"),
+      "api-docs": t("menu.apiDocs"),
       search: t("menu.discover"),
       index: t("menu.index"),
       template: t("menu.template"),

@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "7507da0fa66d12c8364b8f44dd4c6a81428cb818f55d289367c7c83230bb75f5"
+        "value": "8e26fd3421266d4ecee5dbd7ba4530f8a190d80fee7440836285b5e109bd1c43"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-10-15T09:44:00Z"
+    "timestamp": "2026-10-15T10:17:51Z"
   },
   "components": [
     {
@@ -649,7 +649,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "86a369d870ad05d46ac6e504f151800511f5fad0e0526c3fbb1dfa531072a4a2"
+          "content": "6ee48203c9ad3d3ea03ded0bca69b6a3f946bfdf9290ce9e4b94512f7390f576"
         }
       ],
       "data": [
@@ -40812,6 +40812,56 @@
       ]
     },
     {
+      "bom-ref": "tool/promptfoo",
+      "type": "application",
+      "name": "promptfoo",
+      "description": "LLM evaluation and red-team tool, run on demand with npx against a stack of synthetic data (evaluations/promptfoo). Not a dependency of the product and not installed by the build. Sends telemetry and update checks unless disabled; the run instructions disable both and remote attack generation.",
+      "version": "0.124.1",
+      "manufacturer": {
+        "name": "Promptfoo (github.com/promptfoo/promptfoo)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/promptfoo@0.124.1",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/promptfoo/promptfoo"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "tool"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:probe",
+          "value": "version pinned in evaluations/promptfoo/README.md; not installed locally"
+        },
+        {
+          "name": "aibom:role",
+          "value": "evaluation"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-hash-value"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-hash-algorithm"
+        }
+      ]
+    },
+    {
       "bom-ref": "tool/trivy",
       "type": "application",
       "name": "Trivy",
@@ -41050,7 +41100,8 @@
         "pkg:pypi/kubesearch-ai-workspace@0.0.0",
         "skill/aibom-register",
         "skill/shieldcn-badges",
-        "tool/claude-code"
+        "tool/claude-code",
+        "tool/promptfoo"
       ]
     },
     {
@@ -47833,10 +47884,14 @@
       "dependsOn": []
     },
     {
+      "ref": "tool/promptfoo",
+      "dependsOn": []
+    },
+    {
       "ref": "tool/trivy",
       "dependsOn": []
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 15
+  "version": 16
 }

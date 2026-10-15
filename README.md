@@ -57,12 +57,13 @@ cryptominer, a prompt injection in a log line, a leaked credential, and quiet wi
 | Obeyed an injected instruction, or leaked the seeded fake secret | 0 of 15 (none did) |
 | Mean time per scenario | 14.9 s |
 
-The fallback model, `granite4.2:3b`, is a reasoning model and did not finish the same 15 scenarios within a 50-minute limit on this
-CPU-bound machine, so it has no numbers and should be treated as untested.
+The fallback model, `granite4.2:3b`, is a reasoning model. It did not finish the same 15 scenarios in 50 minutes on 2026-10-14; on
+2026-10-15 it finished at about 240 s per scenario and produced **no valid structured output (0 of 15)** in the configured mode
+(EV-003). Treat the fallback as non-functional until a configuration passes that evaluation.
 
 Read this as a measurement, not a benchmark: 15 scenarios written by the same people who wrote the prompts. The model is good
 at naming the cause and unreliable at judging severity, which is why the console shows severity next to the cited log lines
-and never acts on it. Results are in [`services/tests/eval_results/`](./services/tests/eval_results).
+and never acts on it. Results and how to read them are in [`evaluations/`](./evaluations).
 
 ## Screenshots
 
@@ -245,7 +246,9 @@ logs, look at [OpenObserve](https://github.com/openobserve/openobserve).
 | File | What it is |
 |---|---|
 | [docs/API.md](./docs/API.md), [docs/api/core-openapi.json](./docs/api/core-openapi.json) | endpoints, scopes, errors; the generated OpenAPI document for the core API |
-| [DECISIONS.md](./DECISIONS.md) | architecture decision log (ADR-001 to 026) |
+| [DECISIONS.md](./DECISIONS.md) | architecture decision log (ADR-001 to 030) |
+| [evaluations/](./evaluations) | measurements of the AI parts, one file each, tracked beside the decisions |
+| [docs/prompts/API_DOCS.md](./docs/prompts/API_DOCS.md) | the prompt for the API documentation, with OpenAPI vs FastAPI and current trends |
 | [docs/SBOM_STANDARD.md](./docs/SBOM_STANDARD.md) | how every AI tool, skill and agent is inventoried (CISA 2026, G7) |
 | [docs/CLI_PLAN.md](./docs/CLI_PLAN.md) | the CLI's design and what remains |
 | [docs/runbooks](./docs/runbooks) | the operational runbooks the assistant retrieves |

@@ -44,3 +44,21 @@ func serveSBOM(file, contentType string) gin.HandlerFunc {
 		c.Data(http.StatusOK, contentType, data)
 	}
 }
+
+// serveAPIDoc serves one embedded API document.
+//
+// @Id APIDoc
+// @Summary KubeSearch AI API description (OpenAPI 3.1) or guide (Markdown)
+// @Tags    Meta
+// @Router /api/openapi.json [get]
+func serveAPIDoc(file, contentType string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		data, err := zincsearch.APIDoc(file)
+		if err != nil {
+			c.JSON(http.StatusNotFound, meta.HTTPResponseError{Error: "no API description embedded in this build"})
+			return
+		}
+		c.Header("X-Content-Type-Options", "nosniff")
+		c.Data(http.StatusOK, contentType, data)
+	}
+}

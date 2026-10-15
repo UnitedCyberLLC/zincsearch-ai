@@ -252,3 +252,11 @@ def test_the_committed_openapi_document_matches_the_application():
     # every documented operation sits behind the shared identity check, except none: the unauthenticated /healthz is hidden
     assert "/healthz" not in committed["paths"]
     assert all(p.startswith("/v1/") for p in committed["paths"])
+
+
+def test_the_merged_api_description_is_in_sync():
+    """docs/api/kubesearch-openapi.json is built from the core description and the Go endpoints."""
+    import subprocess, sys
+    root = Path(__file__).resolve().parents[2]
+    r = subprocess.run([sys.executable, str(root / "scripts" / "build_openapi.py"), "--check"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
