@@ -1,0 +1,28 @@
+# The Python services (core API, summarization agent, MCP server) in one image; the container command picks which.
+#   docker build -f Dockerfile.services -t kubesearch-services:0.1.0 .
+# Base images are pinned by digest. The k8sgpt binary comes from its official image, also pinned.
+
+FROM ghcr.io/k8sgpt-ai/k8sgpt@sha256:e496383c5e02b7dd0462f8ebb96cb0eeea3ab8ab3a8809bb29be88e1c325d0a8 AS k8sgpt
+
+FROM python:3.12-slim-bookworm@sha256:34386ef0cb081344d7ec1c103ba398e6e9f64e9ab3a1509accc92a4e24a07258 AS build
+COPY --from=ghcr.io/astral-sh/uv@sha256:4a1f3666816dafadd20ceb71eac9a7d56d7ef30279f7d64048519ab901ada336 /uv /usr/local/bin/uv
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+WORKDIR /app
+# The workspace needs every member's pyproject to resolve; only the services package is installed.
+COPY pyproject.toml uv.lock .python-version ./
+COPY tools/aibom/pyproject.toml tools/aibom/pyproject.toml
+COPY services/pyproject.toml services/pyproject.toml
+COPY services/src services/src
+RUN uv sync --frozen --no-dev --no-editable --package kubesearch-services
+
+FROM python:3.12-slim-bookworm@sha256:34386ef0cb081344d7ec1c103ba398e6e9f64e9ab3a1509accc92a4e24a07258
+RUN useradd --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin kubesearch
+COPY --from=build /app/.venv /app/.venv
+COPY --from=k8sgpt /k8sgpt /usr/local/bin/k8sgpt
+COPY docs/runbooks /app/runbooks
+ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYDANTIC_AI_NO_BANNER=1 \
+    KUBESEARCH_RUNBOOK_DIR=/app/runbooks KUBESEARCH_BIND=0.0.0.0
+USER 10001:10001
+EXPOSE 8090 8091
+# Default: the core API. Override with `kubesearch-agent run` or `kubesearch-mcp --transport http`.
+ENTRYPOINT ["kubesearch-core"]

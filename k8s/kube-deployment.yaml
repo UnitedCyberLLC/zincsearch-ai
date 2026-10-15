@@ -43,16 +43,37 @@ spec:
       # terminationGracePeriodSeconds: 0
       containers:
         - name: zincsearch
-          image: public.ecr.aws/zinclabs/zincsearch:latest
+          image: kubesearch-ai:0.1.0 # build with: docker build -t kubesearch-ai:0.1.0 .  (upstream zincsearch images do not contain this fork)
           env:
+            # The first admin comes from a Secret you create (see k8s/README.md); no password lives in git.
             - name: ZINC_FIRST_ADMIN_USER
-              value: admin
+              valueFrom:
+                secretKeyRef:
+                  name: kubesearch-admin
+                  key: user
             - name: ZINC_FIRST_ADMIN_PASSWORD
-              value: Complexpass#123
+              valueFrom:
+                secretKeyRef:
+                  name: kubesearch-admin
+                  key: password
             - name: ZINC_DATA_PATH
               value: /go/bin/data
+            # The core service (alerts, findings, approvals, the assistant) sits behind this server, which
+            # authenticates callers and signs their identity for it. Both come from the kubesearch-core Secret.
+            - name: ZINC_CORE_URL
+              value: http://kubesearch-core.zincsearch.svc.cluster.local:8090
+            - name: ZINC_CORE_SHARED_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kubesearch-core
+                  key: shared-secret
+            # Telemetry and error reporting are off by default in this fork; stated here so it is visible.
+            - name: ZINC_TELEMETRY
+              value: "false"
+            - name: ZINC_SENTRY
+              value: "false"
           # command: ["/bin/bash", "-c", "while true; do sleep 1; done"]
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           resources:
             limits:
               cpu: 1024m

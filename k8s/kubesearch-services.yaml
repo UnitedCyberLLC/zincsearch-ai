@@ -1,0 +1,413 @@
+# The Python services: core API, summarization agent, MCP server, and PostgreSQL 18 + pgvector.
+# Same namespace as the server (zincsearch). Create the Secrets first (k8s/README.md).
+# Build the image: docker build -f Dockerfile.services -t kubesearch-services:0.1.0 .   (on MicroK8s: microk8s ctr image import)
+#
+# Resource budget on a single node (limits): postgres 512Mi, core 256Mi, agent 256Mi, mcp 128Mi. Ollama runs elsewhere.
+# Autonomy stays at L2: the services propose, a person approves, and nothing here can change the cluster.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubesearch-config
+  namespace: zincsearch
+data:
+  KUBESEARCH_ZINC_URL: http://z.zincsearch.svc.cluster.local:4080
+  # Where Ollama answers. Point this at your Ollama (a Service, or the node address) and tighten the network policy below.
+  KUBESEARCH_OLLAMA_URL: http://ollama.ai.svc.cluster.local:11434
+  KUBESEARCH_CLUSTER_NAME: my-cluster
+  KUBESEARCH_AUTONOMY: L2
+  KUBESEARCH_L3_EXECUTE: "false"
+  KUBESEARCH_SUMMARIZE_EVERY_S: "900"
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kubesearch-core
+  namespace: zincsearch
+automountServiceAccountToken: true
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kubesearch-agent
+  namespace: zincsearch
+automountServiceAccountToken: true
+---
+# What the core API and MCP server need to describe a proposal's target. Read-only. No Secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kubesearch-describe
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "events"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list"]
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["list"]
+---
+# What k8sgpt's analyzers read. Read-only, and deliberately without Secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kubesearch-analyze
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "events", "services", "endpoints", "nodes", "namespaces", "persistentvolumeclaims", "configmaps", "serviceaccounts"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets", "statefulsets", "daemonsets"]
+    verbs: ["get", "list"]
+  - apiGroups: ["batch"]
+    resources: ["cronjobs", "jobs"]
+    verbs: ["get", "list"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses", "networkpolicies"]
+    verbs: ["get", "list"]
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["get", "list"]
+  - apiGroups: ["policy"]
+    resources: ["poddisruptionbudgets"]
+    verbs: ["get", "list"]
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["clusterrolebindings", "rolebindings", "clusterroles", "roles"]
+    verbs: ["get", "list"]
+  - apiGroups: ["admissionregistration.k8s.io"]
+    resources: ["validatingwebhookconfigurations", "mutatingwebhookconfigurations"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kubesearch-core-describe
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubesearch-describe}
+subjects:
+  - {kind: ServiceAccount, name: kubesearch-core, namespace: zincsearch}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kubesearch-agent-analyze
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubesearch-analyze}
+subjects:
+  - {kind: ServiceAccount, name: kubesearch-agent, namespace: zincsearch}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubesearch-postgres
+  namespace: zincsearch
+spec:
+  clusterIP: None
+  selector: {app.kubernetes.io/name: kubesearch-postgres}
+  ports: [{name: pg, port: 5432, targetPort: 5432}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kubesearch-postgres
+  namespace: zincsearch
+spec:
+  serviceName: kubesearch-postgres
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: kubesearch-postgres}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: kubesearch-postgres}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: postgres
+          # PostgreSQL 18.6 with pgvector 0.8.7, pinned by digest (the manifest-list digest of pgvector/pgvector:pg18).
+          image: pgvector/pgvector@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: POSTGRES_DB, value: kubesearch}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: kubesearch-postgres, key: password}}
+          ports: [{name: pg, containerPort: 5432}]
+          readinessProbe:
+            exec: {command: ["pg_isready", "-U", "postgres", "-d", "kubesearch"]}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql}
+            - {name: run, mountPath: /var/run/postgresql}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: run, emptyDir: {}}
+        - {name: tmp, emptyDir: {}}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources: {requests: {storage: 5Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubesearch-core
+  namespace: zincsearch
+spec:
+  selector: {app.kubernetes.io/name: kubesearch-core}
+  ports: [{name: http, port: 8090, targetPort: 8090}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubesearch-core
+  namespace: zincsearch
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: kubesearch-core}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: kubesearch-core}
+    spec:
+      serviceAccountName: kubesearch-core
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: core
+          image: kubesearch-services:0.1.0
+          imagePullPolicy: IfNotPresent
+          args: []
+          envFrom: [{configMapRef: {name: kubesearch-config}}]
+          env:
+            - name: KUBESEARCH_DATABASE_URL
+              valueFrom: {secretKeyRef: {name: kubesearch-core, key: database-url}}
+            - name: KUBESEARCH_CORE_SHARED_SECRET
+              valueFrom: {secretKeyRef: {name: kubesearch-core, key: shared-secret}}
+            - name: KUBESEARCH_ZINC_READ_TOKEN
+              valueFrom: {secretKeyRef: {name: kubesearch-core, key: zinc-read-token}}
+            - name: KUBESEARCH_ZINC_INGEST_TOKEN
+              valueFrom: {secretKeyRef: {name: kubesearch-core, key: zinc-ingest-token}}
+          ports: [{name: http, containerPort: 8090}]
+          readinessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 10}
+          livenessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 20, failureThreshold: 6}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+            readOnlyRootFilesystem: true
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes: [{name: tmp, emptyDir: {}}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubesearch-agent
+  namespace: zincsearch
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: kubesearch-agent}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: kubesearch-agent}
+    spec:
+      serviceAccountName: kubesearch-agent
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: agent
+          image: kubesearch-services:0.1.0
+          imagePullPolicy: IfNotPresent
+          command: ["kubesearch-agent"]
+          args: ["run"]
+          envFrom: [{configMapRef: {name: kubesearch-config}}]
+          env:
+            - name: KUBESEARCH_DATABASE_URL
+              valueFrom: {secretKeyRef: {name: kubesearch-core, key: database-url}}
+            - name: KUBESEARCH_CORE_SHARED_SECRET
+              valueFrom: {secretKeyRef: {name: kubesearch-core, key: shared-secret}}
+            - name: KUBESEARCH_ZINC_READ_TOKEN
+              valueFrom: {secretKeyRef: {name: kubesearch-core, key: zinc-read-token}}
+            - name: KUBESEARCH_ZINC_INGEST_TOKEN
+              valueFrom: {secretKeyRef: {name: kubesearch-core, key: zinc-ingest-token}}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: "1", memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: kube-cache, mountPath: /.kube}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+        - {name: kube-cache, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubesearch-mcp
+  namespace: zincsearch
+spec:
+  selector: {app.kubernetes.io/name: kubesearch-mcp}
+  ports: [{name: http, port: 8091, targetPort: 8091}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubesearch-mcp
+  namespace: zincsearch
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: kubesearch-mcp}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: kubesearch-mcp}
+    spec:
+      serviceAccountName: kubesearch-core
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: mcp
+          image: kubesearch-services:0.1.0
+          imagePullPolicy: IfNotPresent
+          command: ["kubesearch-mcp"]
+          args: ["--transport", "http"]
+          envFrom: [{configMapRef: {name: kubesearch-config}}]
+          env:
+            - name: KUBESEARCH_DATABASE_URL
+              valueFrom: {secretKeyRef: {name: kubesearch-core, key: database-url}}
+            - name: KUBESEARCH_CORE_SHARED_SECRET
+              valueFrom: {secretKeyRef: {name: kubesearch-core, key: shared-secret}}
+            - name: KUBESEARCH_ZINC_READ_TOKEN
+              valueFrom: {secretKeyRef: {name: kubesearch-core, key: zinc-read-token}}
+          ports: [{name: http, containerPort: 8091}]
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {cpu: 300m, memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+            readOnlyRootFilesystem: true
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes: [{name: tmp, emptyDir: {}}]
+---
+# Network policy: nothing talks to anything unless it is listed here.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny, namespace: zincsearch}
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress", "Egress"]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: allow-dns, namespace: zincsearch}
+spec:
+  podSelector: {}
+  policyTypes: ["Egress"]
+  egress:
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}}]
+      ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: zincsearch, namespace: zincsearch}
+spec:
+  podSelector: {matchLabels: {app: zincsearch}}
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: logging}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: ingress}}
+        - podSelector: {matchExpressions: [{key: app.kubernetes.io/name, operator: In, values: [kubesearch-core, kubesearch-agent, kubesearch-mcp]}]}
+      ports: [{protocol: TCP, port: 4080}]
+  egress:
+    - to: [{podSelector: {matchLabels: {app.kubernetes.io/name: kubesearch-core}}}]
+      ports: [{protocol: TCP, port: 8090}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: kubesearch-core, namespace: zincsearch}
+spec:
+  podSelector: {matchLabels: {app.kubernetes.io/name: kubesearch-core}}
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: zincsearch}}}]
+      ports: [{protocol: TCP, port: 8090}]
+  egress:
+    - to: [{podSelector: {matchLabels: {app.kubernetes.io/name: kubesearch-postgres}}}]
+      ports: [{protocol: TCP, port: 5432}]
+    - to: [{podSelector: {matchLabels: {app: zincsearch}}}]
+      ports: [{protocol: TCP, port: 4080}]
+    # Ollama. Replace with the address of your Ollama to tighten this.
+    - ports: [{protocol: TCP, port: 11434}]
+    # The Kubernetes API (MicroK8s serves it on 16443), to describe the target of a proposal.
+    - ports: [{protocol: TCP, port: 443}, {protocol: TCP, port: 6443}, {protocol: TCP, port: 16443}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: kubesearch-agent, namespace: zincsearch}
+spec:
+  podSelector: {matchLabels: {app.kubernetes.io/name: kubesearch-agent}}
+  policyTypes: ["Egress"]
+  egress:
+    - to: [{podSelector: {matchLabels: {app.kubernetes.io/name: kubesearch-postgres}}}]
+      ports: [{protocol: TCP, port: 5432}]
+    - to: [{podSelector: {matchLabels: {app: zincsearch}}}]
+      ports: [{protocol: TCP, port: 4080}]
+    - ports: [{protocol: TCP, port: 11434}]
+    - ports: [{protocol: TCP, port: 443}, {protocol: TCP, port: 6443}, {protocol: TCP, port: 16443}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: kubesearch-mcp, namespace: zincsearch}
+spec:
+  podSelector: {matchLabels: {app.kubernetes.io/name: kubesearch-mcp}}
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from: [{namespaceSelector: {}}]
+      ports: [{protocol: TCP, port: 8091}]
+  egress:
+    - to: [{podSelector: {matchLabels: {app.kubernetes.io/name: kubesearch-postgres}}}]
+      ports: [{protocol: TCP, port: 5432}]
+    - to: [{podSelector: {matchLabels: {app: zincsearch}}}]
+      ports: [{protocol: TCP, port: 4080}]
+    - ports: [{protocol: TCP, port: 11434}]
+    - ports: [{protocol: TCP, port: 443}, {protocol: TCP, port: 6443}, {protocol: TCP, port: 16443}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: kubesearch-postgres, namespace: zincsearch}
+spec:
+  podSelector: {matchLabels: {app.kubernetes.io/name: kubesearch-postgres}}
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector: {matchExpressions: [{key: app.kubernetes.io/name, operator: In, values: [kubesearch-core, kubesearch-agent, kubesearch-mcp]}]}
+      ports: [{protocol: TCP, port: 5432}]

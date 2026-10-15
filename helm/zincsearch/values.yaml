@@ -21,9 +21,10 @@ serviceAccount:
   name: ""
 
 # Credentials for authentication
+# There is no default password: set one with `--set auth.password=...` (or a values file kept out of git).
 auth:
   username: "admin"
-  password: "Complexpass#123"
+  password: ""
 
 persistence:
   # Enable ZincSearch data persistence using PVC, otherwise empty-dir is used

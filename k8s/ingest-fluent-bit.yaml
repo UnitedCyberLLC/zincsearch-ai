@@ -20,7 +20,7 @@ data:
 
     @INCLUDE input-kubernetes.conf
     @INCLUDE filter-kubernetes.conf
-    @INCLUDE output-elasticsearch.conf
+    @INCLUDE output-kubesearch.conf
 
   input-kubernetes.conf: |
     [INPUT]
@@ -46,19 +46,22 @@ data:
         K8S-Logging.Parser  On
         K8S-Logging.Exclude Off
 
-  output-elasticsearch.conf: |
+  output-kubesearch.conf: |
+    # Logs go to KubeSearch's multi-document endpoint with an API token that has the "ingest" scope only:
+    # it can write log lines and cannot read anything back. The token comes from the kubesearch-ingest
+    # Secret (see k8s/README.md); it is never part of this file.
     [OUTPUT]
-        Name  es
-        Match *
-        Path /es
-        Host z.zincsearch.svc.cluster.local
-        Port 4080
-        Generate_ID On
-        HTTP_User admin
-        HTTP_Passwd Complexpass#123
-        Logstash_Format On
-        Logstash_Prefix k8s-logs
-        Logstash_DateFormat %Y.%m.%d
+        Name              http
+        Match             *
+        Host              z.zincsearch.svc.cluster.local
+        Port              4080
+        URI               /api/k8s-logs/_multi
+        Format            json_lines
+        json_date_key     @timestamp
+        json_date_format  iso8601
+        Header            Authorization Bearer ${KUBESEARCH_INGEST_TOKEN}
+        Header            Content-Type application/x-ndjson
+        Retry_Limit       5
 
   parsers.conf: |
     [PARSER]

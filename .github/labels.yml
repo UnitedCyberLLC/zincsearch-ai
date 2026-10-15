@@ -1,0 +1,7 @@
+# Labels this project relies on. Apply with scripts/sync-labels.sh (needs an authenticated `gh`).
+- name: feature-request
+  color: "8b5cf6"
+  description: A requested feature. 👍 on the issue counts as a vote on the roadmap chart.
+- name: roadmap
+  color: "22d3ee"
+  description: Planned work the maintainers have accepted.
