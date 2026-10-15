@@ -156,9 +156,18 @@ export interface ApiAgent {
 }
 
 export interface Answer {
-  answer: { text: string; evidence: string[]; runbooks: string[] };
+  answer: { text: string; evidence: string[]; runbooks: string[]; steps?: string[]; commands?: string[] };
   model: string;
   proposals: number[];
+  notes?: string[];
+  distro?: string | null;
+  sources?: { slug: string; url: string; title: string; license: string | null; distro: string }[];
+}
+
+export type Distro = "auto" | "kubernetes" | "microk8s" | "kind" | "minikube" | "docker-desktop" | "k3s";
+export interface ChatTurn {
+  role: "user" | "assistant";
+  text: string;
 }
 
 const get = async <T>(path: string, params?: Record<string, unknown>): Promise<T> =>
@@ -179,7 +188,7 @@ export const core = {
   approvals: (params: Record<string, unknown> = {}) => get<ApiApproval[]>("/api/v1/approvals", { limit: 200, ...params }),
   approve: (id: number, reason: string) => post<ApiApproval>(`/api/v1/approvals/${id}/approve`, { reason }),
   reject: (id: number, reason: string) => post<ApiApproval>(`/api/v1/approvals/${id}/reject`, { reason }),
-  ask: (question: string) => post<Answer>("/api/v1/ask", { question }),
+  ask: (question: string, history: ChatTurn[] = [], distro: Distro = "auto") => post<Answer>("/api/v1/ask", { question, history, distro }),
   integrations: () => get<ApiIntegrations>("/api/v1/integrations"),
   testIntegration: (kind: "mattermost" | "keep") => post<{ sent: boolean }>(`/api/v1/integrations/${kind}/test`),
   notifications: () => get<ApiNotification[]>("/api/v1/notifications", { limit: 20 }),

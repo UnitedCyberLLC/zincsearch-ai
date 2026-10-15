@@ -87,10 +87,10 @@
       },
       {
         "name": "kubesearch:content-sha256",
-        "value": "72d71c54e240b9502e5af95003f46fd7dead1236d00483b8d92d8e194bded0e5"
+        "value": "0b077d07616e84153915f09ebda990369a0faeb31c5ff08794a023a546743a56"
       }
     ],
-    "timestamp": "2026-10-15T05:31:30Z"
+    "timestamp": "2026-10-15T05:53:05Z"
   },
   "components": [
     {
@@ -113,7 +113,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "d1e187217b03859579eaf725b4b076dc0660e3cbc1bd481ce817773146994c7a"
+          "content": "5640e0279fb7c0761c8c3525e5a92b723d6d07ef1113ffc3edf0c2ef7e2e2f27"
         }
       ],
       "properties": [
@@ -474,6 +474,72 @@
         {
           "name": "kubesearch:unknown",
           "value": "hash"
+        }
+      ]
+    },
+    {
+      "bom-ref": "dataset/distro-docs",
+      "type": "data",
+      "name": "kubesearch-distro-docs",
+      "description": "Seventeen official documentation pages (debugging, logging, troubleshooting, command references) for upstream Kubernetes, MicroK8s, kind, minikube, Docker Desktop and K3s. Fetched on demand by kubesearch-docs into the local database and retrieved as context for the assistant. The pages themselves are not part of the repository; only their URLs and licences are.",
+      "version": "1.0.0",
+      "manufacturer": {
+        "name": "Kubernetes, kind, K3s, MicroK8s (Canonical), minikube and Docker documentation authors"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Per page: CC-BY-4.0 (Kubernetes, kind, K3s), CC-BY-SA-3.0 (MicroK8s), Apache-2.0 (minikube, Docker)"
+          }
+        }
+      ],
+      "purl": "pkg:generic/kubesearch-distro-docs@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b81cc8be82696100d21594dfa4236c230ded43c05001533d9e8be0108dc783a1"
+        }
+      ],
+      "data": [
+        {
+          "type": "other",
+          "name": "kubesearch-distro-docs",
+          "description": "Official Kubernetes distribution documentation, fetched at the operator's request",
+          "classification": "public"
+        }
+      ],
+      "properties": [
+        {
+          "name": "kubesearch:kind",
+          "value": "dataset"
+        },
+        {
+          "name": "kubesearch:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "kubesearch:path",
+          "value": "services/src/kubesearch/distro.py"
+        },
+        {
+          "name": "kubesearch:hash-method",
+          "value": "file-sha256"
+        },
+        {
+          "name": "g7:dataset:content",
+          "value": "Text of 17 public documentation pages (headings, paragraphs, lists, code blocks), chunked by heading."
+        },
+        {
+          "name": "g7:dataset:provenance",
+          "value": "Fetched over https from kubernetes.io, microk8s.io (canonical.com), kind.sigs.k8s.io, minikube.sigs.k8s.io, docs.docker.com and docs.k3s.io. Source URL, licence and fetch time are stored with every page. Licences were read on 2026-10-15; the MicroK8s one comes from a generic Canonical site footer, which is weaker evidence than a LICENSE file. robots.txt allowed the documentation paths for generic user agents."
+        },
+        {
+          "name": "g7:dataset:statistics",
+          "value": "17 pages, 6 upstream, 2 MicroK8s, 2 kind, 3 minikube, 2 Docker Desktop, 2 K3s; 354 chunks. Content changes with each release of the projects; the fetch time says how old a page is."
+        },
+        {
+          "name": "g7:dataset:sensitivity",
+          "value": "Public documentation. Every chunk passes the memory guard before it is embedded; format characters are removed first."
         }
       ]
     },
@@ -6713,6 +6779,41 @@
       ]
     },
     {
+      "bom-ref": "pkg:npm/%40openuidev/lang-core@1.0.1",
+      "type": "library",
+      "group": "@openuidev",
+      "name": "lang-core",
+      "version": "1.0.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40openuidev/lang-core@1.0.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "@openuidev/lang-core@1.0.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "npm"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e2f05aec544ce82e2fe1a0af040980b538055a211088d4dacc6f61e17cbd7c2e8ffe9ebef6466ee11753c8b4e8044bddc6b627fe00f2fcf6a4107f0f53795473"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:npm/%40polka/url@1.0.0-next.21",
       "type": "library",
       "group": "@polka",
@@ -12836,6 +12937,40 @@
           "license": {
             "id": "MIT"
           }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/ci-info@4.4.0",
+      "type": "library",
+      "name": "ci-info",
+      "version": "4.4.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/ci-info@4.4.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "ci-info@4.4.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "npm"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "efb3d2c1eadc09953615ce2c5fde1e17c93c3f1b5ee890302f8fc80992c58c92ea7a0b3b902b80b2aaa3ffbd0d405e93bc3a6016392e6d0076156d9965d76f42"
         }
       ]
     },
@@ -35953,6 +36088,40 @@
       ]
     },
     {
+      "bom-ref": "pkg:npm/zod@3.25.76",
+      "type": "library",
+      "name": "zod",
+      "version": "3.25.76",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/zod@3.25.76",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "zod@3.25.76"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "npm"
+        },
+        {
+          "name": "kubesearch:unknown",
+          "value": "producer"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "83352dfeab7cd675ec14628815c0b76277c4031e4d92e9c27e70e5bee0524854b4d9b717bb82e679ad001485306cb5b158fc7777da7c4b94286ae8ca70d43171"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/aiofile@3.12.3",
       "type": "library",
       "name": "aiofile",
@@ -40006,6 +40175,7 @@
     {
       "ref": "agent/assistant",
       "dependsOn": [
+        "dataset/distro-docs",
         "dataset/runbooks",
         "model/k8s-log-summarizer",
         "model/nomic-embed-text",
@@ -40070,6 +40240,10 @@
         "tool/ollama",
         "tool/trivy"
       ]
+    },
+    {
+      "ref": "dataset/distro-docs",
+      "dependsOn": []
     },
     {
       "ref": "dataset/runbooks",
@@ -40143,6 +40317,7 @@
         "pkg:npm/%40cypress/vue@4.2.0",
         "pkg:npm/%40cypress/webpack-dev-server@2.5.0",
         "pkg:npm/%40fontsource-variable/open-sans@5.3.0",
+        "pkg:npm/%40openuidev/lang-core@1.0.1",
         "pkg:npm/%40quasar/extras@1.15.4",
         "pkg:npm/%40quasar/vite-plugin@1.2.3",
         "pkg:npm/%40types/js-cookie@3.0.2",
@@ -40182,6 +40357,7 @@
         "pkg:npm/vue3-apexcharts@1.4.1",
         "pkg:npm/vue@3.2.41",
         "pkg:npm/vuex@4.0.2",
+        "pkg:npm/zod@3.25.76",
         "pkg:pypi/kubesearch-ai-workspace@0.0.0",
         "skill/aibom-register",
         "skill/shieldcn-badges",
@@ -41259,6 +41435,13 @@
       ]
     },
     {
+      "ref": "pkg:npm/%40openuidev/lang-core@1.0.1",
+      "dependsOn": [
+        "pkg:npm/ci-info@4.4.0",
+        "pkg:npm/zod@3.25.76"
+      ]
+    },
+    {
       "ref": "pkg:npm/%40polka/url@1.0.0-next.21",
       "dependsOn": []
     },
@@ -42291,6 +42474,10 @@
     },
     {
       "ref": "pkg:npm/ci-info@3.3.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/ci-info@4.4.0",
       "dependsOn": []
     },
     {
@@ -46176,6 +46363,10 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:npm/zod@3.25.76",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:pypi/aiofile@3.12.3",
       "dependsOn": [
         "pkg:pypi/caio@0.12.9"
@@ -47071,5 +47262,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 9
+  "version": 11
 }

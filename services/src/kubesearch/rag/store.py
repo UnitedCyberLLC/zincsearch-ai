@@ -30,7 +30,8 @@ def _quarantine(conn: Conn, source: str, reason: str, text: str, actor: str, sub
     db.audit(conn, actor, "memory.quarantine", "runbook", subject, {"reason": reason, "sha256": _sha(text)})
 
 
-def ingest_runbook(conn: Conn, embedder: Embedder, slug: str, markdown: str, source_path: str, actor: str = "system") -> dict[str, Any]:
+def ingest_runbook(conn: Conn, embedder: Embedder, slug: str, markdown: str, source_path: str, actor: str = "system",
+                   origin: str = "runbook", source_url: str | None = None, distro: str | None = None, license: str | None = None) -> dict[str, Any]:
     """Store one runbook. Unchanged content is skipped; chunks the guard refuses are quarantined."""
     register_vector(conn)
     if not _SLUG.match(slug):
@@ -59,10 +60,13 @@ def ingest_runbook(conn: Conn, embedder: Embedder, slug: str, markdown: str, sou
 
     if existing:
         conn.execute("DELETE FROM runbook_chunks WHERE runbook_id=%s", (existing["id"],))
-        conn.execute("UPDATE runbooks SET title=%s, source_path=%s, sha256=%s, updated_at=now() WHERE id=%s", (title, source_path, sha, existing["id"]))
+        conn.execute("UPDATE runbooks SET title=%s, source_path=%s, sha256=%s, updated_at=now(), origin=%s, source_url=%s, distro=%s, license=%s, "
+                     "fetched_at=CASE WHEN %s = 'distro-doc' THEN now() END WHERE id=%s", (title, source_path, sha, origin, source_url, distro, license, origin, existing["id"]))
         rid = existing["id"]
     else:
-        rid = conn.execute("INSERT INTO runbooks (slug, title, source_path, sha256) VALUES (%s,%s,%s,%s) RETURNING id", (slug, title, source_path, sha)).fetchone()["id"]  # type: ignore[index]
+        rid = conn.execute("INSERT INTO runbooks (slug, title, source_path, sha256, origin, source_url, distro, license, fetched_at) "
+                           "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,CASE WHEN %s = 'distro-doc' THEN now() END) RETURNING id",
+                           (slug, title, source_path, sha, origin, source_url, distro, license, origin)).fetchone()["id"]  # type: ignore[index]
     for c, v in zip(allowed, vectors):
         conn.execute("INSERT INTO runbook_chunks (runbook_id, ord, heading, content, embedding) VALUES (%s,%s,%s,%s,%s)", (rid, c.ord, c.heading, c.content, Vector(v)))
     db.audit(conn, actor, "runbook.ingest", "runbook", slug, {"chunks": len(allowed), "quarantined": quarantined})
@@ -77,17 +81,22 @@ def ingest_dir(conn: Conn, embedder: Embedder, directory: Path, actor: str = "sy
     return results
 
 
-def search_runbooks(conn: Conn, embedder: Embedder, query: str, k: int = 4) -> list[dict[str, Any]]:
-    """Nearest runbook chunks by cosine similarity. Each hit carries where it came from."""
+def search_runbooks(conn: Conn, embedder: Embedder, query: str, k: int = 4, distros: list[str] | None = None) -> list[dict[str, Any]]:
+    """Nearest runbook chunks by cosine similarity. Each hit carries where it came from.
+
+    Runbooks are always searched. Fetched distribution documentation is searched only for the named distributions
+    (default: none), so a question about kind is not answered with minikube advice."""
     register_vector(conn)
     qv = Vector(embedder.embed([query], "query")[0])
     rows = conn.execute(
         """
-        SELECT c.id AS chunk_id, r.slug, r.title, r.source_path, c.heading, c.content, 1 - (c.embedding <=> %s) AS score
+        SELECT c.id AS chunk_id, r.slug, r.title, r.source_path, r.origin, r.source_url, r.distro, r.license,
+               c.heading, c.content, 1 - (c.embedding <=> %s) AS score
         FROM runbook_chunks c JOIN runbooks r ON r.id = c.runbook_id
+        WHERE r.origin = 'runbook' OR r.distro = ANY(%s)
         ORDER BY c.embedding <=> %s LIMIT %s
         """,
-        (qv, qv, min(max(k, 1), 20)),
+        (qv, distros or [], qv, min(max(k, 1), 20)),
     ).fetchall()
     return [{**r, "score": round(float(r["score"]), 4)} for r in rows]
 

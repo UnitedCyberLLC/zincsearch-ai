@@ -6,6 +6,8 @@ FROM node:18.18.2-slim as webBuilder
 WORKDIR /web
 COPY ./web /web/
 
+# @openuidev/lang-core's install script sends pseudonymous telemetry unless told not to (ADR-023).
+ENV OPENUI_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1
 RUN npm install
 RUN npm run build
 

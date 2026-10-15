@@ -3,6 +3,14 @@
     "schemas": {
       "AskBody": {
         "properties": {
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/Turn"
+            },
+            "maxItems": 8,
+            "title": "History",
+            "type": "array"
+          },
           "question": {
             "maxLength": 2000,
             "minLength": 3,
@@ -287,6 +295,29 @@
           }
         },
         "title": "SummarizeBody",
+        "type": "object"
+      },
+      "Turn": {
+        "properties": {
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 1500,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "text"
+        ],
+        "title": "Turn",
         "type": "object"
       },
       "ValidationError": {

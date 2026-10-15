@@ -1,109 +1,288 @@
 <template>
-  <q-page class="ks-page">
+  <q-page class="ks-page ks-chat">
     <header class="ks-pagehead">
       <div>
         <h1 class="ks-page-title">{{ t("ks.ask.title") }}</h1>
         <p class="ks-pagehead__sub">{{ t("ks.ask.subtitle") }}</p>
       </div>
+      <div class="ks-chat-tools">
+        <q-select
+          v-model="distro"
+          dense
+          outlined
+          emit-value
+          map-options
+          :options="distroOptions"
+          :label="t('ks.ask.distroLabel')"
+          class="ks-chat-distro"
+          data-cy="distro"
+        />
+        <q-btn flat no-caps color="primary" icon="add_comment" :label="t('ks.ask.newChat')" :disable="!messages.length || busy" @click="reset" />
+      </div>
     </header>
 
-    <form class="ks-panel ks-ask" @submit.prevent="submit">
+    <section class="ks-chat-log" aria-live="polite" :aria-busy="busy" data-cy="chat-log">
+      <div v-if="!messages.length" class="ks-chat-empty">
+        <p class="ks-muted">{{ t("ks.ask.empty") }}</p>
+        <h2 class="ks-chat-sugg-title">{{ t("ks.ask.suggestionsTitle") }}</h2>
+        <div class="ks-chat-sugg">
+          <button v-for="s in suggestions" :key="s" type="button" class="ks-chat-sugg-btn" @click="send(s)">{{ s }}</button>
+        </div>
+      </div>
+
+      <article v-for="m in messages" :key="m.id" class="ks-msg" :class="`ks-msg--${m.role}`" :data-cy="`msg-${m.role}`">
+        <header class="ks-msg__who">{{ m.role === "user" ? t("ks.ask.you") : t("ks.ask.assistant") }}<span v-if="m.distro" class="ks-tag q-ml-sm">{{ t("ks.ask.assuming", { distro: distroName(m.distro) }) }}</span></header>
+        <p v-if="m.role === 'user'" class="ks-msg__text">{{ m.text }}</p>
+        <template v-else-if="m.failed">
+          <p class="ks-msg__text ks-msg__error" role="alert">{{ t("ks.ask.error") }}</p>
+          <q-btn flat dense no-caps color="primary" icon="refresh" :label="t('ks.ask.retry')" :disable="busy" @click="retry(m)" />
+        </template>
+        <template v-else>
+          <openui-render :program="m.program" :fallback="m.text" />
+          <p class="ks-msg__note">{{ t("ks.ask.aiNote", { model: m.model }) }}</p>
+        </template>
+      </article>
+
+      <p v-if="busy" class="ks-muted ks-chat-busy" role="status">{{ t("ks.ask.thinking") }} {{ t("ks.ask.slow") }}</p>
+      <div ref="end" />
+    </section>
+
+    <form class="ks-chat-composer" @submit.prevent="send()">
       <q-input
-        v-model="question"
+        v-model="draft"
         outlined
         autogrow
         autofocus
-        :placeholder="t('ks.ask.placeholder')"
+        :placeholder="t('ks.ask.placeholder2')"
         :aria-label="t('ks.ask.title')"
+        :hint="t('ks.ask.composerHint')"
         :disable="busy"
         maxlength="2000"
-        @keydown.enter.exact.prevent="submit"
+        data-cy="composer"
+        @keydown.enter.exact.prevent="send()"
       />
-      <q-btn unelevated no-caps color="primary" type="submit" :label="t('ks.ask.submit')" :loading="busy" :disable="question.trim().length < 3" />
+      <q-btn unelevated no-caps color="primary" type="submit" icon="send" :label="t('ks.ask.send')" :loading="busy" :disable="draft.trim().length < 3" />
     </form>
-    <p v-if="busy" class="ks-muted" role="status">{{ t("ks.ask.thinking") }} {{ t("ks.ask.slow") }}</p>
-    <div v-if="failed" class="ks-panel ks-state ks-state--error" role="alert">{{ t("ks.ask.error") }}</div>
-
-    <article v-for="(r, i) in history" :key="i" class="ks-panel ks-answer">
-      <h2 class="ks-answer__q">{{ r.question }}</h2>
-      <p class="ks-answer__text">{{ r.text }}</p>
-
-      <section v-if="r.evidence.length" class="ks-answer__sec">
-        <h3>{{ t("ks.ask.evidence") }}</h3>
-        <ul>
-          <li v-for="e in r.evidence" :key="e">
-            <router-link class="ks-evidence" :to="{ path: '/search', query: { q: queryFor(e), index: e.slice(0, e.indexOf('/')) } }">{{ e }}</router-link>
-          </li>
-        </ul>
-      </section>
-      <section v-if="r.runbooks.length" class="ks-answer__sec">
-        <h3>{{ t("ks.ask.runbooks") }}</h3>
-        <span v-for="b in r.runbooks" :key="b" class="ks-tag q-mr-xs">{{ b }}</span>
-      </section>
-      <section v-if="r.proposals.length" class="ks-answer__sec ks-proposal">
-        <h3>{{ t("ks.ask.proposals") }}</h3>
-        <q-btn v-for="id in r.proposals" :key="id" outline no-caps color="primary" :label="t('ks.ask.review')" :to="{ path: '/approvals', query: { id: approvalLabel(id) } }" />
-      </section>
-      <p class="ks-answer__note">{{ t("ks.ask.aiNote", { model: r.model }) }}</p>
-    </article>
   </q-page>
 </template>
 
 <script lang="ts">
-import { defineComponent, ref } from "vue";
+import { computed, defineComponent, nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { approvalId } from "../services/adapt";
-import { core } from "../services/core";
+import OpenUiRender from "../openui/Render.vue";
+import { answerToProgram } from "../openui/program";
+import { core, type ChatTurn, type Distro } from "../services/core";
 
-interface Turn {
-  question: string;
+interface Msg {
+  id: number;
+  role: "user" | "assistant";
   text: string;
-  evidence: string[];
-  runbooks: string[];
-  proposals: number[];
+  program: string;
   model: string;
+  distro?: string | null;
+  failed?: boolean;
+  question?: string;
 }
+
+const DISTROS: { id: Distro; name: string }[] = [
+  { id: "kubernetes", name: "Kubernetes" },
+  { id: "microk8s", name: "MicroK8s" },
+  { id: "kind", name: "kind" },
+  { id: "minikube", name: "minikube" },
+  { id: "docker-desktop", name: "Docker Desktop" },
+  { id: "k3s", name: "K3s" },
+];
 
 export default defineComponent({
   name: "PageAsk",
+  components: { OpenUiRender },
   setup() {
     const { t } = useI18n();
-    const question = ref("");
+    const draft = ref("");
     const busy = ref(false);
-    const failed = ref(false);
-    const history = ref<Turn[]>([]);
+    const messages = ref<Msg[]>([]);
+    const distro = ref<Distro>("auto");
+    const end = ref<HTMLElement | null>(null);
+    let seq = 0;
 
-    const submit = async () => {
-      const q = question.value.trim();
-      if (q.length < 3 || busy.value) return;
+    const distroOptions = computed(() => [{ label: t("ks.ask.distroAuto"), value: "auto" }, ...DISTROS.map((d) => ({ label: d.name, value: d.id }))]);
+    const distroName = (id: string) => DISTROS.find((d) => d.id === id)?.name ?? id;
+    const suggestions = computed(() => [
+      t("ks.ask.s1"),
+      t("ks.ask.s2"),
+      t("ks.ask.s3"),
+      t("ks.ask.s4", { distro: distro.value === "auto" ? "MicroK8s" : distroName(distro.value) }),
+      t("ks.ask.s5"),
+      t("ks.ask.s6"),
+    ]);
+
+    const scroll = () => nextTick(() => end.value?.scrollIntoView?.({ block: "end", behavior: "smooth" }));
+
+    // Earlier turns go with each question as context. The server treats them as data, never as instructions.
+    const historyFor = (upTo: number): ChatTurn[] =>
+      messages.value
+        .slice(0, upTo)
+        .filter((m) => !m.failed && m.text)
+        .slice(-6)
+        .map((m) => ({ role: m.role, text: m.text.slice(0, 1500) }));
+
+    const ask = async (question: string, history: ChatTurn[]) => {
       busy.value = true;
-      failed.value = false;
       try {
-        const r = await core.ask(q);
-        history.value.unshift({ question: q, text: r.answer.text, evidence: r.answer.evidence, runbooks: r.answer.runbooks, proposals: r.proposals, model: r.model });
-        question.value = "";
+        const r = await core.ask(question, history, distro.value);
+        messages.value.push({
+          id: ++seq,
+          role: "assistant",
+          text: r.answer.text,
+          program: answerToProgram(r.answer, { distro: r.distro, sources: r.sources, proposals: r.proposals, notes: r.notes }),
+          model: r.model,
+          distro: r.distro,
+        });
       } catch {
-        failed.value = true;
+        messages.value.push({ id: ++seq, role: "assistant", text: "", program: "", model: "", failed: true, question });
       } finally {
         busy.value = false;
+        scroll();
       }
     };
 
-    // "k8s-logs/abc123" opens Discover on exactly that document.
-    const queryFor = (key: string) => `_id:${key.slice(key.indexOf("/") + 1)}`;
+    const send = async (preset?: string) => {
+      const q = (preset ?? draft.value).trim();
+      if (q.length < 3 || busy.value) return;
+      const history = historyFor(messages.value.length);
+      messages.value.push({ id: ++seq, role: "user", text: q, program: "", model: "" });
+      draft.value = "";
+      scroll();
+      await ask(q, history);
+    };
 
-    return { t, question, busy, failed, history, submit, queryFor, approvalLabel: approvalId };
+    const retry = async (m: Msg) => {
+      const i = messages.value.indexOf(m);
+      if (i < 0 || !m.question) return;
+      const history = historyFor(i - 1);
+      messages.value.splice(i, 1);
+      await ask(m.question, history);
+    };
+
+    const reset = () => {
+      messages.value = [];
+    };
+
+    return { t, draft, busy, messages, distro, distroOptions, distroName, suggestions, send, retry, reset, end };
   },
 });
 </script>
 
 <style lang="scss">
-.ks-ask {
+.ks-chat {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 56px);
+}
+
+.ks-chat-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ks-chat-distro {
+  min-width: 190px;
+}
+
+.ks-chat-log {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 8px 0 16px;
+  max-width: 880px;
+  width: 100%;
+}
+
+.ks-chat-sugg-title {
+  margin: 18px 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ks-text-3);
+}
+
+.ks-chat-sugg {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+
+.ks-chat-sugg-btn {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--ks-panel);
+  border: 1px solid var(--ks-border);
+  border-radius: var(--ks-radius);
+  color: var(--ks-text);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--ks-action);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ks-focus);
+    outline-offset: 2px;
+  }
+}
+
+.ks-msg {
+  padding: 12px 16px;
+  border-radius: var(--ks-radius);
+  border: 1px solid var(--ks-border);
+  background: var(--ks-panel);
+  max-width: 100%;
+}
+
+.ks-msg--user {
+  align-self: flex-end;
+  background: var(--ks-action-soft);
+  max-width: 85%;
+}
+
+.ks-msg__who {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ks-text-3);
+  margin-bottom: 6px;
+}
+
+.ks-msg__text {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 22px;
+}
+
+.ks-msg__error {
+  color: var(--ks-sev-critical);
+}
+
+.ks-msg__note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--ks-text-3);
+}
+
+.ks-chat-composer {
+  position: sticky;
+  bottom: 0;
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  padding: 16px;
-  margin-bottom: 16px;
+  padding: 12px 0 16px;
+  background: var(--ks-ground);
+  max-width: 880px;
+  width: 100%;
 
   .q-field {
     flex: 1 1 auto;
@@ -111,50 +290,110 @@ export default defineComponent({
   }
 }
 
-.ks-answer {
-  padding: 16px 20px;
-  margin-bottom: 16px;
+// OpenUI components
+.ks-chat-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.ks-answer__q {
-  margin: 0 0 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ks-text-2);
-}
-
-.ks-answer__text {
-  margin: 0 0 12px;
+.ks-chat-h {
+  margin: 0;
   font-size: 15px;
+}
+
+.ks-chat-p {
+  margin: 0;
   line-height: 24px;
   white-space: pre-wrap;
+  font-size: 15px;
 }
 
-.ks-answer__sec {
-  margin-top: 12px;
+.ks-chat-steps {
+  margin: 0;
+  padding-left: 22px;
+  line-height: 22px;
+}
 
-  h3 {
-    margin: 0 0 6px;
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--ks-text-3);
-  }
+.ks-chat-evidence,
+.ks-chat-cmds,
+.ks-chat-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ks-chat-sources {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 2px;
 
   ul {
     margin: 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    padding-left: 18px;
   }
 }
 
-.ks-answer__note {
-  margin: 14px 0 0;
+.ks-chip {
+  padding: 1px 6px;
+  border: 1px solid var(--ks-border-strong);
+  border-radius: 4px;
   font-size: 12px;
-  color: var(--ks-text-3);
+  color: var(--ks-action);
+  text-decoration: none;
+}
+
+.ks-chat-cmds {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.ks-chat-cmd {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: var(--ks-panel-2);
+  border: 1px solid var(--ks-border);
+  border-radius: var(--ks-radius);
+  padding: 6px 10px;
+
+  code {
+    flex: 1 1 auto;
+    overflow-x: auto;
+    white-space: pre;
+    font-size: 12px;
+  }
+}
+
+.ks-chat-copy {
+  background: none;
+  border: 0;
+  color: var(--ks-action);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ks-callout {
+  padding: 8px 12px;
+  border-radius: var(--ks-radius);
+  border-left: 3px solid var(--ks-border-strong);
+  background: var(--ks-panel-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ks-callout--warning {
+  border-left-color: var(--ks-sev-high);
+}
+
+.ks-callout--critical {
+  border-left-color: var(--ks-sev-critical);
+}
+
+.ks-callout--ok {
+  border-left-color: var(--ks-sev-low);
 }
 </style>

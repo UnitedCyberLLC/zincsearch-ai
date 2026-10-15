@@ -25,7 +25,7 @@ cd zincsearch
 
 ```shell
 cd web
-npm install
+OPENUI_TELEMETRY_DISABLED=1 npm install  # lang-core sends install telemetry otherwise
 npm run build
 cd ..
 ```
@@ -84,7 +84,7 @@ environment variables ZINC_FIRST_ADMIN_USER and ZINC_FIRST_ADMIN_PASSWORD are re
 
 ```shell
 cd web
-npm install
+OPENUI_TELEMETRY_DISABLED=1 npm install
 npm run dev
 ```
 

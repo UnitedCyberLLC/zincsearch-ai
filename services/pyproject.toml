@@ -25,6 +25,7 @@ kubesearch-mcp = "kubesearch.mcp.server:main"
 kubesearch-eval = "kubesearch.agent.evalset:main"
 kubesearch-agent = "kubesearch.runner:main"
 kubesearch-seed = "kubesearch.seed:main"
+kubesearch-docs = "kubesearch.rag.distro_docs:main"
 
 [build-system]
 requires = ["hatchling"]

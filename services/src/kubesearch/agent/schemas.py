@@ -110,6 +110,20 @@ class RemediationProposal(BaseModel):
 
 
 
+# Commands the assistant may SHOW. It never runs them; the person decides. Only read-only verbs, no shell syntax,
+# nothing that prints Secrets or takes a credential on the command line.
+_CMD_START = re.compile(
+    r"^(?:(?:microk8s |k3s )?kubectl (?:get|describe|logs|top|events|version|explain|api-resources|cluster-info)"
+    r"|microk8s (?:inspect|status|version)|minikube (?:logs|status|version|profile list)|kind (?:export logs|get (?:clusters|nodes)|version)"
+    r"|docker (?:ps|logs|inspect|version|info)|k3s (?:--version)|journalctl -u [A-Za-z0-9_.@-]+)(?: |$)")
+_CMD_BAD = re.compile(r"[;&|`$<>\\\n\r(){}]|--(?:token|password|username|as|raw)\b|\bsecrets?\b|--kubeconfig|-o\s*(?:yaml|json)\b.*\bsecret", re.I)
+
+
+def safe_command(cmd: str) -> bool:
+    cmd = cmd.strip()
+    return 3 <= len(cmd) <= 200 and bool(_CMD_START.match(cmd)) and not _CMD_BAD.search(cmd)
+
+
 class Answer(BaseModel):
     """What the interactive assistant returns. Proposals are recorded as pending approvals, never run."""
 
@@ -118,6 +132,19 @@ class Answer(BaseModel):
     evidence: list[str] = Field(default_factory=list, max_length=20)
     runbooks: list[str] = Field(default_factory=list, max_length=5, description="Runbook slugs used.")
     proposal: RemediationProposal | None = Field(default=None, description="Optional: one action a person should approve. Only if the evidence clearly supports it.")
+    steps: list[str] = Field(default_factory=list, max_length=6, description="Ordered things to check next, one short sentence each.")
+    commands: list[str] = Field(default_factory=list, max_length=4, description="Read-only commands the person can run themselves (kubectl get/describe/logs, microk8s inspect ...). Never run by the system.")
+
+    @field_validator("steps")
+    @classmethod
+    def _steps(cls, v: list[str]) -> list[str]:
+        return [clean(x, 300) for x in v if x.strip()]
+
+    @field_validator("commands")
+    @classmethod
+    def _commands(cls, v: list[str]) -> list[str]:
+        # A command that is not plainly read-only is dropped rather than failing the whole answer.
+        return [c.strip() for c in v if safe_command(c)]
 
     @field_validator("text")
     @classmethod

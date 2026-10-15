@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     fallback_model: str = FALLBACK_MODEL
     embedding_model: str = EMBEDDING_MODEL
     cluster_name: str = "this cluster"  # shown in the console header
+    # Which Kubernetes distribution the advice assumes: auto (detect from the nodes), or kubernetes, microk8s, kind, minikube, docker-desktop, k3s.
+    distro: str = "auto"
     log_index: str = "k8s-logs"
     security_index: str = "security-findings"
     # L0 observe, L1 summarize, L2 propose, L3 execute after human approval (ADR-010).

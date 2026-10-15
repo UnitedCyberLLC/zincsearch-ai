@@ -122,7 +122,7 @@ Template:
 
 ## ADR-007: Frontend — OpenUI generative panels inside the existing Vue console
 - Date: 2026-10-13
-- Status: Proposed
+- Status: Proposed (the Vue-runtime check is answered in ADR-023)
 - Context: The existing console is Vue 3.2 + Quasar 2.8 + ApexCharts, with outdated pins.
   Thesys OpenUI (MIT) streams OpenUI Lang and renders only registered components. React is
   official, and a Vue runtime is listed. **Check how mature the Vue runtime is before we
@@ -412,6 +412,65 @@ Template:
   pipeline (GoReleaser, cosign signing of the binary), no shell-completion packaging beyond cobra's.
 - Verify: `go test ./internal/cli` (including `-race` and a 15 s fuzz run, 277k executions), and the end-to-end test drives the
   real binary.
+
+## ADR-023: OpenUI in the chat, through `lang-core` and a deterministic renderer
+- Date: 2026-10-15
+- Status: Accepted (resolves the check ADR-007 asked for)
+- Context: OpenUI (MIT) has a Vue runtime, `@openuidev/vue-lang` 0.4.2, but it needs Vue 3.5 and lang-core 0.4 (OpenUI Lang 0.5).
+  The console is on Vue 3.2 with a 2022 toolchain (Vite 2, TypeScript 4.7, vue-tsc 0.38), and TypeScript 4.7 cannot even parse the
+  declaration files of lang-core 1.x or zod 4. `lang-core` 1.0.1 is framework-agnostic: parser, streaming parser, library
+  definition and prompt generator. Its install script sends pseudonymous telemetry to PostHog unless
+  `OPENUI_TELEMETRY_DISABLED=1` or `DO_NOT_TRACK=1` is set; runtime telemetry is opt-in.
+- Decision: Use `@openuidev/lang-core` 1.0.1 (pinned, with zod 3.25.76's `zod/v4`) for the component library, parser and prompt, and
+  render the parsed tree with a 60-line Vue renderer (`web/src/openui/Render.vue`) over nine allowlisted components. Do not
+  upgrade Vue and the whole toolchain for one dependency. The assistant's typed answer (validated, citation-checked) is
+  converted to an OpenUI Lang program in the browser with JSON-encoded strings; a program with an unknown component or a bad
+  prop is not rendered and the plain text is shown instead. Model-authored OpenUI Lang stays off: a 3B local model is not
+  trusted to write it, and `library.prompt()` is kept for a model that passes the check in docs/prompts/CHATBOT_PERSONAS.md.
+  Type declarations for the two packages are local shims (`web/src/openui/shims`, wired with tsconfig `paths`) until the
+  toolchain is upgraded. The install must run with `OPENUI_TELEMETRY_DISABLED=1`; Dockerfile and build.sh set it.
+- Consequences: Behaviour is covered by tests that mount the renderer with hostile text. The shims hide type errors at the
+  two package boundaries. Moving to `vue-lang` later means upgrading Vue 3.5, Quasar and the toolchain first.
+
+## ADR-024: Alert delivery to Mattermost and Keep
+- Date: 2026-10-15
+- Status: Accepted
+- Decision: Alerts write rows to a `notifications` outbox in the same transaction as the alert change (firing, escalated,
+  reopened, resolved); a worker in the core service sends them with retries (six attempts, exponential backoff) and
+  `FOR UPDATE SKIP LOCKED`. Mattermost gets an incoming-webhook message; Keep gets `POST /alerts/event` with `X-API-KEY`, the
+  alert fingerprint (so "resolved" closes the same alert in Keep), a mapped severity (medium becomes warning) and labels. The
+  webhook URL and API key come from the environment only and are never stored in the database, the outbox or an error. Alert
+  text is untrusted: control characters, markdown and @mentions are neutralized before it enters a chat message. URLs must be
+  http(s), carry no credentials, and not resolve to a link-local address (cloud metadata); redirects are not followed.
+  Demo data never notifies, and alerts below `KUBESEARCH_NOTIFY_MIN_SEVERITY` (default high) are not sent.
+- Verified: unit tests with a mock transport (formats, retries, redirects, secrets absent from the outbox). **Not** verified:
+  delivery to a real Keep or Mattermost server; Keep's field names come from its published model and OpenAPI 0.24.5.
+
+## ADR-025: The `kubesearch-agent` log shipper and the agent registry
+- Date: 2026-10-15
+- Status: Accepted
+- Decision: A Go program (`cmd/kubesearch-agent`, `internal/agent`) reads pod logs through the Kubernetes API (service
+  account in a cluster, kubeconfig token or client certificate outside; no exec plugins), removes secrets on the node,
+  and ships NDJSON to `/api/k8s-logs/_multi` in the same document shape as Fluent Bit, with an ingest-scoped token read from
+  the environment or a file (never a flag). Cursors advance only after a successful send. A heartbeat to
+  `POST /api/v1/agents/heartbeat` (ingest scope) feeds the Integrations page. It complements Fluent Bit: it needs no host
+  path or root access, so it works where `/var/log/pods` is not readable (this host), at the cost of polling the API.
+  It uses plain `net/http` rather than client-go to keep the server module small.
+- Interpretation: "go-agent integration" was taken to mean this. If a different Go agent was meant, say so.
+
+## ADR-026: Distribution-aware answers from fetched official documentation
+- Date: 2026-10-15
+- Status: Accepted
+- Decision: The assistant detects the distribution (MicroK8s, kind, minikube, Docker Desktop, K3s, upstream) from node facts,
+  the `KUBESEARCH_DISTRO` setting or the console selector, and the user's own words. The words win, then the selector or setting, then detection.
+  `kubesearch-docs` fetches the official pages listed in `distro.py` from seven allowlisted hosts over https, strips format
+  characters, runs the memory guard and stores each page with URL, licence and fetch time in the runbook tables; retrieval for
+  a question searches runbooks, upstream Kubernetes and the cluster's own distribution only. Pages are never committed.
+  Answers carry steps, read-only commands (allowlisted verbs, no shell syntax, no Secrets) and the documentation used.
+- Licences (read 2026-10-15): Kubernetes, kind and K3s docs CC-BY-4.0; MicroK8s docs CC-BY-SA-3.0 (generic footer); minikube and
+  Docker docs Apache-2.0. Attribution is shown with every cited page. robots.txt allowed the docs paths for generic agents.
+- Found while building it: K3s pages carry zero-width spaces after headings, which the memory guard rightly refused (44 chunks
+  quarantined). The fetcher now removes format characters from fetched text.
 
 ---
 

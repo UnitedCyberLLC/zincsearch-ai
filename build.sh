@@ -10,6 +10,8 @@ rm -f "$BUILD_OUTPUT"
 
 if [ -d "$WEB_DIR" ]; then
     echo "Building web assets..."
+    # @openuidev/lang-core's install script sends telemetry unless told not to (ADR-023).
+    export OPENUI_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1
     cd "$WEB_DIR" && npm run build && cd ..
 else
     echo "Warning: Web directory '$WEB_DIR' not found, skipping web build"

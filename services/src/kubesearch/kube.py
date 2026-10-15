@@ -98,6 +98,21 @@ class RealKube:
             for e in evs[:limit]
         ]
 
+    def nodes(self) -> list[dict[str, Any]]:
+        """Facts that identify the distribution. Labels are filtered to a short allowlist; nothing else is read."""
+        out = []
+        for n in self._core.list_node().items:
+            labels = n.metadata.labels or {}
+            info = n.status.node_info
+            out.append({
+                "name": n.metadata.name,
+                "labels": {k: v for k, v in labels.items() if k.startswith(("microk8s.io/", "minikube.k8s.io/", "node.kubernetes.io/instance-type"))},
+                "kubelet_version": getattr(info, "kubelet_version", "") or "",
+                "os_image": getattr(info, "os_image", "") or "",
+                "provider_id": (n.spec.provider_id or ""),
+            })
+        return out
+
     def delete_pod(self, namespace: str, name: str) -> dict[str, Any]:
         self._core.delete_namespaced_pod(name, namespace)
         return {"deleted": f"{namespace}/{name}"}

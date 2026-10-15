@@ -60,8 +60,15 @@ class DecisionBody(BaseModel):
     reason: str = Field(default="", max_length=1000)
 
 
+class Turn(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(max_length=1500)
+
+
 class AskBody(BaseModel):
     question: str = Field(min_length=3, max_length=2000)
+    history: list[Turn] = Field(default_factory=list, max_length=8)
+    distro: Literal["auto", "kubernetes", "microk8s", "kind", "minikube", "docker-desktop", "k3s"] = "auto"
 
 
 class HeartbeatBody(BaseModel):
@@ -235,10 +242,11 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
 
     @app.post("/v1/ask", tags=["agent"])
     async def ask(body: AskBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
-        deps = assistant.AssistantDeps(settings=svc.settings, zinc=svc.zinc, embedder=svc.embedder, kube=svc.kube, actor="agent:assistant", actor_user=who.user)
+        settings = svc.settings if body.distro == "auto" else svc.settings.model_copy(update={"distro": body.distro})
+        deps = assistant.AssistantDeps(settings=settings, zinc=svc.zinc, embedder=svc.embedder, kube=svc.kube, actor="agent:assistant", actor_user=who.user)
         model = svc.model_for(svc.settings.summarizer_model) if svc.model_for else None
         try:
-            answer, meta = await assistant.ask(svc.settings, body.question, deps, model)
+            answer, meta = await assistant.ask(settings, body.question, deps, model, [t.model_dump() for t in body.history])
         except Exception as e:  # noqa: BLE001 - the caller needs a clear failure, not a stack trace
             raise HTTPException(502, f"the assistant could not produce a validated answer ({type(e).__name__})")
         return {"answer": answer.model_dump(), **meta}

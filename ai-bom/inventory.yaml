@@ -287,6 +287,25 @@ entries:
       statistics: "11 documents, about 2,650 words; chunked by heading into 3 to 12 chunks per document."
       sensitivity: "Public operational guidance. Contains no secrets, credentials, personal data or customer data; the memory guard scans every chunk before it is embedded."
 
+  - id: dataset/distro-docs
+    kind: dataset
+    name: kubesearch-distro-docs
+    version: 1.0.0
+    producer: "Kubernetes, kind, K3s, MicroK8s (Canonical), minikube and Docker documentation authors"
+    license: "Per page: CC-BY-4.0 (Kubernetes, kind, K3s), CC-BY-SA-3.0 (MicroK8s), Apache-2.0 (minikube, Docker)"
+    origin: third-party
+    path: services/src/kubesearch/distro.py
+    identifiers: {purl: "pkg:generic/kubesearch-distro-docs@1.0.0"}
+    description: Seventeen official documentation pages (debugging, logging, troubleshooting, command references) for upstream Kubernetes, MicroK8s, kind, minikube, Docker Desktop and K3s. Fetched on demand by kubesearch-docs into the local database and retrieved as context for the assistant. The pages themselves are not part of the repository; only their URLs and licences are.
+    depends_on: []
+    data:
+      - {type: other, name: kubesearch-distro-docs, description: "Official Kubernetes distribution documentation, fetched at the operator's request", classification: public}
+    g7:
+      content: "Text of 17 public documentation pages (headings, paragraphs, lists, code blocks), chunked by heading."
+      provenance: "Fetched over https from kubernetes.io, microk8s.io (canonical.com), kind.sigs.k8s.io, minikube.sigs.k8s.io, docs.docker.com and docs.k3s.io. Source URL, licence and fetch time are stored with every page. Licences were read on 2026-10-15; the MicroK8s one comes from a generic Canonical site footer, which is weaker evidence than a LICENSE file. robots.txt allowed the documentation paths for generic user agents."
+      statistics: "17 pages, 6 upstream, 2 MicroK8s, 2 kind, 3 minikube, 2 Docker Desktop, 2 K3s; 354 chunks. Content changes with each release of the projects; the fetch time says how old a page is."
+      sensitivity: "Public documentation. Every chunk passes the memory guard before it is embedded; format characters are removed first."
+
   # ------------------------------------------------------------------ first-party agents and servers
   - id: agent/log-summarizer
     kind: agent
@@ -311,7 +330,7 @@ entries:
     path: services/src/kubesearch/agent/assistant.py
     identifiers: {purl: "pkg:generic/kubesearch-assistant@0.1.0"}
     description: PydanticAI agent that answers operator questions. Its tools are read-only (log search, runbooks, incidents, events) plus one propose-only action that records a pending approval; it cannot execute anything.
-    depends_on: [model/k8s-log-summarizer, model/nomic-embed-text, dataset/runbooks, "pypi:pydantic-ai-slim"]
+    depends_on: [model/k8s-log-summarizer, model/nomic-embed-text, dataset/runbooks, dataset/distro-docs, "pypi:pydantic-ai-slim"]
     properties: {role: runtime, tools: "search_logs, retrieve_runbooks, get_incident, get_k8s_events, propose_remediation", write-tools: propose-only}
 
   - id: mcp-server/kubesearch-mcp
