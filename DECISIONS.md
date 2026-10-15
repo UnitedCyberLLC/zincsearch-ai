@@ -469,6 +469,12 @@ Template:
   Answers carry steps, read-only commands (allowlisted verbs, no shell syntax, no Secrets) and the documentation used.
 - Licences (read 2026-10-15): Kubernetes, kind and K3s docs CC-BY-4.0; MicroK8s docs CC-BY-SA-3.0 (generic footer); minikube and
   Docker docs Apache-2.0. Attribution is shown with every cited page. robots.txt allowed the docs paths for generic agents.
+- Not verified: answer quality. Retrieval and detection were run for real (MicroK8s detected from this host's node labels; its docs and
+  the upstream docs came back for a kubelet-logs question). Two live attempts to get a validated answer from the 3B model ended in
+  `UnexpectedModelBehavior` after retries, and a third did not finish, on a machine where another workload was switching Ollama between
+  models and the load average was about 17. The cause was not isolated (it may be the new `steps`/`commands` fields, the longer
+  prompt, or contention), so the chatbot's answer quality is unmeasured and the retrieval-and-schema evaluation in
+  docs/prompts/CHATBOT_PERSONAS.md is the next task.
 - Found while building it: K3s pages carry zero-width spaces after headings, which the memory guard rightly refused (44 chunks
   quarantined). The fetcher now removes format characters from fetched text.
 
