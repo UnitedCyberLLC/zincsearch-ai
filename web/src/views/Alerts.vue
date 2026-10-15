@@ -4,13 +4,15 @@
       <div>
         <h1 class="ks-page-title">{{ t("ks.alerts.title") }}</h1>
         <p class="ks-pagehead__sub">
-          {{ t("ks.alerts.count", { shown: filtered.length, total: alerts.length, range: "6 h" }) }} ·
-          <span class="ks-synthetic">{{ t("ks.synthetic") }}</span>
+          {{ t("ks.alerts.count", { shown: filtered.length, total: alerts.length, range: rangeLabel }) }}
+          <template v-if="coreStatus.demo"> · <span class="ks-synthetic">{{ t("ks.synthetic") }}</span></template>
         </p>
       </div>
     </header>
 
-    <section class="ks-panel ks-filterbar" :aria-label="t('ks.alerts.filter')">
+    <ks-state :loading="loading" :loaded="loaded" :error="error" @retry="reload" />
+
+    <section v-if="loaded" class="ks-panel ks-filterbar" :aria-label="t('ks.alerts.filter')">
       <q-input
         v-model="query"
         dense
@@ -160,7 +162,7 @@
         <section class="ks-detail__section">
           <h3>{{ t("ks.alerts.summary") }}</h3>
           <p class="ks-detail__summary">{{ selected.summary }}</p>
-          <p class="ks-detail__note">{{ t("ks.alerts.summaryNote", { model: cluster.model }) }}</p>
+          <p class="ks-detail__note">{{ t("ks.alerts.summaryNote", { model: coreStatus.model || "—" }) }}</p>
         </section>
 
         <section class="ks-detail__section">
@@ -170,7 +172,7 @@
               <span class="ks-evidence">{{ e.key }}</span>
               <div class="ks-evlist__body">
                 <code class="ks-mono">{{ e.query }}</code>
-                <div class="ks-evlist__meta">{{ e.index }} · {{ e.events }} {{ t("ks.overview.events").toLowerCase() }}</div>
+                <div class="ks-evlist__meta">{{ e.index }}</div>
               </div>
               <q-btn
                 flat
@@ -178,7 +180,7 @@
                 no-caps
                 color="primary"
                 :label="t('ks.alerts.openInDiscover')"
-                :to="{ path: '/search', query: { q: e.query } }"
+                :to="{ path: '/search', query: { q: e.query, index: e.index } }"
               />
             </li>
           </ul>
@@ -210,7 +212,6 @@
 
         <footer class="ks-detail__foot">
           <q-btn outline no-caps color="primary" :label="t('ks.alerts.acknowledge')" :disable="selected.status !== 'new'" @click="setStatus('acknowledged')" />
-          <q-btn outline no-caps color="primary" :label="t('ks.alerts.escalate')" :disable="selected.status === 'closed'" @click="setStatus('escalated')" />
           <q-btn flat no-caps :label="t('ks.alerts.close')" :disable="selected.status === 'closed'" @click="setStatus('closed')" />
         </footer>
       </article>
@@ -222,17 +223,33 @@
 import type { QTableColumn } from "quasar";
 import { computed, defineComponent, ref, watch } from "vue";
 import { useRoute } from "vue-router";
+import { useQuasar } from "quasar";
+import { useStore } from "vuex";
 import { useI18n } from "vue-i18n";
-import { alerts as seed, Alert, Severity, SEVERITIES, cluster } from "../mock/demo";
+import KsState from "../components/ks/KsState.vue";
+import { useAsync } from "../composables/useAsync";
+import { coreStatus, loadCoreStatus } from "../composables/useCoreStatus";
+import { statusToApi, toAlert } from "../services/adapt";
+import { core } from "../services/core";
+import { Alert, Severity, SEVERITIES } from "../types/ks";
+import { relativeFor } from "../utils/timeRange";
 
 const rank: Record<Severity, number> = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
 
 export default defineComponent({
   name: "PageAlerts",
+  components: { KsState },
   setup() {
     const route = useRoute();
+    const $q = useQuasar();
+    const store = useStore();
     const { t } = useI18n();
-    const alerts = ref<Alert[]>(seed.map((a) => ({ ...a })));
+    const { data: alerts, loading, loaded, error, reload } = useAsync(
+      async () => (await core.alerts()).items.map(toAlert),
+      [] as Alert[]
+    );
+    loadCoreStatus();
+    const rangeLabel = computed(() => relativeFor(store.state.timeRange).label);
     const query = ref("");
     const sevFilter = ref<Severity[]>([...SEVERITIES]);
     const statusFilter = ref("open");
@@ -241,7 +258,6 @@ export default defineComponent({
       { label: t("ks.alerts.statusAll"), value: "all" },
       { label: t("ks.status.new"), value: "new" },
       { label: t("ks.status.acknowledged"), value: "acknowledged" },
-      { label: t("ks.status.escalated"), value: "escalated" },
       { label: t("ks.status.closed"), value: "closed" },
     ];
 
@@ -324,12 +340,28 @@ export default defineComponent({
 
     const detailOpen = ref(false);
     const selected = ref<Alert | null>(null);
-    const open = (row: Alert) => {
+    const open = async (row: Alert) => {
       selected.value = row;
       detailOpen.value = true;
+      try {
+        // The list does not carry linked proposals; the detail does.
+        const d = toAlert(await core.alert(row.apiId));
+        if (selected.value?.apiId === row.apiId) selected.value = { ...row, proposal: d.proposal };
+      } catch {
+        /* the list data is enough to show the drawer */
+      }
     };
-    const setStatus = (s: Alert["status"]) => {
-      if (selected.value) selected.value.status = s;
+    const setStatus = async (s: Alert["status"]) => {
+      const row = selected.value;
+      if (!row) return;
+      try {
+        await core.setAlertStatus(row.apiId, statusToApi(s));
+        row.status = s;
+        const inList = alerts.value.find((a) => a.apiId === row.apiId);
+        if (inList) inList.status = s;
+      } catch {
+        $q.notify({ message: t("ks.core.failed"), color: "negative", position: "bottom-right" });
+      }
     };
 
     watch(
@@ -340,9 +372,15 @@ export default defineComponent({
       },
       { immediate: true }
     );
+    // A deep link to an alert (?id=ALT-0412) opens once the list has arrived.
+    watch(alerts, () => {
+      const id = route.query.id;
+      const hit = id ? alerts.value.find((a) => a.id === id) : undefined;
+      if (hit && !detailOpen.value) open(hit);
+    });
 
     return {
-      t, cluster, alerts, query, sevFilter, statusFilter, statusOptions, SEVERITIES,
+      t, coreStatus, rangeLabel, loading, loaded, error, reload, alerts, query, sevFilter, statusFilter, statusOptions, SEVERITIES,
       filtered, columns, countBy, toggleSev, reset, techniques, fmt,
       detailOpen, selected, open, setStatus,
       groupBy, groupOptions, groups, groupColumns, drill,

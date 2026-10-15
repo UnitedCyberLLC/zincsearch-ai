@@ -124,6 +124,22 @@ export default defineComponent({
       });
     };
 
+    // Select an index from outside (a link from an alert, an answer or the global search box).
+    // With mustExist it does nothing unless the server lists that index.
+    const selectByName = async (name, mustExist = false) => {
+      if (!name) return;
+      if (mustExist) {
+        try {
+          const res = await indexService.nameList(name);
+          if (!(res.data || []).includes(name)) return;
+        } catch (e) {
+          return;
+        }
+      }
+      selectedIndex.value = { label: name, value: name };
+      selectFn(selectedIndex.value);
+    };
+
     const setIndexFields = (fields) => {
       for (var k in fields) {
         if (cachedFields.value[fields[k]]) {
@@ -180,6 +196,7 @@ export default defineComponent({
       clickFieldFn,
       selectedFieldFn,
       setIndexFields,
+      selectByName,
     };
   },
 });

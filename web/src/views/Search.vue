@@ -140,6 +140,14 @@ export default defineComponent({
       } else if (q && !indexData.value.name) {
         pendingQuery.value = q;
       }
+      // A link can name the index to open; otherwise start on the log index if there is one.
+      const wanted = route?.query?.index ? String(route.query.index) : "";
+      if (wanted && indexData.value.name !== wanted) {
+        if (q) pendingQuery.value = q;
+        indexListRef.value?.selectByName(wanted, true);
+      } else if (!indexData.value.name) {
+        indexListRef.value?.selectByName("k8s-logs", true);
+      }
     });
 
     const updateIndexFields = (fields) => {

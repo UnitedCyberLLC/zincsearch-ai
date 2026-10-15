@@ -1,0 +1,156 @@
+import http from "./http";
+
+// Thin typed wrappers over the core API (/api/v1, proxied and authenticated by the server).
+// The shapes mirror what the Python service returns; adapt.ts turns them into what the screens render.
+
+export interface ApiAlert {
+  id: number;
+  title: string;
+  severity: "critical" | "high" | "medium" | "low" | "info";
+  status: "open" | "acknowledged" | "resolved" | "suppressed";
+  source: string;
+  namespace: string | null;
+  workload: string | null;
+  summary: string | null;
+  evidence: { key?: string }[];
+  threat: { framework: string; id: string; name: string }[];
+  count: number;
+  first_seen: string;
+  last_seen: string;
+  fingerprint?: string;
+  approvals?: { id: number; status: string; level: number; action: ApiAction; created_at: string }[];
+}
+
+export type ApiAction =
+  | { type: "restart_pod"; namespace: string; pod: string }
+  | { type: "scale_deployment"; namespace: string; deployment: string; replicas: number };
+
+export interface ApiFinding {
+  id: number;
+  scanner: "trivy" | "grype" | "cyclonedx" | "cosign" | "k8sgpt";
+  kind: string;
+  target: string;
+  component: string | null;
+  version: string | null;
+  vuln_id: string | null;
+  severity: ApiAlert["severity"];
+  fixed_version: string | null;
+  title: string | null;
+  status: string;
+  data: Record<string, unknown>;
+  last_seen: string;
+}
+
+export interface ApiApproval {
+  id: number;
+  alert_id: number | null;
+  level: number;
+  action: ApiAction;
+  diff: string;
+  blast_radius: string;
+  rationale: string;
+  created_by: string;
+  created_by_user: string | null;
+  status: "pending" | "approved" | "rejected" | "expired" | "executed" | "failed";
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_reason: string | null;
+  created_at: string;
+  expires_at: string;
+}
+
+export interface ApiOverview {
+  window: { hours: number; start: string; end: string };
+  alerts_open: Record<string, number>;
+  alerts_open_total: number;
+  pending_approvals: number;
+  oldest_pending: string | null;
+  findings: {
+    open_by_severity: Record<string, number>;
+    open_by_scanner: Record<string, number>;
+    signatures: { verified: number; total: number };
+    fixable: number;
+  };
+  supply: { signed: number; signed_total: number; sbom_components: number; last_scan: string | null };
+  timeline: { buckets: string[]; series: Record<string, number[]> };
+  namespaces: { name: string; alerts_open: number; alerts_in_window: number }[];
+  briefing: null | {
+    generated_at: string;
+    model: string;
+    window_start: string;
+    window_end: string;
+    severity?: string;
+    sentences: { text: string; alert_id: number | null; key: string }[];
+  };
+  demo_data: boolean;
+}
+
+export interface ApiCoreStatus {
+  autonomy: string;
+  l3_execute: boolean;
+  cluster_reachable: boolean;
+  demo_data: boolean;
+  alerts: number;
+  findings: number;
+  ollama: { reachable: boolean; models_ready: string[]; models_missing: string[] };
+}
+
+export interface ApiServerStatus {
+  status: "ok" | "degraded" | "critical";
+  reasons: string[];
+  version: string;
+  uptime_seconds: number;
+  indexes: number;
+  ingest: { state: "never" | "ok" | "stale"; age_seconds?: number; accepted_since_start: number };
+  core: { configured: boolean; state: string };
+}
+
+export interface ApiToken {
+  id: string;
+  name: string;
+  user_id: string;
+  scope: "read" | "approve" | "ingest";
+  created_at: string;
+  expires_at: string;
+  last_used_at?: string;
+}
+
+export interface Answer {
+  answer: { text: string; evidence: string[]; runbooks: string[] };
+  model: string;
+  proposals: number[];
+}
+
+const get = async <T>(path: string, params?: Record<string, unknown>): Promise<T> =>
+  (await http().get(path, { params })).data as T;
+const post = async <T>(path: string, body?: unknown): Promise<T> =>
+  (await http().post(path, body)).data as T;
+
+export const core = {
+  serverStatus: () => get<ApiServerStatus>("/api/status"),
+  status: () => get<ApiCoreStatus>("/api/v1/status"),
+  overview: (hours: number) => get<ApiOverview>("/api/v1/overview", { hours }),
+  alerts: (params: Record<string, unknown> = {}) =>
+    get<{ total: number; items: ApiAlert[] }>("/api/v1/alerts", { limit: 200, ...params }),
+  alert: (id: number) => get<ApiAlert>(`/api/v1/alerts/${id}`),
+  setAlertStatus: (id: number, status: ApiAlert["status"]) => post<ApiAlert>(`/api/v1/alerts/${id}/status`, { status }),
+  findings: (params: Record<string, unknown> = {}) =>
+    get<{ total: number; items: ApiFinding[] }>("/api/v1/findings", { limit: 500, ...params }),
+  approvals: (params: Record<string, unknown> = {}) => get<ApiApproval[]>("/api/v1/approvals", { limit: 200, ...params }),
+  approve: (id: number, reason: string) => post<ApiApproval>(`/api/v1/approvals/${id}/approve`, { reason }),
+  reject: (id: number, reason: string) => post<ApiApproval>(`/api/v1/approvals/${id}/reject`, { reason }),
+  ask: (question: string) => post<Answer>("/api/v1/ask", { question }),
+  tokens: () => get<ApiToken[]>("/api/tokens"),
+  createToken: (name: string, scope: string, ttlHours: number) =>
+    post<{ token: string; info: ApiToken }>("/api/tokens", { name, scope, ttl_hours: ttlHours }),
+  revokeToken: async (id: string) => (await http().delete(`/api/tokens/${id}`)).data,
+};
+
+// Why a call failed, in terms the screens act on.
+export type LoadError = "unavailable" | "denied" | "other";
+export const classify = (e: any): LoadError => {
+  const s = e?.response?.status;
+  if (s === 502 || s === 503 || (!s && e?.message === "Network Error")) return "unavailable";
+  if (s === 403) return "denied";
+  return "other";
+};

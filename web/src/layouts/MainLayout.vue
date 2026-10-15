@@ -22,7 +22,7 @@
         </router-link>
 
         <nav class="ks-crumbs" :aria-label="t('menu.breadcrumb')">
-          <span>{{ cluster.name }}</span>
+          <span>{{ coreStatus.clusterName }}</span>
           <q-icon name="chevron_right" size="16px" />
           <span class="ks-crumbs__current">{{ currentTitle }}</span>
         </nav>
@@ -168,10 +168,10 @@
             {{ t(healthText) }}
           </div>
           <div class="ks-status-row ks-muted">
-            {{ t("menu.autonomy") }} L2 · {{ t("menu.proposeOnly") }}
+            {{ t("menu.autonomy") }} {{ coreStatus.autonomy }} · {{ t(`menu.level.${coreStatus.autonomy}`) }}
           </div>
           <div class="ks-status-row ks-muted">
-            Ollama {{ cluster.model }} · {{ cluster.distro }}
+            {{ coreStatus.model || "Ollama" }}
           </div>
         </div>
       </div>
@@ -205,7 +205,8 @@ import { useI18n } from "vue-i18n";
 import { getLocale } from "../locales";
 import { setLanguage } from "../utils/cookies";
 import authapi from "../services/auth";
-import { alerts, approvals, cluster } from "../mock/demo";
+import { coreStatus, loadCoreStatus } from "../composables/useCoreStatus";
+import { core } from "../services/core";
 import { TIME_RANGES } from "../utils/timeRange";
 
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
@@ -228,17 +229,35 @@ export default {
     const $q = useQuasar();
     const { t } = useI18n();
 
-    const openAlerts = alerts.filter((a) => a.status !== "closed").length;
-    const pending = approvals.filter((a) => a.state === "pending").length;
+    // Badge counts for the nav. They refresh with the health probe and quietly stay at zero if the core service is down.
+    const openAlerts = ref(0);
+    const pending = ref(0);
+    const refreshCounts = async () => {
+      try {
+        const [a, p] = await Promise.all([core.alerts({ status: "open", limit: 1 }), core.approvals({ status: "pending", limit: 200 })]);
+        openAlerts.value = a.total;
+        pending.value = p.length;
+      } catch {
+        /* keep the last counts */
+      }
+    };
+    let countsTimer: number | undefined;
+    onMounted(() => {
+      loadCoreStatus();
+      refreshCounts();
+      countsTimer = window.setInterval(refreshCounts, 30000);
+    });
+    onBeforeUnmount(() => window.clearInterval(countsTimer));
 
-    const navGroups = [
+    const navGroups = computed(() => [
       {
         title: t("menu.security"),
         links: [
           { title: t("menu.overview"), icon: "space_dashboard", link: "/overview" },
-          { title: t("menu.alerts"), icon: "notifications_active", link: "/alerts", badge: openAlerts },
+          { title: t("menu.alerts"), icon: "notifications_active", link: "/alerts", badge: openAlerts.value },
           { title: t("menu.findings"), icon: "verified_user", link: "/findings" },
-          { title: t("menu.approvals"), icon: "fact_check", link: "/approvals", badge: pending },
+          { title: t("menu.approvals"), icon: "fact_check", link: "/approvals", badge: pending.value },
+          { title: t("menu.ask"), icon: "forum", link: "/ask" },
         ],
       },
       {
@@ -254,16 +273,19 @@ export default {
           { title: t("menu.template"), icon: "schema", link: "/template" },
           { title: t("menu.user"), icon: "people", link: "/user" },
           { title: t("menu.role"), icon: "admin_panel_settings", link: "/role" },
+          { title: t("menu.tokens"), icon: "vpn_key", link: "/tokens" },
           { title: t("menu.about"), icon: "info", link: "/about" },
         ],
       },
-    ];
+    ]);
 
     const titles: Record<string, string> = {
       overview: t("menu.overview"),
       alerts: t("menu.alerts"),
       findings: t("menu.findings"),
       approvals: t("menu.approvals"),
+      ask: t("menu.ask"),
+      tokens: t("menu.tokens"),
       search: t("menu.discover"),
       index: t("menu.index"),
       template: t("menu.template"),
@@ -367,7 +389,7 @@ export default {
       ranges,
       navGroups,
       currentTitle,
-      cluster,
+      coreStatus,
       leftDrawerOpen,
       miniNav,
       brandVariant,

@@ -13,6 +13,8 @@ import Overview from "../views/Overview.vue";
 import Alerts from "../views/Alerts.vue";
 import Findings from "../views/Findings.vue";
 import Approvals from "../views/Approvals.vue";
+import Ask from "../views/Ask.vue";
+import Tokens from "../views/Tokens.vue";
 
 const routes = [
   {
@@ -46,6 +48,16 @@ const routes = [
         path: "approvals",
         name: "approvals",
         component: Approvals,
+      },
+      {
+        path: "ask",
+        name: "ask",
+        component: Ask,
+      },
+      {
+        path: "tokens",
+        name: "tokens",
+        component: Tokens,
       },
       {
         path: "search",

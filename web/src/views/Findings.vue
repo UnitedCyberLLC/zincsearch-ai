@@ -4,13 +4,16 @@
       <div>
         <h1 class="ks-page-title">{{ t("ks.findings.title") }}</h1>
         <p class="ks-pagehead__sub">
-          {{ t("ks.findings.subtitle") }} ·
-          <span class="ks-synthetic">{{ t("ks.synthetic") }}</span>
+          {{ t("ks.findings.subtitle") }}
+          <template v-if="coreStatus.demo"> · <span class="ks-synthetic">{{ t("ks.synthetic") }}</span></template>
         </p>
       </div>
     </header>
 
-    <section class="ks-panel">
+    <ks-state :loading="loading" :loaded="loaded" :error="error" @retry="reload" />
+    <div v-if="loaded && !findings.length && !signatures.length && !sbom.length" class="ks-panel ks-state">{{ t("ks.findings.empty") }}</div>
+
+    <section v-if="loaded && (findings.length || signatures.length || sbom.length)" class="ks-panel">
       <q-tabs
         v-model="tab"
         dense
@@ -82,17 +85,29 @@
 
 <script lang="ts">
 import type { QTableColumn } from "quasar";
-import { defineComponent, ref } from "vue";
+import { computed, defineComponent, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { findings, sbom, signatures, Severity } from "../mock/demo";
+import KsState from "../components/ks/KsState.vue";
+import { useAsync } from "../composables/useAsync";
+import { coreStatus, loadCoreStatus } from "../composables/useCoreStatus";
+import { toFindings, toSboms, toSignatures } from "../services/adapt";
+import { core } from "../services/core";
+import { Severity } from "../types/ks";
 
 const rank: Record<Severity, number> = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
 
 export default defineComponent({
   name: "PageFindings",
+  components: { KsState },
   setup() {
     const { t } = useI18n();
     const tab = ref("vulns");
+    loadCoreStatus();
+    const { data, loading, loaded, error, reload } = useAsync(async () => (await core.findings()).items, [] as Awaited<ReturnType<typeof core.findings>>["items"]);
+    const findings = computed(() => toFindings(data.value));
+    const signatures = computed(() => toSignatures(data.value));
+    const sbom = computed(() => toSboms(data.value));
+    const unsigned = computed(() => signatures.value.filter((s) => !s.verified).length);
     const vulnCols: QTableColumn[] = [
       { name: "severity", label: t("ks.findings.col.severity"), field: "severity", align: "left", sortable: true, sort: (a: Severity, b: Severity) => rank[a] - rank[b] },
       { name: "id", label: t("ks.findings.col.vuln"), field: "id", align: "left", sortable: true },
@@ -117,10 +132,7 @@ export default defineComponent({
       { name: "licenses", label: t("ks.findings.col.licenses"), field: "licenses", align: "right", sortable: true },
       { name: "generated", label: t("ks.findings.col.generated"), field: "generated", align: "left", sortable: true, format: (v: string) => v.replace("T", " ").slice(0, 16) },
     ];
-    return {
-      t, tab, findings, signatures, sbom, vulnCols, sigCols, sbomCols,
-      unsigned: signatures.filter((s) => !s.verified).length,
-    };
+    return { t, coreStatus, tab, findings, signatures, sbom, vulnCols, sigCols, sbomCols, unsigned, loading, loaded, error, reload };
   },
 });
 </script>
