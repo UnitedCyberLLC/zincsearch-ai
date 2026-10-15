@@ -275,8 +275,12 @@ def gather(deps: AssistantDeps, question: str, history: list[dict[str, str]] | N
             ctx.alerts = list(seen_alerts.values())[:5]
             if deps.embedder is not None:
                 try:
-                    wanted = ["kubernetes"] + ([ctx.distro] if ctx.distro != "kubernetes" else [])
-                    ctx.runbooks = store.search_runbooks(conn, deps.embedder, question, 5, distros=wanted)
+                    # Runbooks and the cluster's own distribution first, so upstream pages (which are longer and match more
+                    # often) cannot push them out; then upstream Kubernetes.
+                    own = store.search_runbooks(conn, deps.embedder, question, 4, distros=[ctx.distro])
+                    upstream = store.search_runbooks(conn, deps.embedder, question, 3, distros=["kubernetes"]) if ctx.distro != "kubernetes" else []
+                    seen_chunks: set[int] = set()
+                    ctx.runbooks = [h for h in own + upstream if h["chunk_id"] not in seen_chunks and not seen_chunks.add(h["chunk_id"])][:7]
                 except Exception:  # noqa: BLE001 - Ollama may be down; answer from logs and alerts
                     ctx.runbooks = []
     except Exception:  # noqa: BLE001 - the database being down must not hide the logs

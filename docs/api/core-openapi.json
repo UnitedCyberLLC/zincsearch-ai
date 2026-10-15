@@ -3,6 +3,20 @@
     "schemas": {
       "AskBody": {
         "properties": {
+          "distro": {
+            "default": "auto",
+            "enum": [
+              "auto",
+              "kubernetes",
+              "microk8s",
+              "kind",
+              "minikube",
+              "docker-desktop",
+              "k3s"
+            ],
+            "title": "Distro",
+            "type": "string"
+          },
           "history": {
             "items": {
               "$ref": "#/components/schemas/Turn"

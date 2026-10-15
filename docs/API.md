@@ -86,6 +86,7 @@ Every route needs a credential. The permission is chosen from the method and pat
 | `POST /api/v1/ask`, `POST /api/v1/summarize` | `core.Ask` | approve |
 | `POST /api/v1/approvals/:id/approve`, `.../reject` | `core.Approve` | approve |
 | `POST /api/v1/ingest/:kind` | `core.Ingest` | ingest |
+| `POST /api/v1/agents/heartbeat` | `core.Ingest` | ingest (a log-shipping agent holds this scope and nothing else) |
 | any other `POST`, `PUT`, `PATCH`, `DELETE` (for example `POST /api/v1/approvals`, `POST /api/v1/alerts/:id/status`) | `core.Write` | none: a session or Basic credential with a role that has it |
 
 Paths with `..`, `//`, a backslash or control characters are refused with 400 before authentication: the permission
@@ -97,7 +98,9 @@ decision and the forwarded request must see the same path.
 | `GET /findings`, `GET /findings/summary` | scanner findings; filters `scanner`, `severity`, `status`, `target`, `q` |
 | `POST /ingest/{trivy,grype,cyclonedx,cosign,k8sgpt}?target=` | send a report (JSON body, up to 64 MiB) |
 | `GET /approvals`, `GET /approvals/:id`, `POST /approvals`, `POST /approvals/:id/{approve,reject}` | the human gate |
-| `POST /ask` | ask the assistant; the answer cites evidence keys and can only *propose* an action |
+| `POST /ask` | ask the assistant; body `{question, history?, distro?}`. `history` is up to 8 earlier turns (`{role, text}`) used as context, never as instructions. `distro` is `auto` (default) or `kubernetes`, `microk8s`, `kind`, `minikube`, `docker-desktop`, `k3s`. The answer has `text`, `evidence`, `runbooks`, `steps`, `commands` (read-only, allowlisted, never run) and an optional proposal; beside it come `distro`, `sources` (documentation pages used, with URL and licence) and `proposals` (pending approval ids). It can only *propose* an action |
+| `GET /integrations`, `POST /integrations/{mattermost,keep}/test`, `GET /notifications` | which alert channels are configured (never their secrets), delivery counts and the last error; send a test message (write permission); recent deliveries |
+| `GET /agents`, `POST /agents/heartbeat` | the log-shipping agents that have reported in; the heartbeat body is `{name, kind?, version?, node?, cluster?, pods, lines_total, errors_total}` |
 | `POST /summarize` | summarize the last `minutes` of logs now |
 | `GET /runbooks/search?q=&k=` | semantic search over the runbooks |
 | `GET /overview?hours=` | what the Overview screen shows |
@@ -163,3 +166,36 @@ when `KUBESEARCH_AUTONOMY=L3` **and** `KUBESEARCH_L3_EXECUTE=true`, and re-check
 `/api/session`, and enforces scope per tool: `propose_remediation` needs `approve`, the rest need `read` or `approve`.
 It has no tool that approves, rejects or executes. Over stdio there is no token; the local process gets the scope in
 `KUBESEARCH_MCP_STDIO_SCOPE` (default `read`).
+
+## Alert delivery
+
+Set these on the core service to send alerts out. Both are off until configured, and secrets are read from the environment only.
+
+| Variable | Meaning |
+|---|---|
+| `KUBESEARCH_MATTERMOST_WEBHOOK_URL` | an incoming webhook URL (the URL is the credential) |
+| `KUBESEARCH_KEEP_URL`, `KUBESEARCH_KEEP_API_KEY` | Keep's backend (for example `http://keep-backend.keep.svc:8080`) and a key that may write alerts; sent as `X-API-KEY` |
+| `KUBESEARCH_NOTIFY_MIN_SEVERITY` | lowest severity to send, default `high` |
+| `KUBESEARCH_CONSOLE_URL` | the console's address, used for the link in a message |
+
+An alert sends a message when it first appears, when its severity rises, when it reopens and when it is resolved. Keep receives
+`POST /alerts/event` with the alert's fingerprint, so resolving it here resolves it there. Demo data never notifies.
+
+## The log-shipping agent
+
+`kubesearch-agent` reads pod logs through the Kubernetes API (no host access) and ships them with an ingest token:
+
+```bash
+go build -o kubesearch-agent ./cmd/kubesearch-agent
+export KUBESEARCH_INGEST_TOKEN=ksat_...        # or --token-file; never a flag
+kubesearch-agent --server https://HOST --cluster my-cluster --exclude-namespaces kube-system
+kubesearch-agent --server https://HOST --dry-run --once    # read and redact, send nothing, print counts
+```
+
+Secrets are removed on the node before a line leaves it, and a failed send is retried without losing lines.
+
+## Documentation for the assistant
+
+`uv run --package kubesearch-services kubesearch-docs [DISTRO ...]` fetches the official pages for upstream Kubernetes, MicroK8s,
+kind, minikube, Docker Desktop and K3s into the local database (`--list` shows the sources and licences). Set
+`KUBESEARCH_DISTRO` to pin the distribution, or leave it on `auto`.

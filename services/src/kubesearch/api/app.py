@@ -325,12 +325,20 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
             raise HTTPException(409, f"{kind} is not configured")
         payload = {"event": "test", "alert_id": None, "title": "KubeSearch AI test notification", "severity": "info", "status": "open", "namespace": None,
                    "workload": None, "fingerprint": "kubesearch-ai:test", "source": "manual", "summary": f"Sent by {who.user} from the console."}
+        error: str | None = None
         try:
             await asyncio.to_thread(notify.deliver, svc.settings, kind, payload)
         except notify.NotifyError as e:
-            raise HTTPException(502, str(e)) from None
-        with db.connection() as conn, conn.transaction():
-            db.audit(conn, who.actor, "integration.test", "integration", kind, {})
+            error = str(e)
+        with db.connection() as conn, conn.transaction():  # a test is recorded like any delivery, so the page shows it
+            conn.execute(
+                "INSERT INTO notifications (alert_id, channel, event, dedupe_key, payload, status, attempts, last_error, sent_at) "
+                "VALUES (NULL,%s,'test','test',%s,%s,1,%s,CASE WHEN %s THEN now() END)",
+                (kind, db.jsonb({k: payload[k] for k in ("title", "severity")}), "failed" if error else "sent", error, error is None),
+            )
+            db.audit(conn, who.actor, "integration.test", "integration", kind, {"ok": error is None})
+        if error:
+            raise HTTPException(502, error)
         return {"sent": True}
 
     @app.get("/v1/notifications", tags=["integrations"])

@@ -144,3 +144,35 @@ def test_clean_text():
     assert notify.clean("a\x00b‮txt", 50) == "a b txt"
     assert "@⁠here" in notify.clean("@here", 50)
     assert len(notify.clean("x" * 1000, 20)) == 20
+
+
+def test_a_test_message_is_recorded_as_a_delivery(db, monkeypatch):
+    """The integrations endpoint sends through notify.deliver and records the result so the page can show it."""
+    from fastapi.testclient import TestClient
+    from kubesearch import notify as n
+    from kubesearch.api.app import Services, create_app
+    from kubesearch.security import HEADER_IDENTITY, HEADER_SIGNATURE, sign
+    import time
+
+    s = cfg(monkeypatch, KUBESEARCH_KEEP_URL="")
+    sent = []
+    monkeypatch.setattr(n, "deliver", lambda settings, kind, payload, client=None: sent.append(kind))
+    app = create_app(Services(Settings(core_shared_secret="x", mattermost_webhook_url=MM), kube=None, zinc=object(), embedder=object()))  # type: ignore[arg-type]
+    value = f"user=admin;role=admin;scope=-;method=session;ts={int(time.time())}"
+    hdr = {HEADER_IDENTITY: value, HEADER_SIGNATURE: sign(b"x", value)}
+    c = TestClient(app)
+    assert c.post("/v1/integrations/keep/test", headers=hdr).status_code == 409, "an unconfigured channel cannot be tested"
+    assert c.post("/v1/integrations/mattermost/test", headers=hdr).json() == {"sent": True}
+    assert sent == ["mattermost"]
+    row = db.execute("SELECT channel, event, status, alert_id FROM notifications").fetchone()
+    assert row == {"channel": "mattermost", "event": "test", "status": "sent", "alert_id": None}
+    ints = c.get("/v1/integrations", headers=hdr).json()
+    assert ints["channels"]["mattermost"]["configured"] is True and ints["channels"]["mattermost"]["sent"] == 1
+    assert ints["channels"]["keep"]["configured"] is False
+    # a failing test is a 502 with the safe message, and is recorded as failed
+    def boom(settings, kind, payload, client=None):
+        raise n.NotifyError("mattermost answered HTTP 500")
+    monkeypatch.setattr(n, "deliver", boom)
+    r = c.post("/v1/integrations/mattermost/test", headers=hdr)
+    assert r.status_code == 502 and r.json()["detail"] == "mattermost answered HTTP 500"
+    assert db.execute("SELECT count(*) AS n FROM notifications WHERE status='failed'").fetchone()["n"] == 1

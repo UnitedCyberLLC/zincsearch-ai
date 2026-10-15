@@ -237,12 +237,13 @@ logs, look at [OpenObserve](https://github.com/openobserve/openobserve).
 | File | What it is |
 |---|---|
 | [docs/API.md](./docs/API.md), [docs/api/core-openapi.json](./docs/api/core-openapi.json) | endpoints, scopes, errors; the generated OpenAPI document for the core API |
-| [DECISIONS.md](./DECISIONS.md) | architecture decision log (ADR-001 to 022) |
+| [DECISIONS.md](./DECISIONS.md) | architecture decision log (ADR-001 to 026) |
 | [docs/SBOM_STANDARD.md](./docs/SBOM_STANDARD.md) | how every AI tool, skill and agent is inventoried (CISA 2026, G7) |
 | [docs/CLI_PLAN.md](./docs/CLI_PLAN.md) | the CLI's design and what remains |
 | [docs/runbooks](./docs/runbooks) | the operational runbooks the assistant retrieves |
 | [PRODUCT.md](./PRODUCT.md), [DESIGN.md](./DESIGN.md) | who it is for, and the console's design system |
 | [docs/BUILD_PROMPT.md](./docs/BUILD_PROMPT.md) | the phased prompt this build followed |
+| [docs/prompts/CHATBOT_PERSONAS.md](./docs/prompts/CHATBOT_PERSONAS.md) | the prompt for extending the chatbot as a CKS, an AI engineer and a frontend design engineer |
 
 ## Tests
 
