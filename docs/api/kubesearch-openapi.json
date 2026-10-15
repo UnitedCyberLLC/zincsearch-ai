@@ -782,7 +782,7 @@
     },
     "/api/login": {
       "post": {
-        "description": "Sets the HttpOnly session cookie `ks_session`. Rate limiting is a known gap (see README).",
+        "description": "Sets the HttpOnly session cookie `ks_session`. Failed attempts are counted per user and per address: after 10 in 5 minutes the answer is 429 with `Retry-After`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -822,6 +822,9 @@
           },
           "403": {
             "description": "Not allowed for this role or token scope"
+          },
+          "429": {
+            "description": "Too many failed sign-in attempts; see Retry-After"
           }
         },
         "security": [],

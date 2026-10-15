@@ -409,6 +409,7 @@ async def ask(settings: Settings, question: str, deps: AssistantDeps, model: Mod
     outcome = "ok"
     distro_used: str | None = None
     sources: list[dict[str, Any]] = []
+    logs_used: list[dict[str, Any]] = []
     try:
         if settings.assistant_mode == "tools":
             res = await build_assistant(chosen, settings.assistant_output_mode).run(question, deps=deps, model_settings=MODEL_SETTINGS)  # type: ignore[arg-type]
@@ -418,13 +419,15 @@ async def ask(settings: Settings, question: str, deps: AssistantDeps, model: Mod
             used = set(answer.runbooks)
             sources = [x for x in ctx.sources if x["slug"] in used]
             distro_used = ctx.distro
+            # The log lines the model was shown, redacted the same way, so the console can show what the answer rests on.
+            logs_used = [{"key": d.key, "ts": d.timestamp, "ns": d.namespace, "pod": d.pod, "level": d.level, "msg": redact(d.message).text[:300]} for d in ctx.logs[:30]]
         notes: list[str] = []
         if answer.proposal is not None:
             result = await asyncio.to_thread(record_proposal, deps, answer.proposal)
             if isinstance(result, str):
                 notes.append(f"proposal {result}")
         meta = {"model": name, "mode": settings.assistant_mode, "proposals": list(deps.proposals), "notes": notes,
-                "distro": distro_used, "sources": sources}
+                "distro": distro_used, "sources": sources, "logs": logs_used}
     except Exception:
         outcome = "error"
         raise

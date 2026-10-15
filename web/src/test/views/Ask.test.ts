@@ -10,6 +10,7 @@ vi.mock("../../services/core", () => ({
   core: { ask: vi.fn() },
   classify: () => "other",
 }));
+vi.mock("../../services/http", () => ({ default: () => ({ post: vi.fn().mockResolvedValue({ data: { hits: { total: { value: 1 }, hits: [{ _id: "a", _source: { "@timestamp": "2026-10-15T12:00:00Z", kubernetes: { namespace_name: "shop", pod_name: "web-1" }, level: "error", log: "boom from the logs" } }] } } }) }) }));
 vi.mock("../../services/adapt", () => ({ approvalId: (n: number) => `a${n}` }));
 
 import { core } from "../../services/core";
@@ -54,5 +55,27 @@ describe("Ask (chat)", () => {
     expect(ask.mock.calls[1][1]).toEqual([{ role: "user", text: "why is checkout restarting" }, { role: "assistant", text: "First answer." }]);
     expect(w.text()).toContain("could not produce a validated answer");
     expect(w.text()).toContain("Try again");
+  });
+
+  it("searches the logs from the chat with /logs, without calling the model", async () => {
+    const w = mountIt();
+    const input = w.get("textarea");
+    await input.setValue("/logs 15m level:error");
+    await w.get("form").trigger("submit");
+    await flushPromises();
+    await flushPromises();
+    expect(ask).not.toHaveBeenCalled();
+    const msg = w.get('[data-cy="msg-assistant"]');
+    expect(msg.text()).toContain("boom from the logs");
+    expect(msg.text()).toContain("shop/web-1");
+    expect(msg.text()).toContain("No model was used");
+    // a follow-up question sends the query text as history, never the log lines
+    ask.mockResolvedValue({ answer: { text: "ok", evidence: [], runbooks: [] }, model: "m", proposals: [] });
+    await input.setValue("what does that mean");
+    await w.get("form").trigger("submit");
+    await flushPromises();
+    const history = JSON.stringify(ask.mock.calls[0][1]);
+    expect(history).toContain("level:error");
+    expect(history).not.toContain("boom from the logs");
   });
 });

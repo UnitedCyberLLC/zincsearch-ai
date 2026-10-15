@@ -429,6 +429,12 @@ Template:
   trusted to write it, and `library.prompt()` is kept for a model that passes the check in docs/prompts/CHATBOT_PERSONAS.md.
   Type declarations for the two packages are local shims (`web/src/openui/shims`, wired with tsconfig `paths`) until the
   toolchain is upgraded. The install must run with `OPENUI_TELEMETRY_DISABLED=1`; Dockerfile and build.sh set it.
+- Update (same day): the renderer now runs OpenUI Lang 1.0's runtime, not only the parser: `$state`, `Query()` through a tool provider,
+  and action steps. The one tool is `search_logs` (read-only, run with the signed-in user's own session, arguments validated and
+  capped, fixed index). `@ToAssistant` sends the text as the user's next, visible message and only on a click; `@OpenUrl` opens
+  only this app's own paths; `run` re-runs a query; other steps are ignored. "/logs QUERY" in the chat is an OpenUI program that
+  queries that tool, so logs can be searched without a model. `lang-core` leaves `deps` out of a query that reads no state, which
+  the renderer allows for. `vue-lang` (0.4.2) is still not used: it is behind lang-core on the language version (0.5 vs 1.0).
 - Consequences: Behaviour is covered by tests that mount the renderer with hostile text. The shims hide type errors at the
   two package boundaries. Moving to `vue-lang` later means upgrading Vue 3.5, Quasar and the toolchain first.
 

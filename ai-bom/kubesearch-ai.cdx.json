@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "8e26fd3421266d4ecee5dbd7ba4530f8a190d80fee7440836285b5e109bd1c43"
+        "value": "e6f58da292d1f6ff0d3cae8f44d44a02b4c0a1ae5bf868dfc9f5760a6df69fd2"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-10-15T10:17:51Z"
+    "timestamp": "2026-10-15T10:53:21Z"
   },
   "components": [
     {
@@ -117,7 +117,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8079687d137d340ab0b636f75eb6be1b0bf480c2ba0aa873b7ca55227b68604d"
+          "content": "9a03fe21f7e5a198f993da956dd434b77cfbdf625aeaf36fbc897ed3f046b11e"
         }
       ],
       "properties": [
@@ -47893,5 +47893,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 16
+  "version": 17
 }

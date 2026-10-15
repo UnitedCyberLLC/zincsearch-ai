@@ -48,7 +48,7 @@ OBJ = {"type": "object"}
 INDEX = path_param("index", "Index name, for example k8s-logs")
 
 SERVER_PATHS = {
-    "/api/login": {"post": {**op("Sign in with a password", "none", "Sign-in", "Sets the HttpOnly session cookie `ks_session`. Rate limiting is a known gap (see README).", body=("application/json", {"type": "object", "required": ["_id", "password"], "properties": {"_id": {"type": "string"}, "password": {"type": "string", "format": "password"}}}), ok={"$ref": "#/components/schemas/Session"}), "security": []}},
+    "/api/login": {"post": {**op("Sign in with a password", "none", "Sign-in", "Sets the HttpOnly session cookie `ks_session`. Failed attempts are counted per user and per address: after 10 in 5 minutes the answer is 429 with `Retry-After`.", body=("application/json", {"type": "object", "required": ["_id", "password"], "properties": {"_id": {"type": "string"}, "password": {"type": "string", "format": "password"}}}), ok={"$ref": "#/components/schemas/Session"}, extra={"429": {"description": "Too many failed sign-in attempts; see Retry-After"}}), "security": []}},
     "/api/session": {"get": op("Who am I", "read", "Sign-in", "Returns the user, role and how the request was authenticated (`session`, `token` or `basic`) with the token scope.", ok={"$ref": "#/components/schemas/Session"})},
     "/api/logout": {"post": op("Sign out", "session", "Sign-in", "Destroys the session and clears the cookie. State-changing session requests need an `X-Requested-With` header.")},
     "/api/tokens": {

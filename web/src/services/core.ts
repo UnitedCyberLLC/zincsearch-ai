@@ -196,6 +196,7 @@ export interface Answer {
   notes?: string[];
   distro?: string | null;
   sources?: { slug: string; url: string; title: string; license: string | null; distro: string }[];
+  logs?: { key: string; ts: string; ns: string; pod: string; level: string; msg: string }[];
 }
 
 export type Distro = "auto" | "kubernetes" | "microk8s" | "kind" | "minikube" | "docker-desktop" | "k3s";

@@ -18,10 +18,10 @@
           <p class="ks-about-version__text">{{ stateText }}</p>
         </div>
         <dl class="ks-about-facts">
-          <div><dt>{{ t("ks.about.build") }}</dt><dd class="ks-mono">{{ info.version.build }}</dd></div>
-          <div><dt>{{ t("ks.about.commit") }}</dt><dd class="ks-mono">{{ short(info.version.commit_hash) }}</dd></div>
-          <div><dt>{{ t("ks.about.branch") }}</dt><dd class="ks-mono">{{ info.version.branch }}</dd></div>
-          <div><dt>{{ t("ks.about.builtOn") }}</dt><dd class="ks-mono">{{ info.version.build_date }}</dd></div>
+          <div><dt>{{ t("ks.about.build") }}</dt><dd class="ks-mono">{{ fact(info.version.build) }}</dd></div>
+          <div><dt>{{ t("ks.about.commit") }}</dt><dd class="ks-mono">{{ short(fact(info.version.commit_hash)) }}</dd></div>
+          <div><dt>{{ t("ks.about.branch") }}</dt><dd class="ks-mono">{{ fact(info.version.branch) }}</dd></div>
+          <div><dt>{{ t("ks.about.builtOn") }}</dt><dd class="ks-mono">{{ fact(info.version.build_date) }}</dd></div>
           <div><dt>{{ t("ks.about.runtime") }}</dt><dd class="ks-mono">{{ info.version.go_version }} · {{ info.version.os }}/{{ info.version.arch }}</dd></div>
         </dl>
       </section>
@@ -207,6 +207,8 @@ export default defineComponent({
     };
 
     const when = (iso?: string) => (iso ? iso.replace("T", " ").slice(0, 19) + " UTC" : t("ks.about.never"));
+    // A build made without the release flags reports "0" for these: say "not recorded" instead of a bare zero.
+    const fact = (s: string) => (s && s !== "0" ? s : "—");
     const short = (s: string) => (s && s.length > 12 ? s.slice(0, 12) : s);
 
     const coreState = computed(() => server.data.value?.core);
@@ -240,7 +242,7 @@ export default defineComponent({
     };
 
     return {
-      t, about, server, info, upd, canEdit, frequency, freqOptions, tone, stateLabel, stateText, saving, saveFrequency, checking, checkNow, when, short,
+      t, about, server, info, upd, canEdit, frequency, freqOptions, tone, stateLabel, stateText, saving, saveFrequency, checking, checkNow, when, short, fact,
       coreTone, coreLabel, coreHelp, serverLine, modelsLine, agentRows, agentsDenied, agentCols, reloadAll, openuiVersion: __OPENUI_LANG_CORE_VERSION__,
     };
   },
@@ -304,7 +306,7 @@ export default defineComponent({
   dd { margin: 2px 0 0; overflow-wrap: anywhere; }
 }
 
-.ks-about-facts--stack { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 12px; }
+.ks-about-facts--stack { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 12px; flex: none; }
 .ks-about-updates { display: flex; flex-direction: column; gap: 8px; }
 .ks-about-freq { border: 0; margin: 0; padding: 0; legend { font-weight: 600; padding: 0; margin-bottom: 4px; } }
 .ks-about-error { color: var(--ks-sev-high); margin: 0; overflow-wrap: anywhere; }

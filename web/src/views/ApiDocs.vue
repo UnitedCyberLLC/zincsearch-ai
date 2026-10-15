@@ -3,11 +3,11 @@
     <header class="ks-pagehead">
       <div>
         <h1 class="ks-page-title">{{ t("ks.apidocs.title") }}</h1>
-        <p class="ks-pagehead__sub">{{ doc ? doc.info.description : t("ks.apidocs.subtitle") }}</p>
+        <p class="ks-pagehead__sub"><inline-text :text="doc ? doc.info.description : t('ks.apidocs.subtitle')" /></p>
       </div>
       <div class="ks-apidocs__actions">
-        <a class="q-btn q-btn--outline" href="/api/openapi.json" target="_blank" rel="noopener">{{ t("ks.apidocs.openapi") }}</a>
-        <a class="q-btn q-btn--outline" href="/api/docs.md" target="_blank" rel="noopener">{{ t("ks.apidocs.markdown") }}</a>
+        <q-btn outline no-caps color="primary" icon="data_object" href="/api/openapi.json" target="_blank" :label="t('ks.apidocs.openapi')" />
+        <q-btn outline no-caps color="primary" icon="description" href="/api/docs.md" target="_blank" :label="t('ks.apidocs.markdown')" />
       </div>
     </header>
 
@@ -28,7 +28,7 @@
         <section class="ks-panel ks-apidocs__intro">
           <h2 class="ks-panel__title">{{ t("ks.apidocs.authTitle") }}</h2>
           <ul>
-            <li v-for="(s, k) in doc.components.securitySchemes" :key="k"><strong class="ks-mono">{{ k }}</strong>: {{ s.description }}</li>
+            <li v-for="(s, k) in doc.components.securitySchemes" :key="k"><strong class="ks-mono">{{ k }}</strong>: <inline-text :text="s.description" /></li>
           </ul>
           <p class="ks-muted">{{ t("ks.apidocs.scopeNote") }}</p>
         </section>
@@ -43,7 +43,7 @@
               <span class="ks-tag" :title="t('ks.apidocs.scopeTitle')">{{ scopeLabel(o.scope) }}</span>
             </header>
             <h3 class="ks-op__summary">{{ o.summary }}</h3>
-            <p v-if="o.description" class="ks-op__desc">{{ o.description }}</p>
+            <p v-if="o.description" class="ks-op__desc"><inline-text :text="o.description" /></p>
 
             <template v-if="o.params.length">
               <h4>{{ t("ks.apidocs.parameters") }}</h4>
@@ -78,16 +78,22 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref } from "vue";
+import { computed, defineComponent, h, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import KsState from "../components/ks/KsState.vue";
 import { useAsync } from "../composables/useAsync";
 import http from "../services/http";
 import { curl, groupByTag, operations, scopeLabel } from "../openapi/model";
 
+// `code` in a description becomes a code span; everything else is text. Never HTML.
+const InlineText = defineComponent({
+  props: { text: { type: String, default: "" } },
+  setup: (p) => () => p.text.split("`").map((part, i) => (i % 2 ? h("code", { class: "ks-mono" }, part) : part)),
+});
+
 export default defineComponent({
   name: "PageApiDocs",
-  components: { KsState },
+  components: { KsState, InlineText },
   setup() {
     const { t } = useI18n();
     const { data: doc, loading, loaded, error, reload } = useAsync(async () => (await http().get("/api/openapi.json")).data as any, null as any);
@@ -116,11 +122,13 @@ export default defineComponent({
 </script>
 
 <style lang="scss">
-.ks-apidocs__actions { display: flex; gap: 8px; flex-wrap: wrap; .q-btn { padding: 6px 12px; text-decoration: none; color: var(--ks-action); } }
+.ks-apidocs__actions { display: flex; gap: 8px; flex: none; flex-wrap: nowrap; .q-btn { white-space: nowrap; } }
 .ks-apidocs__layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; align-items: start; }
 .ks-apidocs__toc { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto; font-size: 12px; }
 .ks-apidocs__tocgroup { margin-bottom: 10px; ul { list-style: none; margin: 4px 0 0; padding: 0; } li a { display: block; padding: 2px 0; text-decoration: none; color: var(--ks-text-2); overflow-wrap: anywhere; &:hover { color: var(--ks-action); } } }
 .ks-apidocs__tocgroup-title { font-weight: 700; color: var(--ks-text); text-decoration: none; text-transform: uppercase; letter-spacing: 0.04em; font-size: 11px; }
+.ks-apidocs__main { min-width: 0; }
+.ks-apidocs .ks-code { background: var(--ks-panel-2); border: 1px solid var(--ks-border); border-radius: var(--ks-radius); padding: 10px 12px; margin: 6px 0; overflow-x: auto; max-width: 100%; font-size: 12px; line-height: 1.5; white-space: pre; }
 .ks-apidocs__intro { padding: 12px 16px; margin-bottom: 16px; ul { padding-left: 18px; line-height: 22px; } }
 .ks-apidocs__group { margin-bottom: 24px; h2 { font-size: 18px; margin: 16px 0 6px; } }
 .ks-op { padding: 14px 18px; margin: 12px 0; h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ks-text-3); margin: 14px 0 4px; } }

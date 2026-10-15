@@ -97,4 +97,44 @@ export const KsProposal = vueComponent({
   },
 });
 
+// A button runs an OpenUI action plan. The plan is evaluated by the renderer, which decides what each step may do.
+export const KsButton = vueComponent({
+  props: { label: { type: String, required: true }, action: { type: Object as PropType<unknown>, default: null }, onAct: { type: Function as PropType<(plan: unknown) => void>, default: undefined } },
+  setup: (p) => () => h("button", { type: "button", class: "ks-chat-btn", onClick: () => p.action && p.onAct?.(p.action) }, p.label),
+});
+
+// Suggested next questions. Clicking one sends it as the user's own next message, visibly.
+export const KsFollowups = vueComponent({
+  props: { items: { type: Array as PropType<string[]>, required: true }, onAct: { type: Function as PropType<(plan: unknown) => void>, default: undefined } },
+  setup(p) {
+    return () =>
+      h("div", { class: "ks-chat-followups" }, [
+        h("span", { class: "ks-muted" }, t("ks.ask.followups")),
+        ...p.items.slice(0, 4).map((q) => h("button", { type: "button", class: "ks-chat-btn", onClick: () => p.onAct?.({ steps: [{ type: "continue_conversation", message: String(q).slice(0, 300) }] }) }, String(q))),
+      ]);
+  },
+});
+
+export const KsSearchLink = vueComponent({
+  props: { query: { type: String, default: "" }, label: { type: String, default: "" } },
+  setup: (p) => () => h(RouterLink, { class: "ks-chat-link", to: { path: "/search", query: p.query ? { q: p.query, index: "k8s-logs" } : { index: "k8s-logs" } } }, () => p.label || t("ks.ask.openDiscover")),
+});
+
+// Rows of [time, where, level, message]. Text only; a long message is cut, never expanded as markup.
+export const KsLogTable = vueComponent({
+  props: { rows: { type: Array as PropType<unknown[]>, default: () => [] }, caption: { type: String, default: "" } },
+  setup(p) {
+    return () => {
+      const rows = (Array.isArray(p.rows) ? p.rows : []).filter(Array.isArray).slice(0, 100) as unknown[][];
+      if (!rows.length) return h("p", { class: "ks-muted" }, t("ks.ask.noLogs"));
+      return h("details", { class: "ks-logtable", open: true }, [
+        h("summary", `${p.caption || t("ks.ask.logLines")} (${rows.length})`),
+        h("div", { class: "ks-logtable__scroll" }, h("table", [
+          h("tbody", rows.map((r) => h("tr", [h("td", { class: mono }, String(r[0] ?? "")), h("td", { class: mono }, String(r[1] ?? "")), h("td", String(r[2] ?? "")), h("td", { class: mono }, String(r[3] ?? ""))]))),
+        ])),
+      ]);
+    };
+  },
+});
+
 export type Renderable = (props: Record<string, unknown>, renderChild: (v: unknown) => VNode | string | null) => VNode;

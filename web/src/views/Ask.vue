@@ -38,8 +38,8 @@
           <q-btn flat dense no-caps color="primary" icon="refresh" :label="t('ks.ask.retry')" :disable="busy" @click="retry(m)" />
         </template>
         <template v-else>
-          <OpenUiRender :program="m.program" :fallback="m.text" />
-          <p class="ks-msg__note">{{ t("ks.ask.aiNote", { model: m.model }) }}</p>
+          <OpenUiRender :program="m.program" :fallback="m.text" @assistant="send" />
+          <p class="ks-msg__note">{{ m.local ? t("ks.ask.localNote") : t("ks.ask.aiNote", { model: m.model }) }}</p>
         </template>
       </article>
 
@@ -55,7 +55,7 @@
         autofocus
         :placeholder="t('ks.ask.placeholder2')"
         :aria-label="t('ks.ask.title')"
-        :hint="t('ks.ask.composerHint')"
+        :hint="t('ks.ask.composerHint') + ' · ' + t('ks.ask.logsHint')"
         :disable="busy"
         maxlength="2000"
         data-cy="composer"
@@ -70,7 +70,7 @@
 import { computed, defineComponent, nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import OpenUiRender from "../openui/Render.vue";
-import { answerToProgram } from "../openui/program";
+import { answerToProgram, logSearchProgram, parseLogsCommand } from "../openui/program";
 import { core, type ChatTurn, type Distro } from "../services/core";
 
 interface Msg {
@@ -82,6 +82,7 @@ interface Msg {
   distro?: string | null;
   failed?: boolean;
   question?: string;
+  local?: boolean; // answered in the browser (a log search), not by the model
 }
 
 const DISTROS: { id: Distro; name: string }[] = [
@@ -126,6 +127,15 @@ export default defineComponent({
         .slice(-6)
         .map((m) => ({ role: m.role, text: m.text.slice(0, 1500) }));
 
+    // Suggested next questions, from what the answer actually contains.
+    const followupsFor = (r: Awaited<ReturnType<typeof core.ask>>): string[] => {
+      const out: string[] = [];
+      if (r.answer.steps?.length) out.push(t("ks.ask.fuStep", { step: r.answer.steps[0].slice(0, 120) }));
+      if (r.answer.commands?.length) out.push(t("ks.ask.fuCommands"));
+      if (r.logs?.length) out.push(t("ks.ask.fuLogs"));
+      return out;
+    };
+
     const ask = async (question: string, history: ChatTurn[]) => {
       busy.value = true;
       try {
@@ -134,7 +144,7 @@ export default defineComponent({
           id: ++seq,
           role: "assistant",
           text: r.answer.text,
-          program: answerToProgram(r.answer, { distro: r.distro, sources: r.sources, proposals: r.proposals, notes: r.notes }),
+          program: answerToProgram(r.answer, { distro: r.distro, sources: r.sources, proposals: r.proposals, notes: r.notes, logs: r.logs, logCaption: t("ks.ask.logsUsed"), followups: followupsFor(r) }),
           model: r.model,
           distro: r.distro,
         });
@@ -146,14 +156,32 @@ export default defineComponent({
       }
     };
 
+    // "/logs [15m|2h] QUERY" searches the logs straight from the chat, with no model call: an OpenUI Query runs the
+    // read-only search_logs tool as the signed-in user. Only the query text enters the conversation history, never the lines.
+    const searchLogs = (q: string) => {
+      const cmd = parseLogsCommand(q);
+      if (!cmd) return false;
+      const label = cmd.query || "*";
+      messages.value.push({
+        id: ++seq,
+        role: "assistant",
+        text: t("ks.ask.searchedLogs", { query: label }),
+        program: logSearchProgram(cmd.query, cmd.minutes, { title: t("ks.ask.logSearchTitle", { query: label, minutes: cmd.minutes }), caption: t("ks.ask.logLines"), link: t("ks.ask.openDiscover") }),
+        model: "",
+        local: true,
+      });
+      scroll();
+      return true;
+    };
+
     const send = async (preset?: string) => {
       const q = (preset ?? draft.value).trim();
-      if (q.length < 3 || busy.value) return;
-      const history = historyFor(messages.value.length);
+      if ((q.length < 3 && !q.startsWith("/")) || busy.value) return;
       messages.value.push({ id: ++seq, role: "user", text: q, program: "", model: "" });
       draft.value = "";
       scroll();
-      await ask(q, history);
+      if (searchLogs(q)) return;
+      await ask(q, historyFor(messages.value.length - 1));
     };
 
     const retry = async (m: Msg) => {

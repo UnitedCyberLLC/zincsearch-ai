@@ -1,6 +1,6 @@
 import { createLibrary, defineComponent } from "@openuidev/lang-core";
 import * as z from "zod/v4";
-import { KsCallout, KsCommands, KsEvidence, KsHeading, KsProposal, KsSources, KsSteps, KsText } from "./components";
+import { KsButton, KsCallout, KsCommands, KsEvidence, KsFollowups, KsHeading, KsLogTable, KsProposal, KsSearchLink, KsSources, KsSteps, KsText } from "./components";
 
 // The argument order here is the positional order in OpenUI Lang: Callout("warning", "Title", "Text").
 
@@ -32,6 +32,20 @@ const Sources = defineComponent({
   component: KsSources,
 });
 const Proposal = defineComponent({ name: "Proposal", description: "A remediation request already recorded for a person to approve. id is the approval id.", props: z.object({ id: z.number() }), component: KsProposal });
+const Button = defineComponent({
+  name: "Button",
+  description: "A button that runs an action. Use @ToAssistant(\"question\") to ask the assistant a follow-up, or @OpenUrl(\"/search?q=...\") to open one of this app's own pages.",
+  props: z.object({ label: z.string(), action: z.any() }),
+  component: KsButton,
+});
+const Followups = defineComponent({ name: "Followups", description: "Up to four suggested next questions; clicking one sends it as the user's next message.", props: z.object({ items: z.array(z.string()) }), component: KsFollowups });
+const LogTable = defineComponent({
+  name: "LogTable",
+  description: "Log lines as rows of [time, where, level, message]. Feed it a Query: q = Query(\"search_logs\", {query: \"level:error\", minutes: 60}, {rows: []}) then LogTable(q.rows).",
+  props: z.object({ rows: z.any(), caption: z.string().optional() }),
+  component: KsLogTable,
+});
+const SearchLink = defineComponent({ name: "SearchLink", description: "A link that opens Discover on a query.", props: z.object({ query: z.string(), label: z.string().optional() }), component: KsSearchLink });
 const Stack = defineComponent({
   name: "Stack",
   description: "Vertical layout. The root of every answer.",
@@ -41,10 +55,11 @@ const Stack = defineComponent({
 
 export const library = createLibrary({
   root: "Stack",
-  components: [Stack, Heading, Text, Callout, Steps, Evidence, Commands, Sources, Proposal],
+  components: [Stack, Heading, Text, Callout, Steps, Evidence, Commands, Sources, Proposal, Button, Followups, LogTable, SearchLink],
   componentGroups: [
     { name: "Layout", components: ["Stack"] },
     { name: "Content", components: ["Heading", "Text", "Callout", "Steps"] },
-    { name: "Troubleshooting", components: ["Evidence", "Commands", "Sources", "Proposal"] },
+    { name: "Troubleshooting", components: ["Evidence", "Commands", "Sources", "Proposal", "LogTable", "SearchLink"] },
+    { name: "Actions", components: ["Button", "Followups"] },
   ],
 });

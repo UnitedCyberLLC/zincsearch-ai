@@ -28,14 +28,16 @@ run for real" are different claims.
 | Area | What it does | How it was checked |
 |---|---|---|
 | Log store | Full-text index, Elasticsearch-compatible `_bulk`, users, roles, one binary (from ZincSearch) | upstream tests; the full Go suite passes |
-| Console | Overview, Alerts, Findings, Approvals, Ask (chat), Integrations, Command line, Discover, API tokens, Login; light and dark; English, Turkish, Simplified and Traditional Chinese | type-check, 66 console tests; used in a real browser against a running stack |
+| Console | Overview, Alerts, Findings, Approvals, Ask (chat), Integrations, Command line, Discover, API tokens, Settings, About, API docs, Login; light and dark; English, Turkish, Simplified and Traditional Chinese | type-check, 97 console tests; used in a real browser against a running stack |
 | Sign-in | HttpOnly cookie sessions; scoped, revocable API tokens (`read`, `approve`, `ingest`) | Go tests, `-race`; end-to-end test with the real server |
 | Status | `ok`, `degraded` or `critical`; critical when accepted writes stop for 15 minutes; drives the logo colour | end-to-end test lets writes stop and sees `critical`, kills the core service and sees `degraded` |
 | Scanner ingestion | Trivy, Grype, CycloneDX (with VEX), cosign, k8sgpt reports become findings and alerts | **real** Trivy and Grype reports from this repo's own lockfiles; k8sgpt shape confirmed against a real run; cosign parser tested on the documented output, not against a live registry |
 | Agent | PydanticAI on local Ollama: redaction, Drain3 clustering, map-reduce summaries; every cited log line must really exist | scripted-model tests of the guarantees; **live evaluation on 15 synthetic scenarios** (below) |
 | Assistant and RAG | Read-only tools, runbook retrieval over pgvector, a propose-only action | real embeddings and real pgvector: recall@1 and recall@3 are 15/15 on a small question set the maintainers wrote |
-| Chatbot | Ask is a conversation. Answers are steps, read-only commands, evidence links and the documentation used, drawn with an allowlisted OpenUI Lang library; advice follows the cluster's distribution (MicroK8s, kind, minikube, Docker Desktop, K3s, upstream), taken from that distribution's current official docs fetched into the local database | offline tests of detection, retrieval scoping, the command allowlist and hostile text; distribution detection **run for real** against this host's MicroK8s; one real answer on synthetic data in 26 s (see Known gaps for what that does and does not show) |
-| Alert delivery | Mattermost and Keep, through a database outbox with retries; resolving here resolves in Keep | tests with a mock transport; **never run against a real Keep or Mattermost** (the mock receivers in `scripts/mock-sinks.py` stand in for the demo) |
+| Chatbot | Ask is a conversation. Answers are steps, read-only commands, evidence links, the log lines used and the documentation, drawn with an allowlisted OpenUI Lang 1.0 library (Query, state and actions run; `/logs QUERY` searches the logs from the chat with no model); advice follows the cluster's distribution (MicroK8s, kind, minikube, Docker Desktop, K3s, upstream), taken from that distribution's current official docs fetched into the local database | offline tests of detection, retrieval scoping, the command allowlist and hostile text; distribution detection **run for real** against this host's MicroK8s; one real answer on synthetic data in 26 s (see Known gaps for what that does and does not show) |
+| Alert delivery | Mattermost, Keep, Slack, PagerDuty, a signed generic webhook and email, through a database outbox with retries and a per-channel rate limit; resolving here resolves in Keep and PagerDuty | tests with a mock transport; **never run against a real Keep, Mattermost, Slack, PagerDuty or SMTP server** (the mock receivers in `scripts/mock-sinks.py` stand in for the demo) |
+| About and updates | Version, release notes, "update required" and a security banner when a newer release fixes CVEs, a daily or monthly check an administrator sets, the connected agents | Go and console tests including a signed-feed check; **no real release feed exists yet**, so nothing has checked a live one |
+| API docs | Our own OpenAPI 3.1 description (core plus Go endpoints, with the token scope per endpoint) served and rendered offline | a test keeps it in sync with the code; not linted yet |
 | `kubesearch-agent` | A Go program that reads pod logs through the Kubernetes API, redacts secrets on the node and ships them with an ingest token | Go tests against fake APIs, `-race`; **run against this host's MicroK8s** (42 pods, thousands of lines) into a local scratch instance |
 | MCP server | Six tools for AI clients, tokens checked per call | tests, plus a real MCP client over HTTP against the real server |
 | Approvals | Two allowlisted actions, a diff the server computes, decided once by someone else, hash-chained audit log | tests on a real PostgreSQL 18; execution (level 3) has only been run against a **fake** cluster, never a real one |
@@ -76,7 +78,9 @@ All data in these images is synthetic (the console labels it "Synthetic data").
 | ![Discover: opened on the single log line an alert cites](./screenshots/kubesearch-discover.png) | ![Ask: an answer that cites log lines and runbooks and says which model wrote it](./screenshots/kubesearch-ask.png) |
 | ![API tokens: scoped, expiring, revocable](./screenshots/kubesearch-tokens.png) | ![Overview in the light theme](./screenshots/kubesearch-overview-light.png) |
 | ![Integrations: Keep and Mattermost delivery state, the agent registry, scanners and tooling (mock receivers stand in for Keep and Mattermost)](./screenshots/kubesearch-integrations.png) | ![Ask as a chat: suggested questions and a Kubernetes distribution selector](./screenshots/kubesearch-chat-start.png) |
-| ![A real answer from the local model on synthetic data, rendered through OpenUI, with evidence links](./screenshots/kubesearch-chat-answer.png) | |
+| ![A real answer from the local model on synthetic data, rendered through OpenUI, with evidence links](./screenshots/kubesearch-chat-answer.png) | ![Searching logs from the chat with /logs: an OpenUI Query runs the read-only search tool, no model](./screenshots/kubesearch-chat-logs.png) |
+| ![About: version, update checks, release notes, components and connected agents](./screenshots/kubesearch-about.png) | ![Own API documentation with the token scope each endpoint needs](./screenshots/kubesearch-api-docs.png) |
+| ![Discover with bar, line, area and step charts and a top-values chart](./screenshots/kubesearch-discover-charts.png) | ![Settings: menu panels and chart options](./screenshots/kubesearch-settings.png) |
 
 ## Quickstart
 
@@ -230,7 +234,7 @@ logs, look at [OpenObserve](https://github.com/openobserve/openobserve).
 
 ## Known gaps
 
-- No login rate limiting or lockout; sessions are in memory (a restart signs everyone out). Tokens persist.
+- Sign-in failures are throttled (10 in 5 minutes, per user and per address, then 429 with `Retry-After`) but there is no account lockout and no limit on other endpoints (EV-006 is planned); sessions are in memory (a restart signs everyone out). Tokens persist.
 - The Elasticsearch-compatible API still answers cross-origin requests from any origin, without credentials.
 - Level 3 execution is untested against a real cluster. Cosign verification is untested against a live registry.
 - The models are small and local. Severity judgments in particular need a person.
