@@ -85,6 +85,119 @@ entries:
     description: Project skill that tells coding agents how to register AI components in the BOM.
     properties: {role: development-time, runs-in: claude-code}
 
+  - &tw
+    id: skill/technical-writing
+    kind: skill
+    name: technical-writing
+    version: 1.8.4
+    producer: riekelt (riekelt/technical-writer)
+    license: MIT
+    origin: third-party
+    path: .claude/skills/technical-writing
+    identifiers: {purl: "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/technical-writing"}
+    description: Claude Code skill for technical documents (development time only).
+    external_references: [{type: vcs, url: "https://github.com/riekelt/technical-writer"}]
+    properties: {role: development-time}
+  - {<<: *tw, id: skill/diagramming-processes, name: diagramming-processes, path: .claude/skills/diagramming-processes,
+     identifiers: {purl: "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/diagramming-processes"}}
+  - {<<: *tw, id: skill/documenting-contracts, name: documenting-contracts, path: .claude/skills/documenting-contracts,
+     identifiers: {purl: "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/documenting-contracts"}}
+  - {<<: *tw, id: skill/documenting-legacy-codebases, name: documenting-legacy-codebases, path: .claude/skills/documenting-legacy-codebases,
+     identifiers: {purl: "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/documenting-legacy-codebases"}}
+  - {<<: *tw, id: skill/recording-decisions, name: recording-decisions, path: .claude/skills/recording-decisions,
+     identifiers: {purl: "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/recording-decisions"}}
+  - {<<: *tw, id: skill/reviewing-technical-prose, name: reviewing-technical-prose, path: .claude/skills/reviewing-technical-prose,
+     identifiers: {purl: "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/reviewing-technical-prose"}}
+  - {<<: *tw, id: skill/writing-changelogs, name: writing-changelogs, path: .claude/skills/writing-changelogs,
+     identifiers: {purl: "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/writing-changelogs"}}
+  - {<<: *tw, id: skill/writing-design-docs, name: writing-design-docs, path: .claude/skills/writing-design-docs,
+     identifiers: {purl: "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/writing-design-docs"}}
+  - {<<: *tw, id: skill/writing-issues, name: writing-issues, path: .claude/skills/writing-issues,
+     identifiers: {purl: "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/writing-issues"}}
+  - {<<: *tw, id: skill/writing-postmortems, name: writing-postmortems, path: .claude/skills/writing-postmortems,
+     identifiers: {purl: "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/writing-postmortems"}}
+  - {<<: *tw, id: skill/writing-runbooks, name: writing-runbooks, path: .claude/skills/writing-runbooks,
+     identifiers: {purl: "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/writing-runbooks"}}
+  - id: skill/prefab
+    kind: skill
+    name: prefab
+    version: 0.20.2
+    producer: Prefect Technologies, Inc. (PrefectHQ/prefab)
+    license: Apache-2.0
+    origin: third-party
+    path: .claude/skills/prefab
+    identifiers: {purl: "pkg:github/PrefectHQ/prefab@0.20.2#skills/prefab-ui"}
+    description: Agent skill for building interactive Python UIs and MCP apps with Prefab (development time only).
+    external_references: [{type: vcs, url: "https://github.com/PrefectHQ/prefab"}]
+    properties: {role: development-time}
+  - id: skill/frontend-design-engineer
+    kind: skill
+    name: frontend-design-engineer
+    version: 1.0.0
+    producer: United Cyber LLC
+    license: Apache-2.0
+    origin: first-party
+    path: .claude/skills/frontend-design-engineer
+    identifiers: {aibom: "git:.claude/skills/frontend-design-engineer"}
+    description: First-party skill for frontend architecture, visual design systems, accessibility, and generative UI engineering (development time only).
+    properties: {role: development-time}
+  - id: skill/sbom-minimum-elements
+    kind: skill
+    name: sbom-minimum-elements
+    version: 0.1.0
+    producer: United Cyber LLC
+    license: Apache-2.0
+    origin: first-party
+    path: .claude/skills/sbom-minimum-elements
+    identifiers: {aibom: "git:.claude/skills/sbom-minimum-elements"}
+    description: House SBOM and AI-BOM rules for coding agents (CISA 2026, G7 SBOM for AI).
+    properties: {role: development-time}
+  - id: skill/openui
+    kind: skill
+    name: openui
+    version: unknown
+    producer: thesysdev
+    license: "unknown: the source repository declares no license"
+    origin: third-party
+    path: .claude/skills/openui
+    identifiers: {purl: "pkg:github/thesysdev/skills#openui"}
+    description: Agent skill for OpenUI and OpenUI Lang (development time only).
+    external_references: [{type: vcs, url: "https://github.com/thesysdev/skills"}]
+    properties: {role: development-time}
+  - id: skill/openui-lang
+    kind: skill
+    name: openui-lang
+    version: unknown
+    producer: unknown
+    license: unknown
+    origin: third-party
+    path: .claude/skills/openui-lang
+    identifiers: {aibom: "git:.claude/skills/openui-lang"}
+    description: Agent skill for OpenUI Lang (development time only); source not recorded.
+    properties: {role: development-time}
+  - id: skill/click-ui
+    kind: skill
+    name: click-ui
+    version: 0.1.0
+    producer: unknown
+    license: unknown
+    origin: third-party
+    path: .claude/skills/click-ui
+    identifiers: {aibom: "git:.claude/skills/click-ui"}
+    description: Agent skill for the ClickHouse Click UI design system (development time only); source not recorded.
+    properties: {role: development-time}
+  - id: skill/shadcn-ui
+    kind: skill
+    name: shadcn-ui
+    version: unknown
+    producer: unknown
+    license: unknown
+    origin: third-party
+    path: .claude/skills/shadcn-ui
+    identifiers: {aibom: "git:.claude/skills/shadcn-ui"}
+    description: Agent skill for shadcn/ui (development time only); source not recorded.
+    properties: {role: development-time}
+
   # ------------------------------------------------------------------ agents (Claude Code subagents)
   - &impeccable_agent
     id: agent/impeccable-asset-producer

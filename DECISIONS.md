@@ -309,7 +309,7 @@ Template:
   hand-maintained list (drifts).
 - Consequences: Every AI-related change touches `ai-bom/`. Python tooling uses `uv`. The signing key
   is a project key outside the repo; keyless CI signing is the follow-up.
-- Verify: `uv run --package kubesearch-aibom aibom check` and `pytest tools/aibom` (25 tests).
+- Verify: `scripts/bom.sh check` (shared `unitedcyber-aibom` tool at `~/ai-observability/tools/aibom`).
 
 ---
 

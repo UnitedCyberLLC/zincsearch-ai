@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "e6f58da292d1f6ff0d3cae8f44d44a02b4c0a1ae5bf868dfc9f5760a6df69fd2"
+        "value": "0b23732d50ff79fc12877734a3785bb9e4ce76f30476bffcc537c2a9b326a7e7"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-10-15T10:53:21Z"
+    "timestamp": "2026-10-18T04:42:38Z"
   },
   "components": [
     {
@@ -40511,6 +40511,258 @@
       ]
     },
     {
+      "bom-ref": "skill/click-ui",
+      "type": "library",
+      "name": "click-ui",
+      "description": "Agent skill for the ClickHouse Click UI design system (development time only); source not recorded.",
+      "version": "0.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:identifier",
+          "value": "git:.claude/skills/click-ui"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/click-ui"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/diagramming-processes",
+      "type": "library",
+      "name": "diagramming-processes",
+      "description": "Claude Code skill for technical documents (development time only).",
+      "version": "1.8.4",
+      "manufacturer": {
+        "name": "riekelt (riekelt/technical-writer)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/diagramming-processes",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/riekelt/technical-writer"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/diagramming-processes"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/documenting-contracts",
+      "type": "library",
+      "name": "documenting-contracts",
+      "description": "Claude Code skill for technical documents (development time only).",
+      "version": "1.8.4",
+      "manufacturer": {
+        "name": "riekelt (riekelt/technical-writer)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/documenting-contracts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/riekelt/technical-writer"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/documenting-contracts"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/documenting-legacy-codebases",
+      "type": "library",
+      "name": "documenting-legacy-codebases",
+      "description": "Claude Code skill for technical documents (development time only).",
+      "version": "1.8.4",
+      "manufacturer": {
+        "name": "riekelt (riekelt/technical-writer)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/documenting-legacy-codebases",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/riekelt/technical-writer"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/documenting-legacy-codebases"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/frontend-design-engineer",
+      "type": "library",
+      "name": "frontend-design-engineer",
+      "description": "First-party skill for frontend architecture, visual design systems, accessibility, and generative UI engineering (development time only).",
+      "version": "1.0.0",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:identifier",
+          "value": "git:.claude/skills/frontend-design-engineer"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/frontend-design-engineer"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        }
+      ]
+    },
+    {
       "bom-ref": "skill/impeccable",
       "type": "library",
       "name": "impeccable",
@@ -40563,6 +40815,363 @@
         {
           "name": "aibom:runs-in",
           "value": "claude-code"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/openui",
+      "type": "library",
+      "name": "openui",
+      "description": "Agent skill for OpenUI and OpenUI Lang (development time only).",
+      "manufacturer": {
+        "name": "thesysdev"
+      },
+      "purl": "pkg:github/thesysdev/skills#openui",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/thesysdev/skills"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/openui"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-version"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/openui-lang",
+      "type": "library",
+      "name": "openui-lang",
+      "description": "Agent skill for OpenUI Lang (development time only); source not recorded.",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:identifier",
+          "value": "git:.claude/skills/openui-lang"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/openui-lang"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-version"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/prefab",
+      "type": "library",
+      "name": "prefab",
+      "description": "Agent skill for building interactive Python UIs and MCP apps with Prefab (development time only).",
+      "version": "0.20.2",
+      "manufacturer": {
+        "name": "Prefect Technologies, Inc. (PrefectHQ/prefab)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:github/PrefectHQ/prefab@0.20.2#skills/prefab-ui",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/PrefectHQ/prefab"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/prefab"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/recording-decisions",
+      "type": "library",
+      "name": "recording-decisions",
+      "description": "Claude Code skill for technical documents (development time only).",
+      "version": "1.8.4",
+      "manufacturer": {
+        "name": "riekelt (riekelt/technical-writer)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/recording-decisions",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/riekelt/technical-writer"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/recording-decisions"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/reviewing-technical-prose",
+      "type": "library",
+      "name": "reviewing-technical-prose",
+      "description": "Claude Code skill for technical documents (development time only).",
+      "version": "1.8.4",
+      "manufacturer": {
+        "name": "riekelt (riekelt/technical-writer)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/reviewing-technical-prose",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/riekelt/technical-writer"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/reviewing-technical-prose"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/sbom-minimum-elements",
+      "type": "library",
+      "name": "sbom-minimum-elements",
+      "description": "House SBOM and AI-BOM rules for coding agents (CISA 2026, G7 SBOM for AI).",
+      "version": "0.1.0",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:identifier",
+          "value": "git:.claude/skills/sbom-minimum-elements"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/sbom-minimum-elements"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/shadcn-ui",
+      "type": "library",
+      "name": "shadcn-ui",
+      "description": "Agent skill for shadcn/ui (development time only); source not recorded.",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:identifier",
+          "value": "git:.claude/skills/shadcn-ui"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/shadcn-ui"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-version"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
         }
       ]
     },
@@ -40623,6 +41232,318 @@
         {
           "name": "aibom:skills-lock-hash",
           "value": "c648afab8625680b4ea68907162afdd63be5d051f6840551dc39456fb613c1ea"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/technical-writing",
+      "type": "library",
+      "name": "technical-writing",
+      "description": "Claude Code skill for technical documents (development time only).",
+      "version": "1.8.4",
+      "manufacturer": {
+        "name": "riekelt (riekelt/technical-writer)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/technical-writing",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/riekelt/technical-writer"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/technical-writing"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/writing-changelogs",
+      "type": "library",
+      "name": "writing-changelogs",
+      "description": "Claude Code skill for technical documents (development time only).",
+      "version": "1.8.4",
+      "manufacturer": {
+        "name": "riekelt (riekelt/technical-writer)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/writing-changelogs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/riekelt/technical-writer"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/writing-changelogs"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/writing-design-docs",
+      "type": "library",
+      "name": "writing-design-docs",
+      "description": "Claude Code skill for technical documents (development time only).",
+      "version": "1.8.4",
+      "manufacturer": {
+        "name": "riekelt (riekelt/technical-writer)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/writing-design-docs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/riekelt/technical-writer"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/writing-design-docs"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/writing-issues",
+      "type": "library",
+      "name": "writing-issues",
+      "description": "Claude Code skill for technical documents (development time only).",
+      "version": "1.8.4",
+      "manufacturer": {
+        "name": "riekelt (riekelt/technical-writer)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/writing-issues",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/riekelt/technical-writer"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/writing-issues"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/writing-postmortems",
+      "type": "library",
+      "name": "writing-postmortems",
+      "description": "Claude Code skill for technical documents (development time only).",
+      "version": "1.8.4",
+      "manufacturer": {
+        "name": "riekelt (riekelt/technical-writer)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/writing-postmortems",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/riekelt/technical-writer"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/writing-postmortems"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/writing-runbooks",
+      "type": "library",
+      "name": "writing-runbooks",
+      "description": "Claude Code skill for technical documents (development time only).",
+      "version": "1.8.4",
+      "manufacturer": {
+        "name": "riekelt (riekelt/technical-writer)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/riekelt/technical-writer@1.8.4#plugins/technical-writer/skills/writing-runbooks",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/riekelt/technical-writer"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".claude/skills/writing-runbooks"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
         }
       ]
     },
@@ -41099,7 +42020,25 @@
         "pkg:npm/zod@3.25.76",
         "pkg:pypi/kubesearch-ai-workspace@0.0.0",
         "skill/aibom-register",
+        "skill/click-ui",
+        "skill/diagramming-processes",
+        "skill/documenting-contracts",
+        "skill/documenting-legacy-codebases",
+        "skill/frontend-design-engineer",
+        "skill/openui",
+        "skill/openui-lang",
+        "skill/prefab",
+        "skill/recording-decisions",
+        "skill/reviewing-technical-prose",
+        "skill/sbom-minimum-elements",
+        "skill/shadcn-ui",
         "skill/shieldcn-badges",
+        "skill/technical-writing",
+        "skill/writing-changelogs",
+        "skill/writing-design-docs",
+        "skill/writing-issues",
+        "skill/writing-postmortems",
+        "skill/writing-runbooks",
         "tool/claude-code",
         "tool/promptfoo"
       ]
@@ -47860,11 +48799,83 @@
       "dependsOn": []
     },
     {
+      "ref": "skill/click-ui",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/diagramming-processes",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/documenting-contracts",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/documenting-legacy-codebases",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/frontend-design-engineer",
+      "dependsOn": []
+    },
+    {
       "ref": "skill/impeccable",
       "dependsOn": []
     },
     {
+      "ref": "skill/openui",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/openui-lang",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/prefab",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/recording-decisions",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/reviewing-technical-prose",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/sbom-minimum-elements",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/shadcn-ui",
+      "dependsOn": []
+    },
+    {
       "ref": "skill/shieldcn-badges",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/technical-writing",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/writing-changelogs",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/writing-design-docs",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/writing-issues",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/writing-postmortems",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/writing-runbooks",
       "dependsOn": []
     },
     {
@@ -47893,5 +48904,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 17
+  "version": 18
 }

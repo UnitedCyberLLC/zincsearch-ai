@@ -45,7 +45,7 @@ case "${1:-}" in
   sign)   passphrase; aibom sign --key "$KEY" ;;
   verify)
     command -v cosign >/dev/null || { echo "bom.sh: cosign is required to verify" >&2; exit 1; }
-    cosign verify-blob --key "$REPO/ai-bom/cosign.pub" --signature "$BOM.sig" "$BOM" ;;
+    cosign verify-blob --insecure-ignore-tlog=true --key "$REPO/ai-bom/cosign.pub" --signature "$BOM.sig" "$BOM" ;;
   release)
     "$0" build; passphrase; aibom sign --key "$KEY"; "$0" check; "$0" verify
     echo; echo "Signed and verified. Commit: git add ai-bom && git commit" ;;

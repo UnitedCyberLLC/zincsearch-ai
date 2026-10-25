@@ -94,7 +94,7 @@ Data fields (Appendix A of the CISA document):
 | SBOM Data Format Name / Version | `bomFormat`, `specVersion` (1.7; 1.6 also accepted, older rejected) | fixed | `CISA-FORMAT-*` |
 | SBOM Generation Context | `metadata.lifecycles[].phase` | `pre-build` (source and lockfiles, before any artifact exists) | `CISA-GEN-CONTEXT` |
 | SBOM Timestamp | `metadata.timestamp` (RFC 3339, a subset of RFC 9557) | time of the last content change | `CISA-TIMESTAMP` |
-| SBOM Tool Name / Version | `metadata.tools.components[]` | trivy and kubesearch-aibom, with versions | `CISA-TOOL` |
+| SBOM Tool Name / Version | `metadata.tools.components[]` | trivy and unitedcyber-aibom, with versions | `CISA-TOOL` |
 | SBOM Version | `serialNumber` (RFC 9562 UUID URN) plus integer `version` | version +1 only when content changes | `CISA-SBOM-VERSION` |
 | Component Producer | `manufacturer.name` | registry; Go module host org and npm package author where proven, flagged `kubesearch:producer-source` | `CISA-C-PRODUCER` |
 | Component Name | `name` | | `CISA-C-NAME` |
