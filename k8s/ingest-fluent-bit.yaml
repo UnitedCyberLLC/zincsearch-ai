@@ -27,13 +27,20 @@ data:
         Name              tail
         Tag               kube.*
         Path              /var/log/containers/*.log
-        Parser            docker
+        # containerd (MicroK8s, K3s, most clusters) writes CRI lines; use docker only on Docker Engine nodes.
+        Parser            cri
         DB                /var/log/flb_kube.db
         Mem_Buf_Limit     5MB
         Skip_Long_Lines   On
         Refresh_Interval  10
 
   filter-kubernetes.conf: |
+    # The CRI parser puts the line in "message"; the kubernetes filter's Merge_Log reads "log".
+    [FILTER]
+        Name    modify
+        Match   kube.*
+        Rename  message log
+
     [FILTER]
         Name                kubernetes
         Match               kube.*
