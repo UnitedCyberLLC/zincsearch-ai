@@ -51,7 +51,7 @@ def to_logdoc(index: str, hit: dict[str, Any]) -> LogDoc:
         timestamp=str(_dig(src, "@timestamp", "timestamp", "time") or ""),
         namespace=clean(_dig(src, "kubernetes.namespace_name", "k8s.namespace", "namespace") or "", 100),
         pod=clean(_dig(src, "kubernetes.pod_name", "k8s.pod", "pod") or "", 200),
-        level=clean(_dig(src, "level", "severity", "log.level") or "", 20).lower(),
+        level=clean(_dig(src, "level", "severity", "log.level", "log_processed.level", "log_processed.levelname", "log_processed.severity") or "", 20).lower(),
         message=clean(_dig(src, "log", "message", "msg", "body") or "", 2000),
     )
 

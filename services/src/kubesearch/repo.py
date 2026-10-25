@@ -315,6 +315,8 @@ def overview(conn: Conn, hours: int = 6) -> dict[str, Any]:
         sentences = [{"text": st.get("headline") or latest["summary"], "alert_id": latest["alert_id"], "key": (st.get("findings") or [{}])[0].get("evidence", [""])[0] if st.get("findings") else ""}]
         for f in (st.get("findings") or [])[:5]:
             ev = (f.get("evidence") or [""])[0]
+            if f.get("statement", "").strip() == sentences[0]["text"].strip():
+                continue  # a model that repeats its headline as the only finding must not show it twice
             sentences.append({"text": f.get("statement", ""), "alert_id": latest["alert_id"], "key": ev})
         briefing = {"generated_at": latest["created_at"], "model": latest["model"], "window_start": latest["window_start"], "window_end": latest["window_end"],
                     "severity": st.get("severity"), "sentences": [x for x in sentences if x["text"]]}
