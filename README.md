@@ -31,7 +31,7 @@ run for real" are different claims.
 | Console | Overview, Alerts, Findings, Approvals, Ask (chat), Integrations, Command line, Discover, API tokens, Settings, About, API docs, Login; light and dark; English, Turkish, Simplified and Traditional Chinese | type-check, 97 console tests; used in a real browser against a running stack |
 | Sign-in | HttpOnly cookie sessions; scoped, revocable API tokens (`read`, `approve`, `ingest`) | Go tests, `-race`; end-to-end test with the real server |
 | Status | `ok`, `degraded` or `critical`; critical when accepted writes stop for 15 minutes; drives the logo colour | end-to-end test lets writes stop and sees `critical`, kills the core service and sees `degraded` |
-| Scanner ingestion | Trivy, Grype, CycloneDX (with VEX), cosign, k8sgpt reports become findings and alerts | **real** Trivy and Grype reports from this repo's own lockfiles; k8sgpt shape confirmed against a real run; cosign parser tested on the documented output, not against a live registry |
+| Scanner ingestion | Trivy, Grype, CycloneDX (with VEX), cosign, k8sgpt reports become findings and alerts; send them with `kubesearch ingest TYPE FILE` | **real** reports sent to the MicroK8s deployment: k8sgpt against the live cluster, Trivy and a CycloneDX SBOM of the services image, and a cosign check recorded as failed (the image is unsigned and not in a registry); Grype was run earlier on this repo's lockfiles, not on the cluster |
 | Agent | PydanticAI on local Ollama: redaction, Drain3 clustering, map-reduce summaries; every cited log line must really exist | scripted-model tests of the guarantees; **live evaluation on 15 synthetic scenarios** (below) |
 | Assistant and RAG | Read-only tools, runbook retrieval over pgvector, a propose-only action | real embeddings and real pgvector: recall@1 and recall@3 are 15/15 on a small question set the maintainers wrote |
 | Chatbot | Ask is a conversation. Answers are steps, read-only commands, evidence links, the log lines used and the documentation, drawn with an allowlisted OpenUI Lang 1.0 library (Query, state and actions run; `/logs QUERY` searches the logs from the chat with no model); advice follows the cluster's distribution (MicroK8s, kind, minikube, Docker Desktop, K3s, upstream), taken from that distribution's current official docs fetched into the local database | offline tests of detection, retrieval scoping, the command allowlist and hostile text; distribution detection **run for real** against this host's MicroK8s; one real answer on synthetic data in 26 s (see Known gaps for what that does and does not show) |
@@ -43,7 +43,7 @@ run for real" are different claims.
 | Approvals | Two allowlisted actions, a diff the server computes, decided once by someone else, hash-chained audit log | tests on a real PostgreSQL 18; execution (level 3) has only been run against a **fake** cluster, never a real one |
 | `kubesearch` CLI | Search and tail logs, triage, approve, ask, ingest, doctor | Go tests with `-race` and a fuzzed output sanitizer; driven for real by the end-to-end test |
 | AI-BOM | One signed CycloneDX 1.7 BOM of software and every AI tool, skill, agent and model, built to the CISA 2026 and G7 elements | `scripts/bom.sh check`: 0 errors (the shared aibom tool; coverage per element in `scripts/bom.sh report`) |
-| Kubernetes | Hardened manifests, a services image, Fluent Bit with an ingest-only token | client dry run against a MicroK8s API server; Fluent Bit shipped lines to a running server; **not applied as a set on a cluster** |
+| Kubernetes | Hardened manifests, a services image, Fluent Bit with an ingest-only token, and `scripts/deploy-microk8s.sh` to apply them in order | **applied as a set to this host's MicroK8s**: every pod ready, Fluent Bit shipping the cluster's container logs (over a thousand lines within seconds of starting); alert channels not yet configured there |
 
 ### Measured on the local model
 
@@ -83,6 +83,24 @@ All data in these images is synthetic (the console labels it "Synthetic data").
 | ![Discover with bar, line, area and step charts and a top-values chart](./screenshots/kubesearch-discover-charts.png) | ![Settings: menu panels and chart options](./screenshots/kubesearch-settings.png) |
 
 ## Quickstart
+
+### On MicroK8s, with your cluster's own logs
+
+Needs Docker, `kubectl` pointed at MicroK8s and a user in the `microk8s` group. Ollama is optional (see below). The console is built
+inside the image, so no Node install is needed.
+
+```bash
+scripts/deploy-microk8s.sh up            # builds and imports the images, creates the Secrets, applies k8s/, waits for ready
+scripts/deploy-microk8s.sh forward       # console on http://127.0.0.1:4083/ui/
+scripts/deploy-microk8s.sh password      # the admin password, read from its Secret
+scripts/deploy-microk8s.sh integrations  # turns on alert channels from KUBESEARCH_* variables in your shell
+scripts/deploy-microk8s.sh down          # asks, then deletes both namespaces and their data
+```
+
+It creates the namespaces `zincsearch` and `logging`, generates every secret inside the cluster (nothing is written to the
+repository), mints an ingest-only token for Fluent Bit, and points the assistant at the Ollama on the node
+(`KUBESEARCH_OLLAMA_URL` overrides it). The cluster is named `microk8s` in the console (`KUBESEARCH_CLUSTER_NAME`). Send scanner
+reports with the CLI, for example `k8sgpt analyze --output json > k8s.json && kubesearch ingest k8sgpt k8s.json`.
 
 ### The whole stack, with demo data
 
@@ -187,7 +205,7 @@ What exists is in the table above. What comes next, in the order it is likely to
 | Falco and Trivy Operator events as sources | runtime detection beside scan results (ADR-008) |
 | Streaming log tail | the CLI polls today |
 | OpenUI and MCP Apps views | generated panels from a fixed component catalog (ADR-007) |
-| Login rate limiting and persistent, revocable sessions | listed as open debt in ADR-013 |
+| Persistent, revocable sessions | sign-in is throttled; sessions are still in memory (ADR-013) |
 | A larger, independent evaluation set | the current 15 scenarios are ours |
 | Keyless signing of the BOM in CI | the current signing key is a project key |
 
@@ -198,9 +216,9 @@ GitHub strips scripts from a README, so a chart here cannot take clicks. Votes a
 1. **Request one:** [open a feature request](https://github.com/UnitedCyberLLC/zincsearch-ai/issues/new?template=feature_request.md). It gets the `feature-request` label.
 2. **Vote:** add a 👍 to the issue you want. [Most voted first](https://github.com/UnitedCyberLLC/zincsearch-ai/issues?q=is%3Aissue+is%3Aopen+label%3Afeature-request+sort%3Areactions-%2B1-desc).
 
-A weekly workflow ([`roadmap-votes.yml`](./.github/workflows/roadmap-votes.yml)) counts the 👍 and refreshes the chart above. It runs once the repository is
-pushed to GitHub; until then the chart shows its empty state. The label is defined in [`.github/labels.yml`](./.github/labels.yml) and
-applied with `scripts/sync-labels.sh`.
+This repository uses local git only, so there is no workflow that counts the 👍 and the chart above shows its empty state. The
+`feature-request` label is defined, as configuration only, in [`.github/labels.yml`](./.github/labels.yml); `scripts/sync-labels.sh` applies it once a
+GitHub repository exists.
 
 ## Settings that differ from upstream
 
@@ -225,10 +243,12 @@ assistant and have not been reviewed by native speakers; corrections are welcome
 
 ## Deploying to Kubernetes
 
-See [`k8s/README.md`](./k8s/README.md). The manifests carry no passwords (you create the Secrets), the Fluent Bit image is
-pinned by digest, the services run non-root with a read-only filesystem and default-deny network policies, and RBAC is
-read-only with no access to Secrets. They have passed a client dry run but have **not** been applied as a set on a cluster;
-the NetworkPolicies need a CNI that enforces them, and the Ollama egress rule is open on port 11434 until you narrow it.
+See [`k8s/README.md`](./k8s/README.md), or run `scripts/deploy-microk8s.sh up` on MicroK8s. The manifests carry no passwords (the
+script, or you, create the Secrets), the Fluent Bit image is pinned by digest, the services run non-root with a read-only
+filesystem and default-deny network policies, and RBAC is read-only with no access to Secrets. They have been applied as a set to
+one single-node MicroK8s cluster (Calico, which enforces the policies); no other distribution has been tried. The Ollama egress rule
+is open on port 11434 until you narrow it. The images are imported straight into containerd; there is no registry, so a multi-node
+cluster would need one.
 ZincSearch has no high availability, and upstream sizes it for hundreds of gigabytes. If you need HA or petabyte scale for
 logs, look at [OpenObserve](https://github.com/openobserve/openobserve).
 
@@ -241,7 +261,9 @@ logs, look at [OpenObserve](https://github.com/openobserve/openobserve).
 - Translations of the new screens await native review.
 - The chatbot's answer quality on the 3B local model is not measured. It produced one valid, cited answer on synthetic data, but only after the server learned to pick up citations the model wrote in its prose instead of the citation lists (the model otherwise failed validation twice); it often leaves `steps` and `commands` empty, and it once suggested a command that is read-only but not valid usage. Model-authored OpenUI is off.
 - OpenUI's Vue runtime needs Vue 3.5; the console is on 3.2, so it uses `lang-core` with its own renderer and local type shims (ADR-023). `lang-core` sends install telemetry unless `OPENUI_TELEMETRY_DISABLED=1` is set; the Dockerfile and `build.sh` set it.
-- Keep and Mattermost delivery, and Fluent Bit/agent shipping into a real cluster, have not been run against real servers.
+- Alert delivery has not been run against real Keep, Mattermost, Slack, PagerDuty or SMTP servers, and no channel is configured on the MicroK8s deployment yet (needs your credentials: `scripts/deploy-microk8s.sh integrations`). The Keep and Mattermost namespaces carry their own network policies, which must also admit the `zincsearch` namespace.
+- Fluent Bit shipping is verified on one node. The Go `kubesearch-agent` has not been deployed to the cluster, so the connected-agents list is empty there.
+- The services image carries unreviewed Trivy findings (4 critical at the time of the first scan), and neither image is signed.
 - The BOM is generated on a developer machine before any build, and a few hundred dependencies have an unknown producer or hash
   (declared as such). No VEX statements are published.
 
