@@ -181,6 +181,8 @@ spec:
     metadata:
       labels: {app.kubernetes.io/name: kubesearch-core}
     spec:
+      # A Service named kubesearch-mcp makes Kubernetes inject KUBESEARCH_MCP_PORT=tcp://...; the app reads that name as a port number.
+      enableServiceLinks: false
       serviceAccountName: kubesearch-core
       securityContext:
         runAsNonRoot: true
@@ -192,7 +194,8 @@ spec:
           image: kubesearch-services:0.1.0
           imagePullPolicy: IfNotPresent
           args: []
-          envFrom: [{configMapRef: {name: kubesearch-config}}]
+          # Alert channels: the optional kubesearch-integrations Secret (see k8s/README.md). Absent means no channel is on.
+          envFrom: [{configMapRef: {name: kubesearch-config}}, {secretRef: {name: kubesearch-integrations, optional: true}}]
           env:
             - name: KUBESEARCH_DATABASE_URL
               valueFrom: {secretKeyRef: {name: kubesearch-core, key: database-url}}
@@ -228,6 +231,8 @@ spec:
     metadata:
       labels: {app.kubernetes.io/name: kubesearch-agent}
     spec:
+      # A Service named kubesearch-mcp makes Kubernetes inject KUBESEARCH_MCP_PORT=tcp://...; the app reads that name as a port number.
+      enableServiceLinks: false
       serviceAccountName: kubesearch-agent
       securityContext:
         runAsNonRoot: true
@@ -242,6 +247,9 @@ spec:
           args: ["run"]
           envFrom: [{configMapRef: {name: kubesearch-config}}]
           env:
+            # k8sgpt writes its settings under $HOME; the root filesystem is read-only, so point it at the tmp volume.
+            - {name: HOME, value: /tmp}
+            - {name: XDG_CONFIG_HOME, value: /tmp}
             - name: KUBESEARCH_DATABASE_URL
               valueFrom: {secretKeyRef: {name: kubesearch-core, key: database-url}}
             - name: KUBESEARCH_CORE_SHARED_SECRET
@@ -286,6 +294,8 @@ spec:
     metadata:
       labels: {app.kubernetes.io/name: kubesearch-mcp}
     spec:
+      # A Service named kubesearch-mcp makes Kubernetes inject KUBESEARCH_MCP_PORT=tcp://...; the app reads that name as a port number.
+      enableServiceLinks: false
       serviceAccountName: kubesearch-core
       securityContext:
         runAsNonRoot: true
@@ -369,6 +379,13 @@ spec:
     - ports: [{protocol: TCP, port: 11434}]
     # The Kubernetes API (MicroK8s serves it on 16443), to describe the target of a proposal.
     - ports: [{protocol: TCP, port: 443}, {protocol: TCP, port: 6443}, {protocol: TCP, port: 16443}]
+    # Alert channels. HTTPS channels (Slack, PagerDuty, webhooks) use 443 above; these are the in-cluster Mattermost and
+    # Keep (their own network policies must also admit this namespace) and an SMTP relay.
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: mattermost}}}]
+      ports: [{protocol: TCP, port: 8065}]
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: keep}}}]
+      ports: [{protocol: TCP, port: 8080}]
+    - ports: [{protocol: TCP, port: 25}, {protocol: TCP, port: 465}, {protocol: TCP, port: 587}]
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
