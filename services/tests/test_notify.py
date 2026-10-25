@@ -228,3 +228,23 @@ def test_each_channel_is_rate_limited_without_burning_attempts(db, monkeypatch):
     rows = db.execute("SELECT status, attempts FROM notifications ORDER BY id").fetchall()
     assert [r["status"] for r in rows].count("sent") == 2
     assert all(r["attempts"] == 0 for r in rows if r["status"] == "pending"), "waiting for the rate is not a failed attempt"
+
+
+def test_a_refusal_says_why_without_leaking_the_url_or_key(monkeypatch):
+    cfg(monkeypatch)
+    settings = Settings(core_shared_secret="x")
+
+    def answer(code, body):
+        return httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(code, json=body)))
+
+    with pytest.raises(notify.NotifyError, match=r"mattermost answered HTTP 400 \(web\.incoming_webhook\.general\.app_error\)"):
+        notify.deliver(settings, "mattermost", {"event": "test", "title": "t", "severity": "info"}, answer(400, {"id": "web.incoming_webhook.general.app_error", "message": f"Failed for {MM}"}))
+    with pytest.raises(notify.NotifyError, match=r"keep answered HTTP 401 \(Invalid API key\)"):
+        notify.deliver(settings, "keep", {"event": "test", "title": "t", "severity": "info", "fingerprint": "f"}, answer(401, {"detail": "Invalid API key"}))
+    # A reason that could carry a URL or a key is dropped, and so is a body that is not JSON.
+    with pytest.raises(notify.NotifyError) as e:
+        notify.deliver(settings, "mattermost", {"event": "test", "title": "t", "severity": "info"}, answer(400, {"id": f"see {MM}"}))
+    assert str(e.value) == "mattermost answered HTTP 400"
+    with pytest.raises(notify.NotifyError) as e:
+        notify.deliver(settings, "keep", {"event": "test", "title": "t", "severity": "info", "fingerprint": "f"}, httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(502, text="<html>keepkey-123</html>"))))
+    assert str(e.value) == "keep answered HTTP 502"

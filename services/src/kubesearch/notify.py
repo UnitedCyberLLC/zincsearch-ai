@@ -238,6 +238,26 @@ def _send_email(settings: Settings, p: dict[str, Any]) -> None:
         raise NotifyError(f"email could not be sent ({type(e).__name__})") from None
 
 
+_SAFE_REASON = re.compile(r"[A-Za-z0-9_. -]{1,100}")
+
+
+def _reason(r: httpx.Response) -> str:
+    """Why a receiver refused a message, in words that are safe to show: Mattermost's error `id`
+    (for example web.incoming_webhook.general.app_error) or a short `detail` such as Keep's. Anything else, and
+    anything that could hold a URL or a key, is dropped; so is the rest of the body."""
+    try:
+        body = r.json()
+    except ValueError:
+        return ""
+    if not isinstance(body, dict):
+        return ""
+    for key in ("id", "detail"):
+        v = body.get(key)
+        if isinstance(v, str) and _SAFE_REASON.fullmatch(v):
+            return v
+    return ""
+
+
 def _post(client: httpx.Client, channel: str, payload: dict[str, Any], settings: Settings) -> None:
     if channel == "email":
         _send_email(settings, payload)
@@ -261,7 +281,8 @@ def _post(client: httpx.Client, channel: str, payload: dict[str, Any], settings:
         url = validate_url(settings.keep_url.rstrip("/") + "/alerts/event")
         r = client.post(url, json=keep_event(payload, settings), headers={"X-API-KEY": settings.keep_api_key.get_secret_value()})
     if r.status_code >= 300:  # redirects are not followed
-        raise NotifyError(f"{channel} answered HTTP {r.status_code}")
+        why = _reason(r)
+        raise NotifyError(f"{channel} answered HTTP {r.status_code}" + (f" ({why})" if why else ""))
 
 
 def deliver(settings: Settings, channel: str, payload: dict[str, Any], client: httpx.Client | None = None) -> None:
