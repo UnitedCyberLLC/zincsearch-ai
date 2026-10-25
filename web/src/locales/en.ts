@@ -411,6 +411,8 @@ export default {
       k8sgptDesc: "Cluster problems found by k8sgpt, kept as findings and alerts.",
       ollamaDesc: "Runs the summarizer, the assistant and the embeddings on this machine. Nothing leaves it.",
       mcpDesc: "Lets an AI client search logs, read alerts and propose actions. Writes still wait for a person.",
+      cveNowDesc: "Public vulnerability feed over Streamable HTTP MCP (get_vulnerability, list_feed, check_stack). No login or API key.",
+      owaspCveLiteDesc: "Air-gapped OWASP A06 and MITRE ATT&CK supply chain scanner and self-healing engine with CISA KEV and EPSS cross-referencing.",
       cliDesc: "Search logs, read alerts and ask questions from a terminal. Tokens are kept in the OS keyring.",
       sbomDesc: "The signed AI bill of materials for this build: models, datasets, tools and agents.",
       test: "Send test",

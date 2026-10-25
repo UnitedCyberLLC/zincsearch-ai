@@ -1,0 +1,148 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubesearch-mock-sinks-script
+  namespace: zincsearch
+data:
+  server.py: |
+    import json
+    import os
+    import socket
+    import sys
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class H(BaseHTTPRequestHandler):
+        def _send(self, code: int, body: bytes = b"", ctype: str = "application/json"):
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length") or 0)
+            self.rfile.read(min(length, 1 << 20))
+            if self.path.startswith("/webhook"):
+                self._send(200, b'{"status":"ok"}')
+            elif self.path.startswith("/v2/enqueue") or self.path.startswith("/pagerduty"):
+                self._send(202, b'{"status":"success","message":"Event processed","dedup_key":"kubesearch-ai"}')
+            else:
+                self._send(200, b'{"status":"ok"}')
+
+        def log_message(self, fmt, *args):
+            sys.stderr.write(f"mock-sinks HTTP {self.command} {self.path} -> {args[1] if len(args) > 1 else ''}\n")
+
+    def run_smtp():
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        s.bind(("0.0.0.0", 587))
+        s.listen(10)
+        sys.stderr.write("mock-sinks SMTP listening on 0.0.0.0:587\n")
+        while True:
+            try:
+                conn, _ = s.accept()
+                conn.sendall(b"220 kubesearch-mock-smtp ESMTP\r\n")
+                while True:
+                    data = conn.recv(1024)
+                    if not data:
+                        break
+                    cmd = data.decode("utf-8", "ignore").strip().upper()
+                    if cmd.startswith("QUIT"):
+                        conn.sendall(b"221 Bye\r\n")
+                        break
+                    elif cmd.startswith("DATA"):
+                        conn.sendall(b"354 Start mail input; end with <CRLF>.<CRLF>\r\n")
+                        while True:
+                            body = conn.recv(4096)
+                            if b"\r\n.\r\n" in body or b"\n.\n" in body:
+                                break
+                        conn.sendall(b"250 OK: message accepted\r\n")
+                    else:
+                        conn.sendall(b"250 OK\r\n")
+                conn.close()
+            except Exception as e:
+                sys.stderr.write(f"mock-sinks SMTP error: {e}\n")
+
+    if __name__ == "__main__":
+        t = threading.Thread(target=run_smtp, daemon=True)
+        t.start()
+        sys.stderr.write("mock-sinks HTTP listening on 0.0.0.0:8099\n")
+        ThreadingHTTPServer(("0.0.0.0", 8099), H).serve_forever()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubesearch-mock-sinks
+  namespace: zincsearch
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kubesearch-mock-sinks
+  template:
+    metadata:
+      labels:
+        app: kubesearch-mock-sinks
+    spec:
+      containers:
+      - name: mock-sinks
+        image: python:3.12-alpine
+        command: ["python3", "-u", "/app/server.py"]
+        volumeMounts:
+        - name: script
+          mountPath: /app
+        ports:
+        - name: http
+          containerPort: 8099
+        - name: smtp
+          containerPort: 587
+        resources:
+          limits:
+            cpu: "200m"
+            memory: "128Mi"
+          requests:
+            cpu: "10m"
+            memory: "32Mi"
+      volumes:
+      - name: script
+        configMap:
+          name: kubesearch-mock-sinks-script
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubesearch-mock-sinks
+  namespace: zincsearch
+spec:
+  selector:
+    app: kubesearch-mock-sinks
+  ports:
+  - name: http
+    port: 8099
+    targetPort: 8099
+  - name: smtp
+    port: 587
+    targetPort: 587
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kubesearch-mock-sinks
+  namespace: zincsearch
+spec:
+  podSelector:
+    matchLabels:
+      app: kubesearch-mock-sinks
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: kubesearch-core
+    ports:
+    - protocol: TCP
+      port: 8099
+    - protocol: TCP
+      port: 587

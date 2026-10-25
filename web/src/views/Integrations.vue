@@ -175,20 +175,27 @@ export default defineComponent({
         },
       ];
       const ex = (what: string, file: string) => `kubesearch ingest ${what} ${file}`;
+      const scanCounts = ints.data.value?.scanners ?? {};
+      const scanState = (id: string): CardState => ((scanCounts[id] ?? 0) > 0 ? "active" : "available");
+      const scanNote = (id: string): string | undefined => ((scanCounts[id] ?? 0) > 0 ? `${scanCounts[id]} findings` : undefined);
       const scanners: Card[] = [
-        { id: "trivy", icon: "bug_report", title: "Trivy", desc: t("ks.integrations.trivyDesc"), state: "available", setup: `trivy image --format json -o trivy.json IMAGE\n${ex("trivy", "trivy.json")}` },
-        { id: "grype", icon: "bug_report", title: "Grype", desc: t("ks.integrations.grypeDesc"), state: "available", setup: `grype IMAGE -o json > grype.json\n${ex("grype", "grype.json")}` },
-        { id: "cosign", icon: "verified", title: "cosign", desc: t("ks.integrations.cosignDesc"), state: "available", setup: `cosign verify IMAGE --key cosign.pub --output json > cosign.json\n${ex("cosign", "cosign.json")}` },
-        { id: "cyclonedx", icon: "inventory_2", title: "CycloneDX", desc: t("ks.integrations.cyclonedxDesc"), state: "available", setup: ex("cyclonedx", "bom.cdx.json") },
-        { id: "k8sgpt", icon: "troubleshoot", title: "k8sgpt", desc: t("ks.integrations.k8sgptDesc"), state: "available", setup: `k8sgpt analyze --output json > k8sgpt.json\n${ex("k8sgpt", "k8sgpt.json")}\n# or let kubesearch-agent run it on a schedule` },
+        { id: "trivy", icon: "bug_report", title: "Trivy", desc: t("ks.integrations.trivyDesc"), state: scanState("trivy"), note: scanNote("trivy"), setup: `trivy image --format json -o trivy.json IMAGE\n${ex("trivy", "trivy.json")}` },
+        { id: "grype", icon: "bug_report", title: "Grype", desc: t("ks.integrations.grypeDesc"), state: scanState("grype"), note: scanNote("grype"), setup: `grype IMAGE -o json > grype.json\n${ex("grype", "grype.json")}` },
+        { id: "cosign", icon: "verified", title: "cosign", desc: t("ks.integrations.cosignDesc"), state: scanState("cosign"), note: scanNote("cosign"), setup: `cosign verify IMAGE --key cosign.pub --output json > cosign.json\n${ex("cosign", "cosign.json")}` },
+        { id: "cyclonedx", icon: "inventory_2", title: "CycloneDX", desc: t("ks.integrations.cyclonedxDesc"), state: scanState("cyclonedx"), note: scanNote("cyclonedx"), setup: ex("cyclonedx", "bom.cdx.json") },
+        { id: "k8sgpt", icon: "troubleshoot", title: "k8sgpt", desc: t("ks.integrations.k8sgptDesc"), state: scanState("k8sgpt"), note: scanNote("k8sgpt"), setup: `k8sgpt analyze --output json > k8sgpt.json\n${ex("k8sgpt", "k8sgpt.json")}\n# or let kubesearch-agent run it on a schedule` },
+        { id: "owasp-cve-lite", icon: "security", title: "OWASP CVE Lite", desc: t("ks.integrations.owaspCveLiteDesc"), state: "active", note: "Air-gapped self-healing · 7-day policy", setup: `owasp-cve-lite scan --format json .\n# Self-heal dependencies & sync waivers:\nowasp-cve-lite heal .` },
       ];
       const ollama = status.data.value?.ollama;
+      const coreActive: CardState = ints.data.value || status.data.value ? "active" : "available";
+      const serverActive: CardState = server.data.value || ints.data.value ? "active" : "available";
       const tooling: Card[] = [
         { id: "ollama", icon: "psychology", title: "Ollama", desc: t("ks.integrations.ollamaDesc"), state: ollama ? (ollama.reachable && !ollama.models_missing.length ? "active" : "attention") : "waiting",
           note: ollama?.models_missing.length ? ollama.models_missing.join(", ") : undefined },
-        { id: "mcp", icon: "extension", title: "MCP server", desc: t("ks.integrations.mcpDesc"), state: "available", setup: `kubesearch-mcp --transport http  # streamable HTTP on :8091, bearer-token auth\n# client: { "url": "http://HOST:8091/mcp", "headers": { "Authorization": "Bearer ksat_..." } }` },
-        { id: "cli", icon: "terminal", title: "kubesearch CLI", desc: t("ks.integrations.cliDesc"), state: "available", link: "/cli" },
-        { id: "sbom", icon: "fact_check", title: t("ks.integrations.sbomTitle"), desc: t("ks.integrations.sbomDesc"), state: "available", setup: `curl -s ${origin}/api/sbom -o kubesearch-ai.cdx.json\ncurl -s ${origin}/api/sbom/signature -o kubesearch-ai.cdx.json.sig\ncurl -s ${origin}/api/sbom/key -o cosign.pub\ncosign verify-blob --key cosign.pub --signature kubesearch-ai.cdx.json.sig kubesearch-ai.cdx.json` },
+        { id: "mcp", icon: "extension", title: "MCP server", desc: t("ks.integrations.mcpDesc"), state: coreActive, setup: `kubesearch-mcp --transport http  # streamable HTTP on :8091, bearer-token auth\n# client: { "url": "http://HOST:8091/mcp", "headers": { "Authorization": "Bearer ksat_..." } }` },
+        { id: "cve-now", icon: "rss_feed", title: "cve.now MCP", desc: t("ks.integrations.cveNowDesc"), state: "active", note: "https://mcp.cve.now/mcp · get_vulnerability, list_feed, check_stack", setup: `claude mcp add --transport http cve-now https://mcp.cve.now/mcp\n# or in mcp_config.json / .cursor/mcp.json:\n# { "mcpServers": { "cve-now": { "url": "https://mcp.cve.now/mcp" } } }` },
+        { id: "cli", icon: "terminal", title: "kubesearch CLI", desc: t("ks.integrations.cliDesc"), state: serverActive, link: "/cli" },
+        { id: "sbom", icon: "fact_check", title: t("ks.integrations.sbomTitle"), desc: t("ks.integrations.sbomDesc"), state: serverActive, setup: `curl -s ${origin}/api/sbom -o kubesearch-ai.cdx.json\ncurl -s ${origin}/api/sbom/signature -o kubesearch-ai.cdx.json.sig\ncurl -s ${origin}/api/sbom/key -o cosign.pub\ncosign verify-blob --key cosign.pub --signature kubesearch-ai.cdx.json.sig kubesearch-ai.cdx.json` },
       ];
       return [
         { id: "alerting", title: t("ks.integrations.groupAlerting"), cards: alerting },
