@@ -118,7 +118,7 @@ up() {
 forward() {
   mkdir -p "$STATE"; chmod 700 "$STATE"
   if [ -f "$STATE/forward.pid" ] && kill -0 "$(cat "$STATE/forward.pid")" 2>/dev/null; then echo "already forwarding on port $PORT"; return; fi
-  nohup $K -n "$NS" port-forward --address 127.0.0.1 pod/zincsearch-0 "$PORT:4080" > "$STATE/forward.log" 2>&1 &
+  nohup $K -n "$NS" port-forward --address 0.0.0.0 pod/zincsearch-0 "$PORT:4080" < /dev/null > "$STATE/forward.log" 2>&1 &
   echo $! > "$STATE/forward.pid"
   for _ in $(seq 1 30); do curl -sf "http://127.0.0.1:$PORT/healthz" >/dev/null && { echo "Console: http://127.0.0.1:$PORT/ui/"; return; }; sleep 1; done
   echo "deploy-microk8s: the forward did not come up; see $STATE/forward.log" >&2; exit 1

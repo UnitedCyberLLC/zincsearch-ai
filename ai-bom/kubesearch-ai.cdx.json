@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "0b23732d50ff79fc12877734a3785bb9e4ce76f30476bffcc537c2a9b326a7e7"
+        "value": "4e0ce2e331ded699568dd5beb5625d96dbf19f3ae8334a414b4df679a6d25141"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-10-18T04:42:38Z"
+    "timestamp": "2026-10-25T07:29:10Z"
   },
   "components": [
     {
@@ -869,6 +869,63 @@
         {
           "name": "aibom:role",
           "value": "rag-store"
+        }
+      ]
+    },
+    {
+      "bom-ref": "mcp-server/cve-now",
+      "type": "application",
+      "name": "cve-now",
+      "description": "Public vulnerability feed MCP server (get_vulnerability, list_feed, check_stack) over Streamable HTTP (https://mcp.cve.now/mcp); no login or API key.",
+      "manufacturer": {
+        "name": "cve.now"
+      },
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://cve.now"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "mcp-server"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:identifier",
+          "value": "mcp:.cursor/mcp.json#cve-now"
+        },
+        {
+          "name": "aibom:mcp-name",
+          "value": "cve-now"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        },
+        {
+          "name": "aibom:transport",
+          "value": "streamable-http"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-version"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-hash-value"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-hash-algorithm"
         }
       ]
     },
@@ -41937,6 +41994,7 @@
         "agent/impeccable-finish-reviewer",
         "agent/impeccable-manual-edit-applier",
         "ai-system/kubesearch-triage",
+        "mcp-server/cve-now",
         "pkg:golang/github.com/adamzy/cedar-go@v0.0.0-20170805034717-80a9c64b256d",
         "pkg:golang/github.com/blugelabs/query_string@v0.3.0",
         "pkg:golang/github.com/bmizerany/assert@v0.0.0-20160611221934-b7ed37b82869",
@@ -42042,6 +42100,10 @@
         "tool/claude-code",
         "tool/promptfoo"
       ]
+    },
+    {
+      "ref": "mcp-server/cve-now",
+      "dependsOn": []
     },
     {
       "ref": "mcp-server/kubesearch-mcp",
@@ -48904,5 +48966,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 18
+  "version": 19
 }

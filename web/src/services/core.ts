@@ -129,6 +129,7 @@ export interface ApiIntegrations {
   min_severity: string;
   rate_per_minute?: number;
   channels: Record<"mattermost" | "keep" | "slack" | "webhook" | "pagerduty" | "email", ChannelStats>;
+  scanners?: Record<string, number>;
 }
 
 export type ChannelKind = keyof ApiIntegrations["channels"];

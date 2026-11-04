@@ -71,11 +71,34 @@ async def summarize_recent(svc: Services, minutes: int) -> dict[str, Any]:
     return {"severity": r.summary.severity, "documents": r.documents, "alert_id": r.alert_id}
 
 
+def record_heartbeat(settings: Settings, summary_res: dict[str, Any]) -> None:
+    import socket
+
+    node = os.environ.get("KUBESEARCH_NODE") or socket.gethostname()
+    name = (os.environ.get("KUBESEARCH_AGENT_NAME") or f"kubesearch-agent-{node}")[:63]
+    docs = int(summary_res.get("documents") or 0)
+    try:
+        with db.connection() as conn, conn.transaction():
+            conn.execute(
+                """INSERT INTO agents (name, kind, version, node, cluster, pods, lines_total, errors_total, registered_by)
+                   VALUES (%(name)s, 'kubesearch-agent', '0.1.0', %(node)s, %(cluster)s, 0, %(lines)s, 0, 'agent:runner')
+                   ON CONFLICT (name) DO UPDATE SET version=EXCLUDED.version, node=EXCLUDED.node, cluster=EXCLUDED.cluster,
+                       lines_total=agents.lines_total + EXCLUDED.lines_total, last_seen=now()""",
+                {"name": name, "node": node, "cluster": settings.cluster_name, "lines": docs},
+            )
+    except Exception:  # noqa: BLE001 - heartbeat recording must never fail a pass
+        pass
+
+
 async def once(svc: Services, runbook_dir: Path, minutes: int = 15) -> dict[str, Any]:
+    runbooks = await asyncio.to_thread(load_runbooks, svc, runbook_dir)
+    k8sgpt = await asyncio.to_thread(run_k8sgpt, svc.settings)
+    summary = await summarize_recent(svc, minutes)
+    await asyncio.to_thread(record_heartbeat, svc.settings, summary)
     return {
-        "runbooks": await asyncio.to_thread(load_runbooks, svc, runbook_dir),
-        "k8sgpt": await asyncio.to_thread(run_k8sgpt, svc.settings),
-        "summary": await summarize_recent(svc, minutes),
+        "runbooks": runbooks,
+        "k8sgpt": k8sgpt,
+        "summary": summary,
     }
 
 

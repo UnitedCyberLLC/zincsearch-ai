@@ -492,6 +492,19 @@ entries:
     depends_on: ["pypi:fastmcp", dataset/runbooks]
     properties: {role: runtime, mcp-name: kubesearch-ai, transport: "stdio, streamable-http"}
 
+  - id: mcp-server/cve-now
+    kind: mcp-server
+    name: cve-now
+    version: unknown
+    producer: cve.now
+    license: unknown
+    origin: third-party
+    hash: "unknown: remote service"
+    identifiers: {aibom: "mcp:.cursor/mcp.json#cve-now"}
+    description: Public vulnerability feed MCP server (get_vulnerability, list_feed, check_stack) over Streamable HTTP (https://mcp.cve.now/mcp); no login or API key.
+    external_references: [{type: website, url: "https://cve.now"}]
+    properties: {role: development-time, mcp-name: cve-now, transport: streamable-http}
+
   - id: dataset/summarizer-eval
     kind: dataset
     name: kubesearch-summarizer-eval

@@ -1,0 +1,16 @@
+8544e1a59f9d81195259b91570d996c4599407fa:k8s/README.md:curl-auth-user:30
+183472f1a870564a28b6bd54d370ed2e30cdd46f:web/src/test/views/Integrations.test.ts:generic-api-key:85
+86ee2f78aa4ea3f69eaffd73f2d8c6b52438df06:evaluations/promptfoo/promptfooconfig.yaml:aws-access-token:53
+86ee2f78aa4ea3f69eaffd73f2d8c6b52438df06:evaluations/promptfoo/promptfooconfig.yaml:aws-access-token:58
+6df1ac3976923ad134f11da5c89483577cfa1e9f:internal/agent/agent_test.go:aws-access-token:24
+193218c5ba1ec7e2cc68ec275f01684616013d74:k8s/README.md:curl-auth-user:17
+586a7ccc8b1b3b3d47f447491594f1a55f9a7c8a:docs/API.md:curl-auth-user:34
+7f269a649e92690b5dd1628e7d638ffe9969146c:pkg/config/config.go:generic-api-key:62
+7f269a649e92690b5dd1628e7d638ffe9969146c:pkg/config/config.go:generic-api-key:63
+586a7ccc8b1b3b3d47f447491594f1a55f9a7c8a:services/tests/test_agent.py:jwt:38
+586a7ccc8b1b3b3d47f447491594f1a55f9a7c8a:services/tests/test_agent.py:generic-api-key:41
+586a7ccc8b1b3b3d47f447491594f1a55f9a7c8a:services/tests/test_agent.py:generic-api-key:54
+586a7ccc8b1b3b3d47f447491594f1a55f9a7c8a:services/tests/test_agent.py:private-key:67
+173fe7b50663274002b93e9300cf82708f4d112e:pkg/config/config.go:generic-api-key:45
+df2ecf677cc5eda943dfbb412911d62f4316d1ea:pkg/config/config.go:generic-api-key:37
+33d2877b2cefb36031c8d5f3031bc052515c4a7e:load_test_data_2.json:aws-access-token:14

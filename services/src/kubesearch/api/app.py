@@ -310,6 +310,7 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
         on = notify.configured(svc.settings)
         with db.connection() as conn:
             st = notify.stats(conn)
+            scanners = {r["scanner"]: r["n"] for r in conn.execute("SELECT scanner, count(*) AS n FROM findings GROUP BY 1")}
         host = lambda u: (u.split("://", 1)[-1].split("/", 1)[0] if u else None)  # noqa: E731
         where = {"keep": host(svc.settings.keep_url), "webhook": host(svc.settings.webhook_url), "email": svc.settings.smtp_host or None,
                  "pagerduty": host(svc.settings.pagerduty_url)}
@@ -317,6 +318,7 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
             "min_severity": svc.settings.notify_min_severity,
             "rate_per_minute": svc.settings.notify_rate_per_minute,
             "channels": {c: {"configured": on[c], **({"host": where[c]} if c in where and on[c] else {}), **st[c]} for c in notify.CHANNELS},
+            "scanners": scanners,
         }
 
     @app.post("/v1/integrations/{kind}/test", tags=["integrations"])
