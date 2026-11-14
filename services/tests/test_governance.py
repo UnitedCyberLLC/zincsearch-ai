@@ -230,3 +230,21 @@ def test_an_upgrade_request_is_built_by_the_server_and_needs_someone_else_to_dec
     with pytest.raises(repo.Forbidden):
         governance.decide(db, req["id"], True, ALICE, "self")
     assert governance.decide(db, req["id"], True, BOB, "schedule it")["status"] == "approved"
+
+
+def test_a_repository_waiver_follows_the_waiver_file_and_does_not_stick(db) -> None:
+    _ingest(db, OWASP, kind="owasp-cve-lite")
+    assert db.execute("SELECT status FROM findings WHERE vuln_id='CVE-2026-2'").fetchone()["status"] == "accepted"
+    unwaived = {**OWASP, "findings": [{**OWASP["findings"][0]}, {**OWASP["findings"][1], "status": "unmitigated"}]}
+    _ingest(db, unwaived, kind="owasp-cve-lite")  # the waiver was removed from the repository
+    assert db.execute("SELECT status FROM findings WHERE vuln_id='CVE-2026-2'").fetchone()["status"] == "open"
+    _ingest(db, OWASP, kind="owasp-cve-lite")
+    _ingest(db, {**OWASP, "findings": [OWASP["findings"][0]]}, kind="owasp-cve-lite")  # the entry is gone entirely
+    assert db.execute("SELECT status FROM findings WHERE vuln_id='CVE-2026-2'").fetchone()["status"] == "resolved"
+
+
+def test_only_trivy_findings_can_be_risk_accepted(db) -> None:
+    _ingest(db, OWASP, kind="owasp-cve-lite")
+    fp = _fp(db, "CVE-2026-1")
+    with pytest.raises(repo.Conflict, match="Trivy"):
+        governance.request_risk_acceptance(db, fp, "no fixed release exists here", 30, "a fix exists but cannot be used because of the pinned base", ALICE, SETTINGS)

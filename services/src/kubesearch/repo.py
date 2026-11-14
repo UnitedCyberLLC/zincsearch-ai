@@ -127,7 +127,9 @@ def upsert_report(conn: Conn, parsed: ParsedReport, actor: str, source: str = "i
             ON CONFLICT (fingerprint) DO UPDATE SET
                 last_seen = now(), severity = EXCLUDED.severity, fixed_version = EXCLUDED.fixed_version, title = EXCLUDED.title,
                 data = EXCLUDED.data, source = EXCLUDED.source,
-                status = CASE WHEN EXCLUDED.status = 'accepted' THEN 'accepted'
+                -- OWASP CVE Lite entries mirror the repository's waiver file on every ingest, so removing a waiver there
+                -- reopens the finding. Nothing else can be set to 'accepted' by an ingest: that takes an approved request.
+                status = CASE WHEN findings.scanner = 'owasp-cve-lite' THEN EXCLUDED.status
                               WHEN findings.status = 'resolved' THEN 'open' ELSE findings.status END,
                 resolved_at = CASE WHEN findings.status = 'resolved' THEN NULL ELSE findings.resolved_at END
             RETURNING (xmax = 0) AS inserted
@@ -141,7 +143,7 @@ def upsert_report(conn: Conn, parsed: ParsedReport, actor: str, source: str = "i
     resolved = conn.execute(
         # Scoped to this report's cluster, so one cluster's report never closes another's findings. Rows stored before
         # clusters existed (NULL) are replaced by the first report that names a cluster.
-        "UPDATE findings SET status='resolved', resolved_at=now() WHERE scanner=%s AND target=%s AND status='open' AND source=%s "
+        "UPDATE findings SET status='resolved', resolved_at=now() WHERE scanner=%s AND target=%s AND (status='open' OR (scanner='owasp-cve-lite' AND status='accepted')) AND source=%s "
         "AND (cluster IS NULL OR cluster = %s) AND NOT (fingerprint = ANY(%s))",
         (parsed.scanner, parsed.target, source, parsed.cluster, fps),
     ).rowcount
@@ -153,7 +155,8 @@ def upsert_report(conn: Conn, parsed: ParsedReport, actor: str, source: str = "i
             "INSERT INTO tool_versions (tool, version, source) VALUES (%s,%s,'report') "
             "ON CONFLICT (tool) DO UPDATE SET version=EXCLUDED.version, source='report', reported_at=now()", (parsed.scanner, parsed.tool_version))
     db.audit(conn, actor, "ingest", "report", f"{parsed.scanner}:{parsed.target}",
-             {"inserted": inserted, "updated": updated, "resolved": resolved, "alerts": len(alert_ids)})
+             {"inserted": inserted, "updated": updated, "resolved": resolved, "alerts": len(alert_ids),
+              **({"repo_waivers": parsed.meta.get("mitigated")} if parsed.scanner == "owasp-cve-lite" else {})})
     return {"scanner": parsed.scanner, "target": parsed.target, "inserted": inserted, "updated": updated, "resolved": resolved, "alerts": len(alert_ids), "meta": parsed.meta}
 
 

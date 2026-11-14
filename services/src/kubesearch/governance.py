@@ -51,6 +51,8 @@ def request_risk_acceptance(conn: Conn, fingerprint: str, reason: str, days: int
         raise NotFound(f"finding {fingerprint[:12]}")
     if f["kind"] != "vulnerability":
         raise Conflict("only vulnerabilities can be risk-accepted")
+    if f["scanner"] != "trivy":
+        raise Conflict("risk-accept the Trivy finding; OWASP CVE Lite waivers come from the repository's waiver files")
     if f["status"] != "open":
         raise Conflict(f"the finding is {f['status']}, not open")
     has_fix = bool((f["fixed_version"] or "").strip())
