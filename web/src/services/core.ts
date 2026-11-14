@@ -27,7 +27,9 @@ export type ApiAction =
 
 export interface ApiFinding {
   id: number;
-  scanner: "trivy" | "grype" | "cyclonedx" | "cosign" | "k8sgpt";
+  scanner: "trivy" | "grype" | "cyclonedx" | "cosign" | "k8sgpt" | "owasp-cve-lite";
+  fingerprint: string;
+  cluster: string | null;
   kind: string;
   target: string;
   component: string | null;
@@ -70,6 +72,7 @@ export interface ApiOverview {
     open_by_scanner: Record<string, number>;
     signatures: { verified: number; total: number };
     fixable: number;
+    trivy: ApiTrivySummary;
   };
   supply: { signed: number; signed_total: number; sbom_components: number; last_scan: string | null };
   timeline: { buckets: string[]; series: Record<string, number[]> };
@@ -83,6 +86,64 @@ export interface ApiOverview {
     sentences: { text: string; alert_id: number | null; key: string }[];
   };
   demo_data: boolean;
+}
+
+export interface ApiTrivyCluster {
+  cluster: string;
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
+  info: number;
+  /** Critical and high findings that have a fixed version: the ones to act on first. */
+  fixable: number;
+  /** Findings covered by an approved risk acceptance (or waived in the repo). Not in the severity counts. */
+  accepted: number;
+  total: number;
+}
+
+export interface ApiTrivySummary {
+  clusters: ApiTrivyCluster[];
+  totals: Omit<ApiTrivyCluster, "cluster">;
+  last_scan: string | null;
+}
+
+export type GovernanceKind = "risk_acceptance" | "tool_upgrade";
+export type GovernanceStatus = "pending" | "approved" | "rejected" | "expired" | "revoked";
+
+export interface ApiGovernanceRequest {
+  id: number;
+  kind: GovernanceKind;
+  subject: string;
+  payload: Record<string, any>;
+  reason: string;
+  requested_by: string;
+  requested_by_user: string | null;
+  status: GovernanceStatus;
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_reason: string | null;
+  request_expires_at: string;
+  valid_until: string | null;
+  created_at: string;
+}
+
+export type ToolStatus = "current" | "update" | "major_upgrade" | "unknown" | "no_upstream";
+
+export interface ApiTool {
+  id: string;
+  name: string;
+  group: "scanner" | "collection" | "tooling";
+  installed: string | null;
+  installed_source: "report" | "reported" | "detected" | null;
+  latest: string | null;
+  latest_url: string | null;
+  latest_published: string | null;
+  checked_at: string | null;
+  check_error: string | null;
+  status: ToolStatus;
+  /** Id of a pending upgrade request, when one exists. */
+  upgrade_request: number | null;
 }
 
 export interface ApiCoreStatus {
@@ -224,6 +285,16 @@ export const core = {
   setAlertStatus: (id: number, status: ApiAlert["status"]) => post<ApiAlert>(`/api/v1/alerts/${id}/status`, { status }),
   findings: (params: Record<string, unknown> = {}) =>
     get<{ total: number; items: ApiFinding[] }>("/api/v1/findings", { limit: 500, ...params }),
+  findingsSummary: () => get<ApiOverview["findings"]>("/api/v1/findings/summary"),
+  governance: (params: Record<string, unknown> = {}) => get<{ items: ApiGovernanceRequest[]; max_days: number }>("/api/v1/governance", { limit: 200, ...params }),
+  requestRiskAcceptance: (body: { fingerprint: string; reason: string; days: number; fix_unusable_reason?: string }) =>
+    post<ApiGovernanceRequest>("/api/v1/risk-acceptances", body),
+  approveGovernance: (id: number, reason: string) => post<ApiGovernanceRequest>(`/api/v1/governance/${id}/approve`, { reason }),
+  rejectGovernance: (id: number, reason: string) => post<ApiGovernanceRequest>(`/api/v1/governance/${id}/reject`, { reason }),
+  revokeGovernance: (id: number, reason: string) => post<ApiGovernanceRequest>(`/api/v1/governance/${id}/revoke`, { reason }),
+  tools: () => get<{ tools: ApiTool[] }>("/api/v1/tools"),
+  checkTools: () => post<{ tools: ApiTool[] }>("/api/v1/tools/check"),
+  requestToolUpgrade: (tool: string, reason: string) => post<ApiGovernanceRequest>(`/api/v1/tools/${encodeURIComponent(tool)}/upgrade-request`, { reason }),
   approvals: (params: Record<string, unknown> = {}) => get<ApiApproval[]>("/api/v1/approvals", { limit: 200, ...params }),
   approve: (id: number, reason: string) => post<ApiApproval>(`/api/v1/approvals/${id}/approve`, { reason }),
   reject: (id: number, reason: string) => post<ApiApproval>(`/api/v1/approvals/${id}/reject`, { reason }),

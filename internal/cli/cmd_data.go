@@ -306,7 +306,7 @@ func numericID(s string) (string, error) {
 func (a *app) findingsCmd() *cobra.Command {
 	c := &cobra.Command{Use: "findings", Short: "List scanner findings"}
 	c.AddCommand(a.listCmd("ls", "List findings (Trivy, Grype, CycloneDX, cosign, k8sgpt), most severe first", "/api/v1/findings", func(cmd *cobra.Command, q url.Values) {
-		strFlag(cmd, q, "scanner", "scanner", "", "trivy, grype, cyclonedx, cosign or k8sgpt")
+		strFlag(cmd, q, "scanner", "scanner", "", "trivy, grype, cyclonedx, cosign, k8sgpt or owasp-cve-lite")
 		strFlag(cmd, q, "severity", "severity", "", "critical, high, medium, low or info")
 		strFlag(cmd, q, "status", "status", "open", "open, resolved or accepted")
 		strFlag(cmd, q, "target", "target", "", "image or resource")
@@ -476,16 +476,16 @@ func (a *app) askCmd() *cobra.Command {
 const maxIngest = 64 << 20
 
 func (a *app) ingestCmd() *cobra.Command {
-	var target string
+	var target, cluster string
 	cmd := &cobra.Command{
-		Use: "ingest TYPE FILE", Short: "Send a scanner report: trivy, grype, cyclonedx, cosign or k8sgpt (FILE - reads standard input)",
+		Use: "ingest TYPE FILE", Short: "Send a scanner report: trivy, grype, cyclonedx, cosign, k8sgpt or owasp-cve-lite (FILE - reads standard input)",
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			kind := args[0]
 			switch kind {
-			case "trivy", "grype", "cyclonedx", "cosign", "k8sgpt":
+			case "trivy", "grype", "cyclonedx", "cosign", "k8sgpt", "owasp-cve-lite":
 			default:
-				return fail(ExitUsage, "unknown report type %q (trivy, grype, cyclonedx, cosign, k8sgpt)", kind)
+				return fail(ExitUsage, "unknown report type %q (trivy, grype, cyclonedx, cosign, k8sgpt, owasp-cve-lite)", kind)
 			}
 			var r io.Reader = a.env.Stdin
 			if args[1] != "-" {
@@ -511,6 +511,9 @@ func (a *app) ingestCmd() *cobra.Command {
 			if target != "" {
 				q.Set("target", target)
 			}
+			if cluster != "" {
+				q.Set("cluster", cluster)
+			}
 			var res map[string]any
 			if err := cl.JSON(cmd.Context(), http.MethodPost, "/api/v1/ingest/"+kind, q, data, &res); err != nil {
 				return err
@@ -524,5 +527,6 @@ func (a *app) ingestCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&target, "target", "", "the image or resource the report is about (overrides what the report says)")
+	cmd.Flags().StringVar(&cluster, "cluster", "", "the cluster the report is about, for per-cluster totals (for example microk8s)")
 	return cmd
 }

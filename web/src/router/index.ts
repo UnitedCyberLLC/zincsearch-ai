@@ -13,6 +13,7 @@ import Overview from "../views/Overview.vue";
 import Alerts from "../views/Alerts.vue";
 import Findings from "../views/Findings.vue";
 import Approvals from "../views/Approvals.vue";
+import RiskAcceptance from "../views/RiskAcceptance.vue";
 import Ask from "../views/Ask.vue";
 import Tokens from "../views/Tokens.vue";
 import Integrations from "../views/Integrations.vue";
@@ -53,6 +54,11 @@ const routes = [
         path: "approvals",
         name: "approvals",
         component: Approvals,
+      },
+      {
+        path: "risk-acceptance",
+        name: "risk-acceptance",
+        component: RiskAcceptance,
       },
       {
         path: "ask",

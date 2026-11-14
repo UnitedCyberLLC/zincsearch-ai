@@ -26,7 +26,7 @@ def max_severity(a: str, b: str) -> str:
 class FindingIn(BaseModel):
     """One normalized scanner result."""
 
-    scanner: Literal["trivy", "grype", "cyclonedx", "cosign", "k8sgpt"]
+    scanner: Literal["trivy", "grype", "cyclonedx", "cosign", "k8sgpt", "owasp-cve-lite"]
     kind: Literal["vulnerability", "signature", "sbom", "misconfiguration", "analysis"]
     target: str
     component: str | None = None
@@ -36,6 +36,7 @@ class FindingIn(BaseModel):
     fixed_version: str | None = None
     title: str | None = None
     status: Literal["open", "accepted"] = "open"
+    cluster: str | None = None  # set at ingest; part of the fingerprint so two clusters running one image stay separate
     data: dict[str, Any] = Field(default_factory=dict)
 
     @property
@@ -43,6 +44,8 @@ class FindingIn(BaseModel):
         key = "\x1f".join(
             (self.scanner, self.kind, self.target, self.component or "", self.version or "", self.vuln_id or "", self.title if self.kind in ("analysis", "misconfiguration") else "")
         )
+        if self.cluster:  # absent for rows stored before clusters existed, so their fingerprints do not change
+            key += "\x1f" + self.cluster
         return hashlib.sha256(key.encode()).hexdigest()
 
 
@@ -66,6 +69,8 @@ class ParsedReport(BaseModel):
     findings: list[FindingIn] = Field(default_factory=list)
     alerts: list[AlertIn] = Field(default_factory=list)
     meta: dict[str, Any] = Field(default_factory=dict)
+    cluster: str | None = None
+    tool_version: str | None = None  # what the report says produced it, when it says
 
 
 # ---------------------------------------------------------------- remediation actions (L2 / L3)

@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from pydantic_ai.models import Model
 
-from .. import db, notify, repo
+from .. import db, governance, notify, repo, tools
 from ..agent import assistant, summarize
 from ..config import Settings, get_settings
 from ..ingest import ReportError, parse_report
@@ -63,6 +63,21 @@ class DecisionBody(BaseModel):
 class Turn(BaseModel):
     role: Literal["user", "assistant"]
     text: str = Field(max_length=1500)
+
+
+class RiskAcceptanceBody(BaseModel):
+    fingerprint: str = Field(min_length=8, max_length=64)
+    reason: str = Field(min_length=1, max_length=2000)
+    days: int = Field(ge=1, le=365)  # the real cap is risk_acceptance_max_days, enforced in governance
+    fix_unusable_reason: str | None = Field(default=None, max_length=2000)
+
+
+class VersionBody(BaseModel):
+    version: str = Field(min_length=1, max_length=40)
+
+
+class ReasonBody(BaseModel):
+    reason: str = Field(min_length=1, max_length=1000)
 
 
 class AskBody(BaseModel):
@@ -192,15 +207,18 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
             raise _http(e)
 
     @app.get("/v1/findings", tags=["findings"])
-    def findings(scanner: str | None = Query(None, pattern="^(trivy|grype|cyclonedx|cosign|k8sgpt)$"), severity: str | None = Query(None, pattern="^(critical|high|medium|low|info)$"),
+    def findings(scanner: str | None = Query(None, pattern="^(trivy|grype|cyclonedx|cosign|k8sgpt|owasp-cve-lite)$"), severity: str | None = Query(None, pattern="^(critical|high|medium|low|info)$"),
                  status: str | None = Query("open", pattern="^(open|resolved|accepted)$"), target: str | None = Query(None, max_length=300), q: str | None = Query(None, max_length=200),
-                 limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0), _: Identity = Depends(current_identity)) -> dict[str, Any]:
-        with db.connection() as conn:
-            return repo.list_findings(conn, scanner, severity, status, target, q, limit, offset)
+                 limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0), cluster: str | None = Query(None, max_length=100),
+                 fixable: bool | None = Query(None), _: Identity = Depends(current_identity)) -> dict[str, Any]:
+        with db.connection() as conn, conn.transaction():
+            governance._expire(conn)
+            return repo.list_findings(conn, scanner, severity, status, target, q, limit, offset, cluster, fixable)
 
     @app.get("/v1/findings/summary", tags=["findings"])
     def findings_summary(_: Identity = Depends(current_identity)) -> dict[str, Any]:
-        with db.connection() as conn:
+        with db.connection() as conn, conn.transaction():
+            governance._expire(conn)
             return repo.findings_summary(conn)
 
     @app.get("/v1/approvals", tags=["approvals"])
@@ -240,6 +258,85 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
     def reject(approval_id: int, body: DecisionBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
         return _decide(approval_id, False, body, who)
 
+    # ---------------------------------------------------------------- risk acceptance and tool upgrades
+    def _gov(fn: Callable[[Any], dict[str, Any]]) -> dict[str, Any]:
+        try:
+            with db.connection() as conn, conn.transaction():
+                return fn(conn)
+        except (repo.NotFound, repo.Forbidden, repo.Conflict) as e:
+            raise _http(e)
+
+    @app.get("/v1/governance", tags=["governance"])
+    def governance_list(kind: str | None = Query(None, pattern="^(risk_acceptance|tool_upgrade)$"),
+                        status: str | None = Query(None, pattern="^(pending|approved|rejected|expired|revoked)$"), limit: int = Query(100, ge=1, le=500),
+                        _: Identity = Depends(current_identity)) -> dict[str, Any]:
+        with db.connection() as conn, conn.transaction():
+            return {"items": governance.list_requests(conn, kind, status, limit), "max_days": svc.settings.risk_acceptance_max_days}
+
+    @app.post("/v1/risk-acceptances", status_code=201, tags=["governance"])
+    def risk_acceptance_request(body: RiskAcceptanceBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """A person asks to accept the risk of one open finding for a limited time. Someone else decides."""
+        return _gov(lambda c: governance.request_risk_acceptance(c, body.fingerprint, body.reason, body.days, body.fix_unusable_reason, who, svc.settings))
+
+    @app.post("/v1/governance/{request_id}/approve", tags=["governance"])
+    def governance_approve(request_id: int, body: DecisionBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
+        return _gov(lambda c: governance.decide(c, request_id, True, who, body.reason))
+
+    @app.post("/v1/governance/{request_id}/reject", tags=["governance"])
+    def governance_reject(request_id: int, body: DecisionBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
+        return _gov(lambda c: governance.decide(c, request_id, False, who, body.reason))
+
+    @app.post("/v1/governance/{request_id}/revoke", tags=["governance"])
+    def governance_revoke(request_id: int, body: ReasonBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
+        return _gov(lambda c: governance.revoke(c, request_id, who, body.reason))
+
+    def _http_client() -> httpx.Client:
+        return svc.http_client() if getattr(svc, "http_client", None) else httpx.Client(follow_redirects=False)
+
+    @app.get("/v1/tools", tags=["tools"])
+    async def tools_list(_: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """Each tool's version in use, the newest release, and whether an upgrade is due. The newest release is cached for a day."""
+        def run() -> list[dict[str, Any]]:
+            with _http_client() as client, db.connection() as conn, conn.transaction():
+                tools.record_detected(conn, svc.settings, client)
+                tools.check_latest(conn, client)
+                return tools.list_tools(conn)
+        return {"tools": await asyncio.to_thread(run)}
+
+    @app.post("/v1/tools/check", tags=["tools"])
+    async def tools_check(_: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """Look up the newest releases now instead of waiting for the daily refresh."""
+        def run() -> list[dict[str, Any]]:
+            with _http_client() as client, db.connection() as conn, conn.transaction():
+                tools.record_detected(conn, svc.settings, client)
+                tools.check_latest(conn, client, force=True)
+                return tools.list_tools(conn)
+        return {"tools": await asyncio.to_thread(run)}
+
+    @app.put("/v1/tools/{tool}/version", tags=["tools"])
+    def tool_version(tool: str, body: VersionBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """Record the version of a tool that runs outside the cluster (Trivy, cosign, ...), as reported by whoever runs it."""
+        if tool not in tools.TOOLS:
+            raise HTTPException(404, f"unknown tool {tool!r}")
+        if tools.parse_version(body.version) is None:
+            raise HTTPException(422, "version must look like 1.2.3")
+        with db.connection() as conn, conn.transaction():
+            tools.set_reported_version(conn, tool, body.version)
+            db.audit(conn, who.actor, "tool.version", "tool", tool, {"version": body.version})
+        return {"tool": tool, "version": body.version}
+
+    @app.post("/v1/tools/{tool}/upgrade-request", status_code=201, tags=["tools"])
+    def tool_upgrade_request(tool: str, body: ReasonBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """Ask for an upgrade. The request records the decision and the steps; nothing is run."""
+        def make(conn: Any) -> dict[str, Any]:
+            row = next((t for t in tools.list_tools(conn) if t["id"] == tool), None)
+            if row is None:
+                raise repo.NotFound(f"tool {tool}")
+            if row["status"] not in ("update", "major_upgrade"):
+                raise repo.Conflict(f"{tool} does not need an upgrade (status: {row['status']})")
+            return governance.request_tool_upgrade(conn, tool, tools.upgrade_payload(row), body.reason, who, svc.settings)
+        return _gov(make)
+
     @app.post("/v1/ask", tags=["agent"])
     async def ask(body: AskBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
         settings = svc.settings if body.distro == "auto" else svc.settings.model_copy(update={"distro": body.distro})
@@ -263,7 +360,8 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
                 "redactions": r.redactions, "alert_id": r.alert_id, "summary_id": r.summary_id}
 
     @app.post("/v1/ingest/{kind}", tags=["ingest"])
-    async def ingest(kind: str, request: Request, target: str | None = Query(None, max_length=300), who: Identity = Depends(current_identity)) -> dict[str, Any]:
+    async def ingest(kind: str, request: Request, target: str | None = Query(None, max_length=300), cluster: str | None = Query(None, max_length=100),
+                     who: Identity = Depends(current_identity)) -> dict[str, Any]:
         declared = request.headers.get("content-length")
         if declared and declared.isdigit() and int(declared) > MAX_BODY:
             raise HTTPException(413, "report too large")
@@ -275,6 +373,7 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
 
             report = json.loads(raw)
             parsed = parse_report(kind, report, target)
+            parsed.cluster = cluster or svc.settings.cluster_name  # one report is one cluster's picture
         except (ValueError, ReportError) as e:  # json errors and unsupported reports are the caller's to fix
             raise HTTPException(422, str(e)[:300])
 

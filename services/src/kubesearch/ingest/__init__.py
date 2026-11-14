@@ -6,7 +6,7 @@ from collections.abc import Callable
 from typing import Any
 
 from ..models import ParsedReport
-from . import cosign, cyclonedx, grype, k8sgpt, trivy
+from . import cosign, cyclonedx, grype, k8sgpt, owasp_cve_lite, trivy
 from .common import ReportError
 
 PARSERS: dict[str, Callable[[Any, str | None], ParsedReport]] = {
@@ -15,6 +15,7 @@ PARSERS: dict[str, Callable[[Any, str | None], ParsedReport]] = {
     "cyclonedx": cyclonedx.parse,
     "cosign": cosign.parse,
     "k8sgpt": k8sgpt.parse,
+    "owasp-cve-lite": owasp_cve_lite.parse,
 }
 
 

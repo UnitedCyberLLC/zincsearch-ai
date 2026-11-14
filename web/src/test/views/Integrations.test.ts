@@ -16,6 +16,12 @@ vi.mock("../../services/core", () => ({
     serverStatus: vi.fn(),
     testIntegration: vi.fn(),
     createToken: vi.fn(),
+    tools: vi.fn(),
+    checkTools: vi.fn(),
+    governance: vi.fn(),
+    requestToolUpgrade: vi.fn(),
+    approveGovernance: vi.fn(),
+    rejectGovernance: vi.fn(),
   },
   classify: () => "other",
 }));
@@ -40,6 +46,8 @@ describe("Integrations", () => {
     mocks.notifications.mockResolvedValue([]);
     mocks.status.mockResolvedValue({ ollama: { reachable: true, models_ready: [], models_missing: [] } });
     mocks.serverStatus.mockResolvedValue({ ingest: { state: "ok", accepted_since_start: 1 } });
+    mocks.tools.mockResolvedValue({ tools: [] });
+    mocks.governance.mockResolvedValue({ items: [], max_days: 90 });
   });
 
   it("shows an unconfigured channel as not configured with its setup, and never offers a test", async () => {
@@ -99,5 +107,99 @@ describe("Integrations", () => {
     done.click();
     await flushPromises();
     expect(document.body.textContent).not.toContain("secretsecretsecretsecret");
+  });
+
+  const tool = (over = {}) => ({
+    id: "trivy", name: "Trivy", group: "scanner", installed: "0.75.0", installed_source: "reported", latest: "v0.76.2", latest_url: "https://example.test/trivy",
+    latest_published: "2026-11-05T00:00:00Z", checked_at: "2026-11-13T10:00:00Z", check_error: null, status: "update", upgrade_request: null, ...over,
+  });
+
+  it("shows each tool's installed and latest version with its update status", async () => {
+    mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
+    mocks.tools.mockResolvedValue({ tools: [
+      tool(),
+      tool({ id: "cosign", name: "cosign", installed: "2.6.5", latest: "v3.1.4", status: "major_upgrade" }),
+      tool({ id: "k8sgpt", name: "k8sgpt", installed: "v0.4.41", latest: "v0.4.41", status: "current" }),
+      tool({ id: "ollama", name: "Ollama", group: "tooling", installed: null, installed_source: null, latest: "v0.40.16", status: "unknown" }),
+    ] });
+    const w = await mountIt();
+    const trivy = w.get('[data-cy="integration-trivy"]');
+    expect(trivy.get('[data-cy="version-trivy"]').text()).toContain("0.75.0");
+    expect(trivy.get('[data-cy="version-trivy"]').text()).toContain("v0.76.2");
+    expect(trivy.get('[data-cy="status-trivy"]').text()).toBe("Update available");
+    expect(w.get('[data-cy="integration-cosign"]').text()).toContain("A major version change");
+    expect(w.get('[data-cy="status-cosign"]').text()).toBe("Major upgrade");
+    expect(w.get('[data-cy="status-k8sgpt"]').text()).toBe("Up to date");
+    expect(w.get('[data-cy="version-ollama"]').text()).toContain("unknown");
+  });
+
+  it("offers Update only when an upgrade is due and none is already requested", async () => {
+    mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
+    mocks.tools.mockResolvedValue({ tools: [
+      tool(), tool({ id: "k8sgpt", name: "k8sgpt", installed: "v0.4.41", latest: "v0.4.41", status: "current" }),
+      tool({ id: "cosign", name: "cosign", installed: "2.6.5", latest: "v3.1.4", status: "major_upgrade", upgrade_request: 7 }),
+    ] });
+    const w = await mountIt();
+    expect(w.find('[data-cy="update-trivy"]').exists()).toBe(true);
+    expect(w.find('[data-cy="update-k8sgpt"]').exists()).toBe(false);
+    expect(w.find('[data-cy="update-cosign"]').exists()).toBe(false);
+    expect(w.get('[data-cy="requested-cosign"]').text()).toContain("#7");
+  });
+
+  it("requests an upgrade with a reason and does not run anything itself", async () => {
+    mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
+    mocks.tools.mockResolvedValue({ tools: [tool()] });
+    mocks.requestToolUpgrade.mockResolvedValue({ id: 9 });
+    const w = await mountIt();
+    await w.get('[data-cy="update-trivy"]').trigger("click");
+    await flushPromises();
+    const dialog = document.body.querySelector('[data-cy="upgrade-dialog"]') as HTMLElement;
+    expect(dialog.textContent).toContain("0.75.0");
+    expect(dialog.textContent).toContain("Nothing is installed from this screen");
+    const submit = () => dialog.querySelector('[data-cy="upgrade-submit"]') as HTMLButtonElement;
+    expect(submit().classList.contains("disabled")).toBe(true); // a reason is required
+    const input = dialog.querySelector('[data-cy="upgrade-reason"]') as HTMLInputElement;
+    input.value = "fixes in 0.76"; input.dispatchEvent(new Event("input"));
+    await flushPromises();
+    expect(submit().classList.contains("disabled")).toBe(false);
+    submit().click();
+    await flushPromises();
+    expect(mocks.requestToolUpgrade).toHaveBeenCalledWith("trivy", "fixes in 0.76");
+  });
+
+  it("checks for updates on demand", async () => {
+    mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
+    mocks.tools.mockResolvedValue({ tools: [tool({ status: "current", installed: "v0.76.2" })] });
+    mocks.checkTools.mockResolvedValue({ tools: [tool()] });
+    const w = await mountIt();
+    expect(w.get('[data-cy="status-trivy"]').text()).toBe("Up to date");
+    await w.get('[data-cy="check-updates"]').trigger("click");
+    await flushPromises();
+    expect(mocks.checkTools).toHaveBeenCalled();
+    expect(w.get('[data-cy="status-trivy"]').text()).toBe("Update available");
+  });
+
+  it("describes OWASP CVE Lite as what it is, not as a self-healing engine", async () => {
+    mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() }, scanners: {} });
+    const w = await mountIt();
+    const card = w.get('[data-cy="integration-owasp-cve-lite"]');
+    expect(card.text()).toContain("changes no files");
+    expect(card.text()).not.toMatch(/self-heal|KEV|EPSS/i);
+    expect(card.text()).not.toContain("Active"); // no longer hard-coded: nothing has been ingested
+  });
+
+  it("lists upgrade requests and lets someone else decide them", async () => {
+    mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
+    mocks.governance.mockResolvedValue({ max_days: 90, items: [{
+      id: 4, kind: "tool_upgrade", subject: "cosign", status: "pending", requested_by: "session:alice", requested_by_user: "alice", reason: "security fixes", decided_by: null, decision_reason: null,
+      payload: { name: "cosign", from: "2.6.5", to: "v3.1.4", major: true, instructions: "Install cosign v3.1.4 from https://example.test" },
+    }] });
+    const w = await mountIt();
+    const panel = w.get('[data-cy="upgrade-requests"]');
+    expect(panel.text()).toContain("cosign");
+    expect(panel.text()).toContain("Install cosign v3.1.4");
+    expect(panel.text()).toContain("does not run the upgrade");
+    const approve = panel.findAll("button").find((b) => b.text() === "Approve")!;
+    expect(approve.attributes("disabled")).toBeUndefined(); // the signed-in user is not alice
   });
 });

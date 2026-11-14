@@ -116,12 +116,14 @@ def upsert_report(conn: Conn, parsed: ParsedReport, actor: str, source: str = "i
     inserted = updated = 0
     fps: list[str] = []
     for f in parsed.findings:
+        if parsed.cluster and not f.cluster:
+            f.cluster = parsed.cluster  # before the fingerprint, which includes it
         fp = f.fingerprint
         fps.append(fp)
         row = conn.execute(
             """
-            INSERT INTO findings (fingerprint, scanner, kind, target, component, version, vuln_id, severity, fixed_version, title, status, data, source)
-            VALUES (%(fp)s,%(scanner)s,%(kind)s,%(target)s,%(component)s,%(version)s,%(vuln)s,%(sev)s,%(fixed)s,%(title)s,%(status)s,%(data)s,%(source)s)
+            INSERT INTO findings (fingerprint, scanner, kind, target, component, version, vuln_id, severity, fixed_version, title, status, data, source, cluster)
+            VALUES (%(fp)s,%(scanner)s,%(kind)s,%(target)s,%(component)s,%(version)s,%(vuln)s,%(sev)s,%(fixed)s,%(title)s,%(status)s,%(data)s,%(source)s,%(cluster)s)
             ON CONFLICT (fingerprint) DO UPDATE SET
                 last_seen = now(), severity = EXCLUDED.severity, fixed_version = EXCLUDED.fixed_version, title = EXCLUDED.title,
                 data = EXCLUDED.data, source = EXCLUDED.source,
@@ -132,28 +134,42 @@ def upsert_report(conn: Conn, parsed: ParsedReport, actor: str, source: str = "i
             """,
             {"fp": fp, "scanner": f.scanner, "kind": f.kind, "target": f.target, "component": f.component, "version": f.version,
              "vuln": f.vuln_id, "sev": f.severity, "fixed": f.fixed_version, "title": f.title, "status": f.status,
-             "data": Jsonb(f.data), "source": source},
+             "data": Jsonb(f.data), "source": source, "cluster": f.cluster},
         ).fetchone()
         inserted += 1 if row and row["inserted"] else 0
         updated += 0 if row and row["inserted"] else 1
     resolved = conn.execute(
-        "UPDATE findings SET status='resolved', resolved_at=now() WHERE scanner=%s AND target=%s AND status='open' AND source=%s AND NOT (fingerprint = ANY(%s))",
-        (parsed.scanner, parsed.target, source, fps),
+        # Scoped to this report's cluster, so one cluster's report never closes another's findings. Rows stored before
+        # clusters existed (NULL) are replaced by the first report that names a cluster.
+        "UPDATE findings SET status='resolved', resolved_at=now() WHERE scanner=%s AND target=%s AND status='open' AND source=%s "
+        "AND (cluster IS NULL OR cluster = %s) AND NOT (fingerprint = ANY(%s))",
+        (parsed.scanner, parsed.target, source, parsed.cluster, fps),
     ).rowcount
     alert_ids = []
     for a in parsed.alerts:
         alert_ids.append(upsert_alert(conn, a, actor)[0])
+    if parsed.tool_version:  # the report itself says which version produced it
+        conn.execute(
+            "INSERT INTO tool_versions (tool, version, source) VALUES (%s,%s,'report') "
+            "ON CONFLICT (tool) DO UPDATE SET version=EXCLUDED.version, source='report', reported_at=now()", (parsed.scanner, parsed.tool_version))
     db.audit(conn, actor, "ingest", "report", f"{parsed.scanner}:{parsed.target}",
              {"inserted": inserted, "updated": updated, "resolved": resolved, "alerts": len(alert_ids)})
     return {"scanner": parsed.scanner, "target": parsed.target, "inserted": inserted, "updated": updated, "resolved": resolved, "alerts": len(alert_ids), "meta": parsed.meta}
 
 
 def list_findings(conn: Conn, scanner: str | None = None, severity: str | None = None, status: str | None = "open",
-                  target: str | None = None, q: str | None = None, limit: int = 50, offset: int = 0) -> dict[str, Any]:
+                  target: str | None = None, q: str | None = None, limit: int = 50, offset: int = 0,
+                  cluster: str | None = None, fixable: bool | None = None) -> dict[str, Any]:
     where, args = ["TRUE"], {}
     for col, val in (("scanner", scanner), ("severity", severity), ("status", status), ("target", target)):
         if val:
             where.append(f"{col} = %({col})s"); args[col] = val
+    if cluster:  # rows stored before clusters existed carry none and belong to the configured cluster
+        where.append("coalesce(cluster, %(default_cluster)s) = %(cluster)s"); args.update(cluster=cluster, default_cluster=get_settings().cluster_name)
+    if fixable is True:
+        where.append("coalesce(fixed_version, '') <> ''")
+    elif fixable is False:
+        where.append("kind = 'vulnerability' AND coalesce(fixed_version, '') = ''")
     if q:
         where.append("(vuln_id ILIKE %(q)s ESCAPE '\\' OR component ILIKE %(q)s ESCAPE '\\' OR title ILIKE %(q)s ESCAPE '\\' OR target ILIKE %(q)s ESCAPE '\\')"); args["q"] = like(q)
     sql = " AND ".join(where)
@@ -165,6 +181,33 @@ def list_findings(conn: Conn, scanner: str | None = None, severity: str | None =
     return {"total": total, "items": rows}
 
 
+def trivy_by_cluster(conn: Conn) -> dict[str, Any]:
+    """Trivy vulnerabilities per cluster and severity. A vulnerability is one (id, target, component, version)."""
+    default = get_settings().cluster_name
+    rows = conn.execute(
+        """
+        SELECT coalesce(cluster, %s) AS cluster, severity, status,
+               count(DISTINCT concat_ws('|', vuln_id, target, component, version)) AS n,
+               count(DISTINCT concat_ws('|', vuln_id, target, component, version)) FILTER (WHERE coalesce(fixed_version, '') <> '') AS fixable
+        FROM findings WHERE scanner='trivy' AND kind='vulnerability' AND status IN ('open','accepted')
+        GROUP BY 1, 2, 3
+        """, (default,)).fetchall()
+    sevs = ("critical", "high", "medium", "low")
+    clusters: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        c = clusters.setdefault(r["cluster"], {"cluster": r["cluster"], **{s: 0 for s in sevs}, "info": 0, "fixable": 0, "accepted": 0, "total": 0})
+        if r["status"] == "accepted":
+            c["accepted"] += r["n"]
+            continue
+        c[r["severity"]] += r["n"]
+        c["fixable"] += r["fixable"] if r["severity"] in ("critical", "high") else 0  # "fixable" counts the ones to act on first
+        c["total"] += r["n"]
+    ordered = sorted(clusters.values(), key=lambda c: (-c["critical"], -c["high"], c["cluster"]))
+    totals = {s: sum(c[s] for c in ordered) for s in (*sevs, "info", "fixable", "accepted", "total")}
+    last = conn.execute("SELECT max(last_seen) AS t FROM findings WHERE scanner='trivy'").fetchone()["t"]  # type: ignore[index]
+    return {"clusters": ordered, "totals": totals, "last_scan": last}
+
+
 def findings_summary(conn: Conn) -> dict[str, Any]:
     # One vulnerability reported by two scanners is one vulnerability: count distinct (id, target, component, version).
     by_sev = {r["severity"]: r["n"] for r in conn.execute(
@@ -174,9 +217,11 @@ def findings_summary(conn: Conn) -> dict[str, Any]:
     sig = conn.execute(
         "SELECT count(*) FILTER (WHERE (data->>'verified')::boolean) AS verified, count(*) AS total FROM findings WHERE scanner='cosign' AND status='open'"
     ).fetchone()
+    fixable = conn.execute(
+        "SELECT count(DISTINCT concat_ws('|', vuln_id, target, component, version)) AS n FROM findings "
+        "WHERE status='open' AND kind='vulnerability' AND coalesce(fixed_version, '') <> ''").fetchone()["n"]  # type: ignore[index]
     return {"open_by_severity": {s: by_sev.get(s, 0) for s in SEVERITY_ORDER}, "open_by_scanner": by_scanner,
-            "signatures": {"verified": sig["verified"], "total": sig["total"]}, "fixable": conn.execute(
-                "SELECT count(DISTINCT concat_ws('|', vuln_id, target, component, version)) AS n FROM findings WHERE status='open' AND kind='vulnerability' AND COALESCE(fixed_version,'') <> ''").fetchone()["n"]}  # type: ignore[index]
+            "signatures": {"verified": sig["verified"], "total": sig["total"]}, "fixable": fixable, "trivy": trivy_by_cluster(conn)}
 
 
 # ------------------------------------------------------------------ approvals

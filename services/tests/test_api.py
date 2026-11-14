@@ -260,3 +260,61 @@ def test_the_merged_api_description_is_in_sync():
     root = Path(__file__).resolve().parents[2]
     r = subprocess.run([sys.executable, str(root / "scripts" / "build_openapi.py"), "--check"], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
+
+# ------------------------------------------------------------------ clusters, risk acceptance, tool versions
+def _trivy_json(*vulns: tuple[str, str, str | None]) -> bytes:
+    return json.dumps({"ArtifactName": "registry/app:1", "Results": [{"Target": "registry/app:1", "Class": "os-pkgs", "Vulnerabilities": [
+        {"VulnerabilityID": v, "PkgName": "libssl3", "InstalledVersion": "3.0.1", "FixedVersion": fx, "Severity": sev, "Title": v} for v, sev, fx in vulns]}]}).encode()
+
+
+def _send_trivy(client, body: bytes, **params):
+    return client.post("/v1/ingest/trivy", content=body, params=params, headers={**headers(user="ci", method="token", scope="ingest"), "content-type": "application/json"})
+
+
+def test_ingest_records_the_cluster_and_the_summary_splits_by_it(client):
+    assert _send_trivy(client, _trivy_json(("CVE-1", "CRITICAL", "1.1")), cluster="microk8s").status_code == 200
+    assert _send_trivy(client, _trivy_json(("CVE-1", "CRITICAL", "1.1"), ("CVE-2", "LOW", None)), cluster="edge").status_code == 200
+    s = client.get("/v1/findings/summary", headers=headers()).json()["trivy"]
+    assert {c["cluster"]: (c["critical"], c["low"]) for c in s["clusters"]} == {"microk8s": (1, 0), "edge": (1, 1)}
+    assert client.get("/v1/findings", params={"cluster": "edge"}, headers=headers()).json()["total"] == 2
+    assert client.get("/v1/findings", params={"cluster": "edge", "fixable": "false"}, headers=headers()).json()["total"] == 1
+
+
+def test_risk_acceptance_flow_over_the_api(client):
+    _send_trivy(client, _trivy_json(("CVE-2", "HIGH", None)), cluster="microk8s")
+    fp = client.get("/v1/findings", params={"fixable": "false"}, headers=headers()).json()["items"][0]["fingerprint"]
+    alice, bob = headers(user="alice"), headers(user="bob")
+    assert client.post("/v1/risk-acceptances", json={"fingerprint": fp, "reason": "No fixed release exists", "days": 91}, headers=alice).status_code == 409, "capped at 90 days"
+    r = client.post("/v1/risk-acceptances", json={"fingerprint": fp, "reason": "No fixed release exists", "days": 90}, headers=alice)
+    assert r.status_code == 201
+    rid = r.json()["id"]
+    assert client.post(f"/v1/governance/{rid}/approve", json={"reason": "self approval"}, headers=alice).status_code == 403
+    assert client.post(f"/v1/governance/{rid}/approve", json={"reason": "reviewed and agreed"}, headers=bob).status_code == 200
+    t = client.get("/v1/findings/summary", headers=headers()).json()["trivy"]["totals"]
+    assert (t["high"], t["accepted"]) == (0, 1)
+    assert client.get("/v1/governance", params={"kind": "risk_acceptance", "status": "approved"}, headers=alice).json()["items"][0]["id"] == rid
+    assert client.post(f"/v1/governance/{rid}/revoke", json={"reason": "owner withdrew it"}, headers=bob).status_code == 200
+    assert client.get("/v1/findings/summary", headers=headers()).json()["trivy"]["totals"]["high"] == 1
+
+
+def test_tool_versions_and_upgrade_requests_over_the_api(client):
+    import httpx
+
+    def github(req: httpx.Request) -> httpx.Response:
+        latest = {"aquasecurity/trivy": "v0.76.2", "sigstore/cosign": "v3.1.4"}.get(req.url.path.removeprefix("/repos/").removesuffix("/releases/latest"))
+        return httpx.Response(200, json={"tag_name": latest, "html_url": "https://example.test/rel", "published_at": "2026-11-05T00:00:00Z"}) if latest else httpx.Response(404)
+
+    client.svc.http_client = lambda: httpx.Client(transport=httpx.MockTransport(github))
+    alice = headers(user="alice")
+    assert client.put("/v1/tools/trivy/version", json={"version": "not-a-version"}, headers=alice).status_code == 422
+    assert client.put("/v1/tools/nope/version", json={"version": "1.2.3"}, headers=alice).status_code == 404
+    assert client.put("/v1/tools/trivy/version", json={"version": "0.76.2"}, headers=alice).status_code == 200
+    assert client.put("/v1/tools/cosign/version", json={"version": "2.6.5"}, headers=alice).status_code == 200
+    by = {t["id"]: t for t in client.get("/v1/tools", headers=alice).json()["tools"]}
+    assert by["trivy"]["status"] == "current" and by["cosign"]["status"] == "major_upgrade"
+    assert client.post("/v1/tools/trivy/upgrade-request", json={"reason": "not needed"}, headers=alice).status_code == 409, "already current"
+    r = client.post("/v1/tools/cosign/upgrade-request", json={"reason": "security fixes"}, headers=alice)
+    assert r.status_code == 201 and r.json()["payload"]["major"] is True and r.json()["status"] == "pending"
+    assert client.post("/v1/tools/cosign/upgrade-request", json={"reason": "again"}, headers=alice).status_code == 409
+    assert client.post(f"/v1/governance/{r.json()['id']}/approve", json={"reason": "schedule it"}, headers=headers(user="bob")).status_code == 200

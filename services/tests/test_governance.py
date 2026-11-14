@@ -1,0 +1,232 @@
+"""Clusters, the OWASP CVE Lite parser, risk acceptance and tool-version tracking."""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+
+import httpx
+import pytest
+
+from kubesearch import governance, repo, tools
+from kubesearch.config import Settings
+from kubesearch.ingest import ReportError, parse_report
+from kubesearch.security import Identity
+
+ALICE = Identity("alice", "admin", "-", "session")
+BOB = Identity("bob", "admin", "-", "session")
+SETTINGS = Settings(cluster_name="microk8s")
+
+
+def _trivy(vulns: list[tuple[str, str, str | None]], artifact: str = "registry/app:1") -> dict:
+    return {"ArtifactName": artifact, "ArtifactType": "container_image", "Results": [{"Target": artifact, "Class": "os-pkgs", "Vulnerabilities": [
+        {"VulnerabilityID": vid, "PkgName": "libssl3", "InstalledVersion": "3.0.1", "FixedVersion": fixed, "Severity": sev, "Title": vid} for vid, sev, fixed in vulns]}]}
+
+
+def _ingest(db, report: dict, cluster: str | None = "microk8s", kind: str = "trivy") -> None:
+    parsed = parse_report(kind, report)
+    parsed.cluster = cluster
+    repo.upsert_report(db, parsed, "test")
+    db.commit()
+
+
+def _fp(db, vuln: str) -> str:
+    return db.execute("SELECT fingerprint FROM findings WHERE vuln_id=%s", (vuln,)).fetchone()["fingerprint"]
+
+
+# ---------------------------------------------------------------- OWASP CVE Lite parser
+OWASP = {"tool": "owasp-cve-lite", "version": "1.0.0", "summary": {"status": "FAILING"}, "findings": [
+    {"id": "GHSA-aaaa", "cve": "CVE-2026-1", "package": "qs", "installed": "6.0.0", "ecosystem": "npm", "severity": "HIGH", "status": "unmitigated", "source": "web/package-lock.json", "fixed_version": "6.16.1"},
+    {"id": "GHSA-bbbb", "cve": "CVE-2026-2", "package": "deepmerge", "installed": "4.3.1", "ecosystem": "npm", "severity": "LOW", "status": "mitigated", "waiver_reason": "Dev-only build tool", "source": "docs-site"},
+]}
+
+
+def test_owasp_cve_lite_report_is_parsed_and_waivers_become_accepted() -> None:
+    p = parse_report("owasp-cve-lite", OWASP)
+    assert p.tool_version == "1.0.0" and p.scanner == "owasp-cve-lite"
+    open_, waived = p.findings
+    assert (open_.status, open_.severity, open_.fixed_version) == ("open", "high", "6.16.1")
+    assert (waived.status, waived.data["waiver_reason"]) == ("accepted", "Dev-only build tool")
+
+
+@pytest.mark.parametrize("bad", [{"tool": "trivy", "findings": []}, {"tool": "owasp-cve-lite"}, []])
+def test_owasp_cve_lite_rejects_other_documents(bad) -> None:
+    with pytest.raises(ReportError):
+        parse_report("owasp-cve-lite", bad)
+
+
+def test_ingesting_an_owasp_report_records_the_tool_version(db) -> None:
+    _ingest(db, OWASP, kind="owasp-cve-lite")
+    assert db.execute("SELECT version, source FROM tool_versions WHERE tool='owasp-cve-lite'").fetchone() == {"version": "1.0.0", "source": "report"}
+
+
+# ---------------------------------------------------------------- clusters
+def test_trivy_counts_are_split_by_cluster_and_severity(db) -> None:
+    _ingest(db, _trivy([("CVE-1", "CRITICAL", "3.0.2"), ("CVE-2", "HIGH", None), ("CVE-3", "MEDIUM", "3.0.2"), ("CVE-4", "LOW", None)]), cluster="microk8s")
+    _ingest(db, _trivy([("CVE-1", "CRITICAL", "3.0.2")]), cluster="edge")  # same image, other cluster: separate rows
+    s = repo.trivy_by_cluster(db)
+    by = {c["cluster"]: c for c in s["clusters"]}
+    assert (by["microk8s"]["critical"], by["microk8s"]["high"], by["microk8s"]["medium"], by["microk8s"]["low"]) == (1, 1, 1, 1)
+    assert by["microk8s"]["fixable"] == 1  # of the critical and high ones, only CVE-1 has a fix
+    assert by["edge"]["critical"] == 1
+    assert s["totals"]["critical"] == 2
+
+
+def test_rows_stored_before_clusters_existed_are_reported_under_the_configured_cluster(db, monkeypatch) -> None:
+    monkeypatch.setenv("KUBESEARCH_CLUSTER_NAME", "microk8s")
+    from kubesearch import config
+    config.get_settings.cache_clear()
+    _ingest(db, _trivy([("CVE-1", "HIGH", None)]), cluster=None)
+    assert db.execute("SELECT cluster FROM findings").fetchone()["cluster"] is None
+    assert [c["cluster"] for c in repo.trivy_by_cluster(db)["clusters"]] == ["microk8s"]
+    assert repo.list_findings(db, cluster="microk8s")["total"] == 1
+
+
+def test_the_non_patchable_filter_returns_only_findings_without_a_fix(db) -> None:
+    _ingest(db, _trivy([("CVE-1", "HIGH", "1.2"), ("CVE-2", "HIGH", None)]))
+    assert [f["vuln_id"] for f in repo.list_findings(db, fixable=False)["items"]] == ["CVE-2"]
+    assert [f["vuln_id"] for f in repo.list_findings(db, fixable=True)["items"]] == ["CVE-1"]
+
+
+# ---------------------------------------------------------------- risk acceptance
+def _request(db, vuln="CVE-2", days=30, reason="No fixed release; not reachable", unusable=None, who=ALICE):
+    return governance.request_risk_acceptance(db, _fp(db, vuln), reason, days, unusable, who, SETTINGS)
+
+
+def test_a_finding_without_a_fix_can_be_accepted_by_someone_else_and_counts_move(db) -> None:
+    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    req = _request(db)
+    assert req["status"] == "pending" and req["payload"]["finding"]["vuln_id"] == "CVE-2"
+    done = governance.decide(db, req["id"], True, BOB, "reviewed with the owner")
+    assert done["status"] == "approved" and done["valid_until"] > datetime.now(timezone.utc) + timedelta(days=29)
+    assert db.execute("SELECT status FROM findings").fetchone()["status"] == "accepted"
+    t = repo.trivy_by_cluster(db)["totals"]
+    assert (t["high"], t["accepted"]) == (0, 1)  # moved out of the open count, still visible as accepted
+
+
+def test_the_requester_cannot_decide_their_own_request(db) -> None:
+    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    req = _request(db)
+    with pytest.raises(repo.Forbidden):
+        governance.decide(db, req["id"], True, ALICE, "self approval")
+    for weak in (Identity("bob", "admin", "read", "token"), Identity("bob", "admin", "ingest", "token")):
+        with pytest.raises(repo.Forbidden):
+            governance.decide(db, req["id"], True, weak, "no approve scope")
+    assert db.execute("SELECT status FROM findings").fetchone()["status"] == "open"
+
+
+def test_the_waiver_length_is_capped(db) -> None:
+    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    for days in (0, 91):
+        with pytest.raises(repo.Conflict):
+            _request(db, days=days)
+    assert _request(db, days=90)["payload"]["days"] == 90
+
+
+def test_a_finding_that_has_a_fix_needs_an_explanation(db) -> None:
+    _ingest(db, _trivy([("CVE-1", "HIGH", "3.0.2")]))
+    with pytest.raises(repo.Conflict, match="fix exists"):
+        _request(db, vuln="CVE-1")
+    with pytest.raises(repo.Conflict, match="fix exists"):
+        _request(db, vuln="CVE-1", unusable="too short")
+    ok = _request(db, vuln="CVE-1", unusable="The fixed release needs a major CNI upgrade we cannot schedule")
+    assert ok["payload"]["has_fix"] is True
+
+
+def test_a_short_reason_and_a_second_request_are_refused(db) -> None:
+    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    with pytest.raises(repo.Conflict):
+        _request(db, reason="no")
+    _request(db)
+    with pytest.raises(repo.Conflict, match="already"):
+        _request(db)
+
+
+def test_an_accepted_finding_reopens_when_the_waiver_ends(db) -> None:
+    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    req = governance.decide(db, _request(db)["id"], True, BOB, "reviewed ok for now")
+    db.execute("UPDATE governance_requests SET valid_until = now() - interval '1 minute' WHERE id=%s", (req["id"],))
+    governance._expire(db)
+    assert db.execute("SELECT status FROM findings").fetchone()["status"] == "open"
+    assert governance.get_request(db, req["id"])["status"] == "expired"
+    assert repo.trivy_by_cluster(db)["totals"]["high"] == 1
+
+
+def test_revoking_reopens_the_finding_and_needs_a_reason(db) -> None:
+    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    req = governance.decide(db, _request(db)["id"], True, BOB, "reviewed ok for now")
+    with pytest.raises(repo.Conflict):
+        governance.revoke(db, req["id"], BOB, "")
+    assert governance.revoke(db, req["id"], BOB, "owner changed their mind")["status"] == "revoked"
+    assert db.execute("SELECT status FROM findings").fetchone()["status"] == "open"
+
+
+def test_approving_after_the_finding_was_fixed_is_refused(db) -> None:
+    _ingest(db, _trivy([("CVE-2", "HIGH", None), ("CVE-9", "LOW", None)]))
+    req = _request(db)
+    _ingest(db, _trivy([("CVE-9", "LOW", None)]))  # CVE-2 disappeared from the next report: resolved
+    with pytest.raises(repo.Conflict, match="no longer open"):
+        governance.decide(db, req["id"], True, BOB, "reviewed ok")
+
+
+def test_a_reingest_keeps_an_accepted_finding_accepted(db) -> None:
+    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    governance.decide(db, _request(db)["id"], True, BOB, "reviewed ok")
+    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    assert db.execute("SELECT status FROM findings").fetchone()["status"] == "accepted"
+
+
+def test_every_decision_is_audited(db) -> None:
+    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    governance.decide(db, _request(db)["id"], True, BOB, "reviewed ok")
+    actions = [r["action"] for r in db.execute("SELECT action FROM audit_log WHERE subject_type='governance' ORDER BY id")]
+    assert actions == ["risk_acceptance.request", "risk_acceptance.approve"]
+
+
+# ---------------------------------------------------------------- tools
+@pytest.mark.parametrize("installed,latest,want", [
+    ("2.6.5", "v3.1.4", "major_upgrade"), ("0.75.0", "v0.76.2", "update"), ("v0.4.41", "v0.4.41", "current"),
+    ("0.40.2", "v0.40.16", "update"), (None, "v1.0.0", "unknown"), ("1.0.0", None, "unknown"), ("5.1.4", "v5.2.0", "update"),
+])
+def test_version_comparison(installed, latest, want) -> None:
+    assert tools.compare(installed, latest) == want
+
+
+def _github(versions: dict[str, str]) -> httpx.Client:
+    def handler(req: httpx.Request) -> httpx.Response:
+        repo_name = req.url.path.removeprefix("/repos/").removesuffix("/releases/latest")
+        if repo_name in versions:
+            return httpx.Response(200, json={"tag_name": versions[repo_name], "html_url": f"https://github.com/{repo_name}/releases/tag/{versions[repo_name]}", "published_at": "2026-11-05T00:00:00Z"})
+        return httpx.Response(500, text="boom")
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_latest_versions_are_cached_and_a_failed_lookup_is_recorded(db) -> None:
+    tools.set_reported_version(db, "trivy", "0.75.0")
+    tools.set_reported_version(db, "cosign", "2.6.5")
+    with _github({"aquasecurity/trivy": "v0.76.2", "sigstore/cosign": "v3.1.4"}) as c:
+        tools.check_latest(db, c)
+    by = {t["id"]: t for t in tools.list_tools(db)}
+    assert (by["trivy"]["status"], by["trivy"]["latest"]) == ("update", "v0.76.2")
+    assert by["cosign"]["status"] == "major_upgrade"
+    assert by["ollama"]["status"] == "unknown" and "HTTPStatusError" in by["ollama"]["check_error"]  # no version known, lookup failed: said so
+    assert by["owasp-cve-lite"]["status"] == "no_upstream"
+    calls = []
+    with httpx.Client(transport=httpx.MockTransport(lambda r: calls.append(r) or httpx.Response(500))) as c:
+        tools.check_latest(db, c)  # fresh cache: no calls
+    assert calls == []
+
+
+def test_an_upgrade_request_is_built_by_the_server_and_needs_someone_else_to_decide(db) -> None:
+    tools.set_reported_version(db, "cosign", "2.6.5")
+    with _github({"sigstore/cosign": "v3.1.4"}) as c:
+        tools.check_latest(db, c)
+    row = next(t for t in tools.list_tools(db) if t["id"] == "cosign")
+    payload = tools.upgrade_payload(row)
+    assert payload["major"] is True and payload["from"] == "2.6.5" and payload["to"] == "v3.1.4" and "aibom sign" in payload["instructions"]
+    req = governance.request_tool_upgrade(db, "cosign", payload, "security fixes", ALICE, SETTINGS)
+    assert next(t for t in tools.list_tools(db) if t["id"] == "cosign")["upgrade_request"] == req["id"]
+    with pytest.raises(repo.Conflict, match="already pending"):
+        governance.request_tool_upgrade(db, "cosign", payload, "again", ALICE, SETTINGS)
+    with pytest.raises(repo.Forbidden):
+        governance.decide(db, req["id"], True, ALICE, "self")
+    assert governance.decide(db, req["id"], True, BOB, "schedule it")["status"] == "approved"

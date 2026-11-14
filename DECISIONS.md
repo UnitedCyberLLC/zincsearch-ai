@@ -554,6 +554,35 @@ Template:
   its CISA 2026 coverage is unverified; no official CISA checker was found; G7 SBOM for AI was published 2026-05-12.
 - Not done: sbomqs and cyclonedx-cli are optional (`scripts/bom.sh score`) and not installed here; no 2026 CISA scoring was run.
 
+## ADR-031: Risk acceptance, tool upgrade requests and per-cluster Trivy results
+- Date: 2026-11-13
+- Status: Accepted (the owner chose each point below in this session)
+- Decision: Findings carry a nullable `cluster` column (migration 006). Rows ingested before it existed are reported under the
+  configured cluster name; nothing is back-filled. The Overview and Findings pages show Trivy results by cluster and severity
+  (critical, high, medium, low), and only for the MicroK8s cluster and the applications it runs; Docker-host images are not
+  ingested into these panels. Ingest takes `?cluster=`. OWASP CVE Lite is a fourth scanner value. The tool on this host only
+  relabels the Trivy and OSV reports in a repository and adds waiver status, so the console says that and stores a waived entry
+  as `accepted` with the waiver reason in `data`.
+- Risk acceptance and tool upgrade requests live in a new `governance_requests` table, not in `approvals`. Approvals release the
+  two cluster actions an approver may allow (restart a pod, scale a deployment); these requests change a finding's status or
+  record a decision and never touch the cluster. The rules match approvals: the requester cannot decide their own request,
+  approving needs a reason, the token needs the approve scope, every step is audited. A risk acceptance lasts 1 to 90 days
+  (`risk_acceptance_max_days`), needs a reason of at least 10 characters, applies only to an open vulnerability, and when a fix
+  exists needs at least 20 characters on why it cannot be used. When it ends or is revoked the finding reopens.
+- The Update button on Integrations creates a `tool_upgrade` request. Nothing is executed: the request holds server-built
+  instructions for a person to follow. Installed versions come from reports, from `PUT /v1/tools/{id}/version`, or from asking
+  Ollama and k8sgpt directly; otherwise the console shows "unknown". The newest release comes from the GitHub releases API,
+  cached for 24 hours, and a major-version change is flagged for reading the release notes first.
+- Deviation to note: the owner was told the Update button would "create an approval". It creates a governance request instead,
+  decided on the Risk Acceptance and Integrations pages, because the approvals allowlist is deliberately narrow.
+- Consequences: Negative: two request tables and two decision screens to maintain. An approved upgrade is only a record, so
+  nothing proves the upgrade happened; the next reported version does. Pre-migration findings are labelled with the configured
+  cluster name, which is wrong if they came from another cluster. The console has no data until a report is ingested with an
+  ingest-scope token and `?cluster=`.
+- Instead of: reusing `approvals` with new actions - it would widen what an approver can release to include status changes and
+  upgrades. Executing upgrades from the button - a button that changes tooling needs its own review of what runs and as whom.
+- Not done: the new images are not built, signed or rolled out; no data has been ingested; cosign 3 (a major upgrade) is untested.
+
 ---
 
 ## Open questions

@@ -5,6 +5,10 @@
         <h1 class="ks-page-title">{{ t("ks.integrations.title") }}</h1>
         <p class="ks-pagehead__sub">{{ t("ks.integrations.subtitle") }}</p>
       </div>
+      <div class="ks-pagehead__acts">
+        <span v-if="lastChecked" class="ks-muted" data-cy="last-checked">{{ t("ks.integrations.lastChecked", { time: lastChecked }) }}</span>
+        <q-btn outline no-caps color="primary" icon="update" :label="t('ks.integrations.checkUpdates')" :loading="checking" data-cy="check-updates" @click="checkUpdates" />
+      </div>
     </header>
 
     <ks-state :loading="loading" :loaded="true" :error="error" @retry="reloadAll" />
@@ -20,6 +24,27 @@
           </header>
           <p class="ks-icard__desc">{{ c.desc }}</p>
 
+          <dl v-if="c.tool" class="ks-icard__ver" :data-cy="`version-${c.id}`">
+            <div>
+              <dt>{{ t("ks.integrations.installed") }}</dt>
+              <dd class="ks-mono">{{ c.tool.installed || t("ks.integrations.unknownVersion") }}</dd>
+              <dd v-if="c.tool.installed_source" class="ks-icard__src">{{ t(`ks.integrations.source.${c.tool.installed_source}`) }}</dd>
+            </div>
+            <div>
+              <dt>{{ t("ks.integrations.latest") }}</dt>
+              <dd class="ks-mono">
+                <a v-if="c.tool.latest && c.tool.latest_url" :href="c.tool.latest_url" target="_blank" rel="noopener noreferrer">{{ c.tool.latest }}</a>
+                <template v-else>{{ c.tool.latest || "—" }}</template>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ t("ks.integrations.updateStatus") }}</dt>
+              <dd><span class="ks-badge" :class="`ks-badge--${toolBadge(c.tool.status)}`" :data-cy="`status-${c.id}`">{{ t(`ks.integrations.toolStatus.${c.tool.status}`) }}</span></dd>
+            </div>
+          </dl>
+          <p v-if="c.tool && c.tool.status === 'major_upgrade'" class="ks-icard__error">{{ t("ks.integrations.majorWarning") }}</p>
+          <p v-if="c.tool && c.tool.check_error" class="ks-icard__error">{{ t("ks.integrations.checkFailed") }}: {{ c.tool.check_error }}</p>
+
           <dl v-if="c.stats" class="ks-icard__stats">
             <div><dt>{{ t("ks.integrations.sent") }}</dt><dd>{{ c.stats.sent }}</dd></div>
             <div><dt>{{ t("ks.integrations.pending") }}</dt><dd>{{ c.stats.pending }}</dd></div>
@@ -32,6 +57,8 @@
           <p v-if="c.note" class="ks-icard__note">{{ c.note }}</p>
 
           <div class="ks-icard__actions">
+            <q-btn v-if="c.tool && canUpgrade(c.tool)" unelevated dense no-caps color="primary" icon="system_update_alt" :label="t('ks.integrations.update', { version: c.tool.latest })" :data-cy="`update-${c.id}`" @click="c.tool && openUpgrade(c.tool)" />
+            <span v-if="c.tool && c.tool.upgrade_request" class="ks-tag" :data-cy="`requested-${c.id}`">{{ t("ks.integrations.upgradeRequested", { id: c.tool.upgrade_request }) }}</span>
             <q-btn v-if="c.test" outline dense no-caps color="primary" icon="send" :label="t('ks.integrations.test')" :loading="testing === c.id" @click="c.test && runTest(c.test)" />
             <q-btn v-if="c.connect" outline dense no-caps color="primary" icon="link" :label="t('ks.integrations.connect')" :data-cy="`connect-${c.id}`" @click="openConnect" />
             <q-btn v-if="c.link" flat dense no-caps color="primary" icon-right="arrow_forward" :label="t('ks.integrations.open')" :to="c.link" />
@@ -45,6 +72,45 @@
         </article>
       </div>
     </section>
+
+    <section v-if="upgradeRequests.length" class="ks-panel q-mt-lg" data-cy="upgrade-requests">
+      <header class="ks-panel__head"><h2 class="ks-panel__title">{{ t("ks.integrations.upgradeRequests") }}</h2></header>
+      <article v-for="r in upgradeRequests" :key="r.id" class="ks-urequest">
+        <div class="ks-urequest__main">
+          <div>
+            <strong>{{ r.payload.name }}</strong>
+            <span class="ks-mono"> {{ r.payload.from || t("ks.integrations.unknownVersion") }} → {{ r.payload.to }}</span>
+            <span class="ks-decision" :class="`ks-decision--${r.status}`">{{ t(`ks.risk.state.${r.status}`) }}</span>
+          </div>
+          <p class="ks-icard__note">{{ t("ks.risk.requestedBy", { who: r.requested_by }) }} · {{ r.reason }}</p>
+          <p class="ks-urequest__how">{{ r.payload.instructions }}</p>
+          <p v-if="r.payload.major" class="ks-icard__error">{{ t("ks.integrations.majorWarning") }}</p>
+          <p v-if="r.status !== 'pending' && r.decision_reason" class="ks-icard__note">{{ r.decided_by }}: {{ r.decision_reason }}</p>
+        </div>
+        <div v-if="r.status === 'pending'" class="ks-approval__acts">
+          <q-btn unelevated no-caps color="primary" :label="t('ks.approvals.approve')" :disable="isMine(r)" @click="decideUpgrade(r, true)" />
+          <q-btn outline no-caps color="primary" :label="t('ks.approvals.reject')" :disable="isMine(r)" @click="decideUpgrade(r, false)" />
+          <p v-if="isMine(r)" class="ks-icard__note">{{ t("ks.risk.own") }}</p>
+        </div>
+      </article>
+      <p class="ks-icard__note q-pa-md">{{ t("ks.integrations.upgradeNote") }}</p>
+    </section>
+
+    <q-dialog v-model="upgrade.open" persistent>
+      <q-card class="ks-dialog ks-connect" data-cy="upgrade-dialog">
+        <q-card-section>
+          <h2 class="ks-dialog__title">{{ t("ks.integrations.upgradeTitle", { name: upgrade.tool?.name }) }}</h2>
+          <p class="ks-mono">{{ upgrade.tool?.installed || t("ks.integrations.unknownVersion") }} → {{ upgrade.tool?.latest }}</p>
+          <p v-if="upgrade.tool?.status === 'major_upgrade'" class="ks-icard__error">{{ t("ks.integrations.majorWarning") }}</p>
+          <p class="ks-muted">{{ t("ks.integrations.upgradeText") }}</p>
+          <q-input v-model="upgrade.reason" outlined autogrow :label="t('ks.risk.reasonLabel')" data-cy="upgrade-reason" />
+        </q-card-section>
+        <q-card-actions align="right">
+          <q-btn flat no-caps :label="t('ks.approvals.cancel')" @click="upgrade.open = false" />
+          <q-btn unelevated no-caps color="primary" :label="t('ks.integrations.requestUpgrade')" :disable="upgrade.reason.trim().length < 3" :loading="upgrade.busy" data-cy="upgrade-submit" @click="submitUpgrade" />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
 
     <q-dialog v-model="connectOpen" persistent>
       <q-card class="ks-dialog ks-connect" data-cy="connect-dialog">
@@ -93,9 +159,10 @@ import type { QTableColumn } from "quasar";
 import { computed, defineComponent, reactive, ref } from "vue";
 import { useQuasar } from "quasar";
 import { useI18n } from "vue-i18n";
+import { useStore } from "vuex";
 import KsState from "../components/ks/KsState.vue";
 import { useAsync } from "../composables/useAsync";
-import { core, type ChannelKind, type ChannelStats } from "../services/core";
+import { core, type ApiGovernanceRequest, type ApiTool, type ChannelKind, type ChannelStats, type ToolStatus } from "../services/core";
 
 type CardState = "active" | "off" | "attention" | "waiting" | "available";
 interface Card {
@@ -111,6 +178,7 @@ interface Card {
   link?: string;
   setup?: string;
   env?: boolean;
+  tool?: ApiTool;
 }
 
 const origin = window.location.origin;
@@ -126,11 +194,14 @@ export default defineComponent({
     const deliveriesQ = useAsync(() => core.notifications(), [] as Awaited<ReturnType<typeof core.notifications>>);
     const status = useAsync(() => core.status(), null as Awaited<ReturnType<typeof core.status>> | null);
     const server = useAsync(() => core.serverStatus(), null as Awaited<ReturnType<typeof core.serverStatus>> | null);
+    const toolsQ = useAsync(() => core.tools(), { tools: [] as ApiTool[] });
+    const upgradesQ = useAsync(() => core.governance({ kind: "tool_upgrade" }), { items: [] as ApiGovernanceRequest[], max_days: 90 });
+    const store = useStore();
 
     const loading = computed(() => ints.loading.value || agentsQ.loading.value);
     const error = computed(() => ints.error.value);
     const reloadAll = async () => {
-      await Promise.all([ints.reload(), agentsQ.reload(), deliveriesQ.reload(), status.reload(), server.reload()]);
+      await Promise.all([ints.reload(), agentsQ.reload(), deliveriesQ.reload(), status.reload(), server.reload(), toolsQ.reload(), upgradesQ.reload()]);
     };
 
     const open = reactive<Record<string, boolean>>({});
@@ -184,7 +255,10 @@ export default defineComponent({
         { id: "cosign", icon: "verified", title: "cosign", desc: t("ks.integrations.cosignDesc"), state: scanState("cosign"), note: scanNote("cosign"), setup: `cosign verify IMAGE --key cosign.pub --output json > cosign.json\n${ex("cosign", "cosign.json")}` },
         { id: "cyclonedx", icon: "inventory_2", title: "CycloneDX", desc: t("ks.integrations.cyclonedxDesc"), state: scanState("cyclonedx"), note: scanNote("cyclonedx"), setup: ex("cyclonedx", "bom.cdx.json") },
         { id: "k8sgpt", icon: "troubleshoot", title: "k8sgpt", desc: t("ks.integrations.k8sgptDesc"), state: scanState("k8sgpt"), note: scanNote("k8sgpt"), setup: `k8sgpt analyze --output json > k8sgpt.json\n${ex("k8sgpt", "k8sgpt.json")}\n# or let kubesearch-agent run it on a schedule` },
-        { id: "owasp-cve-lite", icon: "security", title: "OWASP CVE Lite", desc: t("ks.integrations.owaspCveLiteDesc"), state: "active", note: "Air-gapped self-healing · 7-day policy", setup: `owasp-cve-lite scan --format json .\n# Self-heal dependencies & sync waivers:\nowasp-cve-lite heal .` },
+        { id: "owasp-cve-lite", icon: "security", title: "OWASP CVE Lite", desc: t("ks.integrations.owaspCveLiteDesc"), state: scanState("owasp-cve-lite"), note: scanNote("owasp-cve-lite") ?? t("ks.integrations.owaspNote"), setup: `owasp-cve-lite scan --format json --output owasp.json .
+${ex("owasp-cve-lite", "owasp.json")}
+# List the upgrades it says are needed (it changes no files):
+owasp-cve-lite heal .` },
       ];
       const ollama = status.data.value?.ollama;
       const coreActive: CardState = ints.data.value || status.data.value ? "active" : "available";
@@ -197,11 +271,14 @@ export default defineComponent({
         { id: "cli", icon: "terminal", title: "kubesearch CLI", desc: t("ks.integrations.cliDesc"), state: serverActive, link: "/cli" },
         { id: "sbom", icon: "fact_check", title: t("ks.integrations.sbomTitle"), desc: t("ks.integrations.sbomDesc"), state: serverActive, setup: `curl -s ${origin}/api/sbom -o kubesearch-ai.cdx.json\ncurl -s ${origin}/api/sbom/signature -o kubesearch-ai.cdx.json.sig\ncurl -s ${origin}/api/sbom/key -o cosign.pub\ncosign verify-blob --key cosign.pub --signature kubesearch-ai.cdx.json.sig kubesearch-ai.cdx.json` },
       ];
+      const toolId = (cardId: string) => (cardId === "fluentbit" ? "fluent-bit" : cardId);
+      const byTool = new Map(toolsQ.data.value.tools.map((x) => [x.id, x]));
+      const withTool = (cards: Card[]): Card[] => cards.map((c) => ({ ...c, tool: byTool.get(toolId(c.id)) }));
       return [
         { id: "alerting", title: t("ks.integrations.groupAlerting"), cards: alerting },
-        { id: "collection", title: t("ks.integrations.groupCollection"), cards: collection },
-        { id: "scanners", title: t("ks.integrations.groupScanners"), cards: scanners },
-        { id: "tooling", title: t("ks.integrations.groupTooling"), cards: tooling },
+        { id: "collection", title: t("ks.integrations.groupCollection"), cards: withTool(collection) },
+        { id: "scanners", title: t("ks.integrations.groupScanners"), cards: withTool(scanners) },
+        { id: "tooling", title: t("ks.integrations.groupTooling"), cards: withTool(tooling) },
       ];
     });
 
@@ -259,6 +336,63 @@ export default defineComponent({
       }
     };
 
+
+    // Versions and upgrades. An upgrade request records a decision and the steps to follow; the console runs nothing.
+    const checking = ref(false);
+    const lastChecked = computed(() => {
+      const times = toolsQ.data.value.tools.map((x) => x.checked_at).filter((x): x is string => !!x).sort();
+      return times.length ? times[times.length - 1].slice(0, 16).replace("T", " ") + " UTC" : "";
+    });
+    const toolBadge = (st: ToolStatus) => ({ current: "active", update: "attention", major_upgrade: "attention", unknown: "waiting", no_upstream: "off" }[st]);
+    const canUpgrade = (x: ApiTool) => (x.status === "update" || x.status === "major_upgrade") && !x.upgrade_request;
+    const fail = (e: any) => $q.notify({ message: String(e?.response?.data?.detail || t("ks.core.failed")).slice(0, 200), color: "negative", position: "bottom-right" });
+    const checkUpdates = async () => {
+      checking.value = true;
+      try {
+        toolsQ.data.value = await core.checkTools();
+      } catch (e) {
+        fail(e);
+      } finally {
+        checking.value = false;
+      }
+    };
+    const upgrade = reactive({ open: false, tool: null as ApiTool | null, reason: "", busy: false });
+    const openUpgrade = (x: ApiTool) => Object.assign(upgrade, { open: true, tool: x, reason: "", busy: false });
+    const submitUpgrade = async () => {
+      if (!upgrade.tool) return;
+      upgrade.busy = true;
+      try {
+        await core.requestToolUpgrade(upgrade.tool.id, upgrade.reason.trim());
+        upgrade.open = false;
+        $q.notify({ message: t("ks.integrations.upgradeSent"), color: "dark", position: "bottom-right" });
+      } catch (e) {
+        fail(e);
+      } finally {
+        upgrade.busy = false;
+        await Promise.all([toolsQ.reload(), upgradesQ.reload()]);
+      }
+    };
+    const upgradeRequests = computed(() => upgradesQ.data.value.items.slice(0, 10));
+    // The server enforces separation of duties too; the screen just does not offer what would be refused.
+    const isMine = (r: ApiGovernanceRequest) => !!r.requested_by_user && r.requested_by_user === store.state.user._id;
+    const decideUpgrade = (r: ApiGovernanceRequest, approve: boolean) => {
+      $q.dialog({
+        title: approve ? t("ks.integrations.approveUpgrade") : t("ks.integrations.rejectUpgrade"),
+        message: `${r.payload.name} ${r.payload.from ?? ""} → ${r.payload.to}. ${t("ks.approvals.reasonHint")}`,
+        prompt: { model: "", type: "text", isValid: (v: string) => !approve || v.trim().length >= 3, label: t("ks.approvals.reason") },
+        cancel: { flat: true, noCaps: true, label: t("ks.approvals.cancel") },
+        ok: { unelevated: true, noCaps: true, color: "primary", label: approve ? t("ks.approvals.approve") : t("ks.approvals.reject") },
+        persistent: true,
+      }).onOk(async (reason: string) => {
+        try {
+          await (approve ? core.approveGovernance(r.id, reason || "") : core.rejectGovernance(r.id, reason || ""));
+        } catch (e) {
+          fail(e);
+        }
+        await Promise.all([toolsQ.reload(), upgradesQ.reload()]);
+      });
+    };
+
     const agentCols: QTableColumn[] = [
       { name: "name", label: t("ks.integrations.agentName"), field: "name", align: "left", sortable: true },
       { name: "node", label: t("ks.integrations.agentNode"), field: "node", align: "left", format: (v: string | null) => v || "–" },
@@ -273,7 +407,7 @@ export default defineComponent({
       { name: "status", label: t("ks.integrations.colStatus"), field: "status", align: "left" },
     ];
 
-    return { t, connectOpen, connectToken, connectDays, connecting, dayOptions, openConnect, closeConnect, createConnection, agentCommand, fluentBlock, testCommand, allText, groups, loading, error, reloadAll, open, copied, testing, ago, stateLabel, copy, runTest, agents: agentsQ.data, deliveries: deliveriesQ.data, agentCols, deliveryCols };
+    return { checking, lastChecked, toolBadge, canUpgrade, checkUpdates, upgrade, openUpgrade, submitUpgrade, upgradeRequests, isMine, decideUpgrade, t, connectOpen, connectToken, connectDays, connecting, dayOptions, openConnect, closeConnect, createConnection, agentCommand, fluentBlock, testCommand, allText, groups, loading, error, reloadAll, open, copied, testing, ago, stateLabel, copy, runTest, agents: agentsQ.data, deliveries: deliveriesQ.data, agentCols, deliveryCols };
   },
 });
 </script>
@@ -297,5 +431,10 @@ export default defineComponent({
 .ks-badge--active { color: var(--ks-sev-low); border-color: currentColor; }
 .ks-badge--attention { color: var(--ks-sev-high); border-color: currentColor; }
 .ks-badge--waiting { color: var(--ks-sev-medium); border-color: currentColor; }
+.ks-icard__ver { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; div { min-width: 0; } dt { font-size: 11px; color: var(--ks-text-3); } dd { margin: 0; font-size: 13px; overflow-wrap: anywhere; } }
+.ks-icard__src { font-size: 11px; color: var(--ks-text-3); }
+.ks-urequest { display: flex; justify-content: space-between; gap: 24px; padding: 14px 16px; border-bottom: 1px solid var(--ks-border); p { margin: 4px 0 0; } }
+.ks-urequest__how { font-size: 13px; color: var(--ks-text-2); }
+.ks-pagehead__acts { display: flex; align-items: center; gap: 12px; }
 @media (prefers-reduced-motion: no-preference) { .ks-icard { transition: border-color 0.15s; } .ks-icard:hover { border-color: var(--ks-border-strong); } }
 </style>

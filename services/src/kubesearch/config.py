@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     # Executing an approved action also needs this explicit switch. Off by default.
     l3_execute: bool = False
     approval_ttl_hours: int = 24
+    # The longest a risk acceptance may last. A waiver ends on its date and the finding reopens.
+    risk_acceptance_max_days: int = 90
     # How the model returns structured output: "native" (JSON schema constrained by Ollama) or "tool".
     agent_output_mode: str = "native"
     # The assistant calls tools, and Ollama's native structured output constrains every reply to the schema, so it

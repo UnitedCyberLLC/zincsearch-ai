@@ -192,6 +192,18 @@ func TestCorePermissionMapping(t *testing.T) {
 		{"POST", "/api/v1/ingest/./trivy", "core.Write"},
 		{"POST", "/api/v1/ingest//trivy", "core.Write"},
 		{"GET", "/api/v1/alerts/../approvals", "core.Write"},
+		{"GET", "/api/v1/tools", "core.Read"},
+		{"GET", "/api/v1/governance", "core.Read"},
+		{"POST", "/api/v1/governance/7/approve", "core.Approve"},
+		{"POST", "/api/v1/governance/7/reject", "core.Approve"},
+		{"POST", "/api/v1/governance/7/revoke", "core.Approve"},
+		{"POST", "/api/v1/governance/7/approve/extra", "core.Write"},
+		{"POST", "/api/v1/governance", "core.Write"},
+		{"PUT", "/api/v1/tools/trivy/version", "core.Ingest"},
+		{"PUT", "/api/v1/tools/trivy", "core.Write"},
+		{"POST", "/api/v1/risk-acceptances", "core.Write"},
+		{"POST", "/api/v1/tools/cosign/upgrade-request", "core.Write"},
+		{"POST", "/api/v1/tools/check", "core.Write"},
 	}
 	for _, c := range cases {
 		assert.Equal(t, c.want, corePermissionForTest(c.method, c.path), c.method+" "+c.path)

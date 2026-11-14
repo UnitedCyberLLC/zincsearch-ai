@@ -61,7 +61,7 @@ describe("evidence keys", () => {
 });
 
 const finding = (over: Partial<ApiFinding> = {}): ApiFinding => ({
-  id: 1, scanner: "trivy", kind: "vulnerability", target: "img:1", component: "libssl3", version: "3.0.13", vuln_id: "CVE-2099-1", severity: "high", fixed_version: "3.0.15", title: "t", status: "open", data: {}, last_seen: "2026-10-14T10:00:00Z", ...over,
+  id: 1, scanner: "trivy", fingerprint: "fp-1", cluster: null, kind: "vulnerability", target: "img:1", component: "libssl3", version: "3.0.13", vuln_id: "CVE-2099-1", severity: "high", fixed_version: "3.0.15", title: "t", status: "open", data: {}, last_seen: "2026-10-14T10:00:00Z", ...over,
 });
 
 describe("findings", () => {

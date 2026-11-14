@@ -29,6 +29,8 @@
       </div>
     </section>
 
+    <ks-trivy-by-severity v-if="loaded" :summary="trivy" class="ks-trivy-panel" />
+
     <div v-if="loaded" class="ks-grid ks-grid--brief">
       <section class="ks-panel">
         <div class="ks-panel__head">
@@ -116,13 +118,6 @@
             <dd class="ks-num">{{ supply.signed }} <span>/ {{ supply.signed_total }}</span></dd>
           </div>
           <div>
-            <dt>{{ t("ks.overview.critHigh") }}</dt>
-            <dd class="ks-num">
-              <span class="ks-sev ks-sev--critical">{{ vulnCounts.critical }}</span>
-              <span class="ks-sev ks-sev--high">{{ vulnCounts.high }}</span>
-            </dd>
-          </div>
-          <div>
             <dt>{{ t("ks.overview.sbomComponents") }}</dt>
             <dd class="ks-num">{{ supply.sbom_components.toLocaleString() }}</dd>
           </div>
@@ -168,6 +163,7 @@ import { useI18n } from "vue-i18n";
 import { useStore } from "vuex";
 import KsSparkline from "../components/ks/Sparkline.vue";
 import KsState from "../components/ks/KsState.vue";
+import KsTrivyBySeverity from "../components/ks/TrivyBySeverity.vue";
 import { useAsync } from "../composables/useAsync";
 import { coreStatus, loadCoreStatus } from "../composables/useCoreStatus";
 import { alertId, ageText, toApproval } from "../services/adapt";
@@ -191,7 +187,13 @@ const EMPTY: ApiOverview = {
   alerts_open_total: 0,
   pending_approvals: 0,
   oldest_pending: null,
-  findings: { open_by_severity: {}, open_by_scanner: {}, signatures: { verified: 0, total: 0 }, fixable: 0 },
+  findings: {
+    open_by_severity: {},
+    open_by_scanner: {},
+    signatures: { verified: 0, total: 0 },
+    fixable: 0,
+    trivy: { clusters: [], totals: { critical: 0, high: 0, medium: 0, low: 0, info: 0, fixable: 0, accepted: 0, total: 0 }, last_scan: null },
+  },
   supply: { signed: 0, signed_total: 0, sbom_components: 0, last_scan: null },
   timeline: { buckets: [], series: {} },
   namespaces: [],
@@ -201,7 +203,7 @@ const EMPTY: ApiOverview = {
 
 export default defineComponent({
   name: "PageOverview",
-  components: { KsSparkline, KsState },
+  components: { KsSparkline, KsState, KsTrivyBySeverity },
   setup() {
     const $q = useQuasar();
     const { t } = useI18n();
@@ -262,7 +264,7 @@ export default defineComponent({
         { id: "ingest", value: (ing?.accepted_since_start ?? 0).toLocaleString(), delta: ingestDelta, trend: null, tone: ing?.state === "stale" ? "critical" : "info" },
         { id: "approvals", value: String(o.pending_approvals), delta: o.pending_approvals ? t("ks.overview.delta.approvalsOldest", { age: oldest }) : t("ks.overview.delta.approvalsNone"), trend: null, tone: "action" },
         { id: "signed", value: sig.signed_total ? `${sig.signed} / ${sig.signed_total}` : "—", delta: !sig.signed_total ? t("ks.overview.delta.signedNone") : unverified ? t("ks.overview.delta.signedSome", { n: unverified }) : t("ks.overview.delta.signedAll"), trend: null, tone: unverified ? "high" : "info" },
-        { id: "vulns", value: `${o.findings.open_by_severity.critical || 0} · ${o.findings.open_by_severity.high || 0}`, delta: t("ks.overview.delta.vulns", { fixable: o.findings.fixable }), trend: null, tone: "info" },
+        { id: "vulns", value: `${o.findings.trivy.totals.critical} · ${o.findings.trivy.totals.high}`, delta: t("ks.overview.delta.vulns", { fixable: o.findings.trivy.totals.fixable }), trend: null, tone: o.findings.trivy.totals.critical ? "critical" : o.findings.trivy.totals.high ? "high" : "info" },
       ];
     });
 
@@ -311,7 +313,7 @@ export default defineComponent({
 
     return {
       t, coreStatus, kpis, briefing, namespaces: computed(() => data.value.namespaces), supply: computed(() => data.value.supply),
-      vulnCounts: computed(() => ({ critical: data.value.findings.open_by_severity.critical || 0, high: data.value.findings.open_by_severity.high || 0 })),
+      trivy: computed(() => data.value.findings.trivy),
       pending: pendingRows, chartSeries, chartOptions, settings, toneColor, timeOf, windowLabel, bucketLabel,
       loading, loaded, error, reload,
     };
@@ -320,6 +322,10 @@ export default defineComponent({
 </script>
 
 <style lang="scss">
+.ks-trivy-panel {
+  margin-bottom: 16px;
+}
+
 .ks-page {
   padding: 20px 24px 32px;
   max-width: 1680px;
