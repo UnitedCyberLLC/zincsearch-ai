@@ -544,10 +544,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: unknown
-    identifiers: {purl: "pkg:docker/kubesearch-ai@0.1.0"}
-    description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile. Not published to a registry, so it has no digest yet.
-    properties: {image: "kubesearch-ai:0.1.0", role: log-store-and-api}
+    hash: {alg: SHA-256, value: bcee7824c6585b79a340dbe39bed9b9fb1b7cbd2424944a83ea2beab576850aa}
+    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3Abcee7824c6585b79a340dbe39bed9b9fb1b7cbd2424944a83ea2beab576850aa?repository_url=localhost%3A32000"}
+    description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final11 to the local registry only. The hash is the manifest digest. Not signed yet.
+    properties: {image: "localhost:32000/kubesearch-ai@sha256:bcee7824c6585b79a340dbe39bed9b9fb1b7cbd2424944a83ea2beab576850aa", role: log-store-and-api}
 
   - id: infra/kubesearch-services-image
     kind: infrastructure
@@ -556,10 +556,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: 6b9cef8330cc5b7ac0f6c658635cdbb87a16bf51ac1eced415f8112fb37c5269}
-    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3A6b9cef8330cc5b7ac0f6c658635cdbb87a16bf51ac1eced415f8112fb37c5269?repository_url=localhost%3A32000"}
-    description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final10 to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-services@sha256:6b9cef8330cc5b7ac0f6c658635cdbb87a16bf51ac1eced415f8112fb37c5269", role: services}
+    hash: {alg: SHA-256, value: d6fe92edf19d96563431220350f29ff7e3dd28e58f69dda8d6001354319cc7df}
+    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3Ad6fe92edf19d96563431220350f29ff7e3dd28e58f69dda8d6001354319cc7df?repository_url=localhost%3A32000"}
+    description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final12 to the local registry only. The hash is the manifest digest. Not signed yet.
+    properties: {image: "localhost:32000/kubesearch-services@sha256:d6fe92edf19d96563431220350f29ff7e3dd28e58f69dda8d6001354319cc7df", role: services}
 
   - id: infra/fluent-bit
     kind: infrastructure

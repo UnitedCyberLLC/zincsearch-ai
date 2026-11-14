@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "7bc01ad7d6b11db41978a5edc8ce47a0fa3e3befc5996e8205c839e405ee4ec3"
+        "value": "9b8fdb3e16787849bf9397afdf1df0aef1fceda7268895dfb43880573025037f"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-11-14T02:20:44Z"
+    "timestamp": "2026-11-14T03:50:21Z"
   },
   "components": [
     {
@@ -745,7 +745,7 @@
       "bom-ref": "infra/kubesearch-server-image",
       "type": "container",
       "name": "kubesearch-ai",
-      "description": "The server image (Go binary with the embedded console), built locally from the repository Dockerfile. Not published to a registry, so it has no digest yet.",
+      "description": "The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final11 to the local registry only. The hash is the manifest digest. Not signed yet.",
       "version": "0.1.0",
       "manufacturer": {
         "name": "United Cyber LLC"
@@ -757,7 +757,13 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-ai@0.1.0",
+      "purl": "pkg:docker/kubesearch-ai@sha256%3Abcee7824c6585b79a340dbe39bed9b9fb1b7cbd2424944a83ea2beab576850aa?repository_url=localhost%3A32000",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bcee7824c6585b79a340dbe39bed9b9fb1b7cbd2424944a83ea2beab576850aa"
+        }
+      ],
       "properties": [
         {
           "name": "aibom:kind",
@@ -769,19 +775,11 @@
         },
         {
           "name": "aibom:image",
-          "value": "kubesearch-ai:0.1.0"
+          "value": "localhost:32000/kubesearch-ai@sha256:bcee7824c6585b79a340dbe39bed9b9fb1b7cbd2424944a83ea2beab576850aa"
         },
         {
           "name": "aibom:role",
           "value": "log-store-and-api"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ]
     },
@@ -789,7 +787,7 @@
       "bom-ref": "infra/kubesearch-services-image",
       "type": "container",
       "name": "kubesearch-services",
-      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final10 to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final12 to the local registry only. The hash is the manifest digest. Not signed yet.",
       "version": "0.1.0",
       "manufacturer": {
         "name": "United Cyber LLC"
@@ -801,11 +799,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-services@sha256%3A6b9cef8330cc5b7ac0f6c658635cdbb87a16bf51ac1eced415f8112fb37c5269?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-services@sha256%3Ad6fe92edf19d96563431220350f29ff7e3dd28e58f69dda8d6001354319cc7df?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "6b9cef8330cc5b7ac0f6c658635cdbb87a16bf51ac1eced415f8112fb37c5269"
+          "content": "d6fe92edf19d96563431220350f29ff7e3dd28e58f69dda8d6001354319cc7df"
         }
       ],
       "properties": [
@@ -819,7 +817,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-services@sha256:6b9cef8330cc5b7ac0f6c658635cdbb87a16bf51ac1eced415f8112fb37c5269"
+          "value": "localhost:32000/kubesearch-services@sha256:d6fe92edf19d96563431220350f29ff7e3dd28e58f69dda8d6001354319cc7df"
         },
         {
           "name": "aibom:role",
@@ -37288,15 +37286,15 @@
       ]
     },
     {
-      "bom-ref": "pkg:pypi/certifi@2026.7.22",
+      "bom-ref": "pkg:pypi/certifi@2026.10.23",
       "type": "library",
       "name": "certifi",
-      "version": "2026.7.22",
-      "purl": "pkg:pypi/certifi@2026.7.22",
+      "version": "2026.10.23",
+      "purl": "pkg:pypi/certifi@2026.10.23",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "certifi@2026.7.22"
+          "value": "certifi@2026.10.23"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -37314,7 +37312,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "62f22742b58a1a33014a2b6b706588a8d7e2a88ae7bd1a6ebe8c992928483775"
+          "content": "e9b54de76e530bb6cf0ccd036787103acb58fd42ba930ea8bf948ddbaa2f61d1"
         }
       ]
     },
@@ -38811,15 +38809,15 @@
       ]
     },
     {
-      "bom-ref": "pkg:pypi/oauthlib@4.0.0",
+      "bom-ref": "pkg:pypi/oauthlib@4.0.1",
       "type": "library",
       "name": "oauthlib",
-      "version": "4.0.0",
-      "purl": "pkg:pypi/oauthlib@4.0.0",
+      "version": "4.0.1",
+      "purl": "pkg:pypi/oauthlib@4.0.1",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "oauthlib@4.0.0"
+          "value": "oauthlib@4.0.1"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -38837,7 +38835,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "624c28c13a0a59cabf9747dfa52af63be3e512a7f2714df16e91b5b3a145e6cd"
+          "content": "498a298876e996301950a5b053d12c31628bb7b895db03666430c69ce182eb61"
         }
       ]
     },
@@ -48180,7 +48178,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/certifi@2026.7.22",
+      "ref": "pkg:pypi/certifi@2026.10.23",
       "dependsOn": []
     },
     {
@@ -48328,7 +48326,7 @@
     {
       "ref": "pkg:pypi/httpcore@1.0.9",
       "dependsOn": [
-        "pkg:pypi/certifi@2026.7.22",
+        "pkg:pypi/certifi@2026.10.23",
         "pkg:pypi/h11@0.16.0"
       ]
     },
@@ -48351,7 +48349,7 @@
       "ref": "pkg:pypi/httpx@0.28.1",
       "dependsOn": [
         "pkg:pypi/anyio@4.15.1",
-        "pkg:pypi/certifi@2026.7.22",
+        "pkg:pypi/certifi@2026.10.23",
         "pkg:pypi/httpcore@1.0.9",
         "pkg:pypi/idna@3.20"
       ]
@@ -48441,7 +48439,7 @@
       "dependsOn": [
         "pkg:pypi/aiohttp-retry@2.9.1",
         "pkg:pypi/aiohttp@3.14.5",
-        "pkg:pypi/certifi@2026.7.22",
+        "pkg:pypi/certifi@2026.10.23",
         "pkg:pypi/durationpy@0.11",
         "pkg:pypi/pydantic@2.14.1",
         "pkg:pypi/python-dateutil@2.9.0.post0",
@@ -48527,7 +48525,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/oauthlib@4.0.0",
+      "ref": "pkg:pypi/oauthlib@4.0.1",
       "dependsOn": []
     },
     {
@@ -48732,14 +48730,14 @@
     {
       "ref": "pkg:pypi/requests-oauthlib@2.0.0",
       "dependsOn": [
-        "pkg:pypi/oauthlib@4.0.0",
+        "pkg:pypi/oauthlib@4.0.1",
         "pkg:pypi/requests@2.34.2"
       ]
     },
     {
       "ref": "pkg:pypi/requests@2.34.2",
       "dependsOn": [
-        "pkg:pypi/certifi@2026.7.22",
+        "pkg:pypi/certifi@2026.10.23",
         "pkg:pypi/charset-normalizer@3.5.2",
         "pkg:pypi/idna@3.20",
         "pkg:pypi/urllib3@2.8.0"
@@ -48964,5 +48962,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 21
+  "version": 22
 }
