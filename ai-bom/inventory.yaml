@@ -269,18 +269,18 @@ entries:
   - id: tool/k8sgpt
     kind: tool
     name: k8sgpt
-    version: 0.4.33
+    version: 0.4.41
     producer: K8sGPT project (k8sgpt-ai)
     license: Apache-2.0
     origin: third-party
-    hash: {alg: SHA-256, value: 4cce285c5e5f56922b037bb0ac535f7e6658f34ef3a55e9d41d9a1f2d9ab0e9b}
-    identifiers: {purl: "pkg:github/k8sgpt-ai/k8sgpt@v0.4.33"}
+    hash: {alg: SHA-256, value: 03c71c650c5a83b9a76fa9bce8c5455d501480d7ff5082900ead8eee34580fbf}
+    identifiers: {purl: "pkg:github/k8sgpt-ai/k8sgpt@v0.4.41"}
     description: Kubernetes analyzers. KubeSearch AI runs it without an AI backend and ingests its JSON findings.
     external_references:
       - {type: vcs, url: "https://github.com/k8sgpt-ai/k8sgpt"}
     properties:
       role: runtime
-      probe: "sha256 of /usr/bin/k8sgpt on the build host"
+      probe: "sha256 of /usr/local/bin/k8sgpt in the kubesearch-services image"
 
   - id: tool/trivy
     kind: tool
@@ -556,10 +556,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: unknown
-    identifiers: {purl: "pkg:docker/kubesearch-services@0.1.0"}
-    description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt images. Not published, so it has no digest yet.
-    properties: {image: "kubesearch-services:0.1.0", role: services}
+    hash: {alg: SHA-256, value: 6b9cef8330cc5b7ac0f6c658635cdbb87a16bf51ac1eced415f8112fb37c5269}
+    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3A6b9cef8330cc5b7ac0f6c658635cdbb87a16bf51ac1eced415f8112fb37c5269?repository_url=localhost%3A32000"}
+    description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final10 to the local registry only. The hash is the manifest digest. Not signed yet.
+    properties: {image: "localhost:32000/kubesearch-services@sha256:6b9cef8330cc5b7ac0f6c658635cdbb87a16bf51ac1eced415f8112fb37c5269", role: services}
 
   - id: infra/fluent-bit
     kind: infrastructure

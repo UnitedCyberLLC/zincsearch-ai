@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "d9945bdcaf37727396893a8eb11ac414eaaa1d931a1767689f444684a309b1e7"
+        "value": "7bc01ad7d6b11db41978a5edc8ce47a0fa3e3befc5996e8205c839e405ee4ec3"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-11-04T06:48:21Z"
+    "timestamp": "2026-11-14T02:20:44Z"
   },
   "components": [
     {
@@ -789,7 +789,7 @@
       "bom-ref": "infra/kubesearch-services-image",
       "type": "container",
       "name": "kubesearch-services",
-      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt images. Not published, so it has no digest yet.",
+      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final10 to the local registry only. The hash is the manifest digest. Not signed yet.",
       "version": "0.1.0",
       "manufacturer": {
         "name": "United Cyber LLC"
@@ -801,7 +801,13 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-services@0.1.0",
+      "purl": "pkg:docker/kubesearch-services@sha256%3A6b9cef8330cc5b7ac0f6c658635cdbb87a16bf51ac1eced415f8112fb37c5269?repository_url=localhost%3A32000",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6b9cef8330cc5b7ac0f6c658635cdbb87a16bf51ac1eced415f8112fb37c5269"
+        }
+      ],
       "properties": [
         {
           "name": "aibom:kind",
@@ -813,19 +819,11 @@
         },
         {
           "name": "aibom:image",
-          "value": "kubesearch-services:0.1.0"
+          "value": "localhost:32000/kubesearch-services@sha256:6b9cef8330cc5b7ac0f6c658635cdbb87a16bf51ac1eced415f8112fb37c5269"
         },
         {
           "name": "aibom:role",
           "value": "services"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ]
     },
@@ -41698,7 +41696,7 @@
       "type": "application",
       "name": "k8sgpt",
       "description": "Kubernetes analyzers. KubeSearch AI runs it without an AI backend and ingests its JSON findings.",
-      "version": "0.4.33",
+      "version": "0.4.41",
       "manufacturer": {
         "name": "K8sGPT project (k8sgpt-ai)"
       },
@@ -41709,11 +41707,11 @@
           }
         }
       ],
-      "purl": "pkg:github/k8sgpt-ai/k8sgpt@v0.4.33",
+      "purl": "pkg:github/k8sgpt-ai/k8sgpt@v0.4.41",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "4cce285c5e5f56922b037bb0ac535f7e6658f34ef3a55e9d41d9a1f2d9ab0e9b"
+          "content": "03c71c650c5a83b9a76fa9bce8c5455d501480d7ff5082900ead8eee34580fbf"
         }
       ],
       "externalReferences": [
@@ -41733,7 +41731,7 @@
         },
         {
           "name": "aibom:probe",
-          "value": "sha256 of /usr/bin/k8sgpt on the build host"
+          "value": "sha256 of /usr/local/bin/k8sgpt in the kubesearch-services image"
         },
         {
           "name": "aibom:role",
@@ -48966,5 +48964,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 20
+  "version": 21
 }
