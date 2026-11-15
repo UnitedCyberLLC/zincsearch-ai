@@ -191,7 +191,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: core
-          image: localhost:32000/kubesearch-services@sha256:d6fe92edf19d96563431220350f29ff7e3dd28e58f69dda8d6001354319cc7df
+          image: localhost:32000/kubesearch-services@sha256:1857bfe45c5a5bfa3fdb2de90c825cae8cf01e6c6c4310d82744e061b258bd54
           imagePullPolicy: IfNotPresent
           args: []
           # Alert channels: the optional kubesearch-integrations Secret (see k8s/README.md). Absent means no channel is on.
@@ -241,7 +241,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: agent
-          image: localhost:32000/kubesearch-services@sha256:d6fe92edf19d96563431220350f29ff7e3dd28e58f69dda8d6001354319cc7df
+          image: localhost:32000/kubesearch-services@sha256:1857bfe45c5a5bfa3fdb2de90c825cae8cf01e6c6c4310d82744e061b258bd54
           imagePullPolicy: IfNotPresent
           command: ["kubesearch-agent"]
           args: ["run"]
@@ -304,7 +304,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: mcp
-          image: localhost:32000/kubesearch-services@sha256:d6fe92edf19d96563431220350f29ff7e3dd28e58f69dda8d6001354319cc7df
+          image: localhost:32000/kubesearch-services@sha256:1857bfe45c5a5bfa3fdb2de90c825cae8cf01e6c6c4310d82744e061b258bd54
           imagePullPolicy: IfNotPresent
           command: ["kubesearch-mcp"]
           args: ["--transport", "http"]

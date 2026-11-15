@@ -51,8 +51,8 @@ spec:
         - operator: Exists
       containers:
         - name: fluent-bit
-          # Fluent Bit v5.1.4, pinned by digest. This exact image shipped logs to KubeSearch in testing.
-          image: fluent/fluent-bit@sha256:a9cc9627aeabb8bb33077ee85b6ec8c0fe40aff8e7000bb4e8cd924511fa626c
+          # Fluent Bit v5.2.0 (rolled out 2026-11-15), pinned by digest. Trivy: 34 fixable HIGH, no CRITICAL (v5.1.4 had 1 CRITICAL and 39).
+          image: fluent/fluent-bit@sha256:a48190bf67679495a332fd61025421a46e7e4d168380185a8e16da2e9acc3126
           imagePullPolicy: IfNotPresent
           env:
             - name: KUBESEARCH_INGEST_TOKEN

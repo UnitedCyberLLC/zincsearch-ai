@@ -13,7 +13,7 @@
         {
           "type": "application",
           "name": "trivy",
-          "version": "0.75.0",
+          "version": "0.76.2",
           "manufacturer": {
             "name": "Aqua Security Software Ltd."
           }
@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "9b8fdb3e16787849bf9397afdf1df0aef1fceda7268895dfb43880573025037f"
+        "value": "041916130e95e4c25a744223e24ab2af64d44372bfc1e4eaddf31db243d75c67"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-11-14T03:50:21Z"
+    "timestamp": "2026-11-15T05:24:58Z"
   },
   "components": [
     {
@@ -703,8 +703,8 @@
       "bom-ref": "infra/fluent-bit",
       "type": "container",
       "name": "fluent-bit",
-      "description": "Log shipper DaemonSet. The hash is the image manifest digest of the tested v5.1.4 image.",
-      "version": "5.1.4",
+      "description": "Log shipper DaemonSet. The hash is the image manifest digest of the v5.2.0 image (rolled out 2026-11-15; v5.1.4 was the previous pin).",
+      "version": "5.2.0",
       "manufacturer": {
         "name": "Fluent Bit project (Fluent Organization, CNCF)"
       },
@@ -715,11 +715,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/fluent/fluent-bit@sha256%3Aa9cc9627aeabb8bb33077ee85b6ec8c0fe40aff8e7000bb4e8cd924511fa626c?repository_url=docker.io",
+      "purl": "pkg:docker/fluent/fluent-bit@sha256%3Aa48190bf67679495a332fd61025421a46e7e4d168380185a8e16da2e9acc3126?repository_url=docker.io",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a9cc9627aeabb8bb33077ee85b6ec8c0fe40aff8e7000bb4e8cd924511fa626c"
+          "content": "a48190bf67679495a332fd61025421a46e7e4d168380185a8e16da2e9acc3126"
         }
       ],
       "properties": [
@@ -733,7 +733,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "fluent/fluent-bit@sha256:a9cc9627aeabb8bb33077ee85b6ec8c0fe40aff8e7000bb4e8cd924511fa626c"
+          "value": "fluent/fluent-bit@sha256:a48190bf67679495a332fd61025421a46e7e4d168380185a8e16da2e9acc3126"
         },
         {
           "name": "aibom:role",
@@ -745,7 +745,7 @@
       "bom-ref": "infra/kubesearch-server-image",
       "type": "container",
       "name": "kubesearch-ai",
-      "description": "The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final11 to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "description": "The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final12 to the local registry only. The hash is the manifest digest. Not signed yet.",
       "version": "0.1.0",
       "manufacturer": {
         "name": "United Cyber LLC"
@@ -757,11 +757,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-ai@sha256%3Abcee7824c6585b79a340dbe39bed9b9fb1b7cbd2424944a83ea2beab576850aa?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-ai@sha256%3Aa559fd6658219af583b00bb014801a6af9600e3082087ca0564f2dc3a8a9512d?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "bcee7824c6585b79a340dbe39bed9b9fb1b7cbd2424944a83ea2beab576850aa"
+          "content": "a559fd6658219af583b00bb014801a6af9600e3082087ca0564f2dc3a8a9512d"
         }
       ],
       "properties": [
@@ -775,7 +775,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-ai@sha256:bcee7824c6585b79a340dbe39bed9b9fb1b7cbd2424944a83ea2beab576850aa"
+          "value": "localhost:32000/kubesearch-ai@sha256:a559fd6658219af583b00bb014801a6af9600e3082087ca0564f2dc3a8a9512d"
         },
         {
           "name": "aibom:role",
@@ -787,7 +787,7 @@
       "bom-ref": "infra/kubesearch-services-image",
       "type": "container",
       "name": "kubesearch-services",
-      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final12 to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final13 to the local registry only. The hash is the manifest digest. Not signed yet.",
       "version": "0.1.0",
       "manufacturer": {
         "name": "United Cyber LLC"
@@ -799,11 +799,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-services@sha256%3Ad6fe92edf19d96563431220350f29ff7e3dd28e58f69dda8d6001354319cc7df?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-services@sha256%3A1857bfe45c5a5bfa3fdb2de90c825cae8cf01e6c6c4310d82744e061b258bd54?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "d6fe92edf19d96563431220350f29ff7e3dd28e58f69dda8d6001354319cc7df"
+          "content": "1857bfe45c5a5bfa3fdb2de90c825cae8cf01e6c6c4310d82744e061b258bd54"
         }
       ],
       "properties": [
@@ -817,7 +817,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-services@sha256:d6fe92edf19d96563431220350f29ff7e3dd28e58f69dda8d6001354319cc7df"
+          "value": "localhost:32000/kubesearch-services@sha256:1857bfe45c5a5bfa3fdb2de90c825cae8cf01e6c6c4310d82744e061b258bd54"
         },
         {
           "name": "aibom:role",
@@ -48962,5 +48962,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 22
+  "version": 24
 }

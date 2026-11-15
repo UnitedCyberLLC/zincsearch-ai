@@ -544,10 +544,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: bcee7824c6585b79a340dbe39bed9b9fb1b7cbd2424944a83ea2beab576850aa}
-    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3Abcee7824c6585b79a340dbe39bed9b9fb1b7cbd2424944a83ea2beab576850aa?repository_url=localhost%3A32000"}
-    description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final11 to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-ai@sha256:bcee7824c6585b79a340dbe39bed9b9fb1b7cbd2424944a83ea2beab576850aa", role: log-store-and-api}
+    hash: {alg: SHA-256, value: a559fd6658219af583b00bb014801a6af9600e3082087ca0564f2dc3a8a9512d}
+    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3Aa559fd6658219af583b00bb014801a6af9600e3082087ca0564f2dc3a8a9512d?repository_url=localhost%3A32000"}
+    description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final12 to the local registry only. The hash is the manifest digest. Not signed yet.
+    properties: {image: "localhost:32000/kubesearch-ai@sha256:a559fd6658219af583b00bb014801a6af9600e3082087ca0564f2dc3a8a9512d", role: log-store-and-api}
 
   - id: infra/kubesearch-services-image
     kind: infrastructure
@@ -556,22 +556,22 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: d6fe92edf19d96563431220350f29ff7e3dd28e58f69dda8d6001354319cc7df}
-    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3Ad6fe92edf19d96563431220350f29ff7e3dd28e58f69dda8d6001354319cc7df?repository_url=localhost%3A32000"}
-    description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final12 to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-services@sha256:d6fe92edf19d96563431220350f29ff7e3dd28e58f69dda8d6001354319cc7df", role: services}
+    hash: {alg: SHA-256, value: 1857bfe45c5a5bfa3fdb2de90c825cae8cf01e6c6c4310d82744e061b258bd54}
+    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3A1857bfe45c5a5bfa3fdb2de90c825cae8cf01e6c6c4310d82744e061b258bd54?repository_url=localhost%3A32000"}
+    description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final13 to the local registry only. The hash is the manifest digest. Not signed yet.
+    properties: {image: "localhost:32000/kubesearch-services@sha256:1857bfe45c5a5bfa3fdb2de90c825cae8cf01e6c6c4310d82744e061b258bd54", role: services}
 
   - id: infra/fluent-bit
     kind: infrastructure
     name: fluent-bit
-    version: 5.1.4
+    version: 5.2.0
     producer: Fluent Bit project (Fluent Organization, CNCF)
     license: Apache-2.0
     origin: third-party
-    hash: {alg: SHA-256, value: a9cc9627aeabb8bb33077ee85b6ec8c0fe40aff8e7000bb4e8cd924511fa626c}
-    identifiers: {purl: "pkg:docker/fluent/fluent-bit@sha256%3Aa9cc9627aeabb8bb33077ee85b6ec8c0fe40aff8e7000bb4e8cd924511fa626c?repository_url=docker.io"}
-    description: Log shipper DaemonSet. The hash is the image manifest digest of the tested v5.1.4 image.
-    properties: {image: "fluent/fluent-bit@sha256:a9cc9627aeabb8bb33077ee85b6ec8c0fe40aff8e7000bb4e8cd924511fa626c", role: log-shipper}
+    hash: {alg: SHA-256, value: a48190bf67679495a332fd61025421a46e7e4d168380185a8e16da2e9acc3126}
+    identifiers: {purl: "pkg:docker/fluent/fluent-bit@sha256%3Aa48190bf67679495a332fd61025421a46e7e4d168380185a8e16da2e9acc3126?repository_url=docker.io"}
+    description: Log shipper DaemonSet. The hash is the image manifest digest of the v5.2.0 image (rolled out 2026-11-15; v5.1.4 was the previous pin).
+    properties: {image: "fluent/fluent-bit@sha256:a48190bf67679495a332fd61025421a46e7e4d168380185a8e16da2e9acc3126", role: log-shipper}
 
   # ------------------------------------------------------------------ the AI system (G7: SLP, Security, KPI clusters)
   - id: ai-system/kubesearch-triage
