@@ -44,6 +44,8 @@ spec:
     metadata:
       labels:
         k8s-app: fluent-bit
+        # The console reads this to show the installed version; keep it equal to the digest-pinned image's release.
+        app.kubernetes.io/version: "5.2.0"
     spec:
       serviceAccountName: fluent-bit
       terminationGracePeriodSeconds: 10

@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "041916130e95e4c25a744223e24ab2af64d44372bfc1e4eaddf31db243d75c67"
+        "value": "547303339d68897dd465953dcd43cec242b7d9d15dcb9839e2f622067f239c33"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-11-15T05:24:58Z"
+    "timestamp": "2026-11-15T06:28:22Z"
   },
   "components": [
     {
@@ -745,7 +745,7 @@
       "bom-ref": "infra/kubesearch-server-image",
       "type": "container",
       "name": "kubesearch-ai",
-      "description": "The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final12 to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "description": "The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final15 to the local registry only. The hash is the manifest digest. Not signed yet.",
       "version": "0.1.0",
       "manufacturer": {
         "name": "United Cyber LLC"
@@ -757,11 +757,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-ai@sha256%3Aa559fd6658219af583b00bb014801a6af9600e3082087ca0564f2dc3a8a9512d?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-ai@sha256%3A3108a5892a1bc0a2642ce563057561b430ac04edab8a5212b17600ab2997df63?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a559fd6658219af583b00bb014801a6af9600e3082087ca0564f2dc3a8a9512d"
+          "content": "3108a5892a1bc0a2642ce563057561b430ac04edab8a5212b17600ab2997df63"
         }
       ],
       "properties": [
@@ -775,7 +775,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-ai@sha256:a559fd6658219af583b00bb014801a6af9600e3082087ca0564f2dc3a8a9512d"
+          "value": "localhost:32000/kubesearch-ai@sha256:3108a5892a1bc0a2642ce563057561b430ac04edab8a5212b17600ab2997df63"
         },
         {
           "name": "aibom:role",
@@ -787,7 +787,7 @@
       "bom-ref": "infra/kubesearch-services-image",
       "type": "container",
       "name": "kubesearch-services",
-      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final13 to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final18 to the local registry only. The hash is the manifest digest. Not signed yet.",
       "version": "0.1.0",
       "manufacturer": {
         "name": "United Cyber LLC"
@@ -799,11 +799,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-services@sha256%3A1857bfe45c5a5bfa3fdb2de90c825cae8cf01e6c6c4310d82744e061b258bd54?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-services@sha256%3A3b2e4740519fddc8112b12fc05ca228c2a5e36264dcf2f29dc7367a5b328ea51?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "1857bfe45c5a5bfa3fdb2de90c825cae8cf01e6c6c4310d82744e061b258bd54"
+          "content": "3b2e4740519fddc8112b12fc05ca228c2a5e36264dcf2f29dc7367a5b328ea51"
         }
       ],
       "properties": [
@@ -817,7 +817,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-services@sha256:1857bfe45c5a5bfa3fdb2de90c825cae8cf01e6c6c4310d82744e061b258bd54"
+          "value": "localhost:32000/kubesearch-services@sha256:3b2e4740519fddc8112b12fc05ca228c2a5e36264dcf2f29dc7367a5b328ea51"
         },
         {
           "name": "aibom:role",
@@ -829,8 +829,8 @@
       "bom-ref": "infra/pgvector-pg18",
       "type": "container",
       "name": "pgvector/pgvector",
-      "description": "PostgreSQL 18.6 with pgvector 0.8.7 for the RAG store and the approvals audit log. The hash is the image manifest digest.",
-      "version": "pg18",
+      "description": "PostgreSQL 18.7 (Debian 13) with pgvector 0.8.7, tag 0.8.7-pg18-trixie for the RAG store and the approvals audit log. The hash is the image manifest digest.",
+      "version": "0.8.7-pg18-trixie",
       "manufacturer": {
         "name": "pgvector project"
       },
@@ -842,11 +842,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/pgvector/pgvector@sha256%3A2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11?repository_url=docker.io",
+      "purl": "pkg:docker/pgvector/pgvector@sha256%3Aab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa?repository_url=docker.io",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11"
+          "content": "ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa"
         }
       ],
       "properties": [
@@ -860,7 +860,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "pgvector/pgvector@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11"
+          "value": "pgvector/pgvector@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa"
         },
         {
           "name": "aibom:role",
@@ -37503,15 +37503,15 @@
       ]
     },
     {
-      "bom-ref": "pkg:pypi/dnspython@2.9.0",
+      "bom-ref": "pkg:pypi/dnspython@2.9.2",
       "type": "library",
       "name": "dnspython",
-      "version": "2.9.0",
-      "purl": "pkg:pypi/dnspython@2.9.0",
+      "version": "2.9.2",
+      "purl": "pkg:pypi/dnspython@2.9.2",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "dnspython@2.9.0"
+          "value": "dnspython@2.9.2"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -37529,7 +37529,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "9a4aedb833c3c1b49214d04d44d3032ab7a9135f7c1d29a549b4ff78fd82fda9"
+          "content": "af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8"
         }
       ]
     },
@@ -48215,7 +48215,7 @@
       ]
     },
     {
-      "ref": "pkg:pypi/dnspython@2.9.0",
+      "ref": "pkg:pypi/dnspython@2.9.2",
       "dependsOn": []
     },
     {
@@ -48236,7 +48236,7 @@
     {
       "ref": "pkg:pypi/email-validator@2.3.0",
       "dependsOn": [
-        "pkg:pypi/dnspython@2.9.0",
+        "pkg:pypi/dnspython@2.9.2",
         "pkg:pypi/idna@3.20"
       ]
     },
@@ -48962,5 +48962,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 24
+  "version": 27
 }
