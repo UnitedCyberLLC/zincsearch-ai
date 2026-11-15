@@ -133,7 +133,7 @@ export type ToolStatus = "current" | "update" | "major_upgrade" | "unknown" | "n
 export interface ApiTool {
   id: string;
   name: string;
-  group: "scanner" | "collection" | "tooling";
+  group: "scanner" | "collection" | "tooling" | "alerting";
   installed: string | null;
   installed_source: "report" | "reported" | "detected" | null;
   latest: string | null;
@@ -186,11 +186,27 @@ export interface ChannelStats {
   last_error: string | null;
 }
 
+export interface ApiVulnTrendPoint { date: string; critical: number; high: number; medium: number; low: number; info: number; total: number }
+export interface ApiVulnTrend {
+  cluster: string;
+  days: number;
+  points: ApiVulnTrendPoint[];
+  current: Record<"critical" | "high" | "medium" | "low" | "total", number>;
+  change: Record<"critical" | "high" | "medium" | "low" | "total", number>;
+}
+export interface ApiInventoryImage {
+  target: string; cluster: string; critical: number; high: number; medium: number; low: number; fixable: number; accepted: number;
+  packages: number; last_scan: string | null; signed: boolean | null; sbom: boolean;
+}
+export interface ApiInventory { items: ApiInventoryImage[]; totals: { images: number; clusters: number; signed: number; with_sbom: number } }
+
 export interface ApiIntegrations {
   min_severity: string;
   rate_per_minute?: number;
   channels: Record<"mattermost" | "keep" | "slack" | "webhook" | "pagerduty" | "email", ChannelStats>;
   scanners?: Record<string, number>;
+  /** The cluster the scanner counts are scoped to. */
+  cluster?: string;
 }
 
 export type ChannelKind = keyof ApiIntegrations["channels"];
@@ -285,8 +301,13 @@ export const core = {
   setAlertStatus: (id: number, status: ApiAlert["status"]) => post<ApiAlert>(`/api/v1/alerts/${id}/status`, { status }),
   findings: (params: Record<string, unknown> = {}) =>
     get<{ total: number; items: ApiFinding[] }>("/api/v1/findings", { limit: 500, ...params }),
+  vulnTrend: (days = 30) => get<ApiVulnTrend>("/api/v1/findings/trend", { days }),
+  inventory: () => get<ApiInventory>("/api/v1/inventory"),
+  retireImage: (body: { target: string; reason: string; cluster?: string }) => post<{ target: string; retired: number }>("/api/v1/inventory/retire", body),
   findingsSummary: () => get<ApiOverview["findings"]>("/api/v1/findings/summary"),
   governance: (params: Record<string, unknown> = {}) => get<{ items: ApiGovernanceRequest[]; max_days: number }>("/api/v1/governance", { limit: 200, ...params }),
+  requestBulkRiskAcceptance: (body: { reason: string; days: number; cluster?: string; components?: string[]; fix_unusable_reason?: string }) =>
+    post<{ created: number; findings: number; skipped_groups: number; ids: number[] }>("/api/v1/risk-acceptances/bulk", body),
   requestRiskAcceptance: (body: { fingerprint: string; reason: string; days: number; fix_unusable_reason?: string }) =>
     post<ApiGovernanceRequest>("/api/v1/risk-acceptances", body),
   approveGovernance: (id: number, reason: string) => post<ApiGovernanceRequest>(`/api/v1/governance/${id}/approve`, { reason }),

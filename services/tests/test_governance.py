@@ -210,7 +210,7 @@ def test_latest_versions_are_cached_and_a_failed_lookup_is_recorded(db) -> None:
     assert (by["trivy"]["status"], by["trivy"]["latest"]) == ("update", "v0.76.2")
     assert by["cosign"]["status"] == "major_upgrade"
     assert by["ollama"]["status"] == "unknown" and "HTTPStatusError" in by["ollama"]["check_error"]  # no version known, lookup failed: said so
-    assert by["owasp-cve-lite"]["status"] == "no_upstream"
+    assert by["owasp-cve-lite"]["status"] == "unknown"  # it now has an upstream repo; no installed version has been reported
     calls = []
     with httpx.Client(transport=httpx.MockTransport(lambda r: calls.append(r) or httpx.Response(500))) as c:
         tools.check_latest(db, c)  # fresh cache: no calls
@@ -308,3 +308,91 @@ def test_fixable_findings_need_named_packages_and_a_real_reason(db) -> None:
     out = governance.request_bulk_risk_acceptance(db, "Upgrade breaks MicroK8s", 30, ALICE, SETTINGS, components=["libssl3"],
                                                   fix_unusable_reason="Upgrading libssl3 breaks the MicroK8s kubelet")
     assert out["findings"] == 3  # the two unpatchable ones and CVE-12, which has a fix
+
+
+# ---------------------------------------------------------------- what the Integrations page shows for each tool
+def test_alert_channels_appear_as_tools_only_when_configured() -> None:
+    assert not {"keep", "mattermost"} & tools.enabled_tools(Settings())
+    on = tools.enabled_tools(Settings(keep_url="http://keep.example:8080", keep_api_key="k", mattermost_webhook_url="https://chat.example/hooks/abc"))
+    assert {"keep", "mattermost", "trivy", "owasp-cve-lite"} <= on
+
+
+def test_the_k8sgpt_version_comes_from_the_pinned_release_when_the_binary_prints_none(monkeypatch) -> None:
+    monkeypatch.setattr(tools.subprocess, "run", lambda *a, **k: type("R", (), {"stdout": "k8sgpt:  (), built at: "})())
+    monkeypatch.setenv("KUBESEARCH_K8SGPT_VERSION", "0.4.41")
+    assert tools._detect_k8sgpt() == "0.4.41"
+    monkeypatch.setenv("KUBESEARCH_K8SGPT_VERSION", "garbage")
+    assert tools._detect_k8sgpt() is None
+
+
+def test_fluent_bit_version_is_read_from_its_label_and_a_failure_is_unknown() -> None:
+    class Kube:
+        def workload_label(self, kind, ns, name, label): return "5.2.0"
+    class Broken:
+        def workload_label(self, *a): raise RuntimeError("no cluster")
+    assert tools._detect_fluent_bit(Kube()) == "5.2.0"
+    assert tools._detect_fluent_bit(Broken()) is None and tools._detect_fluent_bit(None) is None
+
+
+def test_the_scanner_count_for_a_cluster_ignores_resolved_findings_and_other_clusters(db) -> None:
+    _ingest(db, _trivy([("CVE-1", "HIGH", None), ("CVE-2", "LOW", "1.2")]))
+    _ingest(db, _trivy([("CVE-9", "HIGH", None)], artifact="registry/other:1"), cluster="elsewhere")
+    assert repo.trivy_by_cluster(db, only="microk8s")["totals"]["total"] == 2
+    assert repo.trivy_by_cluster(db)["totals"]["total"] == 3
+
+
+def test_cve_lite_cli_json_is_parsed_one_finding_per_advisory() -> None:
+    doc = {"projectPath": "web", "source": "package-lock", "status": "ok", "packageCount": 840, "findings": [
+        {"package": "happy-dom", "version": "6.0.4", "severity": "critical", "dev": True, "relationship": "direct", "firstFixedVersion": "21.0.0",
+         "validatedFirstFixedVersion": "21.0.4", "recommendedAction": "Upgrade happy-dom to 21.0.4+", "runnableFixCommand": "npm install -D happy-dom@21.0.4",
+         "cves": ["CVE-2025-61927"], "vulnerabilities": [
+             {"id": "GHSA-37j7-fg3j-429f", "aliases": ["CVE-2025-61927"], "summary": "VM Context Escape", "severity": "critical"},
+             {"id": "GHSA-xxxx", "aliases": [], "summary": "No CVE yet", "severity": "high"}]}]}
+    p = parse_report("owasp-cve-lite", doc)
+    assert [(f.vuln_id, f.severity, f.fixed_version) for f in p.findings] == [("CVE-2025-61927", "critical", "21.0.4"), ("GHSA-xxxx", "high", "21.0.4")]
+    assert p.target == "web" and p.findings[0].data["dev_dependency"] is True and p.findings[0].status == "open"
+
+
+# ---------------------------------------------------------------- vulnerability trend and inventory
+def test_the_trend_counts_each_vulnerability_from_first_seen_until_it_resolves(db) -> None:
+    _ingest(db, _trivy([("CVE-1", "HIGH", None), ("CVE-2", "LOW", "1.2")]))
+    db.execute("UPDATE findings SET first_seen = now() - interval '5 days'")
+    db.execute("UPDATE findings SET status='resolved', resolved_at = now() - interval '2 days' WHERE vuln_id='CVE-2'")
+    t = repo.vulnerability_trend(db, days=7, cluster="microk8s")
+    by = {p["date"]: p for p in t["points"]}
+    assert len(t["points"]) == 7
+    days = sorted(by)
+    assert by[days[0]]["total"] == 0                         # before either was seen
+    assert (by[days[2]]["high"], by[days[2]]["low"]) == (1, 1)  # both open
+    assert (t["current"]["high"], t["current"]["low"]) == (1, 0)  # CVE-2 resolved
+    assert t["change"]["total"] == 1
+
+
+def test_the_inventory_lists_scanned_images_with_open_counts_and_signature_state(db) -> None:
+    _ingest(db, _trivy([("CVE-1", "CRITICAL", "9.9"), ("CVE-2", "LOW", None)], artifact="registry/app:1"))
+    inv = repo.inventory(db)
+    (img,) = inv["items"]
+    assert (img["target"], img["critical"], img["low"], img["fixable"], img["signed"], img["sbom"]) == ("registry/app:1", 1, 1, 1, None, False)
+    assert inv["totals"]["images"] == 1
+
+
+# ---------------------------------------------------------------- retiring an image that no longer runs
+def test_retiring_an_image_closes_its_findings_and_is_audited(db) -> None:
+    _ingest(db, _trivy([("CVE-1", "HIGH", None)], artifact="registry/old:1"))
+    _ingest(db, _trivy([("CVE-2", "HIGH", None)], artifact="registry/new:2"))
+    out = governance.retire_target(db, "registry/old:1", "Replaced by registry/new:2 on 2026-11-15", ALICE, default_cluster="microk8s")
+    assert out == {"target": "registry/old:1", "retired": 1}
+    st = {r["vuln_id"]: r["status"] for r in db.execute("SELECT vuln_id, status FROM findings").fetchall()}
+    assert st == {"CVE-1": "resolved", "CVE-2": "open"}
+    assert repo.trivy_by_cluster(db)["totals"]["high"] == 1
+    assert db.execute("SELECT count(*) AS n FROM audit_log WHERE action='inventory.retire'").fetchone()["n"] == 1
+
+
+def test_retiring_needs_a_reason_an_approving_credential_and_something_open(db) -> None:
+    _ingest(db, _trivy([("CVE-1", "HIGH", None)], artifact="registry/old:1"))
+    with pytest.raises(governance.Conflict):
+        governance.retire_target(db, "registry/old:1", "short", ALICE)
+    with pytest.raises(governance.Forbidden):  # a read-scope API token may not retire an image
+        governance.retire_target(db, "registry/old:1", "Replaced by a newer image", Identity("tok", "reader", "read", "token"))
+    with pytest.raises(governance.NotFound):
+        governance.retire_target(db, "registry/never-scanned:1", "Replaced by a newer image", ALICE)

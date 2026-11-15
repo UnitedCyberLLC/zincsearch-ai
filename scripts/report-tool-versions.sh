@@ -19,6 +19,8 @@ declare -A CMD=(
   [grype]="grype version"
   [cosign]="cosign version"
   [cyclonedx]="cyclonedx --version"
+  [k8sgpt]="k8sgpt version"
+  [owasp-cve-lite]="cve-lite --version"
 )
 ok=0
 for tool in "${!CMD[@]}"; do

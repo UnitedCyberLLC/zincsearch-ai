@@ -80,6 +80,12 @@ class BulkRiskAcceptanceBody(BaseModel):
     fix_unusable_reason: str | None = Field(default=None, max_length=2000)
 
 
+class RetireBody(BaseModel):
+    target: str = Field(min_length=1, max_length=500)
+    reason: str = Field(min_length=1, max_length=1000)
+    cluster: str | None = Field(default=None, max_length=100)
+
+
 class VersionBody(BaseModel):
     version: str = Field(min_length=1, max_length=40)
 
@@ -229,6 +235,23 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
             governance._expire(conn)
             return repo.findings_summary(conn)
 
+    @app.get("/v1/findings/trend", tags=["findings"])
+    def findings_trend(days: int = Query(30, ge=1, le=365), cluster: str | None = Query(None, max_length=100), _: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """Open Trivy vulnerabilities per day and severity for one cluster (default: the configured cluster)."""
+        with db.connection() as conn, conn.transaction():
+            return repo.vulnerability_trend(conn, days, cluster)
+
+    @app.get("/v1/inventory", tags=["inventory"])
+    def inventory(_: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """Container images known from scans, with open findings, signature and SBOM state."""
+        with db.connection() as conn, conn.transaction():
+            return repo.inventory(conn)
+
+    @app.post("/v1/inventory/retire", tags=["inventory"])
+    def inventory_retire(body: RetireBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """Close the open Trivy findings of an image that no longer runs. Needs a credential that may approve, and a reason."""
+        return _gov(lambda c: governance.retire_target(c, body.target, body.reason, who, body.cluster, svc.settings.cluster_name))
+
     @app.get("/v1/approvals", tags=["approvals"])
     def approvals(status: str | None = Query(None, pattern="^(pending|approved|rejected|expired|executed|failed)$"), limit: int = Query(100, ge=1, le=500), _: Identity = Depends(current_identity)) -> list[dict[str, Any]]:
         with db.connection() as conn, conn.transaction():
@@ -312,9 +335,10 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
         """Each tool's version in use, the newest release, and whether an upgrade is due. The newest release is cached for a day."""
         def run() -> list[dict[str, Any]]:
             with _http_client() as client, db.connection() as conn, conn.transaction():
-                tools.record_detected(conn, svc.settings, client)
-                tools.check_latest(conn, client)
-                return tools.list_tools(conn)
+                tools.record_detected(conn, svc.settings, client, svc.kube)
+                on = tools.enabled_tools(svc.settings)
+                tools.check_latest(conn, client, only=on)
+                return tools.list_tools(conn, on)
         return {"tools": await asyncio.to_thread(run)}
 
     @app.post("/v1/tools/check", tags=["tools"])
@@ -322,9 +346,10 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
         """Look up the newest releases now instead of waiting for the daily refresh."""
         def run() -> list[dict[str, Any]]:
             with _http_client() as client, db.connection() as conn, conn.transaction():
-                tools.record_detected(conn, svc.settings, client)
-                tools.check_latest(conn, client, force=True)
-                return tools.list_tools(conn)
+                tools.record_detected(conn, svc.settings, client, svc.kube)
+                on = tools.enabled_tools(svc.settings)
+                tools.check_latest(conn, client, force=True, only=on)
+                return tools.list_tools(conn, on)
         return {"tools": await asyncio.to_thread(run)}
 
     @app.put("/v1/tools/{tool}/version", tags=["tools"])
@@ -423,7 +448,9 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
         on = notify.configured(svc.settings)
         with db.connection() as conn:
             st = notify.stats(conn)
-            scanners = {r["scanner"]: r["n"] for r in conn.execute("SELECT scanner, count(*) AS n FROM findings GROUP BY 1")}
+            # What the scanner cards report: open findings, and for Trivy only this cluster's (a vulnerability counted once per image and package).
+            scanners = {r["scanner"]: r["n"] for r in conn.execute("SELECT scanner, count(*) AS n FROM findings WHERE status='open' GROUP BY 1")}
+            scanners["trivy"] = repo.trivy_by_cluster(conn, only=svc.settings.cluster_name)["totals"]["total"]
         host = lambda u: (u.split("://", 1)[-1].split("/", 1)[0] if u else None)  # noqa: E731
         where = {"keep": host(svc.settings.keep_url), "webhook": host(svc.settings.webhook_url), "email": svc.settings.smtp_host or None,
                  "pagerduty": host(svc.settings.pagerduty_url)}
@@ -432,6 +459,7 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
             "rate_per_minute": svc.settings.notify_rate_per_minute,
             "channels": {c: {"configured": on[c], **({"host": where[c]} if c in where and on[c] else {}), **st[c]} for c in notify.CHANNELS},
             "scanners": scanners,
+            "cluster": svc.settings.cluster_name,
         }
 
     @app.post("/v1/integrations/{kind}/test", tags=["integrations"])

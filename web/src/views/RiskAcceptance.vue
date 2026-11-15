@@ -8,6 +8,9 @@
           <template v-if="coreStatus.demo"> · <span class="ks-synthetic">{{ t("ks.synthetic") }}</span></template>
         </p>
       </div>
+      <div class="ks-pagehead__acts">
+        <q-btn v-if="loaded" outline no-caps color="primary" icon="rule" :label="t('ks.risk.bulkButton')" data-test="bulk-open" @click="bulk.open = true" />
+      </div>
     </header>
 
     <ks-state :loading="loading" :loaded="loaded" :error="error" @retry="reloadAll" />
@@ -26,6 +29,9 @@
             {{ r.payload.finding.target }} · {{ r.payload.finding.component }} {{ r.payload.finding.version }}
             <template v-if="r.payload.finding.cluster"> · {{ r.payload.finding.cluster }}</template>
           </div>
+          <p v-if="r.payload.group" class="ks-approval__why" :data-test="`group-${r.id}`">
+            {{ t("ks.risk.groupLine", { count: r.payload.group.count, component: r.payload.group.component, cluster: r.payload.group.cluster ?? "—", images: r.payload.group.images.length }) }}
+          </p>
           <p class="ks-approval__why"><strong>{{ t("ks.risk.reason") }}:</strong> {{ r.reason }}</p>
           <p v-if="r.payload.has_fix" class="ks-approval__why">
             <strong>{{ t("ks.risk.fixExists", { version: r.payload.finding.fixed_version }) }}:</strong> {{ r.payload.fix_unusable_reason }}
@@ -79,6 +85,23 @@
         </q-table>
       </section>
     </template>
+
+    <q-dialog v-model="bulk.open" persistent>
+      <q-card class="ks-risk__bulk">
+        <q-card-section>
+          <div class="text-h6">{{ t("ks.risk.bulkTitle") }}</div>
+          <p class="ks-muted">{{ t("ks.risk.bulkText") }}</p>
+        </q-card-section>
+        <q-card-section class="q-gutter-md">
+          <q-input v-model="bulk.reason" type="textarea" autogrow outlined :label="t('ks.risk.reasonLabel')" :hint="t('ks.risk.reasonHint')" data-test="bulk-reason" />
+          <q-input v-model.number="bulk.days" type="number" outlined :min="1" :max="maxDays" :label="t('ks.risk.daysLabel', { max: maxDays })" data-test="bulk-days" />
+        </q-card-section>
+        <q-card-actions align="right">
+          <q-btn flat no-caps :label="t('ks.approvals.cancel')" @click="bulk.open = false" />
+          <q-btn unelevated no-caps color="primary" :label="t('ks.risk.request')" :disable="!bulkValid" :loading="bulk.busy" data-test="bulk-submit" @click="submitBulk" />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
 
     <q-dialog v-model="dialog.open" persistent>
       <q-card class="ks-risk__dialog">
@@ -150,7 +173,7 @@ export default defineComponent({
         until: day(r.valid_until), soon: !!r.valid_until && new Date(r.valid_until).getTime() - Date.now() < 7 * 864e5, by: r.decided_by ?? "—", reason: r.reason,
       }))
     );
-    const covered = computed(() => new Set(items.value.filter((r) => r.status === "pending" || r.status === "approved").map((r) => r.subject)));
+    const covered = computed(() => new Set(items.value.filter((r) => r.status === "pending" || r.status === "approved").flatMap((r) => (r.payload.fingerprints as string[] | undefined) ?? [r.subject])));
     const candidates = computed(() =>
       state.data.value.nonPatchable
         .filter((f) => !covered.value.has(f.fingerprint))
@@ -207,6 +230,20 @@ export default defineComponent({
       await reloadAll();
     };
 
+    const bulk = reactive({ open: false, reason: "", days: 30, busy: false });
+    const bulkValid = computed(() => bulk.reason.trim().length >= 10 && Number.isInteger(bulk.days) && bulk.days >= 1 && bulk.days <= maxDays.value);
+    const submitBulk = async () => {
+      if (!bulkValid.value) return;
+      bulk.busy = true;
+      try {
+        const r = await core.requestBulkRiskAcceptance({ reason: bulk.reason.trim(), days: bulk.days });
+        bulk.open = false;
+        bulk.reason = "";
+        ok(r.created ? t("ks.risk.bulkDone", { groups: r.created, findings: r.findings }) : t("ks.risk.bulkNone"));
+      } catch (e) { fail(e); } finally { bulk.busy = false; }
+      await reloadAll();
+    };
+
     const sev: QTableColumn = { name: "severity", label: t("ks.findings.col.severity"), field: "severity", align: "left", sortable: true, sort: (a: Severity, b: Severity) => rank[a] - rank[b] };
     const c = (name: string, label: string, field: string, sortable = false): QTableColumn => ({ name, label, field, align: "left", sortable });
     const act: QTableColumn = { name: "act", label: "", field: "id", align: "right" };
@@ -215,7 +252,7 @@ export default defineComponent({
     const repoCols = [sev, c("vuln", t("ks.findings.col.vuln"), "vuln", true), c("pkg", t("ks.findings.col.pkg"), "pkg"), c("reason", t("ks.findings.col.waiver"), "reason"), c("source", t("ks.findings.col.source"), "source")];
     const historyCols = [c("state", t("ks.approvals.col.decision"), "state", true), c("vuln", t("ks.findings.col.vuln"), "vuln", true), c("image", t("ks.findings.col.image"), "image"), c("by", t("ks.approvals.col.by"), "by"), c("when", t("ks.approvals.col.when"), "when", true), c("reason", t("ks.risk.reason"), "reason")];
 
-    return { t, coreStatus, loading, loaded, error, reloadAll, maxDays, pending, active, candidates, repoWaivers, history, isMine, decide, revoke, dialog, dialogValid, openRequest, submit, activeCols, candidateCols, repoCols, historyCols };
+    return { t, coreStatus, loading, loaded, error, reloadAll, maxDays, pending, active, candidates, repoWaivers, history, isMine, decide, revoke, dialog, dialogValid, bulk, bulkValid, submitBulk, openRequest, submit, activeCols, candidateCols, repoCols, historyCols };
   },
 });
 </script>
@@ -226,7 +263,8 @@ export default defineComponent({
   font-size: 13px;
 }
 
-.ks-risk__dialog {
+.ks-risk__dialog,
+.ks-risk__bulk {
   min-width: min(520px, 92vw);
 }
 </style>

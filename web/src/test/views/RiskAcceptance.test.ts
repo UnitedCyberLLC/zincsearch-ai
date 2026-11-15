@@ -13,6 +13,7 @@ vi.mock("../../services/core", () => ({
     governance: vi.fn(),
     findings: vi.fn(),
     requestRiskAcceptance: vi.fn(),
+    requestBulkRiskAcceptance: vi.fn(),
     approveGovernance: vi.fn(),
     rejectGovernance: vi.fn(),
     revokeGovernance: vi.fn(),
@@ -47,6 +48,26 @@ describe("Risk acceptance", () => {
     Object.values(mocks).forEach((m) => m.mockReset());
     mocks.status.mockResolvedValue({ cluster_name: "microk8s" });
     store.state.user._id = "bob";
+  });
+
+  it("requests acceptance for every unpatchable finding in one step and shows a grouped request", async () => {
+    load([request({ id: 8, subject: "group:microk8s:libssl3", payload: { days: 30, has_fix: false, fix_unusable_reason: null, fingerprints: ["a", "b"],
+      group: { cluster: "microk8s", component: "libssl3", count: 2, images: ["i1", "i2"] }, finding: { severity: "high", vuln_id: "CVE-2026-9", target: "i1", component: "libssl3", version: "3", cluster: "microk8s", fixed_version: null } } })]);
+    mocks.requestBulkRiskAcceptance.mockResolvedValue({ created: 197, findings: 3176, skipped_groups: 0, ids: [] });
+    const w = await mountIt();
+    expect(w.get('[data-test="group-8"]').text()).toContain("2 findings in libssl3 (microk8s) across 2 images");
+    await w.get('[data-test="bulk-open"]').trigger("click");
+    const dlg = () => document.body.querySelector('[data-test="bulk-submit"]') as HTMLButtonElement;
+    expect(dlg().classList.contains("disabled")).toBe(true); // a reason is required
+    const reason = document.body.querySelector('[data-test="bulk-reason"]') as HTMLTextAreaElement;
+    reason.value = "No fixed release exists for these packages";
+    reason.dispatchEvent(new Event("input"));
+    await flushPromises();
+    dlg().click();
+    await flushPromises();
+    expect(mocks.requestBulkRiskAcceptance).toHaveBeenCalledWith({ reason: "No fixed release exists for these packages", days: 30 });
+    w.unmount();
+    document.body.innerHTML = "";
   });
 
   it("shows a pending request with what is being accepted and for how long", async () => {

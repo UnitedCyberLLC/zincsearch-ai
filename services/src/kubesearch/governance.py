@@ -222,3 +222,29 @@ def revoke(conn: Conn, request_id: int, who: Identity, reason: str) -> dict[str,
     db.audit(conn, who.actor, "risk_acceptance.revoke", "governance", request_id, {"subject": cur["subject"], "reason": reason.strip()[:200]})
     assert row is not None
     return row
+
+
+def retire_target(conn: Conn, target: str, reason: str, who: Identity, cluster: str | None = None, default_cluster: str = "") -> dict[str, Any]:
+    """Close the Trivy findings of an image that no longer runs, so a replaced image stops counting as open.
+    An ingest only closes findings for the image it scanned, so an image that was upgraded away is never swept. This is the
+    explicit, audited way to retire it. It asserts a fact about the cluster (the image is gone), so it needs a credential that
+    may approve, a reason, and it never touches another scanner's rows or an image that is still reported on another cluster."""
+    if not who.may_approve():
+        raise Forbidden("this credential may not retire an image")
+    reason = reason.strip()
+    if len(reason) < REASON_MIN:
+        raise Conflict(f"retiring an image needs a reason of at least {REASON_MIN} characters")
+    target = target.strip()
+    if not target:
+        raise Conflict("name the image to retire")
+    rows = conn.execute(
+        "UPDATE findings SET status='resolved', resolved_at=now() WHERE scanner='trivy' AND kind='vulnerability' AND target=%s "
+        "AND status IN ('open','accepted') AND (%s::text IS NULL OR coalesce(cluster, %s) = %s) RETURNING fingerprint",
+        (target, cluster, default_cluster, cluster)).fetchall()
+    if not rows:
+        raise NotFound(f"open findings for image {target}")
+    conn.execute(
+        "UPDATE governance_requests SET status='expired' WHERE kind='risk_acceptance' AND status IN ('pending','approved') AND subject = ANY(%s)",
+        ([r["fingerprint"] for r in rows],))
+    db.audit(conn, who.actor, "inventory.retire", "image", target[:200], {"findings": len(rows), "cluster": cluster, "reason": reason[:200]})
+    return {"target": target, "retired": len(rows)}

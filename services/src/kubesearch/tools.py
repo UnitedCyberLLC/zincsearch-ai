@@ -40,10 +40,14 @@ TOOLS: dict[str, dict[str, Any]] = {
                   "how": "Install the CycloneDX CLI {to} from {url}."},
     "k8sgpt": {"name": "k8sgpt", "group": "scanner", "repo": "k8sgpt-ai/k8sgpt",
                "how": "Pin the k8sgpt {to} image digest in Dockerfile.services, rebuild and scan kubesearch-services, push, roll out, then run scripts/bom.sh build and check. Release: {url}"},
-    "owasp-cve-lite": {"name": "OWASP CVE Lite", "group": "scanner", "repo": None,
-                       "how": "OWASP CVE Lite has no upstream release feed the console can check. Update the local script by hand."},
+    "owasp-cve-lite": {"name": "OWASP CVE Lite", "group": "scanner", "repo": "OWASP/cve-lite-cli",
+                       "how": "Install OWASP CVE Lite {to} from {url}. Check that `scan --format json` output still ingests (kubesearch ingest owasp-cve-lite) before relying on it."},
     "fluent-bit": {"name": "Fluent Bit", "group": "collection", "repo": "fluent/fluent-bit",
                    "how": "Pin the Fluent Bit {to} image digest in k8s/fluent-bit-daemonset.yaml, apply it, check the DaemonSet rolls out, then update ai-bom/inventory.yaml. Release: {url}"},
+    "keep": {"name": "Keep", "group": "alerting", "repo": "keephq/keep", "needs": "keep",
+             "how": "Update Keep to {to} on the cluster that runs it ({url}), then send a test alert from the console."},
+    "mattermost": {"name": "Mattermost", "group": "alerting", "repo": "mattermost/mattermost", "needs": "mattermost",
+                   "how": "Update Mattermost to {to} ({url}) following its own upgrade guide, then send a test message from the console."},
     "ollama": {"name": "Ollama", "group": "tooling", "repo": "ollama/ollama",
                "how": "Update Ollama to {to} on the node that runs it ({url}), then check the models are still loaded."},
 }
@@ -81,12 +85,63 @@ def _detect_k8sgpt() -> str | None:
     except (OSError, subprocess.SubprocessError):
         return None
     m = _VER.search(out)
-    return m.group(0) if m else None
+    if m:
+        return m.group(0)
+    # The official image's binary prints no version. The Dockerfile records the pinned release in this variable.
+    baked = os.environ.get("KUBESEARCH_K8SGPT_VERSION", "")
+    return baked if parse_version(baked) else None
 
 
-def record_detected(conn: Conn, settings: Settings, client: httpx.Client) -> None:
+def _detect_fluent_bit(kube: Any) -> str | None:
+    """The DaemonSet's app.kubernetes.io/version label, which the manifest sets next to the digest-pinned image."""
+    try:
+        v = kube.workload_label("daemonset", "logging", "fluent-bit", "app.kubernetes.io/version") if kube is not None and hasattr(kube, "workload_label") else None
+    except Exception:  # noqa: BLE001 - an unreachable cluster must not break the page
+        return None
+    return v if v and parse_version(v) else None
+
+
+def _detect_keep(settings: Settings, client: httpx.Client) -> str | None:
+    """Keep's backend reports its version at /about."""
+    try:
+        from .notify import validate_url
+        r = client.get(validate_url(settings.keep_url.rstrip("/") + "/about"), headers={"X-API-KEY": settings.keep_api_key.get_secret_value()}, timeout=4)
+        r.raise_for_status()
+        v = str(r.json().get("keep_version") or "")
+        return v if parse_version(v) else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _detect_mattermost(settings: Settings, client: httpx.Client) -> str | None:
+    """Only the server's address is used (never the webhook path, which is the credential). The ping answers with X-Version-Id."""
+    try:
+        from urllib.parse import urlsplit
+        from .notify import validate_url
+        u = urlsplit(settings.mattermost_webhook_url.get_secret_value())
+        r = client.get(validate_url(f"{u.scheme}://{u.netloc}/api/v4/system/ping"), timeout=4)
+        v = r.headers.get("x-version-id", "")
+        return v if parse_version(v) else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def enabled_tools(settings: Settings) -> set[str]:
+    """Tools that appear on the page: every scanner and service, and an alert channel only once it is configured."""
+    from .notify import configured
+    on = configured(settings)
+    return {t for t, m in TOOLS.items() if not m.get("needs") or on.get(m["needs"])}
+
+
+def record_detected(conn: Conn, settings: Settings, client: httpx.Client, kube: Any = None) -> None:
     """Ask the tools the core can reach for their own version and remember the answer."""
-    for tool, version in (("ollama", _detect_ollama(settings, client)), ("k8sgpt", _detect_k8sgpt())):
+    on = enabled_tools(settings)
+    found = [("ollama", _detect_ollama(settings, client)), ("k8sgpt", _detect_k8sgpt()), ("fluent-bit", _detect_fluent_bit(kube))]
+    if "keep" in on:
+        found.append(("keep", _detect_keep(settings, client)))
+    if "mattermost" in on:
+        found.append(("mattermost", _detect_mattermost(settings, client)))
+    for tool, version in found:
         if version:
             conn.execute(
                 "INSERT INTO tool_versions (tool, version, source) VALUES (%s,%s,'detected') "
@@ -99,12 +154,12 @@ def set_reported_version(conn: Conn, tool: str, version: str) -> None:
         "ON CONFLICT (tool) DO UPDATE SET version=EXCLUDED.version, source='reported', reported_at=now()", (tool, version[:40]))
 
 
-def check_latest(conn: Conn, client: httpx.Client, force: bool = False) -> None:
+def check_latest(conn: Conn, client: httpx.Client, force: bool = False, only: set[str] | None = None) -> None:
     """Refresh the cached newest release for every tool that has an upstream repo and a stale (or no) cache entry."""
     now = datetime.now(timezone.utc)
     cached = {r["tool"]: r for r in conn.execute("SELECT tool, checked_at, error FROM tool_latest").fetchall()}
     for tool, meta in TOOLS.items():
-        if not meta["repo"]:
+        if not meta["repo"] or (only is not None and tool not in only):
             continue
         row = cached.get(tool)
         if row and not force and now - row["checked_at"] < (RETRY_AFTER_ERROR if row["error"] else CACHE_TTL):
@@ -128,12 +183,14 @@ def check_latest(conn: Conn, client: httpx.Client, force: bool = False) -> None:
             (tool, latest, url, error))
 
 
-def list_tools(conn: Conn) -> list[dict[str, Any]]:
+def list_tools(conn: Conn, only: set[str] | None = None) -> list[dict[str, Any]]:
     installed = {r["tool"]: r for r in conn.execute("SELECT * FROM tool_versions").fetchall()}
     latest = {r["tool"]: r for r in conn.execute("SELECT * FROM tool_latest").fetchall()}
     pending = {r["subject"]: r["id"] for r in conn.execute("SELECT id, subject FROM governance_requests WHERE kind='tool_upgrade' AND status='pending'").fetchall()}
     out = []
     for tool, meta in TOOLS.items():
+        if only is not None and tool not in only:
+            continue
         i, l = installed.get(tool), latest.get(tool)
         status = "no_upstream" if not meta["repo"] else compare(i["version"] if i else None, l["latest"] if l else None)
         out.append({

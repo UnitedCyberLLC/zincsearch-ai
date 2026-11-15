@@ -184,7 +184,7 @@ def list_findings(conn: Conn, scanner: str | None = None, severity: str | None =
     return {"total": total, "items": rows}
 
 
-def trivy_by_cluster(conn: Conn) -> dict[str, Any]:
+def trivy_by_cluster(conn: Conn, only: str | None = None) -> dict[str, Any]:
     """Trivy vulnerabilities per cluster and severity. A vulnerability is one (id, target, component, version)."""
     default = get_settings().cluster_name
     rows = conn.execute(
@@ -205,10 +205,65 @@ def trivy_by_cluster(conn: Conn) -> dict[str, Any]:
         c[r["severity"]] += r["n"]
         c["fixable"] += r["fixable"] if r["severity"] in ("critical", "high") else 0  # "fixable" counts the ones to act on first
         c["total"] += r["n"]
+    if only is not None:
+        clusters = {k: v for k, v in clusters.items() if k == only}
     ordered = sorted(clusters.values(), key=lambda c: (-c["critical"], -c["high"], c["cluster"]))
     totals = {s: sum(c[s] for c in ordered) for s in (*sevs, "info", "fixable", "accepted", "total")}
     last = conn.execute("SELECT max(last_seen) AS t FROM findings WHERE scanner='trivy'").fetchone()["t"]  # type: ignore[index]
     return {"clusters": ordered, "totals": totals, "last_scan": last}
+
+
+def vulnerability_trend(conn: Conn, days: int = 30, cluster: str | None = None) -> dict[str, Any]:
+    """Open Trivy vulnerabilities per day and severity for one cluster, rebuilt from when each was first seen and when it resolved.
+    A vulnerability counts from the day it was first seen until the day a scan stopped reporting it. A risk acceptance does not remove it
+    from the past, so the chart shows what was detected; the Overview shows what is still open."""
+    days = max(1, min(int(days), 365))
+    default = get_settings().cluster_name
+    cl = cluster or default
+    rows = conn.execute(
+        """
+        WITH d AS (SELECT generate_series(current_date - (%(n)s - 1), current_date, interval '1 day')::date AS day),
+             f AS (SELECT severity, concat_ws('|', vuln_id, target, component, version) AS k, first_seen::date AS fs, resolved_at::date AS rs
+                   FROM findings WHERE scanner='trivy' AND kind='vulnerability' AND coalesce(cluster, %(def)s) = %(cl)s)
+        SELECT d.day, f.severity, count(DISTINCT f.k) AS n FROM d LEFT JOIN f ON f.fs <= d.day AND (f.rs IS NULL OR f.rs > d.day)
+        GROUP BY 1, 2 ORDER BY 1
+        """, {"n": days, "def": default, "cl": cl}).fetchall()
+    series: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        day = series.setdefault(r["day"].isoformat(), {"date": r["day"].isoformat(), "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0})
+        if r["severity"]:
+            day[r["severity"]] = r["n"]
+    points = list(series.values())
+    for p in points:
+        p["total"] = p["critical"] + p["high"] + p["medium"] + p["low"]
+    first, last = (points[0], points[-1]) if points else ({}, {})
+    change = {k: (last.get(k, 0) - first.get(k, 0)) for k in ("critical", "high", "medium", "low", "total")}
+    return {"cluster": cl, "days": days, "points": points, "current": {k: last.get(k, 0) for k in ("critical", "high", "medium", "low", "total")}, "change": change}
+
+
+def inventory(conn: Conn) -> dict[str, Any]:
+    """Container images known from scan results: where they run, what is open on them, and whether a signature and an SBOM exist.
+    An image no scan has reported on is not listed, and a clean image appears only once a scan of it has been ingested."""
+    default = get_settings().cluster_name
+    rows = conn.execute(
+        """
+        SELECT target, coalesce(cluster, %s) AS cluster,
+               count(DISTINCT k) FILTER (WHERE status='open' AND severity='critical') AS critical,
+               count(DISTINCT k) FILTER (WHERE status='open' AND severity='high') AS high,
+               count(DISTINCT k) FILTER (WHERE status='open' AND severity='medium') AS medium,
+               count(DISTINCT k) FILTER (WHERE status='open' AND severity='low') AS low,
+               count(DISTINCT k) FILTER (WHERE status='open' AND severity IN ('critical','high') AND fixed) AS fixable,
+               count(DISTINCT k) FILTER (WHERE status='accepted') AS accepted,
+               count(DISTINCT component) FILTER (WHERE status='open') AS packages, max(last_seen) AS last_scan
+        FROM (SELECT *, concat_ws('|', vuln_id, target, component, version) AS k, coalesce(fixed_version,'') <> '' AS fixed
+              FROM findings WHERE scanner='trivy' AND kind='vulnerability' AND status IN ('open','accepted')) t
+        GROUP BY 1, 2 ORDER BY 3 DESC, 4 DESC, 1
+        """, (default,)).fetchall()
+    signed = {r["target"]: r["ok"] for r in conn.execute("SELECT target, bool_or(coalesce((data->>'verified')::boolean, false)) AS ok FROM findings WHERE scanner='cosign' GROUP BY 1").fetchall()}
+    sboms = {r["target"] for r in conn.execute("SELECT DISTINCT target FROM findings WHERE scanner='cyclonedx'").fetchall()}
+    items = [{**r, "signed": signed.get(r["target"]), "sbom": r["target"] in sboms} for r in rows]
+    return {"items": items, "totals": {"images": len(items), "clusters": len({i["cluster"] for i in items}),
+                                       "signed": sum(1 for i in items if i["signed"]), "with_sbom": sum(1 for i in items if i["sbom"])}}
 
 
 def findings_summary(conn: Conn) -> dict[str, Any]:

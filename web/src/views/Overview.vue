@@ -30,6 +30,7 @@
     </section>
 
     <ks-trivy-by-severity v-if="loaded" :summary="trivy" class="ks-trivy-panel" />
+    <ks-vuln-trend v-if="loaded" :trend="trend" :days="trendDays" class="ks-trivy-panel" @range="setTrendRange" />
 
     <div v-if="loaded" class="ks-grid ks-grid--brief">
       <section class="ks-panel">
@@ -165,6 +166,7 @@ import { useStore } from "vuex";
 import KsSparkline from "../components/ks/Sparkline.vue";
 import KsState from "../components/ks/KsState.vue";
 import KsTrivyBySeverity from "../components/ks/TrivyBySeverity.vue";
+import KsVulnTrend from "../components/ks/VulnTrend.vue";
 import { useAsync } from "../composables/useAsync";
 import { coreStatus, loadCoreStatus } from "../composables/useCoreStatus";
 import { alertId, ageText, toApproval } from "../services/adapt";
@@ -204,7 +206,7 @@ const EMPTY: ApiOverview = {
 
 export default defineComponent({
   name: "PageOverview",
-  components: { KsSparkline, KsState, KsTrivyBySeverity },
+  components: { KsSparkline, KsState, KsTrivyBySeverity, KsVulnTrend },
   setup() {
     const $q = useQuasar();
     const { t } = useI18n();
@@ -230,8 +232,16 @@ export default defineComponent({
       },
       EMPTY
     );
+    // The trend has its own range and a failure here must not blank the Overview.
+    const trend = ref<Awaited<ReturnType<typeof core.vulnTrend>> | null>(null);
+    const trendDays = ref(30);
+    const loadTrend = async () => {
+      try { trend.value = await core.vulnTrend(trendDays.value); } catch { trend.value = null; }
+    };
+    const setTrendRange = (d: number) => { trendDays.value = d; void loadTrend(); };
+    void loadTrend();
     const reload = async () => {
-      await Promise.all([reloadOverview(), loadCoreStatus(true)]);
+      await Promise.all([reloadOverview(), loadCoreStatus(true), loadTrend()]);
     };
     loadCoreStatus();
     watch(hours, reload);
@@ -316,7 +326,7 @@ export default defineComponent({
 
     return {
       t, coreStatus, kpis, briefing, namespaces: computed(() => data.value.namespaces), supply: computed(() => data.value.supply),
-      trivy: computed(() => data.value.findings.trivy),
+      trivy: computed(() => data.value.findings.trivy), trend, trendDays, setTrendRange,
       pending: pendingRows, chartSeries, chartOptions, settings, toneColor, timeOf, windowLabel, bucketLabel,
       loading, loaded, error, reload,
     };

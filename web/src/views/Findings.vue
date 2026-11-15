@@ -123,7 +123,7 @@ export default defineComponent({
     const cluster = ref<string>(typeof route.query.cluster === "string" ? route.query.cluster : ALL);
     const severity = ref<string>(ALL);
     const fixable = ref<string>(ALL);
-    const query = ref<string | null>("");
+    const query = ref<string | null>(typeof route.query.q === "string" ? route.query.q : "");
     loadCoreStatus();
 
     const clusterParam = () => (cluster.value === ALL ? {} : { cluster: cluster.value });

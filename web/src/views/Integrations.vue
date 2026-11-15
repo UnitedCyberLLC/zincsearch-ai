@@ -29,6 +29,7 @@
               <dt>{{ t("ks.integrations.installed") }}</dt>
               <dd class="ks-mono">{{ c.tool.installed || t("ks.integrations.unknownVersion") }}</dd>
               <dd v-if="c.tool.installed_source" class="ks-icard__src">{{ t(`ks.integrations.source.${c.tool.installed_source}`) }}</dd>
+              <dd v-else class="ks-icard__src" :data-cy="`hint-${c.id}`">{{ c.tool.group === "alerting" || c.tool.group === "tooling" ? t("ks.integrations.notReportedServer") : t("ks.integrations.notReported") }}</dd>
             </div>
             <div>
               <dt>{{ t("ks.integrations.latest") }}</dt>
@@ -248,7 +249,8 @@ export default defineComponent({
       const ex = (what: string, file: string) => `kubesearch ingest ${what} ${file}`;
       const scanCounts = ints.data.value?.scanners ?? {};
       const scanState = (id: string): CardState => ((scanCounts[id] ?? 0) > 0 ? "active" : "available");
-      const scanNote = (id: string): string | undefined => ((scanCounts[id] ?? 0) > 0 ? `${scanCounts[id]} findings` : undefined);
+      const scanNote = (id: string): string | undefined =>
+        (scanCounts[id] ?? 0) > 0 ? t("ks.integrations.openFindings", { n: (scanCounts[id] ?? 0).toLocaleString(), cluster: ints.data.value?.cluster ?? "" }) : undefined;
       const scanners: Card[] = [
         { id: "trivy", icon: "bug_report", title: "Trivy", desc: t("ks.integrations.trivyDesc"), state: scanState("trivy"), note: scanNote("trivy"), setup: `trivy image --format json -o trivy.json IMAGE\n${ex("trivy", "trivy.json")}` },
         { id: "grype", icon: "bug_report", title: "Grype", desc: t("ks.integrations.grypeDesc"), state: scanState("grype"), note: scanNote("grype"), setup: `grype IMAGE -o json > grype.json\n${ex("grype", "grype.json")}` },
@@ -275,7 +277,7 @@ owasp-cve-lite heal .` },
       const byTool = new Map(toolsQ.data.value.tools.map((x) => [x.id, x]));
       const withTool = (cards: Card[]): Card[] => cards.map((c) => ({ ...c, tool: byTool.get(toolId(c.id)) }));
       return [
-        { id: "alerting", title: t("ks.integrations.groupAlerting"), cards: alerting },
+        { id: "alerting", title: t("ks.integrations.groupAlerting"), cards: withTool(alerting) },
         { id: "collection", title: t("ks.integrations.groupCollection"), cards: withTool(collection) },
         { id: "scanners", title: t("ks.integrations.groupScanners"), cards: withTool(scanners) },
         { id: "tooling", title: t("ks.integrations.groupTooling"), cards: withTool(tooling) },

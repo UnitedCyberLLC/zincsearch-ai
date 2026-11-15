@@ -611,6 +611,81 @@ Template:
 - Not done: the other 10 scenarios; a run on a quiet host; disabling the model's thinking mode, which may be why granite and
   qwen3 time out; a prompt or model change to improve severity.
 
+## ADR-033: Upgrade third-party images to the newest upstream release to clear fixable findings
+- Status: Accepted. Date: 2026-11-15. Deciders: the platform owner (approved the three batches in the session).
+- Context: about 4,400 fixable Trivy findings were open on the MicroK8s cluster, mostly in third-party images whose
+  upstream releases are newer (Go standard library and `golang.org/x/*` modules). KubeSearch's own two images had 0 and 5
+  (all 5 in the upstream k8sgpt binary, v0.4.41 is the newest release).
+- Decision: upgrade to the newest upstream release where a scan of that release showed fewer fixable HIGH/CRITICAL
+  findings, in batches, each with a backup and a rollback. Measured with Trivy `--ignore-unfixed`, before to after:
+  Traefik v3.6.2 to v3.7.19 (83 to 0); cert-manager v1.19.1 to v1.21.3 via v1.20.5 (55 to 2); MLflow v3.17.2 to v3.18.0
+  (66 to 6); CoreDNS 1.13.1 to 1.15.0 (68 to 12); metrics-server v0.8.0 to v0.9.1 (54 to 6). All five were applied and
+  checked (ingress answering, certificates Ready, MLflow health, DNS resolution from a pod, `kubectl top`).
+  Mattermost Team Edition 11.11.1 to 11.11.4 (7 to 1; same series, after a pg_dumpall of its database), ready and answering,
+  and KubeSearch reads its version (11.11.4) from the ping header. Its 12.1.0 release (1 finding) is a major version and was not
+  taken. In the logs, the Playbooks plugin reports that it needs a professional license, and Mattermost AI reports no ffmpeg;
+  neither is a regression I can attribute to the upgrade.
+  Argo CD v3.4.2 to v3.6.1 (187 to 24) and Dex were attempted and **rolled back** on the first try (a Helm 4 server-side-apply
+  conflict with fields set by hand); a second attempt succeeded after those fields were written as chart values
+  (`redis.serviceAccount`, `redis.automountServiceAccountToken: false`, no `extraTls`, `global.networkPolicy.create: false`),
+  the release was taken over with `--force-conflicts`, and one Service was adopted into the release. Argo CD v3.6.1 and Dex
+  v2.46.1 now run, the ingress answers and the release is `deployed`. First attempt, as it happened: Helm 4 applies with server-side
+  apply and the chart upgrade conflicted with fields set earlier by `kubectl patch` (the TLS section of the
+  `argocd-server` Ingress, the service account of `argocd-redis`). The cluster is back on v3.4.2 with every pod Ready;
+  Helm's record for the release says `failed`. Keep v0.54.3 to v0.55.0 was not changed (83 to 85, no gain). The AMD GPU
+  operator chart (Node Feature Discovery, Argo workflow controller) was not in the approved batches.
+- Consequences: Negative: Argo CD and Dex still carry about 187 and 127 fixable findings until the manual patches are
+  expressed as chart values and the upgrade is retried (owner: platform owner). Traefik was changed by overriding the image
+  tag on chart 37.4.0 rather than moving to chart 42 (five chart majors), and its DaemonSet now uses `maxSurge: 0,
+  maxUnavailable: 1` because a host-port pod cannot surge on a one-node cluster; ingress is down for a few seconds on each
+  rollout. CoreDNS and metrics-server are not Helm releases, so a MicroK8s add-on re-enable can revert them. Findings
+  stay open on the Findings page until the new images are scanned and ingested.
+  Neutral: backups of the Helm values, manifests and the MLflow database dump are in the session scratchpad (not committed).
+- Instead of: leaving the findings and accepting them. Against that: a newer release removes most of them at low cost.
+  Upgrading Traefik to chart 42: rejected for now, five majors of values changes.
+- Rollback: `helm rollback traefik -n ingress`; `helm rollback cert-manager -n cert-manager` (CRDs are kept);
+  `kubectl -n mlflow set image deploy/mlflow-server mlflow=ghcr.io/mlflow/mlflow:v3.17.2` (restore the database dump first if
+  3.18.0 migrated its schema); `kubectl -n kube-system set image deploy/coredns coredns=coredns/coredns:1.13.1`; metrics-server
+  `registry.k8s.io/metrics-server/metrics-server:v0.8.0`.
+
+---
+
+## ADR-034: Upgrade Mattermost Team Edition from 11.11.4 to 12.1.0
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-15 |
+| **Deciders** | The platform owner ("We can still upgrade mattermost as I have not used it as much yet") |
+
+## Context
+ADR-033 left Mattermost on 11.11.4 because 12.1.0 is a major version. The platform owner has used the instance little, so the
+data at risk is small. Trivy `--ignore-unfixed` shows 1 fixable HIGH/CRITICAL finding on both 11.11.4 and 12.1.0. A sandbox
+run of 12.1.0 against a restored copy of the production database migrated the schema from 213 to 242. The v12 changelog
+removes the Slack import, `AppsEnabled`, `MoveThreadsEnabled` and `EnableConcurrentReact`, and stops accepting post identity
+overrides from user and token sessions. The approval bridge posts through an incoming webhook, which stays allowed.
+
+## Decision
+We run `mattermost/mattermost-team-edition@sha256:35927b9c535a9eb74f0e45385d3fe5d8308b16e0464031f157a834da8af3ee73`
+(12.1.0), applied with `kubectl set image` after a `pg_dumpall` of `mattermost-db-0`.
+
+## Consequences
+**Positive:** the instance is on the current major, so later patch releases apply without a major jump.
+**Negative:** the fixable finding count does not fall (1 before, 1 after). The schema migration is one way: rolling back the
+image needs the database restored from the dump. The approval bridge's button and webhook flow has not been exercised end to end
+since the upgrade (owner: platform owner). The Playbooks plugin needs a professional license and Mattermost AI has no ffmpeg;
+both log errors at startup.
+**Neutral:** the manifest is not in this repository, so the image is recorded here only.
+
+## Alternatives considered
+**Stay on 11.11.4** - For: no migration, no gain lost. Against: a later forced major jump with more data. Why not chosen: the owner
+chose to upgrade while the instance is lightly used.
+
+## References
+ADR-033; ADR-024; pg_dumpall and the 11.11.4 Deployment manifest are in the session scratchpad (not committed).
+Rollback: restore the dump into `mattermost-db-0`, then `kubectl -n mattermost set image deploy/mattermost
+mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0be508113cf7a8d91ad1a394a7a74866ac728b29d84762`.
+
 ---
 
 ## Open questions

@@ -17,10 +17,40 @@ from .common import ReportError, as_dict, as_list, severity, text
 DEFAULT_TARGET = "owasp-cve-lite"
 
 
+def _parse_cve_lite_cli(d: dict[str, Any], target: str | None) -> ParsedReport:
+    """The `cve-lite --json` document of OWASP/cve-lite-cli: one entry per vulnerable package, each with its advisories.
+    One finding is stored per advisory, so the same CVE reported by Trivy and by this scanner count once on the Findings page."""
+    tgt = target or text(d.get("projectPath"), 200) or DEFAULT_TARGET
+    findings: list[FindingIn] = []
+    for f in as_list(d.get("findings")):
+        if not isinstance(f, dict) or not text(f.get("package"), 200):
+            continue
+        fixed = text(f.get("validatedFirstFixedVersion"), 200) or text(f.get("firstFixedVersion"), 200)
+        advisories = [v for v in as_list(f.get("vulnerabilities")) if isinstance(v, dict)] or [{"id": c, "aliases": [c]} for c in as_list(f.get("cves"))]
+        for v in advisories:
+            aliases = [a for a in as_list(v.get("aliases")) if isinstance(a, str) and a.startswith("CVE-")]
+            vuln_id = text(aliases[0] if aliases else v.get("id"), 100)
+            if not vuln_id:
+                continue
+            findings.append(FindingIn(
+                scanner="owasp-cve-lite", kind="vulnerability", target=tgt, component=text(f.get("package"), 200), version=text(f.get("version"), 100),
+                vuln_id=vuln_id, severity=severity(v.get("severity") or f.get("severity")), fixed_version=fixed,
+                title=text(v.get("summary"), 300) or text(v.get("id"), 300), status="open",
+                data={"advisory": text(v.get("id"), 100), "ecosystem": "npm" if "npm" in str(d.get("source", "")) or "package" in str(d.get("source", "")) else None,
+                      "dev_dependency": bool(f.get("dev")), "relationship": text(f.get("relationship"), 30),
+                      "recommended_action": text(f.get("recommendedAction"), 300), "fix_command": text(f.get("runnableFixCommand"), 300),
+                      "waived_in_repo": False, "source": text(d.get("source"), 100)},
+            ))
+    return ParsedReport(scanner="owasp-cve-lite", target=tgt, findings=findings, tool_version=None,
+                        meta={"total": len(findings), "mitigated": 0, "status": text(d.get("status"), 20), "packages": d.get("packageCount")})
+
+
 def parse(report: Any, target: str | None = None) -> ParsedReport:
     d = as_dict(report, "owasp-cve-lite")
+    if "projectPath" in d and isinstance(d.get("findings"), list):
+        return _parse_cve_lite_cli(d, target)
     if d.get("tool") != "owasp-cve-lite" or not isinstance(d.get("findings"), list):
-        raise ReportError("owasp-cve-lite: not an OWASP CVE Lite report (expected tool and findings)")
+        raise ReportError("owasp-cve-lite: not an OWASP CVE Lite report (expected tool and findings, or cve-lite --json output)")
     tgt = target or DEFAULT_TARGET
     findings: list[FindingIn] = []
     mitigated = 0

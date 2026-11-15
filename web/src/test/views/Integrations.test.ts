@@ -130,7 +130,27 @@ describe("Integrations", () => {
     expect(w.get('[data-cy="integration-cosign"]').text()).toContain("A major version change");
     expect(w.get('[data-cy="status-cosign"]').text()).toBe("Major upgrade");
     expect(w.get('[data-cy="status-k8sgpt"]').text()).toBe("Up to date");
-    expect(w.get('[data-cy="version-ollama"]').text()).toContain("unknown");
+    expect(w.get('[data-cy="version-ollama"]').text()).toContain("not reported");
+    expect(w.get('[data-cy="status-ollama"]').text()).toBe("Installed version not reported");
+    expect(w.get('[data-cy="hint-ollama"]').text()).toContain("could not read the version from the server");
+  });
+
+  it("tells a host-installed tool's owner how to report its version, and shows version and status for enabled alert channels", async () => {
+    mocks.integrations.mockResolvedValue({
+      min_severity: "high", cluster: "microk8s", scanners: { trivy: 7617 },
+      channels: { mattermost: channel({ configured: true }), keep: channel({ configured: true }) },
+    });
+    mocks.tools.mockResolvedValue({ tools: [
+      tool({ installed: null, installed_source: null, status: "unknown" }),
+      tool({ id: "keep", name: "Keep", group: "alerting", installed: "0.50.0", installed_source: "detected", latest: "0.50.0", status: "current" }),
+      tool({ id: "mattermost", name: "Mattermost", group: "alerting", installed: null, installed_source: null, latest: "v11.0.0", status: "unknown" }),
+    ] });
+    const w = await mountIt();
+    expect(w.get('[data-cy="hint-trivy"]').text()).toContain("scripts/report-tool-versions.sh");
+    expect(w.get('[data-cy="status-keep"]').text()).toBe("Up to date");
+    expect(w.get('[data-cy="version-keep"]').text()).toContain("0.50.0");
+    expect(w.get('[data-cy="status-mattermost"]').text()).toBe("Installed version not reported");
+    expect(w.get('[data-cy="integration-trivy"]').text()).toContain("7,617 open findings in microk8s");
   });
 
   it("offers Update only when an upgrade is due and none is already requested", async () => {

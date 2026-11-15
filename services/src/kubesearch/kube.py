@@ -90,6 +90,18 @@ class RealKube:
             has_hpa = False
         return DeploymentInfo(namespace, name, d.spec.replicas or 0, d.status.ready_replicas or 0, has_hpa)
 
+    def workload_label(self, kind: str, namespace: str, name: str, label: str) -> str | None:
+        """One label from a workload's pod template (read-only; used to learn a pinned version)."""
+        from kubernetes.client.rest import ApiException
+
+        try:
+            w = self._apps.read_namespaced_daemon_set(name, namespace) if kind == "daemonset" else self._apps.read_namespaced_deployment(name, namespace)
+        except ApiException as e:
+            if e.status == 404:
+                return None
+            raise KubeError(f"reading {kind}: HTTP {e.status}") from e
+        return (w.spec.template.metadata.labels or {}).get(label)
+
     def events(self, namespace: str, limit: int = 50) -> list[dict[str, Any]]:
         evs = self._core.list_namespaced_event(namespace, limit=limit).items
         evs.sort(key=lambda e: e.last_timestamp or e.event_time or e.metadata.creation_timestamp, reverse=True)
