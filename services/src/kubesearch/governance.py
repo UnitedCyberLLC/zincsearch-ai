@@ -237,14 +237,17 @@ def retire_target(conn: Conn, target: str, reason: str, who: Identity, cluster: 
     target = target.strip()
     if not target:
         raise Conflict("name the image to retire")
+    # Without an explicit cluster, retire only on the configured one: a retire must never close findings on a cluster the
+    # caller did not name, even when the same image is still reported there.
+    scope = (cluster or "").strip() or default_cluster
     rows = conn.execute(
         "UPDATE findings SET status='resolved', resolved_at=now() WHERE scanner='trivy' AND kind='vulnerability' AND target=%s "
-        "AND status IN ('open','accepted') AND (%s::text IS NULL OR coalesce(cluster, %s) = %s) RETURNING fingerprint",
-        (target, cluster, default_cluster, cluster)).fetchall()
+        "AND status IN ('open','accepted') AND coalesce(cluster, %s) = %s RETURNING fingerprint",
+        (target, default_cluster, scope)).fetchall()
     if not rows:
         raise NotFound(f"open findings for image {target}")
     conn.execute(
         "UPDATE governance_requests SET status='expired' WHERE kind='risk_acceptance' AND status IN ('pending','approved') AND subject = ANY(%s)",
         ([r["fingerprint"] for r in rows],))
-    db.audit(conn, who.actor, "inventory.retire", "image", target[:200], {"findings": len(rows), "cluster": cluster, "reason": reason[:200]})
+    db.audit(conn, who.actor, "inventory.retire", "image", target[:200], {"findings": len(rows), "cluster": scope, "reason": reason[:200]})
     return {"target": target, "retired": len(rows)}

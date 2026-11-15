@@ -388,6 +388,15 @@ def test_retiring_an_image_closes_its_findings_and_is_audited(db) -> None:
     assert db.execute("SELECT count(*) AS n FROM audit_log WHERE action='inventory.retire'").fetchone()["n"] == 1
 
 
+def test_retiring_without_a_cluster_leaves_the_same_image_on_other_clusters_open(db) -> None:
+    _ingest(db, _trivy([("CVE-1", "HIGH", None)], artifact="registry/shared:1"), cluster="microk8s")
+    _ingest(db, _trivy([("CVE-1", "HIGH", None)], artifact="registry/shared:1"), cluster="other")
+    out = governance.retire_target(db, "registry/shared:1", "Replaced on the default cluster only", ALICE, default_cluster="microk8s")
+    assert out["retired"] == 1
+    st = {r["cluster"]: r["status"] for r in db.execute("SELECT cluster, status FROM findings").fetchall()}
+    assert st == {"microk8s": "resolved", "other": "open"}
+
+
 def test_retiring_needs_a_reason_an_approving_credential_and_something_open(db) -> None:
     _ingest(db, _trivy([("CVE-1", "HIGH", None)], artifact="registry/old:1"))
     with pytest.raises(governance.Conflict):
