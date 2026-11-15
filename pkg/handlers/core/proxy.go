@@ -96,6 +96,8 @@ func Permission(method, path string) string {
 		return PermApprove
 	case method == http.MethodPost && len(segs) == 3 && segs[0] == "governance" && (segs[2] == "approve" || segs[2] == "reject" || segs[2] == "revoke"):
 		return PermApprove // risk acceptances and tool-upgrade requests are decided like approvals: by someone other than the requester
+	case method == http.MethodPost && len(segs) == 2 && segs[0] == "inventory" && segs[1] == "retire":
+		return PermApprove // retiring an image asserts a fact about the cluster and closes findings: decided like an approval
 	case method == http.MethodPut && len(segs) == 3 && segs[0] == "tools" && segs[2] == "version":
 		return PermIngest // whatever runs a scanner can report its version with an ingest token
 	case method == http.MethodPost && len(segs) == 2 && segs[0] == "ingest":
