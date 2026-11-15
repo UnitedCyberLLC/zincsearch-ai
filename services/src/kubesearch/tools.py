@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+from urllib.parse import unquote
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -21,7 +22,11 @@ from .config import Settings
 from .repo import Conn
 
 CACHE_TTL = timedelta(hours=24)
-GITHUB = "https://api.github.com/repos/{repo}/releases/latest"
+RETRY_AFTER_ERROR = timedelta(minutes=15)
+# The releases page redirects to the newest release's tag. Unlike api.github.com, which allows an anonymous caller 60
+# requests an hour per IP address, this is not rate limited that way, and the redirect costs one request.
+LATEST = "https://github.com/{repo}/releases/latest"
+_TAG = re.compile(r"/releases/tag/([^/?#]+)$")
 
 # `how` is what a person does. The upgrade request carries this text; nothing here is ever executed.
 TOOLS: dict[str, dict[str, Any]] = {
@@ -97,26 +102,30 @@ def set_reported_version(conn: Conn, tool: str, version: str) -> None:
 def check_latest(conn: Conn, client: httpx.Client, force: bool = False) -> None:
     """Refresh the cached newest release for every tool that has an upstream repo and a stale (or no) cache entry."""
     now = datetime.now(timezone.utc)
-    cached = {r["tool"]: r for r in conn.execute("SELECT tool, checked_at FROM tool_latest").fetchall()}
+    cached = {r["tool"]: r for r in conn.execute("SELECT tool, checked_at, error FROM tool_latest").fetchall()}
     for tool, meta in TOOLS.items():
         if not meta["repo"]:
             continue
         row = cached.get(tool)
-        if row and not force and now - row["checked_at"] < CACHE_TTL:
+        if row and not force and now - row["checked_at"] < (RETRY_AFTER_ERROR if row["error"] else CACHE_TTL):
             continue
-        latest = published = url = error = None
+        latest = url = error = None
         try:
-            r = client.get(GITHUB.format(repo=meta["repo"]), headers={"Accept": "application/vnd.github+json"}, timeout=8)
-            r.raise_for_status()
-            d = r.json()
-            latest, url = str(d.get("tag_name") or "")[:40] or None, str(d.get("html_url") or "")[:300] or None
-            published = d.get("published_at")
+            r = client.get(LATEST.format(repo=meta["repo"]), timeout=8)
+            m = _TAG.search(r.headers.get("location", "")) if r.is_redirect else None
+            if not m:
+                r.raise_for_status()
+                raise ValueError("the releases page did not point at a release")
+            latest = unquote(m.group(1))[:40]
+            url = f"https://github.com/{meta['repo']}/releases/tag/{m.group(1)}"[:300]
         except (httpx.HTTPError, ValueError) as e:
             error = f"{type(e).__name__}: {str(e)[:150]}"
+        # A failed lookup keeps the last release we did learn, so one bad hour does not blank the page.
         conn.execute(
-            "INSERT INTO tool_latest (tool, latest, published, url, error, checked_at) VALUES (%s,%s,%s,%s,%s,now()) "
-            "ON CONFLICT (tool) DO UPDATE SET latest=EXCLUDED.latest, published=EXCLUDED.published, url=EXCLUDED.url, error=EXCLUDED.error, checked_at=now()",
-            (tool, latest, published, url, error))
+            "INSERT INTO tool_latest (tool, latest, url, error, checked_at) VALUES (%s,%s,%s,%s,now()) "
+            "ON CONFLICT (tool) DO UPDATE SET latest=COALESCE(EXCLUDED.latest, tool_latest.latest), url=COALESCE(EXCLUDED.url, tool_latest.url), "
+            "error=EXCLUDED.error, checked_at=now()",
+            (tool, latest, url, error))
 
 
 def list_tools(conn: Conn) -> list[dict[str, Any]]:

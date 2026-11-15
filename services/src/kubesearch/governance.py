@@ -25,17 +25,24 @@ from .security import Identity
 REASON_MIN = 10
 UNUSABLE_FIX_MIN = 20  # a finding that HAS a fix needs a real explanation of why the fix cannot be used
 
+_SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
+MAX_GROUPS_PER_CALL = 500
 _SNAPSHOT = ("scanner", "kind", "target", "component", "version", "vuln_id", "severity", "fixed_version", "title", "cluster")
+
+
+def _fingerprints(row: dict[str, Any]) -> list[str]:
+    """The findings a risk acceptance covers: one fingerprint, or the list a bulk (grouped) request carries."""
+    return list(row["payload"].get("fingerprints") or [row["subject"]])
 
 
 def _expire(conn: Conn) -> None:
     """Lapse undecided requests, and end waivers whose date has passed (the finding reopens)."""
     conn.execute("UPDATE governance_requests SET status='expired' WHERE status='pending' AND request_expires_at <= now()")
     ended = conn.execute(
-        "UPDATE governance_requests SET status='expired' WHERE kind='risk_acceptance' AND status='approved' AND valid_until <= now() RETURNING id, subject"
+        "UPDATE governance_requests SET status='expired' WHERE kind='risk_acceptance' AND status='approved' AND valid_until <= now() RETURNING id, subject, payload"
     ).fetchall()
     for r in ended:
-        conn.execute("UPDATE findings SET status='open' WHERE fingerprint=%s AND status='accepted'", (r["subject"],))
+        conn.execute("UPDATE findings SET status='open' WHERE fingerprint = ANY(%s) AND status='accepted'", (_fingerprints(r),))
         db.audit(conn, "system", "risk_acceptance.expired", "governance", r["id"], {"finding": r["subject"]})
 
 
@@ -71,6 +78,65 @@ def request_risk_acceptance(conn: Conn, fingerprint: str, reason: str, days: int
     assert row is not None
     db.audit(conn, who.actor, "risk_acceptance.request", "governance", row["id"], {"finding": fingerprint, "vuln": f["vuln_id"], "days": days})
     return row
+
+
+def request_bulk_risk_acceptance(conn: Conn, reason: str, days: int, who: Identity, settings: Settings, cluster: str | None = None,
+                                 components: list[str] | None = None, fix_unusable_reason: str | None = None) -> dict[str, Any]:
+    """One request per (cluster, package) for every open Trivy finding that cannot be patched, so an approver decides a
+    few hundred groups, not thousands of rows. Findings WITH a fix are included only for packages the caller names and
+    only with a written reason why the fix cannot be used (for example, it would break MicroK8s). The group's findings
+    are read here from the database; the caller supplies the reasons, the scope and the number of days."""
+    reason = reason.strip()
+    if len(reason) < REASON_MIN:
+        raise Conflict(f"a risk acceptance needs a reason of at least {REASON_MIN} characters")
+    if not 1 <= days <= settings.risk_acceptance_max_days:
+        raise Conflict(f"a risk acceptance lasts 1 to {settings.risk_acceptance_max_days} days")
+    comps = sorted({c.strip() for c in (components or []) if c.strip()})
+    unusable = (fix_unusable_reason or "").strip()
+    with_fix = bool(unusable)
+    if with_fix:
+        if not comps:
+            raise Conflict("accepting findings that have a fix needs the package names; it cannot cover everything")
+        if len(unusable) < UNUSABLE_FIX_MIN:
+            raise Conflict(f"explain in at least {UNUSABLE_FIX_MIN} characters why the fix cannot be used here")
+    rows = conn.execute(
+        "SELECT * FROM findings WHERE scanner='trivy' AND kind='vulnerability' AND status='open' "
+        "AND (%(cl)s::text IS NULL OR cluster = %(cl)s) AND (%(co)s::text[] IS NULL OR component = ANY(%(co)s)) "
+        "AND (%(fix)s OR coalesce(fixed_version,'') = '')",
+        {"cl": cluster, "co": comps or None, "fix": with_fix}).fetchall()
+    taken: set[str] = set()
+    subjects: set[str] = set()
+    for r in conn.execute("SELECT subject, payload FROM governance_requests WHERE kind='risk_acceptance' AND status IN ('pending','approved')").fetchall():
+        subjects.add(r["subject"])
+        taken.update(_fingerprints(r))
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for f in rows:
+        if f["fingerprint"] not in taken:
+            groups.setdefault((f["cluster"] or "-", f["component"] or "-"), []).append(f)
+    created: list[dict[str, Any]] = []
+    skipped = 0
+    expires = datetime.now(timezone.utc) + timedelta(hours=settings.approval_ttl_hours)
+    for (cl, comp), fs in sorted(groups.items()):
+        subject = f"group:{cl}:{comp}{':fix' if with_fix else ''}"[:200]
+        if subject in subjects or len(created) >= MAX_GROUPS_PER_CALL:
+            skipped += 1
+            continue
+        top = min(fs, key=lambda f: _SEV_RANK.get(f["severity"], 9))
+        by_sev: dict[str, int] = {}
+        for f in fs:
+            by_sev[f["severity"]] = by_sev.get(f["severity"], 0) + 1
+        payload = {"finding": {k: top[k] for k in _SNAPSHOT}, "days": days, "has_fix": with_fix, "fix_unusable_reason": unusable or None,
+                   "fingerprints": [f["fingerprint"] for f in fs],
+                   "group": {"cluster": None if cl == "-" else cl, "component": comp, "count": len(fs), "by_severity": by_sev,
+                             "images": sorted({f["target"] for f in fs})[:20]}}
+        row = conn.execute(
+            "INSERT INTO governance_requests (kind, subject, payload, reason, requested_by, requested_by_user, request_expires_at) "
+            "VALUES ('risk_acceptance',%s,%s,%s,%s,%s,%s) RETURNING *",
+            (subject, Jsonb(payload), reason, who.actor, who.user, expires)).fetchone()
+        assert row is not None
+        db.audit(conn, who.actor, "risk_acceptance.request", "governance", row["id"], {"group": subject, "findings": len(fs), "days": days})
+        created.append(row)
+    return {"created": len(created), "findings": sum(r["payload"]["group"]["count"] for r in created), "skipped_groups": skipped, "ids": [r["id"] for r in created]}
 
 
 def request_tool_upgrade(conn: Conn, tool: str, payload: dict[str, Any], reason: str, who: Identity, settings: Settings) -> dict[str, Any]:
@@ -123,8 +189,8 @@ def decide(conn: Conn, request_id: int, approve: bool, who: Identity, reason: st
         raise Conflict("approving needs a reason")
     valid_until = None
     if approve and cur["kind"] == "risk_acceptance":
-        f = conn.execute("SELECT status FROM findings WHERE fingerprint=%s FOR UPDATE", (cur["subject"],)).fetchone()
-        if not f or f["status"] != "open":  # it was fixed, resolved or accepted elsewhere while the request waited
+        still_open = conn.execute("SELECT 1 FROM findings WHERE fingerprint = ANY(%s) AND status='open' FOR UPDATE", (_fingerprints(cur),)).fetchone()
+        if not still_open:  # fixed, resolved or accepted elsewhere while the request waited
             raise Conflict("the finding is no longer open; reject this request")
         valid_until = datetime.now(timezone.utc) + timedelta(days=int(cur["payload"]["days"]))
     row = conn.execute(
@@ -133,7 +199,7 @@ def decide(conn: Conn, request_id: int, approve: bool, who: Identity, reason: st
     ).fetchone()
     assert row is not None
     if valid_until is not None:
-        conn.execute("UPDATE findings SET status='accepted' WHERE fingerprint=%s", (cur["subject"],))
+        conn.execute("UPDATE findings SET status='accepted' WHERE fingerprint = ANY(%s) AND status='open'", (_fingerprints(cur),))
     db.audit(conn, who.actor, f"{cur['kind']}.{'approve' if approve else 'reject'}", "governance", request_id,
              {"subject": cur["subject"], "reason": reason.strip()[:200], "valid_until": valid_until.isoformat() if valid_until else None})
     return row
@@ -152,7 +218,7 @@ def revoke(conn: Conn, request_id: int, who: Identity, reason: str) -> dict[str,
     if len(reason.strip()) < 3:
         raise Conflict("revoking needs a reason")
     row = conn.execute("UPDATE governance_requests SET status='revoked', decision_reason=%s WHERE id=%s RETURNING *", (reason.strip()[:1000], request_id)).fetchone()
-    conn.execute("UPDATE findings SET status='open' WHERE fingerprint=%s AND status='accepted'", (cur["subject"],))
+    conn.execute("UPDATE findings SET status='open' WHERE fingerprint = ANY(%s) AND status='accepted'", (_fingerprints(cur),))
     db.audit(conn, who.actor, "risk_acceptance.revoke", "governance", request_id, {"subject": cur["subject"], "reason": reason.strip()[:200]})
     assert row is not None
     return row

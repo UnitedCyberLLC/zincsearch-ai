@@ -72,6 +72,14 @@ class RiskAcceptanceBody(BaseModel):
     fix_unusable_reason: str | None = Field(default=None, max_length=2000)
 
 
+class BulkRiskAcceptanceBody(BaseModel):
+    reason: str = Field(min_length=1, max_length=2000)
+    days: int = Field(ge=1, le=365)
+    cluster: str | None = Field(default=None, max_length=100)
+    components: list[str] | None = Field(default=None, max_length=200)  # needed to include findings that have a fix
+    fix_unusable_reason: str | None = Field(default=None, max_length=2000)
+
+
 class VersionBody(BaseModel):
     version: str = Field(min_length=1, max_length=40)
 
@@ -277,6 +285,12 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
     def risk_acceptance_request(body: RiskAcceptanceBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
         """A person asks to accept the risk of one open finding for a limited time. Someone else decides."""
         return _gov(lambda c: governance.request_risk_acceptance(c, body.fingerprint, body.reason, body.days, body.fix_unusable_reason, who, svc.settings))
+
+    @app.post("/v1/risk-acceptances/bulk", status_code=201, tags=["governance"])
+    def risk_acceptance_bulk(body: BulkRiskAcceptanceBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """Ask to accept every open Trivy finding that has no fix, grouped by cluster and package. Someone else decides each group."""
+        return _gov(lambda c: governance.request_bulk_risk_acceptance(
+            c, body.reason, body.days, who, svc.settings, body.cluster, body.components, body.fix_unusable_reason))
 
     @app.post("/v1/governance/{request_id}/approve", tags=["governance"])
     def governance_approve(request_id: int, body: DecisionBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:

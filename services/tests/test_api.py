@@ -302,10 +302,11 @@ def test_tool_versions_and_upgrade_requests_over_the_api(client):
     import httpx
 
     def github(req: httpx.Request) -> httpx.Response:
-        latest = {"aquasecurity/trivy": "v0.76.2", "sigstore/cosign": "v3.1.4"}.get(req.url.path.removeprefix("/repos/").removesuffix("/releases/latest"))
-        return httpx.Response(200, json={"tag_name": latest, "html_url": "https://example.test/rel", "published_at": "2026-11-05T00:00:00Z"}) if latest else httpx.Response(404)
+        repo_name = req.url.path.removesuffix("/releases/latest").lstrip("/")
+        latest = {"aquasecurity/trivy": "v0.76.2", "sigstore/cosign": "v3.1.4"}.get(repo_name)
+        return httpx.Response(302, headers={"location": f"https://github.com/{repo_name}/releases/tag/{latest}"}) if latest else httpx.Response(404)
 
-    client.svc.http_client = lambda: httpx.Client(transport=httpx.MockTransport(github))
+    client.svc.http_client = lambda: httpx.Client(transport=httpx.MockTransport(github), follow_redirects=False)
     alice = headers(user="alice")
     assert client.put("/v1/tools/trivy/version", json={"version": "not-a-version"}, headers=alice).status_code == 422
     assert client.put("/v1/tools/nope/version", json={"version": "1.2.3"}, headers=alice).status_code == 404

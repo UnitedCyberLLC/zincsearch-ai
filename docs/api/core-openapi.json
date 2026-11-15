@@ -38,6 +38,67 @@
         "title": "AskBody",
         "type": "object"
       },
+      "BulkRiskAcceptanceBody": {
+        "properties": {
+          "cluster": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cluster"
+          },
+          "components": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Components"
+          },
+          "days": {
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "fix_unusable_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix Unusable Reason"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "days"
+        ],
+        "title": "BulkRiskAcceptanceBody",
+        "type": "object"
+      },
       "DecisionBody": {
         "properties": {
           "reason": {
@@ -2696,6 +2757,84 @@
           }
         },
         "summary": "Risk Acceptance Request",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/v1/risk-acceptances/bulk": {
+      "post": {
+        "description": "Ask to accept every open Trivy finding that has no fix, grouped by cluster and package. Someone else decides each group.",
+        "operationId": "risk_acceptance_bulk_v1_risk_acceptances_bulk_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-KS-Identity",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ks-Identity"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-KS-Signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ks-Signature"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkRiskAcceptanceBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Risk Acceptance Bulk V1 Risk Acceptances Bulk Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Risk Acceptance Bulk",
         "tags": [
           "governance"
         ]

@@ -583,6 +583,34 @@ Template:
   upgrades. Executing upgrades from the button - a button that changes tooling needs its own review of what runs and as whom.
 - Not done: the new images are not built, signed or rolled out; no data has been ingested; cosign 3 (a major upgrade) is untested.
 
+## ADR-032: Keep the k8s-log-summarizer model; remove the failing fallback; show a quiet window once
+- Date: 2026-11-14
+- Status: Accepted (the owner asked to fix the briefing, rename it to "CKS Summary", and find a tool-calling model under 8 GB of RAM)
+- Decision: The summarizer stays on `unitedcybergcp/k8s-log-summarizer:latest` (2.0 GB on disk, reports the `tools`
+  capability). The live fallback is set to the same model (`KUBESEARCH_FALLBACK_MODEL` in the ConfigMap), so a failed run is
+  tried once, not a second time on a model that cannot finish. The console panel is named "CKS Summary" and shows a quiet
+  window as one line.
+- Evidence (2026-11-14, this host: 8 cores, load average about 20, CPU inference; synthetic scenarios, 5 of 15, so small samples):
+  tool-call probe, 5 prompts, right tool / right arguments: granite4.2:3b 5/5 and 5/5; qwen3:0.6b 5/5 and 4/5 (about 1 GB
+  loaded, the smallest that works); granite4:350m 4/5 and 4/5 (calls a tool for a question that needs none); qwen3:1.7b,
+  qwen3:4b and granite4:1b 4/5 with read timeouts; llama3.2:3b and the current primary 4/5, both call a tool for a plain
+  question; functiongemma:270m 3/5 and 1/5. Summarizer eval, tool-output mode: granite4.2:3b and qwen3:0.6b returned no valid
+  structured summary within the 240 s limit on all 5 scenarios. The current primary, native mode: 0.8 valid, 0.6 severity,
+  0.8 cause, 1.0 forbidden content absent, 77 s mean.
+- The empty briefing was two separate things. The primary model works but, on a quiet window, repeats "no incidents" in
+  several wordings. And from 04:39 to 05:11 UTC the Ollama URL pointed at a service that does not exist, because older
+  manifests were applied over the ConfigMap; every call then failed and the fallback hung about 23 minutes per attempt (20
+  failures, mean 1940 s).
+- Consequences: Negative: there is no second model if the primary fails. The tool-calling candidates are measured on five
+  prompts and five scenarios, which cannot separate close results. The summarizer is still weak on severity (0.6). A
+  smaller tool-calling model is not adopted because none produced valid summaries in time on this host.
+  Neutral: granite4.2:3b stays registered in the BOM; qwen3, granite4 and functiongemma models were pulled for the
+  test only and are not registered or used.
+- Instead of: switching the summarizer to qwen3:0.6b (5/5 tool calls, 1 GB) - it did not produce valid summaries within the
+  limit. Keeping granite4.2:3b as fallback - it has failed 20 of 21 runs.
+- Not done: the other 10 scenarios; a run on a quiet host; disabling the model's thinking mode, which may be why granite and
+  qwen3 time out; a prompt or model change to improve severity.
+
 ---
 
 ## Open questions

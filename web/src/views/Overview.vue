@@ -160,6 +160,7 @@
 import { computed, defineComponent, ref, watch } from "vue";
 import { useQuasar } from "quasar";
 import { useI18n } from "vue-i18n";
+import { collapseQuiet } from "../services/briefing";
 import { useStore } from "vuex";
 import KsSparkline from "../components/ks/Sparkline.vue";
 import KsState from "../components/ks/KsState.vue";
@@ -278,7 +279,9 @@ export default defineComponent({
       return {
         model: b.model === "seed-demo" ? t("ks.synthetic").toLowerCase() : b.model,
         generatedAt: b.generated_at,
-        sentences: b.sentences.map((s, i) => ({
+        // A quiet window makes the model repeat "no incidents" in several wordings. Show that once, and not at all
+        // when there is something real to report.
+        sentences: collapseQuiet(b.sentences).map((s, i) => ({
           text: s.text,
           alert: s.alert_id ? alertId(s.alert_id) : "",
           key: `E${i + 1}`,

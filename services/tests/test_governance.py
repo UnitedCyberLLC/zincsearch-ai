@@ -192,12 +192,13 @@ def test_version_comparison(installed, latest, want) -> None:
 
 
 def _github(versions: dict[str, str]) -> httpx.Client:
+    """github.com/{repo}/releases/latest answers with a redirect to the newest release's tag page."""
     def handler(req: httpx.Request) -> httpx.Response:
-        repo_name = req.url.path.removeprefix("/repos/").removesuffix("/releases/latest")
+        repo_name = req.url.path.removesuffix("/releases/latest").lstrip("/")
         if repo_name in versions:
-            return httpx.Response(200, json={"tag_name": versions[repo_name], "html_url": f"https://github.com/{repo_name}/releases/tag/{versions[repo_name]}", "published_at": "2026-11-05T00:00:00Z"})
+            return httpx.Response(302, headers={"location": f"https://github.com/{repo_name}/releases/tag/{versions[repo_name]}"})
         return httpx.Response(500, text="boom")
-    return httpx.Client(transport=httpx.MockTransport(handler))
+    return httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=False)
 
 
 def test_latest_versions_are_cached_and_a_failed_lookup_is_recorded(db) -> None:
@@ -248,3 +249,62 @@ def test_only_trivy_findings_can_be_risk_accepted(db) -> None:
     fp = _fp(db, "CVE-2026-1")
     with pytest.raises(repo.Conflict, match="Trivy"):
         governance.request_risk_acceptance(db, fp, "no fixed release exists here", 30, "a fix exists but cannot be used because of the pinned base", ALICE, SETTINGS)
+
+
+def test_a_rate_limited_or_failed_lookup_keeps_the_last_known_release(db) -> None:
+    tools.set_reported_version(db, "trivy", "0.75.0")
+    with _github({"aquasecurity/trivy": "v0.76.2"}) as c:
+        tools.check_latest(db, c)
+    with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(403, text="rate limit exceeded")), follow_redirects=False) as c:
+        tools.check_latest(db, c, force=True)
+    row = next(t for t in tools.list_tools(db) if t["id"] == "trivy")
+    assert row["latest"] == "v0.76.2" and row["status"] == "update", "the last good answer survives"
+    assert "HTTPStatusError" in row["check_error"], "and the failure is still reported"
+    assert row["latest_url"].endswith("/releases/tag/v0.76.2")
+
+
+# ---------------------------------------------------------------- bulk risk acceptance (grouped by cluster and package)
+def _two_packages(db) -> None:
+    rep = _trivy([("CVE-10", "HIGH", None), ("CVE-11", "LOW", None), ("CVE-12", "HIGH", "3.0.9")])
+    rep["Results"][0]["Vulnerabilities"].append({"VulnerabilityID": "CVE-20", "PkgName": "zlib", "InstalledVersion": "1.2", "Severity": "MEDIUM", "Title": "z"})
+    _ingest(db, rep)
+
+
+def test_a_bulk_request_groups_unpatchable_findings_and_leaves_fixable_ones(db) -> None:
+    _two_packages(db)
+    out = governance.request_bulk_risk_acceptance(db, "No fixed release exists; reviewed", 30, ALICE, SETTINGS)
+    assert (out["created"], out["findings"]) == (2, 3)  # libssl3 (CVE-10, CVE-11) and zlib (CVE-20); CVE-12 has a fix
+    req = governance.get_request(db, out["ids"][0])
+    assert req["payload"]["group"]["count"] in (1, 2) and req["status"] == "pending"
+    assert db.execute("SELECT count(*) AS n FROM findings WHERE status='accepted'").fetchone()["n"] == 0  # nothing moves before a decision
+
+
+def test_approving_a_group_accepts_all_its_findings_and_revoking_reopens_them(db) -> None:
+    _two_packages(db)
+    out = governance.request_bulk_risk_acceptance(db, "No fixed release exists; reviewed", 30, ALICE, SETTINGS, components=["libssl3"])
+    assert (out["created"], out["findings"]) == (1, 2)
+    with pytest.raises(Exception):
+        governance.decide(db, out["ids"][0], True, ALICE, "self approval")
+    governance.decide(db, out["ids"][0], True, BOB, "reviewed with the owner")
+    assert db.execute("SELECT count(*) AS n FROM findings WHERE status='accepted'").fetchone()["n"] == 2
+    assert db.execute("SELECT status FROM findings WHERE vuln_id='CVE-12'").fetchone()["status"] == "open"
+    governance.revoke(db, out["ids"][0], BOB, "no longer valid")
+    assert db.execute("SELECT count(*) AS n FROM findings WHERE status='accepted'").fetchone()["n"] == 0
+
+
+def test_a_bulk_request_is_not_repeated_while_one_is_pending(db) -> None:
+    _two_packages(db)
+    governance.request_bulk_risk_acceptance(db, "No fixed release exists; reviewed", 30, ALICE, SETTINGS)
+    again = governance.request_bulk_risk_acceptance(db, "No fixed release exists; reviewed", 30, ALICE, SETTINGS)
+    assert again["created"] == 0
+
+
+def test_fixable_findings_need_named_packages_and_a_real_reason(db) -> None:
+    _two_packages(db)
+    with pytest.raises(governance.Conflict):  # a reason but no packages: refuse to cover everything
+        governance.request_bulk_risk_acceptance(db, "Upgrade breaks MicroK8s", 30, ALICE, SETTINGS, fix_unusable_reason="Upgrading libssl3 breaks the MicroK8s kubelet")
+    with pytest.raises(governance.Conflict):
+        governance.request_bulk_risk_acceptance(db, "Upgrade breaks MicroK8s", 30, ALICE, SETTINGS, components=["libssl3"], fix_unusable_reason="too short")
+    out = governance.request_bulk_risk_acceptance(db, "Upgrade breaks MicroK8s", 30, ALICE, SETTINGS, components=["libssl3"],
+                                                  fix_unusable_reason="Upgrading libssl3 breaks the MicroK8s kubelet")
+    assert out["findings"] == 3  # the two unpatchable ones and CVE-12, which has a fix
