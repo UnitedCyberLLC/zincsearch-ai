@@ -1,1 +1,1 @@
-MEQCICAZmEJGLaMQ3ztCNfJxK9MDiDMQBzdNzSzy0Y8Fj52vAiBl2C/TXNssmCnwwbnSw3e6/FRyLeovu3rYNkYNESxRFw==
+{"mediaType":"application/vnd.dev.sigstore.bundle.v0.3+json", "verificationMaterial":{"publicKey":{"hint":"IRyTlFIvC24wCWMYXgoF5vRyzzdvARJ1qvNJy2bx83k="}}, "messageSignature":{"messageDigest":{"algorithm":"SHA2_256", "digest":"Fo4vQ5Ehd+4g0L/LPuc0Rh4c80DYXj3N4QcOd/e4lNA="}, "signature":"MEUCIFrTSwAF3ZaYoxx2+zdlpW5PhbMrqylDdf1GxvoVAi7rAiEAjenD/mcqe528XnFdt0Zn51CFLjpoitHCPfQaag+tiX8="}}

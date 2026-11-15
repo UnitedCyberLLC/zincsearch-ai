@@ -67,7 +67,7 @@
         {
           "type": "digital-signature",
           "url": "kubesearch-ai.cdx.json.sig",
-          "comment": "cosign detached signature (sign-blob), verify with cosign.pub"
+          "comment": "cosign Sigstore bundle (sign-blob --bundle), verify with cosign.pub"
         }
       ]
     },
@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "3f5d8ca22b93be73786280c8b2a7e71841844b65e11b7b3b14752d9c0b843745"
+        "value": "63e4d701639fc441393862a984106a20c18b79f6c5730d559f8ba781d27c0506"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-11-15T17:57:46Z"
+    "timestamp": "2026-11-15T18:34:56Z"
   },
   "components": [
     {
@@ -48962,5 +48962,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 28
+  "version": 29
 }
