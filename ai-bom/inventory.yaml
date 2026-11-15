@@ -544,10 +544,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: 3108a5892a1bc0a2642ce563057561b430ac04edab8a5212b17600ab2997df63}
-    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3A3108a5892a1bc0a2642ce563057561b430ac04edab8a5212b17600ab2997df63?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: 15f909b726fa8bad1f61abbfa2b524e45231826c95deda2bf07b6d8cd0304332}
+    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3A15f909b726fa8bad1f61abbfa2b524e45231826c95deda2bf07b6d8cd0304332?repository_url=localhost%3A32000"}
     description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final15 to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-ai@sha256:3108a5892a1bc0a2642ce563057561b430ac04edab8a5212b17600ab2997df63", role: log-store-and-api}
+    properties: {image: "localhost:32000/kubesearch-ai@sha256:15f909b726fa8bad1f61abbfa2b524e45231826c95deda2bf07b6d8cd0304332", role: log-store-and-api}
 
   - id: infra/kubesearch-services-image
     kind: infrastructure
@@ -556,10 +556,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: 3b2e4740519fddc8112b12fc05ca228c2a5e36264dcf2f29dc7367a5b328ea51}
-    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3A3b2e4740519fddc8112b12fc05ca228c2a5e36264dcf2f29dc7367a5b328ea51?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: 1eaf11244650232c75f00290f43a0c7139c8163ee2404ca8ea9ed7f469753e33}
+    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3A1eaf11244650232c75f00290f43a0c7139c8163ee2404ca8ea9ed7f469753e33?repository_url=localhost%3A32000"}
     description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final18 to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-services@sha256:3b2e4740519fddc8112b12fc05ca228c2a5e36264dcf2f29dc7367a5b328ea51", role: services}
+    properties: {image: "localhost:32000/kubesearch-services@sha256:1eaf11244650232c75f00290f43a0c7139c8163ee2404ca8ea9ed7f469753e33", role: services}
 
   - id: infra/fluent-bit
     kind: infrastructure
