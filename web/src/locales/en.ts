@@ -303,6 +303,7 @@ export default {
     trivy: {
       title: "Vulnerabilities (Trivy)",
       lastScan: "Last scan {time} UTC",
+      sparkLabel: "{severity} open findings over the last {days} days",
       neverScanned: "No Trivy scan received",
       empty: "No Trivy findings yet. Scan an image and send the report: trivy image --format json -o trivy.json IMAGE, then kubesearch ingest trivy trivy.json",
       cluster: "Cluster",

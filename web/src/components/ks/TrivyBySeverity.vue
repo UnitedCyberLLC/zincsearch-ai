@@ -14,6 +14,15 @@
         <div v-for="s in severities" :key="s">
           <dt :class="`ks-sev ks-sev--${s}`">{{ t(`ks.severity.${s}`) }}</dt>
           <dd class="ks-num" :data-test="`total-${s}`">{{ summary.totals[s].toLocaleString() }}</dd>
+          <dd v-if="series(s)" class="ks-trivy__spark">
+            <ks-sparkline
+              :values="series(s)!"
+              :color="`var(--ks-chart-${s})`"
+              :width="96"
+              :height="24"
+              :label="t('ks.trivy.sparkLabel', { severity: t(`ks.severity.${s}`), days: trend!.days })"
+            />
+          </dd>
         </div>
         <div>
           <dt>{{ t("ks.trivy.fixable") }}</dt>
@@ -63,14 +72,21 @@
 <script lang="ts">
 import { defineComponent, type PropType } from "vue";
 import { useI18n } from "vue-i18n";
-import type { ApiTrivyCluster, ApiTrivySummary } from "../../services/core";
+import KsSparkline from "./Sparkline.vue";
+import type { ApiTrivyCluster, ApiTrivySummary, ApiVulnTrend } from "../../services/core";
 
 type Sev = "critical" | "high" | "medium" | "low";
 
 export default defineComponent({
   name: "KsTrivyBySeverity",
-  props: { summary: { type: Object as PropType<ApiTrivySummary>, required: true } },
-  setup() {
+  components: { KsSparkline },
+  props: {
+    summary: { type: Object as PropType<ApiTrivySummary>, required: true },
+    trend: { type: Object as PropType<ApiVulnTrend | null>, default: null },
+  },
+  setup(props) {
+    // One line per severity over the trend window; absent until there are two days to draw.
+    const series = (s: Sev) => (props.trend && props.trend.points.length > 1 ? props.trend.points.map((p) => p[s]) : null);
     const { t } = useI18n();
     const severities: Sev[] = ["critical", "high", "medium", "low"];
     // Each cluster's bar shows its own mix, so a small cluster is as readable as a large one.
@@ -78,7 +94,7 @@ export default defineComponent({
       const total = severities.reduce((n, k) => n + c[k], 0);
       return total ? `${(c[s] / total) * 100}%` : "0%";
     };
-    return { t, severities, share };
+    return { t, severities, share, series };
   },
 });
 </script>
@@ -107,6 +123,11 @@ export default defineComponent({
     line-height: 34px;
     font-weight: 700;
   }
+}
+
+.ks-trivy__spark {
+  margin-top: 4px !important;
+  line-height: 0;
 }
 
 .ks-trivy__hint {

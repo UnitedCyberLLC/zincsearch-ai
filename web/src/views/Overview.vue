@@ -29,7 +29,7 @@
       </div>
     </section>
 
-    <ks-trivy-by-severity v-if="loaded" :summary="trivy" class="ks-trivy-panel" />
+    <ks-trivy-by-severity v-if="loaded" :summary="trivy" :trend="trend" class="ks-trivy-panel" />
     <ks-vuln-trend v-if="loaded" :trend="trend" :days="trendDays" class="ks-trivy-panel" @range="setTrendRange" />
 
     <div v-if="loaded" class="ks-grid ks-grid--brief">
@@ -249,6 +249,12 @@ export default defineComponent({
     const toneColor = (tone: string) =>
       tone === "action" ? "var(--ks-action)" : tone === "info" ? "var(--ks-text-2)" : `var(--ks-chart-${tone})`;
 
+    // Critical + high per day, from the same trend the chart below uses. Needs two days of history to draw a line.
+    const vulnSeries = computed(() => {
+      const pts = trend.value?.points ?? [];
+      return pts.length > 1 ? pts.map((p) => p.critical + p.high) : null;
+    });
+
     const kpis = computed(() => {
       const o = data.value;
       const crit = o.alerts_open.critical || 0;
@@ -275,7 +281,7 @@ export default defineComponent({
         { id: "ingest", value: (ing?.accepted_since_start ?? 0).toLocaleString(), delta: ingestDelta, trend: null, tone: ing?.state === "stale" ? "critical" : "info" },
         { id: "approvals", value: String(o.pending_approvals), delta: o.pending_approvals ? t("ks.overview.delta.approvalsOldest", { age: oldest }) : t("ks.overview.delta.approvalsNone"), trend: null, tone: "action" },
         { id: "signed", value: sig.signed_total ? `${sig.signed} / ${sig.signed_total}` : "—", delta: !sig.signed_total ? t("ks.overview.delta.signedNone") : unverified ? t("ks.overview.delta.signedSome", { n: unverified }) : t("ks.overview.delta.signedAll"), trend: null, tone: unverified ? "high" : "info" },
-        { id: "vulns", value: `${o.findings.trivy.totals.critical} · ${o.findings.trivy.totals.high}`, delta: t("ks.overview.delta.vulns", { fixable: o.findings.trivy.totals.fixable }), trend: null, tone: o.findings.trivy.totals.critical ? "critical" : o.findings.trivy.totals.high ? "high" : "info" },
+        { id: "vulns", value: `${o.findings.trivy.totals.critical} · ${o.findings.trivy.totals.high}`, delta: t("ks.overview.delta.vulns", { fixable: o.findings.trivy.totals.fixable }), trend: vulnSeries.value, tone: o.findings.trivy.totals.critical ? "critical" : o.findings.trivy.totals.high ? "high" : "info" },
       ];
     });
 
