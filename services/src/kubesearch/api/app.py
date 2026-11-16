@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
@@ -170,6 +171,24 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
             return JSONResponse({"status": "database unavailable"}, status_code=503)
 
     # ------------------------------------------------------------------ everything below needs a signed identity
+    tags_cache: dict[str, Any] = {"at": 0.0, "names": None}
+
+    async def _ollama_tags() -> set[str] | None:
+        """Names Ollama reports (local and cloud models), cached for 30 s. None when Ollama cannot be reached."""
+        if time.monotonic() - tags_cache["at"] < 30:
+            return tags_cache["names"]
+        try:
+            async with httpx.AsyncClient(timeout=3) as c:
+                r = await c.get(svc.settings.ollama_url.rstrip("/") + "/api/tags")
+            names: set[str] | None = {m["name"] for m in r.json().get("models", [])}
+        except Exception:  # noqa: BLE001
+            names = None
+        tags_cache.update(at=time.monotonic(), names=names)
+        return names
+
+    async def _installed_models() -> set[str]:
+        return await _ollama_tags() or set()
+
     @app.get("/v1/status", tags=["status"])
     async def status(_: Identity = Depends(current_identity)) -> dict[str, Any]:
         def counts() -> dict[str, Any]:
@@ -180,19 +199,16 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
                 return {**row, "demo_data": demo > 0}  # type: ignore[arg-type]
 
         async def ollama() -> dict[str, Any]:
-            try:
-                async with httpx.AsyncClient(timeout=3) as c:
-                    r = await c.get(svc.settings.ollama_url.rstrip("/") + "/api/tags")
-                names = {m["name"] for m in r.json().get("models", [])}
-                want = {svc.settings.summarizer_model, svc.settings.fallback_model, svc.settings.embedding_model}
-                have = {w for w in want if w in names or f"{w}:latest" in names}
-                return {"reachable": True, "models_ready": sorted(have), "models_missing": sorted(want - have)}
-            except Exception:  # noqa: BLE001
+            names = await _ollama_tags()
+            if names is None:
                 return {"reachable": False, "models_ready": [], "models_missing": []}
+            want = {svc.settings.summarizer_model, svc.settings.fallback_model, svc.settings.embedding_model}
+            have = {w for w in want if w in names or f"{w}:latest" in names}
+            return {"reachable": True, "models_ready": sorted(have), "models_missing": sorted(want - have)}
 
         c, o = await asyncio.gather(asyncio.to_thread(counts), ollama())
         return {"cluster_name": svc.settings.cluster_name, "model": svc.settings.summarizer_model, "autonomy": svc.settings.autonomy, "l3_execute": svc.settings.l3_execute, "cluster_reachable": bool(svc.kube and svc.kube.reachable()),
-                "ollama": o, **c}
+                "ollama": o, "ask_models": sorted((svc.settings.ask_models_static() | await _installed_models()) - {svc.settings.embedding_model}), "ask_default": svc.settings.ask_model or svc.settings.summarizer_model, **c}
 
     @app.get("/v1/overview", tags=["status"])
     def overview(hours: int = Query(6, ge=1, le=720), _: Identity = Depends(current_identity)) -> dict[str, Any]:
@@ -379,7 +395,7 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
 
     @app.post("/v1/ask", tags=["agent"])
     async def ask(body: AskBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
-        if body.model and not svc.settings.ask_model_allowed(body.model):
+        if body.model and not svc.settings.ask_model_allowed(body.model, await _installed_models()):
             raise HTTPException(422, "model is not allowed; see KUBESEARCH_ASK_ALLOWED_MODELS")
         settings = svc.settings if body.distro == "auto" else svc.settings.model_copy(update={"distro": body.distro})
         if body.model:

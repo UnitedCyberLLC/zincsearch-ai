@@ -154,6 +154,8 @@ export interface ApiCoreStatus {
   alerts: number;
   findings: number;
   ollama: { reachable: boolean; models_ready: string[]; models_missing: string[] };
+  ask_models?: string[];
+  ask_default?: string;
 }
 
 export interface ApiServerStatus {

@@ -77,10 +77,14 @@ class Settings(BaseSettings):
     max_log_docs: int = 2000  # documents fetched per summarization window
     request_timeout_s: float = 600.0  # a CPU-only model can take minutes
 
-    def ask_model_allowed(self, name: str) -> bool:
-        """The configured models are always allowed; others only if listed in ask_allowed_models."""
+    def ask_models_static(self) -> set[str]:
+        """Configured models and those listed in ask_allowed_models; Ollama's installed models are added by the caller."""
         listed = {m.strip() for m in self.ask_allowed_models.split(",") if m.strip()}
-        return name in listed | {self.ask_model, self.summarizer_model, self.fallback_model} - {""}
+        return listed | ({self.ask_model, self.summarizer_model, self.fallback_model} - {""})
+
+    def ask_model_allowed(self, name: str, installed: set[str] | frozenset[str] = frozenset()) -> bool:
+        """Allowed: configured or listed models, models installed in Ollama, and Ollama cloud models (name:cloud, name:size-cloud)."""
+        return name in self.ask_models_static() or name in installed or name.endswith(":cloud") or name.endswith("-cloud")
 
 
 @lru_cache

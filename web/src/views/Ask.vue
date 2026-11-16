@@ -97,7 +97,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, nextTick, ref } from "vue";
+import { computed, defineComponent, nextTick, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import OpenUiRender from "../openui/Render.vue";
 import { answerToProgram, logSearchProgram, parseLogsCommand } from "../openui/program";
@@ -156,11 +156,20 @@ export default defineComponent({
 
     const distroOptions = computed(() => [{ label: t("ks.ask.distroAuto"), value: "auto" }, ...DISTROS.map((d) => ({ label: d.name, value: d.id }))]);
     const distroName = (id: string) => DISTROS.find((d) => d.id === id)?.name ?? id;
+    // The server says which models it accepts (installed in Ollama, configured, and cloud); until it answers, the built-in list.
+    const serverModels = ref<string[] | null>(null);
+    const nameOf = (id: string) => AVAILABLE_MODELS.find((m) => m.id === id)?.name ?? id;
     const modelOptions = computed(() => [
       { label: t("ks.ask.modelAuto"), value: "auto" },
-      ...AVAILABLE_MODELS.filter((m) => m.id !== "auto").map((m) => ({ label: m.name, value: m.id })),
+      ...(serverModels.value ?? AVAILABLE_MODELS.filter((m) => m.id !== "auto").map((m) => m.id)).map((id) => ({ label: nameOf(id), value: id })),
     ]);
-    const fallbackModels = FALLBACK_MODELS;
+    const fallbackModels = computed(() => (serverModels.value ? FALLBACK_MODELS.filter((m) => serverModels.value!.includes(m.id)) : FALLBACK_MODELS));
+    onMounted(async () => {
+      try {
+        const s = await core.status();
+        if (Array.isArray(s.ask_models) && s.ask_models.length) serverModels.value = s.ask_models;
+      } catch { /* keep the built-in list */ }
+    });
     const suggestions = computed(() => [
       t("ks.ask.s1"),
       t("ks.ask.s2"),

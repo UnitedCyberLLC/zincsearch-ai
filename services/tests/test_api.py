@@ -225,6 +225,22 @@ def test_ask_rejects_a_model_that_is_not_on_the_allowlist(db):
     assert asked == []
 
 
+def test_ask_allows_ollama_installed_and_cloud_models():
+    s = settings(ask_allowed_models="")
+    assert not s.ask_model_allowed("mistral:7b")
+    assert s.ask_model_allowed("mistral:7b", {"mistral:7b"})  # installed in Ollama
+    assert s.ask_model_allowed("gpt-oss:120b-cloud") and s.ask_model_allowed("gemma4:cloud")  # Ollama cloud models
+    assert not s.ask_model_allowed("cloud-evil/model:latest")
+
+
+def test_status_lists_the_models_ask_accepts(db):
+    svc = Services(settings(ask_allowed_models="qwen2:7b"), kube=FakeKube(), zinc=FakeZinc(docs()), embedder=FakeEmbedder(), model_for=None)
+    with TestClient(create_app(svc)) as c:
+        s = c.get("/v1/status", headers=headers()).json()
+    assert "qwen2:7b" in s["ask_models"] and svc.settings.summarizer_model in s["ask_models"]
+    assert svc.settings.embedding_model not in s["ask_models"] and s["ask_default"] == svc.settings.summarizer_model
+
+
 def test_ask_fails_clearly_when_the_model_cannot_produce_valid_output(db):
     model = scripted_model({"text": "", "evidence": ["k8s-logs/never-seen"], "runbooks": []})
     svc = Services(settings(), kube=None, zinc=FakeZinc(docs()), embedder=FakeEmbedder(), model_for=lambda n: model)
