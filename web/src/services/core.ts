@@ -319,7 +319,8 @@ export const core = {
   approvals: (params: Record<string, unknown> = {}) => get<ApiApproval[]>("/api/v1/approvals", { limit: 200, ...params }),
   approve: (id: number, reason: string) => post<ApiApproval>(`/api/v1/approvals/${id}/approve`, { reason }),
   reject: (id: number, reason: string) => post<ApiApproval>(`/api/v1/approvals/${id}/reject`, { reason }),
-  ask: (question: string, history: ChatTurn[] = [], distro: Distro = "auto") => post<Answer>("/api/v1/ask", { question, history, distro }),
+  ask: (question: string, history: ChatTurn[] = [], distro: Distro = "auto", model?: string) =>
+    post<Answer>("/api/v1/ask", { question, history, distro, ...(model ? { model } : {}) }),
   integrations: () => get<ApiIntegrations>("/api/v1/integrations"),
   testIntegration: (kind: ChannelKind) => post<{ sent: boolean }>(`/api/v1/integrations/${kind}/test`),
   notifications: () => get<ApiNotification[]>("/api/v1/notifications", { limit: 20 }),

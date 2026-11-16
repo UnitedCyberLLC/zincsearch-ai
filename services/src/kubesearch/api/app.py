@@ -98,6 +98,7 @@ class AskBody(BaseModel):
     question: str = Field(min_length=3, max_length=2000)
     history: list[Turn] = Field(default_factory=list, max_length=8)
     distro: Literal["auto", "kubernetes", "microk8s", "kind", "minikube", "docker-desktop", "k3s"] = "auto"
+    model: str | None = Field(default=None, max_length=100)
 
 
 class HeartbeatBody(BaseModel):
@@ -379,8 +380,11 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
     @app.post("/v1/ask", tags=["agent"])
     async def ask(body: AskBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
         settings = svc.settings if body.distro == "auto" else svc.settings.model_copy(update={"distro": body.distro})
+        if body.model:
+            settings = settings.model_copy(update={"ask_model": body.model})
         deps = assistant.AssistantDeps(settings=settings, zinc=svc.zinc, embedder=svc.embedder, kube=svc.kube, actor="agent:assistant", actor_user=who.user)
-        model = svc.model_for(svc.settings.summarizer_model) if svc.model_for else None
+        name = body.model or svc.settings.ask_model or svc.settings.summarizer_model
+        model = svc.model_for(name) if svc.model_for else None
         try:
             answer, meta = await assistant.ask(settings, body.question, deps, model, [t.model_dump() for t in body.history])
         except Exception as e:  # noqa: BLE001 - the caller needs a clear failure, not a stack trace

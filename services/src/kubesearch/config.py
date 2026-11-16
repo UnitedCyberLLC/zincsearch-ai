@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     zinc_ingest_token: SecretStr = SecretStr("")  # scope "ingest": write security events back
     core_shared_secret: SecretStr = SecretStr("")  # HMAC key shared with the Go server
     summarizer_model: str = DEFAULT_MODEL
+    ask_model: str = ""  # model the Ask assistant uses when the request names none; empty means summarizer_model
     fallback_model: str = FALLBACK_MODEL
     embedding_model: str = EMBEDDING_MODEL
     cluster_name: str = "this cluster"  # shown in the console header

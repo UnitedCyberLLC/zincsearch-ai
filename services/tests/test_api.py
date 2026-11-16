@@ -201,6 +201,19 @@ def test_ask_returns_a_validated_answer(db):
         assert c.post("/v1/ask", json={"question": "x"}, headers=headers()).status_code == 422
 
 
+def test_ask_uses_the_model_the_request_names_and_a_default_otherwise(db):
+    asked: list[str] = []
+    model = scripted_model({"text": "No evidence of a problem was found.", "evidence": ["k8s-logs/ok0"], "runbooks": []})
+    def pick(name):
+        asked.append(name)
+        return model
+    svc = Services(settings(), kube=FakeKube(), zinc=FakeZinc(docs()), embedder=FakeEmbedder(), model_for=pick)
+    with TestClient(create_app(svc)) as c:
+        assert c.post("/v1/ask", json={"question": "why is checkout slow?"}, headers=headers()).status_code == 200
+        assert c.post("/v1/ask", json={"question": "why is checkout slow?", "model": "llama3:8b"}, headers=headers()).status_code == 200
+    assert asked == [svc.settings.summarizer_model, "llama3:8b"]
+
+
 def test_ask_fails_clearly_when_the_model_cannot_produce_valid_output(db):
     model = scripted_model({"text": "", "evidence": ["k8s-logs/never-seen"], "runbooks": []})
     svc = Services(settings(), kube=None, zinc=FakeZinc(docs()), embedder=FakeEmbedder(), model_for=lambda n: model)

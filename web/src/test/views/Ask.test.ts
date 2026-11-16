@@ -78,4 +78,26 @@ describe("Ask (chat)", () => {
     expect(history).toContain("level:error");
     expect(history).not.toContain("boom from the logs");
   });
+
+  it("allows switching model and retrying with another model on failure", async () => {
+    ask.mockRejectedValueOnce(new Error("504 timeout"));
+    ask.mockResolvedValueOnce({
+      answer: { text: "Recovered with Granite model.", evidence: [], runbooks: [] },
+      model: "granite4.2-3b-32k",
+      proposals: [],
+    });
+    const w = mountIt();
+    const input = w.get("textarea");
+    await input.setValue("why is payment slow");
+    await w.get("form").trigger("submit");
+    await flushPromises();
+    expect(w.text()).toContain("Switch to another model and retry");
+    const fallbackBtn = w.findAll(".ks-chat-fallback-btns button").find((b) => b.text().includes("Granite"));
+    expect(fallbackBtn).toBeDefined();
+    await fallbackBtn!.trigger("click");
+    await flushPromises();
+    expect(ask).toHaveBeenCalledTimes(2);
+    expect(ask.mock.calls[1][3]).toBe("granite4.2-3b-32k");
+    expect(w.text()).toContain("Recovered with Granite model.");
+  });
 });

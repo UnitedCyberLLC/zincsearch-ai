@@ -7,6 +7,17 @@
       </div>
       <div class="ks-chat-tools">
         <q-select
+          v-model="selectedModel"
+          dense
+          outlined
+          emit-value
+          map-options
+          :options="modelOptions"
+          :label="t('ks.ask.modelLabel')"
+          class="ks-chat-model"
+          data-cy="model"
+        />
+        <q-select
           v-model="distro"
           dense
           outlined
@@ -35,7 +46,26 @@
         <p v-if="m.role === 'user'" class="ks-msg__text">{{ m.text }}</p>
         <template v-else-if="m.failed">
           <p class="ks-msg__text ks-msg__error" role="alert">{{ t("ks.ask.error") }}</p>
-          <q-btn flat dense no-caps color="primary" icon="refresh" :label="t('ks.ask.retry')" :disable="busy" @click="retry(m)" />
+          <div class="ks-chat-retry-actions">
+            <q-btn flat dense no-caps color="primary" icon="refresh" :label="t('ks.ask.retry')" :disable="busy" @click="retry(m)" />
+            <div class="ks-chat-fallback-models">
+              <span class="ks-chat-fallback-label">{{ t("ks.ask.modelFallbackSwitch") }}</span>
+              <div class="ks-chat-fallback-btns">
+                <q-btn
+                  v-for="fModel in fallbackModels"
+                  :key="fModel.id"
+                  outline
+                  dense
+                  no-caps
+                  size="sm"
+                  color="secondary"
+                  :label="fModel.name"
+                  :disable="busy"
+                  @click="switchAndRetry(m, fModel.id)"
+                />
+              </div>
+            </div>
+          </div>
         </template>
         <template v-else>
           <OpenUiRender :program="m.program" :fallback="m.text" @assistant="send" />
@@ -94,6 +124,23 @@ const DISTROS: { id: Distro; name: string }[] = [
   { id: "k3s", name: "K3s" },
 ];
 
+const AVAILABLE_MODELS = [
+  { id: "auto", name: "Default (Server Configured)" },
+  { id: "granite4.2-3b-32k", name: "Granite 4.2 3B (32k Local)" },
+  { id: "granite4.2:3b", name: "Granite 4.2 3B" },
+  { id: "qwen2:7b", name: "Qwen 2 7B" },
+  { id: "llama3.1:8b", name: "Llama 3.1 8B" },
+  { id: "unitedcybergcp/k8s-log-summarizer:latest", name: "K8s Log Summarizer" },
+  { id: "unitedcybergcp/gemma4-log-analysis:latest", name: "Gemma 4 Log Analysis" },
+  { id: "gemma4:cloud", name: "Gemma 4 (Cloud)" },
+];
+
+const FALLBACK_MODELS = [
+  { id: "granite4.2-3b-32k", name: "Granite 4.2 3B" },
+  { id: "qwen2:7b", name: "Qwen 2 7B" },
+  { id: "llama3.1:8b", name: "Llama 3.1 8B" },
+];
+
 export default defineComponent({
   name: "PageAsk",
   components: { OpenUiRender },
@@ -103,11 +150,17 @@ export default defineComponent({
     const busy = ref(false);
     const messages = ref<Msg[]>([]);
     const distro = ref<Distro>("auto");
+    const selectedModel = ref<string>("auto");
     const end = ref<HTMLElement | null>(null);
     let seq = 0;
 
     const distroOptions = computed(() => [{ label: t("ks.ask.distroAuto"), value: "auto" }, ...DISTROS.map((d) => ({ label: d.name, value: d.id }))]);
     const distroName = (id: string) => DISTROS.find((d) => d.id === id)?.name ?? id;
+    const modelOptions = computed(() => [
+      { label: t("ks.ask.modelAuto"), value: "auto" },
+      ...AVAILABLE_MODELS.filter((m) => m.id !== "auto").map((m) => ({ label: m.name, value: m.id })),
+    ]);
+    const fallbackModels = FALLBACK_MODELS;
     const suggestions = computed(() => [
       t("ks.ask.s1"),
       t("ks.ask.s2"),
@@ -136,10 +189,11 @@ export default defineComponent({
       return out;
     };
 
-    const ask = async (question: string, history: ChatTurn[]) => {
+    const ask = async (question: string, history: ChatTurn[], modelOverride?: string) => {
       busy.value = true;
+      const modelToUse = modelOverride ?? (selectedModel.value !== "auto" ? selectedModel.value : undefined);
       try {
-        const r = await core.ask(question, history, distro.value);
+        const r = await core.ask(question, history, distro.value, modelToUse);
         messages.value.push({
           id: ++seq,
           role: "assistant",
@@ -149,7 +203,7 @@ export default defineComponent({
           distro: r.distro,
         });
       } catch {
-        messages.value.push({ id: ++seq, role: "assistant", text: "", program: "", model: "", failed: true, question });
+        messages.value.push({ id: ++seq, role: "assistant", text: "", program: "", model: modelToUse || "", failed: true, question });
       } finally {
         busy.value = false;
         scroll();
@@ -192,11 +246,37 @@ export default defineComponent({
       await ask(m.question, history);
     };
 
+    const switchAndRetry = async (m: Msg, newModel: string) => {
+      selectedModel.value = newModel;
+      const i = messages.value.indexOf(m);
+      if (i < 0 || !m.question) return;
+      const history = historyFor(i - 1);
+      messages.value.splice(i, 1);
+      await ask(m.question, history, newModel);
+    };
+
     const reset = () => {
       messages.value = [];
     };
 
-    return { t, draft, busy, messages, distro, distroOptions, distroName, suggestions, send, retry, reset, end };
+    return {
+      t,
+      draft,
+      busy,
+      messages,
+      distro,
+      distroOptions,
+      distroName,
+      selectedModel,
+      modelOptions,
+      fallbackModels,
+      suggestions,
+      send,
+      retry,
+      switchAndRetry,
+      reset,
+      end,
+    };
   },
 });
 </script>
@@ -215,8 +295,41 @@ export default defineComponent({
   flex-wrap: wrap;
 }
 
+.ks-chat-model {
+  min-width: 220px;
+}
+
 .ks-chat-distro {
   min-width: 190px;
+}
+
+.ks-chat-retry-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 8px;
+}
+
+.ks-chat-fallback-models {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--ks-panel);
+  border: 1px solid var(--ks-border);
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.ks-chat-fallback-label {
+  font-size: 12px;
+  color: var(--ks-text-2);
+}
+
+.ks-chat-fallback-btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .ks-chat-log {
