@@ -379,6 +379,8 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
 
     @app.post("/v1/ask", tags=["agent"])
     async def ask(body: AskBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
+        if body.model and not svc.settings.ask_model_allowed(body.model):
+            raise HTTPException(422, "model is not allowed; see KUBESEARCH_ASK_ALLOWED_MODELS")
         settings = svc.settings if body.distro == "auto" else svc.settings.model_copy(update={"distro": body.distro})
         if body.model:
             settings = settings.model_copy(update={"ask_model": body.model})

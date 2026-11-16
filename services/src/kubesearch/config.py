@@ -11,6 +11,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # (properties.ollama-tag); `aibom check` fails on a model named here that is not.
 DEFAULT_MODEL = "unitedcybergcp/k8s-log-summarizer:latest"
 FALLBACK_MODEL = "granite4.2:3b"
+# Models the Ask page offers. A request may name only these, the configured defaults, or what KUBESEARCH_ASK_ALLOWED_MODELS adds.
+ASK_MODELS = (
+    "granite4.2-3b-32k", "granite4.2:3b", "qwen2:7b", "llama3.1:8b",
+    "unitedcybergcp/k8s-log-summarizer:latest", "unitedcybergcp/gemma4-log-analysis:latest", "gemma4:cloud",
+)
 EMBEDDING_MODEL = "nomic-embed-text"
 EMBEDDING_DIM = 768  # nomic-embed-text
 
@@ -26,6 +31,7 @@ class Settings(BaseSettings):
     core_shared_secret: SecretStr = SecretStr("")  # HMAC key shared with the Go server
     summarizer_model: str = DEFAULT_MODEL
     ask_model: str = ""  # model the Ask assistant uses when the request names none; empty means summarizer_model
+    ask_allowed_models: str = ",".join(ASK_MODELS)  # comma-separated; the models a request may name
     fallback_model: str = FALLBACK_MODEL
     embedding_model: str = EMBEDDING_MODEL
     cluster_name: str = "this cluster"  # shown in the console header
@@ -70,6 +76,11 @@ class Settings(BaseSettings):
     console_url: str = ""  # used to link back from a notification
     max_log_docs: int = 2000  # documents fetched per summarization window
     request_timeout_s: float = 600.0  # a CPU-only model can take minutes
+
+    def ask_model_allowed(self, name: str) -> bool:
+        """The configured models are always allowed; others only if listed in ask_allowed_models."""
+        listed = {m.strip() for m in self.ask_allowed_models.split(",") if m.strip()}
+        return name in listed | {self.ask_model, self.summarizer_model, self.fallback_model} - {""}
 
 
 @lru_cache

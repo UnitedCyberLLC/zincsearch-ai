@@ -210,8 +210,19 @@ def test_ask_uses_the_model_the_request_names_and_a_default_otherwise(db):
     svc = Services(settings(), kube=FakeKube(), zinc=FakeZinc(docs()), embedder=FakeEmbedder(), model_for=pick)
     with TestClient(create_app(svc)) as c:
         assert c.post("/v1/ask", json={"question": "why is checkout slow?"}, headers=headers()).status_code == 200
-        assert c.post("/v1/ask", json={"question": "why is checkout slow?", "model": "llama3:8b"}, headers=headers()).status_code == 200
-    assert asked == [svc.settings.summarizer_model, "llama3:8b"]
+        assert c.post("/v1/ask", json={"question": "why is checkout slow?", "model": "llama3.1:8b"}, headers=headers()).status_code == 200
+    assert asked == [svc.settings.summarizer_model, "llama3.1:8b"]
+
+
+def test_ask_rejects_a_model_that_is_not_on_the_allowlist(db):
+    asked: list[str] = []
+    svc = Services(settings(ask_allowed_models="qwen2:7b"), kube=FakeKube(), zinc=FakeZinc(docs()), embedder=FakeEmbedder(), model_for=lambda n: asked.append(n))
+    with TestClient(create_app(svc)) as c:
+        r = c.post("/v1/ask", json={"question": "why is checkout slow?", "model": "evil/exfil:latest"}, headers=headers())
+        assert r.status_code == 422 and "not allowed" in r.json()["detail"]
+        # the configured default is allowed even when it is not in the list; a listed model passes the check
+        assert svc.settings.ask_model_allowed(svc.settings.summarizer_model) and svc.settings.ask_model_allowed("qwen2:7b")
+    assert asked == []
 
 
 def test_ask_fails_clearly_when_the_model_cannot_produce_valid_output(db):
