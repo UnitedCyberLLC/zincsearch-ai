@@ -111,6 +111,9 @@ def test_vex_accepted_findings_stay_accepted(db):
     acc = db.execute("SELECT status FROM findings WHERE vuln_id='CVE-2099-0002'").fetchone()
     assert acc["status"] == "accepted"
     assert repo.list_findings(db, status="open")["total"] == 2  # the SBOM record and the open CVE
+    # the kind filter separates them, so a "vulnerabilities" count does not include other records
+    assert repo.list_findings(db, status="open", kind="vulnerability")["total"] == 1
+    assert repo.list_findings(db, status="open", kind="sbom")["total"] == 1
 
 
 def test_cosign_failure_creates_an_alert_and_audit_entries(db):

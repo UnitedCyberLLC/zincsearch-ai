@@ -162,9 +162,9 @@ def upsert_report(conn: Conn, parsed: ParsedReport, actor: str, source: str = "i
 
 def list_findings(conn: Conn, scanner: str | None = None, severity: str | None = None, status: str | None = "open",
                   target: str | None = None, q: str | None = None, limit: int = 50, offset: int = 0,
-                  cluster: str | None = None, fixable: bool | None = None) -> dict[str, Any]:
+                  cluster: str | None = None, fixable: bool | None = None, kind: str | None = None) -> dict[str, Any]:
     where, args = ["TRUE"], {}
-    for col, val in (("scanner", scanner), ("severity", severity), ("status", status), ("target", target)):
+    for col, val in (("scanner", scanner), ("severity", severity), ("status", status), ("target", target), ("kind", kind)):
         if val:
             where.append(f"{col} = %({col})s"); args[col] = val
     if cluster:  # rows stored before clusters existed carry none and belong to the configured cluster

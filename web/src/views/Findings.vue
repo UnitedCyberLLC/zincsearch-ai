@@ -27,6 +27,7 @@
     <section v-if="summaryState.loaded.value" class="ks-panel">
       <q-tabs v-model="tab" dense no-caps align="left" active-color="primary" indicator-color="primary" class="ks-tabs">
         <q-tab name="trivy" :label="t('ks.findings.tabTrivy', { n: trivy.total })" />
+        <q-tab v-if="misconfig.total" name="misconfig" :label="t('ks.findings.tabMisconfig', { n: misconfig.total })" />
         <q-tab name="owasp" :label="t('ks.findings.tabOwasp', { n: owasp.length })" />
         <q-tab name="sigs" :label="t('ks.findings.tabSigs', { n: unsigned })" />
         <q-tab name="sbom" :label="t('ks.findings.tabSbom', { n: sbom.length })" />
@@ -53,6 +54,18 @@
                 <span v-else class="ks-mono">{{ props.value }}</span>
               </q-td>
             </template>
+          </q-table>
+        </q-tab-panel>
+
+        <q-tab-panel name="misconfig" class="q-pa-none">
+          <p class="ks-trivy__note">{{ t("ks.findings.misconfigNote") }}</p>
+          <ks-state :loading="misconfigState.loading.value" :loaded="misconfigState.loaded.value" :error="misconfigState.error.value" @retry="reloadMisconfig" />
+          <q-table flat class="ks-table" :rows="misconfigRows" :columns="misconfigCols" row-key="id" :pagination="{ rowsPerPage: 25 }">
+            <template #body-cell-severity="props">
+              <q-td :props="props"><span :class="`ks-sev ks-sev--${props.value}`">{{ t(`ks.severity.${props.value}`) }}</span></q-td>
+            </template>
+            <template #body-cell-id="props"><q-td :props="props" class="ks-mono">{{ props.value }}</q-td></template>
+            <template #body-cell-image="props"><q-td :props="props" class="ks-mono">{{ props.value }}</q-td></template>
           </q-table>
         </q-tab-panel>
 
@@ -132,6 +145,7 @@ export default defineComponent({
       () =>
         core.findings({
           scanner: "trivy",
+          kind: "vulnerability", // misconfigurations have their own tab, so this count matches the Overview
           ...clusterParam(),
           ...(severity.value === ALL ? {} : { severity: severity.value }),
           ...(fixable.value === ALL ? {} : { fixable: fixable.value === "yes" }),
@@ -139,6 +153,7 @@ export default defineComponent({
         }),
       none
     );
+    const misconfigState = useAsync(() => core.findings({ scanner: "trivy", kind: "misconfiguration", limit: 500, ...clusterParam() }), none);
     // OWASP CVE Lite marks a waived finding as accepted, so both states are needed to show it.
     const owaspState = useAsync(async () => {
       const [open, waived] = await Promise.all([
@@ -169,6 +184,10 @@ export default defineComponent({
         installed: f.version ?? "—", fixed: f.fixed_version || "—", cluster: f.cluster ?? coreStatus.clusterName,
       }))
     );
+    const misconfig = computed(() => misconfigState.data.value);
+    const misconfigRows = computed(() =>
+      misconfig.value.items.map((f) => ({ id: f.id, severity: f.severity as Severity, check: f.vuln_id ?? "—", image: f.target, title: f.title ?? "—", cluster: f.cluster ?? coreStatus.clusterName }))
+    );
     const owasp = computed(() =>
       owaspState.data.value.map((f) => ({
         id: f.id, severity: f.severity as Severity, vuln: f.vuln_id ?? "—", pkg: f.component ?? "—", installed: f.version ?? "—", fixed: f.fixed_version || "—",
@@ -192,6 +211,9 @@ export default defineComponent({
       sev("severity"), col("id", "vuln", "vuln", true), col("image", "image", "image", true), col("pkg", "pkg", "pkg", true),
       col("installed", "installed", "installed"), col("fixed", "fixed", "fixed"), col("cluster", "cluster", "cluster", true),
     ];
+    const misconfigCols: QTableColumn[] = [
+      sev("severity"), col("id", "check", "check", true), col("image", "image", "image", true), col("title", "title", "title"), col("cluster", "cluster", "cluster", true),
+    ];
     const owaspCols: QTableColumn[] = [
       sev("severity"), col("id", "vuln", "vuln", true), col("pkg", "pkg", "pkg", true), col("installed", "installed", "installed"),
       col("fixed", "fixed", "fixed"), col("state", "status", "state", true), col("reason", "waiver", "reason"), col("source", "source", "source"),
@@ -209,10 +231,11 @@ export default defineComponent({
 
     const reloadTrivy = () => trivyState.reload();
     const reloadOwasp = () => owaspState.reload();
-    const reloadAll = () => Promise.all([summaryState.reload(), trivyState.reload(), owaspState.reload(), supplyState.reload()]);
+    const reloadMisconfig = () => misconfigState.reload();
+    const reloadAll = () => Promise.all([summaryState.reload(), trivyState.reload(), misconfigState.reload(), owaspState.reload(), supplyState.reload()]);
     return {
-      t, coreStatus, tab, cluster, clusterOptions, severity, fixable, query, severityOptions, fixableOptions, summary, summaryState, trivyState, owaspState,
-      trivy, trivyRows, owasp, signatures, sbom, unsigned, vulnCols, owaspCols, sigCols, sbomCols, reloadTrivy, reloadOwasp, reloadAll,
+      t, coreStatus, tab, cluster, clusterOptions, severity, fixable, query, severityOptions, fixableOptions, summary, summaryState, trivyState, owaspState, misconfigState,
+      trivy, trivyRows, misconfig, misconfigRows, misconfigCols, reloadMisconfig, owasp, signatures, sbom, unsigned, vulnCols, owaspCols, sigCols, sbomCols, reloadTrivy, reloadOwasp, reloadAll,
     };
   },
 });

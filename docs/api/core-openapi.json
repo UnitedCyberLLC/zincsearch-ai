@@ -1807,6 +1807,23 @@
             }
           },
           {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(vulnerability|misconfiguration|signature|sbom|analysis)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
             "in": "header",
             "name": "X-KS-Identity",
             "required": false,

@@ -40,6 +40,19 @@ describe("Findings", () => {
     }));
   });
 
+  it("counts only vulnerabilities in the Trivy tab and lists misconfigurations on their own tab", async () => {
+    mocks.findings.mockImplementation(async (p: any) => {
+      if (p.scanner !== "trivy") return { total: 0, items: [] };
+      return p.kind === "misconfiguration"
+        ? { total: 2, items: [f({ id: 7, kind: "misconfiguration", vuln_id: "AVD-KSV-0001", title: "Root file system is not read-only" })] }
+        : { total: 3987, items: [f()] };
+    });
+    const w = await mountIt();
+    expect(mocks.findings).toHaveBeenCalledWith(expect.objectContaining({ scanner: "trivy", kind: "vulnerability" }));
+    expect(w.text()).toContain("Trivy (3987)");
+    expect(w.text()).toContain("Misconfigurations (2)");
+  });
+
   it("shows the Trivy results for the cluster chosen in the link, with the by-severity panel", async () => {
     const w = await mountIt();
     expect(w.text()).toContain("Vulnerabilities (Trivy)");

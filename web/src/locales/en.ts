@@ -233,6 +233,8 @@ export default {
       title: "Findings",
       subtitle: "Vulnerabilities from Trivy and OWASP CVE Lite, plus cosign signatures and CycloneDX SBOMs",
       tabTrivy: "Trivy ({n})",
+      tabMisconfig: "Misconfigurations ({n})",
+      misconfigNote: "Trivy configuration checks. They are not vulnerabilities, so they are not part of the Trivy count.",
       tabOwasp: "OWASP CVE Lite ({n})",
       allClusters: "All clusters",
       all: "All",
@@ -250,6 +252,8 @@ export default {
       col: {
         severity: "Severity",
         vuln: "Vulnerability",
+        check: "Check",
+        title: "Description",
         image: "Image",
         pkg: "Package",
         installed: "Installed",
