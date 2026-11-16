@@ -231,6 +231,8 @@ def test_ask_allows_ollama_installed_and_cloud_models():
     assert s.ask_model_allowed("mistral:7b", {"mistral:7b"})  # installed in Ollama
     assert s.ask_model_allowed("gpt-oss:120b-cloud") and s.ask_model_allowed("gemma4:cloud")  # Ollama cloud models
     assert not s.ask_model_allowed("cloud-evil/model:latest")
+    off = settings(ask_allowed_models="", ask_allow_cloud_models=False)
+    assert not off.ask_model_allowed("gpt-oss:120b-cloud") and off.ask_model_allowed("gpt-oss:120b-cloud", {"gpt-oss:120b-cloud"})
 
 
 def test_status_lists_the_models_ask_accepts(db):

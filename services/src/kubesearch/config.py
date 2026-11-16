@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     core_shared_secret: SecretStr = SecretStr("")  # HMAC key shared with the Go server
     summarizer_model: str = DEFAULT_MODEL
     ask_model: str = ""  # model the Ask assistant uses when the request names none; empty means summarizer_model
+    ask_allow_cloud_models: bool = True  # accept any Ollama cloud name (name:cloud, name:size-cloud); the prompt then leaves this host. False: only listed or installed ones
     ask_allowed_models: str = ",".join(ASK_MODELS)  # comma-separated; the models a request may name
     fallback_model: str = FALLBACK_MODEL
     embedding_model: str = EMBEDDING_MODEL
@@ -84,7 +85,8 @@ class Settings(BaseSettings):
 
     def ask_model_allowed(self, name: str, installed: set[str] | frozenset[str] = frozenset()) -> bool:
         """Allowed: configured or listed models, models installed in Ollama, and Ollama cloud models (name:cloud, name:size-cloud)."""
-        return name in self.ask_models_static() or name in installed or name.endswith(":cloud") or name.endswith("-cloud")
+        cloud = self.ask_allow_cloud_models and (name.endswith(":cloud") or name.endswith("-cloud"))
+        return name in self.ask_models_static() or name in installed or cloud
 
 
 @lru_cache
