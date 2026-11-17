@@ -306,7 +306,7 @@ func numericID(s string) (string, error) {
 func (a *app) findingsCmd() *cobra.Command {
 	c := &cobra.Command{Use: "findings", Short: "List scanner findings"}
 	c.AddCommand(a.listCmd("ls", "List findings (Trivy, Grype, CycloneDX, cosign, k8sgpt), most severe first", "/api/v1/findings", func(cmd *cobra.Command, q url.Values) {
-		strFlag(cmd, q, "scanner", "scanner", "", "trivy, grype, cyclonedx, cosign, k8sgpt or owasp-cve-lite")
+		strFlag(cmd, q, "scanner", "scanner", "", "trivy, grype, cyclonedx, cosign, k8sgpt, owasp-cve-lite or drift")
 		strFlag(cmd, q, "severity", "severity", "", "critical, high, medium, low or info")
 		strFlag(cmd, q, "status", "status", "open", "open, resolved or accepted")
 		strFlag(cmd, q, "target", "target", "", "image or resource")
@@ -478,14 +478,14 @@ const maxIngest = 64 << 20
 func (a *app) ingestCmd() *cobra.Command {
 	var target, cluster string
 	cmd := &cobra.Command{
-		Use: "ingest TYPE FILE", Short: "Send a scanner report: trivy, grype, cyclonedx, cosign, k8sgpt or owasp-cve-lite (FILE - reads standard input)",
+		Use: "ingest TYPE FILE", Short: "Send a scanner report: trivy, grype, cyclonedx, cosign, k8sgpt, owasp-cve-lite or drift (FILE - reads standard input)",
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			kind := args[0]
 			switch kind {
-			case "trivy", "grype", "cyclonedx", "cosign", "k8sgpt", "owasp-cve-lite":
+			case "trivy", "grype", "cyclonedx", "cosign", "k8sgpt", "owasp-cve-lite", "drift":
 			default:
-				return fail(ExitUsage, "unknown report type %q (trivy, grype, cyclonedx, cosign, k8sgpt, owasp-cve-lite)", kind)
+				return fail(ExitUsage, "unknown report type %q (trivy, grype, cyclonedx, cosign, k8sgpt, owasp-cve-lite, drift)", kind)
 			}
 			var r io.Reader = a.env.Stdin
 			if args[1] != "-" {

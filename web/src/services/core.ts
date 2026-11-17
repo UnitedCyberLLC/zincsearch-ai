@@ -27,7 +27,7 @@ export type ApiAction =
 
 export interface ApiFinding {
   id: number;
-  scanner: "trivy" | "grype" | "cyclonedx" | "cosign" | "k8sgpt" | "owasp-cve-lite";
+  scanner: "trivy" | "grype" | "cyclonedx" | "cosign" | "k8sgpt" | "owasp-cve-lite" | "drift";
   fingerprint: string;
   cluster: string | null;
   kind: string;
@@ -133,7 +133,7 @@ export type ToolStatus = "current" | "update" | "major_upgrade" | "unknown" | "n
 export interface ApiTool {
   id: string;
   name: string;
-  group: "scanner" | "collection" | "tooling" | "alerting";
+  group: "scanner" | "collection" | "tooling" | "alerting" | "gitops";
   installed: string | null;
   installed_source: "report" | "reported" | "detected" | null;
   latest: string | null;

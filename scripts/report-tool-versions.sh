@@ -8,6 +8,8 @@
 set -euo pipefail
 
 SERVER="${KUBESEARCH_SERVER:-http://127.0.0.1:4083}"
+API_URL="${SERVER%/}"
+[[ "$API_URL" != */api ]] && API_URL="$API_URL/api"
 PATH="$PATH:$HOME/go/bin"
 DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
 [ "$DRY" = 1 ] || [ -n "${KUBESEARCH_TOKEN:-}" ] || { echo "set KUBESEARCH_TOKEN (ingest scope), or use --dry-run" >&2; exit 1; }
@@ -21,6 +23,7 @@ declare -A CMD=(
   [cyclonedx]="cyclonedx --version"
   [k8sgpt]="k8sgpt version"
   [owasp-cve-lite]="cve-lite --version"
+  [flux]="flux --version"
 )
 ok=0
 for tool in "${!CMD[@]}"; do
@@ -31,7 +34,7 @@ for tool in "${!CMD[@]}"; do
   else v=$(${CMD[$tool]} 2>&1 | first_version || true); fi
   [ -n "$v" ] || { echo "skip   $tool (no version in output)"; continue; }
   if [ "$DRY" = 1 ]; then echo "would report $tool $v"; continue; fi
-  code=$(curl -sS -o /dev/null -w '%{http_code}' -X PUT "$SERVER/v1/tools/$tool/version" \
+  code=$(curl -sS -o /dev/null -w '%{http_code}' -X PUT "$API_URL/v1/tools/$tool/version" \
     -H "Authorization: Bearer $KUBESEARCH_TOKEN" -H 'Content-Type: application/json' -d "{\"version\":\"$v\"}")
   echo "$code  $tool $v"; ok=$((ok+1))
 done

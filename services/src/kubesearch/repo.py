@@ -409,7 +409,7 @@ def overview(conn: Conn, hours: int = 6) -> dict[str, Any]:
 
     sig = conn.execute("SELECT count(*) FILTER (WHERE (data->>'verified')::boolean) AS verified, count(*) AS total FROM findings WHERE scanner='cosign' AND status='open'").fetchone()
     sbom = conn.execute("SELECT coalesce(sum((data->>'components')::int), 0) AS n FROM findings WHERE kind='sbom' AND status='open'").fetchone()["n"]  # type: ignore[index]
-    last_scan = conn.execute("SELECT max(last_seen) AS t FROM findings").fetchone()["t"]  # type: ignore[index]
+    last_scan = conn.execute("SELECT max(last_seen) AS t FROM findings WHERE kind <> 'drift'").fetchone()["t"]  # type: ignore[index]
 
     latest = conn.execute("SELECT id, alert_id, window_start, window_end, summary, structured, model, created_at FROM incident_summaries ORDER BY id DESC LIMIT 1").fetchone()
     briefing = None

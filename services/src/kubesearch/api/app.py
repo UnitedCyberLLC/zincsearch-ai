@@ -238,10 +238,10 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
             raise _http(e)
 
     @app.get("/v1/findings", tags=["findings"])
-    def findings(scanner: str | None = Query(None, pattern="^(trivy|grype|cyclonedx|cosign|k8sgpt|owasp-cve-lite)$"), severity: str | None = Query(None, pattern="^(critical|high|medium|low|info)$"),
+    def findings(scanner: str | None = Query(None, pattern="^(trivy|grype|cyclonedx|cosign|k8sgpt|owasp-cve-lite|drift)$"), severity: str | None = Query(None, pattern="^(critical|high|medium|low|info)$"),
                  status: str | None = Query("open", pattern="^(open|resolved|accepted)$"), target: str | None = Query(None, max_length=300), q: str | None = Query(None, max_length=200),
                  limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0), cluster: str | None = Query(None, max_length=100),
-                 fixable: bool | None = Query(None), kind: str | None = Query(None, pattern="^(vulnerability|misconfiguration|signature|sbom|analysis)$"),
+                 fixable: bool | None = Query(None), kind: str | None = Query(None, pattern="^(vulnerability|misconfiguration|signature|sbom|analysis|drift)$"),
                  _: Identity = Depends(current_identity)) -> dict[str, Any]:
         with db.connection() as conn, conn.transaction():
             governance._expire(conn)

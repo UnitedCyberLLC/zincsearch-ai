@@ -42,6 +42,8 @@ TOOLS: dict[str, dict[str, Any]] = {
                "how": "Pin the k8sgpt {to} image digest in Dockerfile.services, rebuild and scan kubesearch-services, push, roll out, then run scripts/bom.sh build and check. Release: {url}"},
     "owasp-cve-lite": {"name": "OWASP CVE Lite", "group": "scanner", "repo": "OWASP/cve-lite-cli",
                        "how": "Install OWASP CVE Lite {to} from {url}. Check that `scan --format json` output still ingests (kubesearch ingest owasp-cve-lite) before relying on it."},
+    "flux": {"name": "Flux", "group": "gitops", "repo": "fluxcd/flux2",
+             "how": "Install the flux CLI {to} from {url}, then run `flux check --pre`. To upgrade a cluster that runs Flux, re-run `flux install` (or `flux bootstrap`) with {to}, and check that every Kustomization and HelmRelease reports Ready."},
     "fluent-bit": {"name": "Fluent Bit", "group": "collection", "repo": "fluent/fluent-bit",
                    "how": "Pin the Fluent Bit {to} image digest in k8s/fluent-bit-daemonset.yaml, apply it, check the DaemonSet rolls out, then update ai-bom/inventory.yaml. Release: {url}"},
     "keep": {"name": "Keep", "group": "alerting", "repo": "keephq/keep", "needs": "keep",

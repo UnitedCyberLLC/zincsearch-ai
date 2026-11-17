@@ -1671,7 +1671,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "pattern": "^(trivy|grype|cyclonedx|cosign|k8sgpt|owasp-cve-lite)$",
+                  "pattern": "^(trivy|grype|cyclonedx|cosign|k8sgpt|owasp-cve-lite|drift)$",
                   "type": "string"
                 },
                 {
@@ -1813,7 +1813,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "pattern": "^(vulnerability|misconfiguration|signature|sbom|analysis)$",
+                  "pattern": "^(vulnerability|misconfiguration|signature|sbom|analysis|drift)$",
                   "type": "string"
                 },
                 {

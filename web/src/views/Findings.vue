@@ -28,6 +28,7 @@
       <q-tabs v-model="tab" dense no-caps align="left" active-color="primary" indicator-color="primary" class="ks-tabs">
         <q-tab name="trivy" :label="t('ks.findings.tabTrivy', { n: trivy.total })" />
         <q-tab v-if="misconfig.total" name="misconfig" :label="t('ks.findings.tabMisconfig', { n: misconfig.total })" />
+        <q-tab name="drift" :label="t('ks.findings.tabDrift', { n: drift.total })" />
         <q-tab name="owasp" :label="t('ks.findings.tabOwasp', { n: owasp.length })" />
         <q-tab name="sigs" :label="t('ks.findings.tabSigs', { n: unsigned })" />
         <q-tab name="sbom" :label="t('ks.findings.tabSbom', { n: sbom.length })" />
@@ -66,6 +67,21 @@
             </template>
             <template #body-cell-id="props"><q-td :props="props" class="ks-mono">{{ props.value }}</q-td></template>
             <template #body-cell-image="props"><q-td :props="props" class="ks-mono">{{ props.value }}</q-td></template>
+          </q-table>
+        </q-tab-panel>
+
+        <q-tab-panel name="drift" class="q-pa-none">
+          <p class="ks-trivy__note">{{ t("ks.findings.driftNote") }}</p>
+          <ks-state :loading="driftState.loading.value" :loaded="driftState.loaded.value" :error="driftState.error.value" @retry="reloadDrift" />
+          <p v-if="drift.total > drift.items.length" class="ks-trivy__note" data-test="drift-truncated">{{ t("ks.findings.truncated", { shown: drift.items.length, total: drift.total }) }}</p>
+          <q-table flat class="ks-table" :rows="driftRows" :columns="driftCols" row-key="id" :pagination="{ rowsPerPage: 25 }" :no-data-label="t('ks.findings.emptyDrift')">
+            <template #body-cell-severity="props">
+              <q-td :props="props"><span :class="`ks-sev ks-sev--${props.value}`">{{ t(`ks.severity.${props.value}`) }}</span></q-td>
+            </template>
+            <template #body-cell-object="props"><q-td :props="props" class="ks-mono">{{ props.value }}</q-td></template>
+            <template #body-cell-field="props"><q-td :props="props" class="ks-mono">{{ props.value }}</q-td></template>
+            <template #body-cell-declared="props"><q-td :props="props" class="ks-mono">{{ props.value }}</q-td></template>
+            <template #body-cell-live="props"><q-td :props="props" class="ks-mono">{{ props.value }}</q-td></template>
           </q-table>
         </q-tab-panel>
 
@@ -154,6 +170,7 @@ export default defineComponent({
       none
     );
     const misconfigState = useAsync(() => core.findings({ scanner: "trivy", kind: "misconfiguration", limit: 500, ...clusterParam() }), none);
+    const driftState = useAsync(() => core.findings({ scanner: "drift", limit: 500, ...clusterParam() }), none);
     // OWASP CVE Lite marks a waived finding as accepted, so both states are needed to show it.
     const owaspState = useAsync(async () => {
       const [open, waived] = await Promise.all([
@@ -188,6 +205,13 @@ export default defineComponent({
     const misconfigRows = computed(() =>
       misconfig.value.items.map((f) => ({ id: f.id, severity: f.severity as Severity, check: f.vuln_id ?? "—", image: f.target, title: f.title ?? "—", cluster: f.cluster ?? coreStatus.clusterName }))
     );
+    const drift = computed(() => driftState.data.value);
+    const driftRows = computed(() =>
+      drift.value.items.map((f) => ({
+        id: f.id, severity: f.severity as Severity, object: f.component ?? "—", field: (f.data.path as string) || t("ks.findings.driftWholeObject"),
+        declared: (f.data.declared as string) ?? "—", live: f.data.change === "object-missing" ? t("ks.findings.driftNoObject") : ((f.data.live as string) ?? "—"),
+      }))
+    );
     const owasp = computed(() =>
       owaspState.data.value.map((f) => ({
         id: f.id, severity: f.severity as Severity, vuln: f.vuln_id ?? "—", pkg: f.component ?? "—", installed: f.version ?? "—", fixed: f.fixed_version || "—",
@@ -214,6 +238,9 @@ export default defineComponent({
     const misconfigCols: QTableColumn[] = [
       sev("severity"), col("id", "check", "check", true), col("image", "image", "image", true), col("title", "title", "title"), col("cluster", "cluster", "cluster", true),
     ];
+    const driftCols: QTableColumn[] = [
+      sev("severity"), col("object", "object", "object", true), col("field", "field", "field", true), col("declared", "declared", "declared"), col("live", "live", "live"),
+    ];
     const owaspCols: QTableColumn[] = [
       sev("severity"), col("id", "vuln", "vuln", true), col("pkg", "pkg", "pkg", true), col("installed", "installed", "installed"),
       col("fixed", "fixed", "fixed"), col("state", "status", "state", true), col("reason", "waiver", "reason"), col("source", "source", "source"),
@@ -232,9 +259,10 @@ export default defineComponent({
     const reloadTrivy = () => trivyState.reload();
     const reloadOwasp = () => owaspState.reload();
     const reloadMisconfig = () => misconfigState.reload();
-    const reloadAll = () => Promise.all([summaryState.reload(), trivyState.reload(), misconfigState.reload(), owaspState.reload(), supplyState.reload()]);
+    const reloadDrift = () => driftState.reload();
+    const reloadAll = () => Promise.all([summaryState.reload(), trivyState.reload(), misconfigState.reload(), driftState.reload(), owaspState.reload(), supplyState.reload()]);
     return {
-      t, coreStatus, tab, cluster, clusterOptions, severity, fixable, query, severityOptions, fixableOptions, summary, summaryState, trivyState, owaspState, misconfigState,
+      t, coreStatus, tab, cluster, clusterOptions, severity, fixable, query, severityOptions, fixableOptions, summary, summaryState, trivyState, owaspState, misconfigState, driftState, drift, driftRows, driftCols, reloadDrift,
       trivy, trivyRows, misconfig, misconfigRows, misconfigCols, reloadMisconfig, owasp, signatures, sbom, unsigned, vulnCols, owaspCols, sigCols, sbomCols, reloadTrivy, reloadOwasp, reloadAll,
     };
   },

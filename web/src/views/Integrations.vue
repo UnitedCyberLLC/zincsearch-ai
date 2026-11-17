@@ -261,6 +261,7 @@ export default defineComponent({
 ${ex("owasp-cve-lite", "owasp.json")}
 # List the upgrades it says are needed (it changes no files):
 owasp-cve-lite heal .` },
+        { id: "drift", icon: "difference", title: t("ks.integrations.driftTitle"), desc: t("ks.integrations.driftDesc"), state: scanState("drift"), note: scanNote("drift"), setup: `# compares the manifests in k8s/ with the live objects; reads only, changes nothing\nuv run --package kubesearch-services python scripts/drift_check.py --out drift.json\n${ex("drift", "drift.json")}` },
       ];
       const ollama = status.data.value?.ollama;
       const coreActive: CardState = ints.data.value || status.data.value ? "active" : "available";
@@ -268,6 +269,7 @@ owasp-cve-lite heal .` },
       const tooling: Card[] = [
         { id: "ollama", icon: "psychology", title: "Ollama", desc: t("ks.integrations.ollamaDesc"), state: ollama ? (ollama.reachable && !ollama.models_missing.length ? "active" : "attention") : "waiting",
           note: ollama?.models_missing.length ? ollama.models_missing.join(", ") : undefined },
+        { id: "flux", icon: "sync_alt", title: "Flux", desc: t("ks.integrations.fluxDesc"), state: "available", setup: "flux --version\nflux check --pre\n# bootstrap or upgrade a cluster to the version shown above:\nflux install" },
         { id: "mcp", icon: "extension", title: "MCP server", desc: t("ks.integrations.mcpDesc"), state: coreActive, setup: `kubesearch-mcp --transport http  # streamable HTTP on :8091, bearer-token auth\n# client: { "url": "http://HOST:8091/mcp", "headers": { "Authorization": "Bearer ksat_..." } }` },
         { id: "cve-now", icon: "rss_feed", title: "cve.now MCP", desc: t("ks.integrations.cveNowDesc"), state: "active", note: "https://mcp.cve.now/mcp · get_vulnerability, list_feed, check_stack", setup: `claude mcp add --transport http cve-now https://mcp.cve.now/mcp\n# or in mcp_config.json / .cursor/mcp.json:\n# { "mcpServers": { "cve-now": { "url": "https://mcp.cve.now/mcp" } } }` },
         { id: "cli", icon: "terminal", title: "kubesearch CLI", desc: t("ks.integrations.cliDesc"), state: serverActive, link: "/cli" },
