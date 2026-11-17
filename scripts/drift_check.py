@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.request
@@ -25,8 +26,14 @@ from kubesearch.drift import SKIP_KINDS, compare, show
 CLUSTER_SCOPED = {"Namespace", "ClusterRole", "ClusterRoleBinding", "CustomResourceDefinition", "PersistentVolume", "StorageClass", "ClusterIssuer"}
 
 
+KIND = re.compile(r"^[A-Za-z][A-Za-z0-9]{0,62}$")
+DNS = re.compile(r"^[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?$")  # DNS-1123: cannot start with "-", so it cannot be read as an option
+
+
 def live_object(kind: str, name: str, namespace: str | None) -> dict | None:
-    cmd = ["kubectl", "get", kind.lower(), name, "-o", "json"] + (["-n", namespace] if namespace and kind not in CLUSTER_SCOPED else [])
+    if not KIND.match(kind) or not DNS.match(name) or (namespace and not DNS.match(namespace)):
+        raise SystemExit(f"refusing to query {kind!r} {name!r} {namespace!r}: not a valid Kubernetes kind, name or namespace")
+    cmd = ["kubectl", "get", "-o", "json"] + ([f"--namespace={namespace}"] if namespace and kind not in CLUSTER_SCOPED else []) + ["--", f"{kind.lower()}/{name}"]
     p = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
     if p.returncode == 0:
         return json.loads(p.stdout)

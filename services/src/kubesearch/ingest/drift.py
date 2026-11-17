@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..drift import classify
+from ..drift import classify, show
 from ..models import FindingIn, ParsedReport
 from .common import ReportError, as_dict, as_list, text
 
@@ -36,7 +36,8 @@ def parse(report: Any, target: str | None) -> ParsedReport:
         else:
             path = text(item.get("path"), 300) or ""
             check, sev = classify(path, change)
-            declared, live = text(item.get("declared"), 200), text(item.get("live"), 200)
+            # redacted here as well, so a report built by other tooling cannot store a credential
+            declared, live = text(show(path, item.get("declared")), 200), text(show(path, item.get("live")), 200)
             title = f"{path}: declared {declared}, live {live}"
         findings.append(FindingIn(
             scanner="drift", kind="drift", target=tgt, component=obj, vuln_id=f"{check}:{path}" if path else check,

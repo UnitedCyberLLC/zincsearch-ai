@@ -48,6 +48,18 @@ def test_checks_rank_an_image_above_a_label_and_sensitive_values_are_hidden():
     assert show("spec.replicas", 2) == "2" and len(show("x", "y" * 500)) <= 160
 
 
+def test_credentials_in_free_text_values_are_hidden_by_value_and_on_the_server_too():
+    assert show("data.DATABASE_URL", "postgres://app:hunter2@db:5432/x") == "(hidden)"
+    assert show("spec.template.spec.containers[a].env[MODE].value", "AbCdEf0123456789AbCdEf0123456789") == "(hidden)"
+    assert show("spec.template.spec.containers[a].args[0]", "--api-key=abc") == "(hidden)"
+    assert show("data.KUBESEARCH_OLLAMA_URL", "http://192.168.10.50:11434") == "http://192.168.10.50:11434"
+    image = "registry/core@sha256:" + "a" * 64  # a long digest is not a secret: an image path is not free text
+    assert show("spec.template.spec.containers[a].image", image) == image
+    # a report made by other tooling is redacted when it is parsed
+    r = parse_report("drift", {"drift": [{"object": "ns/ConfigMap/c", "path": "data.DB", "declared": "x", "live": "mysql://root:pw@h/db", "change": "changed"}]})
+    assert r.findings[0].data["live"] == "(hidden)" and "pw" not in (r.findings[0].title or "")
+
+
 def test_equal_quantities_written_differently_are_not_drift():
     d = {"resources": {"limits": {"memory": "2048Mi", "cpu": "500m"}}}
     assert compare(d, {"resources": {"limits": {"memory": "2Gi", "cpu": "0.5"}}}) == []

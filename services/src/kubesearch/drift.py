@@ -116,11 +116,21 @@ def classify(path: str, change: str) -> tuple[str, str]:
     return "field", "medium"
 
 
+# Places where a person puts free text that may hold a credential: environment values, arguments, ConfigMap data.
+FREE_TEXT = re.compile(r"(\.env\[|\.args|\.command|^data\.|^binaryData\.|\.data\.)")
+USERINFO = re.compile(r"://[^/@\s]+@")  # https://user:password@host
+TOKENISH = re.compile(r"^[A-Za-z0-9+/=_.\-]{20,}$")  # one long word with no spaces: a key, a token, a hash
+PEM = re.compile(r"-----BEGIN [A-Z ]*(PRIVATE KEY|CERTIFICATE)")
+
+
 def show(path: str, value: Any, limit: int = 160) -> str:
-    """A value fit to store and display: sensitive-looking fields are hidden, long text is cut."""
+    """A value fit to store and display. Hidden: anything under a sensitive-looking name, and, in free-text fields
+    (env values, arguments, ConfigMap data), a URL with credentials, a key block or one long token-like word."""
     if value is None:
         return "(absent)"
     if SENSITIVE.search(path):
         return "(hidden)"
     s = str(value) if not isinstance(value, (dict, list)) else "(structure)"
+    if FREE_TEXT.search(path) and (USERINFO.search(s) or PEM.search(s) or TOKENISH.match(s) or SENSITIVE.search(s)):
+        return "(hidden)"
     return s if len(s) <= limit else s[: limit - 1] + "…"
