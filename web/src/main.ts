@@ -1,4 +1,4 @@
-import { createApp } from "vue";
+import { createApp, type Plugin } from "vue";
 import { Quasar, Dialog, Notify, Dark } from "quasar";
 import VueApexCharts from "vue3-apexcharts";
 
@@ -33,7 +33,8 @@ myApp
   })
   .use(i18n);
 
-myApp.use(VueApexCharts);
+// vue3-apexcharts 1.4 types its install() with a required argument that Vue 3.5's use() does not accept.
+myApp.use(VueApexCharts as unknown as Plugin);
 
 // createApp(App).mount('#app')
 // Resolve the API endpoint and restore the login session (an HttpOnly cookie)

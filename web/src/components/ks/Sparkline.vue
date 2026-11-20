@@ -102,6 +102,10 @@ export default defineComponent({
 .ks-spark {
   display: block;
   overflow: visible;
+  // In a flex row the chart gives way to the number beside it instead of running out of its panel.
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ks-spark__line {

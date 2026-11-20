@@ -40,6 +40,8 @@ export const getLocale = () => {
 };
 
 const i18n = createI18n({
+  // Composition mode, as the build already forces with __VUE_I18N_LEGACY_API__; stated here so tests on Node match it.
+  legacy: false,
   locale: getLocale(),
   fallbackLocale: "en",
   messages: messages,

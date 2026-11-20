@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import vue from "@vitejs/plugin-vue";
 import { quasar, transformAssetUrls } from "@quasar/vite-plugin";
@@ -52,7 +53,8 @@ export default defineConfig({
       template: { transformAssetUrls },
     }),
     quasar({
-      sassVariables: "src/styles/quasar-variables.sass",
+      // Absolute: the modern Sass API in Vite 6 no longer resolves a path relative to the project root.
+      sassVariables: fileURLToPath(new URL("./src/styles/quasar-variables.sass", import.meta.url)),
     }),
   ],
 });

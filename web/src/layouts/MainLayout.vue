@@ -92,7 +92,7 @@
           dense
           round
           class="ks-iconbtn"
-          :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'"
+          :icon="isDark ? 'light_mode' : 'dark_mode'"
           :aria-label="t('menu.toggleTheme')"
           @click="toggleTheme"
         >
@@ -182,14 +182,14 @@
         <keep-alive>
           <component
             :is="Component"
-            v-if="$route.meta.keepAlive"
-            :key="$route.name"
+            v-if="route.meta.keepAlive"
+            :key="route.name"
           />
         </keep-alive>
         <component
           :is="Component"
-          v-if="!$route.meta.keepAlive"
-          :key="$route.name"
+          v-if="!route.meta.keepAlive"
+          :key="route.name"
         />
       </router-view>
     </q-page-container>
@@ -403,8 +403,13 @@ export default {
     const user = store.state.user;
     const initial = computed(() => (user.name || "?").slice(0, 1).toUpperCase());
 
+    // Named setup values rather than the global $q and $route, so the template type-checks on any plugin typing.
+    const isDark = computed(() => $q.dark.isActive);
+
     return {
       t,
+      route,
+      isDark,
       timeRange,
       setRange,
       ranges,

@@ -743,6 +743,37 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-037: Upgrade the console's frontend toolchain and dependencies in tested phases
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-20 |
+| **Deciders** | The platform owner ("Can we fix the Frontend dependencies ... and not break the application") |
+
+- Context: CVE Lite reported 65 findings in `web/` (10 critical), on a 2022 stack (Vue 3.2, Vite 2, vitest 0.23, TypeScript 4.9). Of 39
+  test files, 29 could not load on Node 26, so the suite could not guard an upgrade.
+- Decision: upgrade in phases, each ending with `npm run build`, `vitest run` and a browser check of the Overview page with a mocked
+  API (5 KPI panels, 2 charts, 8 panels, no console errors, no sparkline overflowing its panel). 1) Test stack: vitest 3.2.6 then 4.1.12,
+  happy-dom 21.0.4, an in-memory `localStorage` fallback in the test setup (Node 25+ ships a stub that hides happy-dom's), and
+  `legacy: false` stated in `createI18n`. The suite went from 39 tests running to 128, all passing. 2) TypeScript 5.9.3, vue-tsc 3.3.14,
+  Vue 3.5.45, vue-router 4.6.4. 3) Vite 6.4.6, plugin-vue 5.2.4, `@quasar/vite-plugin` 1.12.0, Quasar 2.32.2, with an absolute
+  `sassVariables` path (Vite 6 uses the modern Sass API) and named setup values in `MainLayout.vue` instead of the global `$q` and `$route`.
+  4) axios 1.20.0, zod 4.6.6, vue-i18n 11.4.18, Cypress 15.15.0. The unused webpack-era packages `@cypress/vue`,
+  `@cypress/webpack-dev-server` and `sass-loader` were removed (Cypress uses the Vite bundler; nothing references them).
+  The Docker web stage moved from `node:18.18.2-slim` to `node:22.23.5-slim` (vue-i18n 11, Vite 6 and vitest 4 need Node 20 or newer);
+  that stage was built in Docker.
+- Not changed: apexcharts stays on 3.36.3 and vue3-apexcharts on 1.4.1; the newest vue3-apexcharts needs apexcharts 5, a chart-library
+  major that no finding asks for. ESLint 8 and prettier 2 stay; the 1,403 prettier errors in `src/` predate this work (an untouched
+  file has 54 at HEAD) and were not reformatted.
+- Consequences: Positive: CVE Lite findings in `web/` fell from 65 to 3, none of them runtime (`extract-zip` with no fixed release, and
+  `glob` and `minimatch` inside `@vue/test-utils` and vue-tsc). Negative: Cypress's binary was not downloaded (`--ignore-scripts`), so
+  the two e2e specs were not run; run `npx cypress install` before using them. The console image must be rebuilt for any of this to
+  reach the cluster. The Overview browser check is not in the repository yet.
+- Rollback: restore `web/package.json`, `web/package-lock.json`, the two Dockerfiles and the five edited source files from the commit before this one.
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?

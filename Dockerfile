@@ -2,7 +2,7 @@
 ############################
 # STEP 1 build web dist
 ############################
-FROM node:18.18.2-slim as webBuilder
+FROM node:22.23.5-slim as webBuilder
 WORKDIR /web
 COPY ./web /web/
 # Two console tests import the API description from ../docs/api; the type check in `npm run build` needs it.
