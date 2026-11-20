@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "f59e4152cd74f7164e61562be66d4f1b79713523a9510eee4556c007e000ae97"
+        "value": "c6d4d1d3996e70bff0ccbd1d57c6e16334bec2029f0dfef1a7ce70e7d9f45cd9"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-11-20T06:29:57Z"
+    "timestamp": "2026-11-20T09:07:47Z"
   },
   "components": [
     {
@@ -1689,10 +1689,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/github.com/bytedance/sonic@v1.11.2",
+      "bom-ref": "pkg:golang/github.com/bytedance/sonic@v1.10.2",
       "type": "library",
       "name": "github.com/bytedance/sonic",
-      "version": "v1.11.2",
+      "version": "v1.10.2",
       "licenses": [
         {
           "license": {
@@ -1700,11 +1700,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/github.com/bytedance/sonic@v1.11.2",
+      "purl": "pkg:golang/github.com/bytedance/sonic@v1.10.2",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "github.com/bytedance/sonic@v1.11.2"
+          "value": "github.com/bytedance/sonic@v1.10.2"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -1767,10 +1767,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/github.com/cespare/xxhash/v2@v2.3.0",
+      "bom-ref": "pkg:golang/github.com/cespare/xxhash/v2@v2.2.0",
       "type": "library",
       "name": "github.com/cespare/xxhash/v2",
-      "version": "v2.3.0",
+      "version": "v2.2.0",
       "licenses": [
         {
           "license": {
@@ -1778,11 +1778,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/github.com/cespare/xxhash/v2@v2.3.0",
+      "purl": "pkg:golang/github.com/cespare/xxhash/v2@v2.2.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "github.com/cespare/xxhash/v2@v2.3.0"
+          "value": "github.com/cespare/xxhash/v2@v2.2.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -2352,10 +2352,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/github.com/gin-contrib/cors@v1.6.0",
+      "bom-ref": "pkg:golang/github.com/gin-contrib/cors@v1.4.0",
       "type": "library",
       "name": "github.com/gin-contrib/cors",
-      "version": "v1.6.0",
+      "version": "v1.4.0",
       "licenses": [
         {
           "license": {
@@ -2363,11 +2363,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/github.com/gin-contrib/cors@v1.6.0",
+      "purl": "pkg:golang/github.com/gin-contrib/cors@v1.4.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "github.com/gin-contrib/cors@v1.6.0"
+          "value": "github.com/gin-contrib/cors@v1.4.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -2820,10 +2820,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/github.com/go-playground/validator/v10@v10.19.0",
+      "bom-ref": "pkg:golang/github.com/go-playground/validator/v10@v10.14.1",
       "type": "library",
       "name": "github.com/go-playground/validator/v10",
-      "version": "v10.19.0",
+      "version": "v10.14.1",
       "licenses": [
         {
           "license": {
@@ -2831,11 +2831,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/github.com/go-playground/validator/v10@v10.19.0",
+      "purl": "pkg:golang/github.com/go-playground/validator/v10@v10.14.1",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "github.com/go-playground/validator/v10@v10.19.0"
+          "value": "github.com/go-playground/validator/v10@v10.14.1"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -2976,10 +2976,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/github.com/golang/glog@v1.2.5",
+      "bom-ref": "pkg:golang/github.com/golang/glog@v1.1.2",
       "type": "library",
       "name": "github.com/golang/glog",
-      "version": "v1.2.5",
+      "version": "v1.1.2",
       "licenses": [
         {
           "license": {
@@ -2987,11 +2987,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/github.com/golang/glog@v1.2.5",
+      "purl": "pkg:golang/github.com/golang/glog@v1.1.2",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "github.com/golang/glog@v1.2.5"
+          "value": "github.com/golang/glog@v1.1.2"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -3054,10 +3054,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/github.com/golang/protobuf@v1.5.4",
+      "bom-ref": "pkg:golang/github.com/golang/protobuf@v1.5.3",
       "type": "library",
       "name": "github.com/golang/protobuf",
-      "version": "v1.5.4",
+      "version": "v1.5.3",
       "licenses": [
         {
           "license": {
@@ -3065,11 +3065,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/github.com/golang/protobuf@v1.5.4",
+      "purl": "pkg:golang/github.com/golang/protobuf@v1.5.3",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "github.com/golang/protobuf@v1.5.4"
+          "value": "github.com/golang/protobuf@v1.5.3"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -3171,10 +3171,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/github.com/google/uuid@v1.6.0",
+      "bom-ref": "pkg:golang/github.com/google/uuid@v1.3.1",
       "type": "library",
       "name": "github.com/google/uuid",
-      "version": "v1.6.0",
+      "version": "v1.3.1",
       "licenses": [
         {
           "license": {
@@ -3182,11 +3182,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/github.com/google/uuid@v1.6.0",
+      "purl": "pkg:golang/github.com/google/uuid@v1.3.1",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "github.com/google/uuid@v1.6.0"
+          "value": "github.com/google/uuid@v1.3.1"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -3444,10 +3444,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/github.com/klauspost/compress@v1.18.7",
+      "bom-ref": "pkg:golang/github.com/klauspost/compress@v1.17.8",
       "type": "library",
       "name": "github.com/klauspost/compress",
-      "version": "v1.18.7",
+      "version": "v1.17.8",
       "licenses": [
         {
           "license": {
@@ -3465,11 +3465,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/github.com/klauspost/compress@v1.18.7",
+      "purl": "pkg:golang/github.com/klauspost/compress@v1.17.8",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "github.com/klauspost/compress@v1.18.7"
+          "value": "github.com/klauspost/compress@v1.17.8"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -3493,10 +3493,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/github.com/klauspost/cpuid/v2@v2.2.7",
+      "bom-ref": "pkg:golang/github.com/klauspost/cpuid/v2@v2.2.5",
       "type": "library",
       "name": "github.com/klauspost/cpuid/v2",
-      "version": "v2.2.7",
+      "version": "v2.2.5",
       "licenses": [
         {
           "license": {
@@ -3504,11 +3504,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/github.com/klauspost/cpuid/v2@v2.2.7",
+      "purl": "pkg:golang/github.com/klauspost/cpuid/v2@v2.2.5",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "github.com/klauspost/cpuid/v2@v2.2.7"
+          "value": "github.com/klauspost/cpuid/v2@v2.2.5"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -3571,10 +3571,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/github.com/leodido/go-urn@v1.4.0",
+      "bom-ref": "pkg:golang/github.com/leodido/go-urn@v1.2.4",
       "type": "library",
       "name": "github.com/leodido/go-urn",
-      "version": "v1.4.0",
+      "version": "v1.2.4",
       "licenses": [
         {
           "license": {
@@ -3582,11 +3582,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/github.com/leodido/go-urn@v1.4.0",
+      "purl": "pkg:golang/github.com/leodido/go-urn@v1.2.4",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "github.com/leodido/go-urn@v1.4.0"
+          "value": "github.com/leodido/go-urn@v1.2.4"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -4039,10 +4039,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/github.com/pelletier/go-toml/v2@v2.1.1",
+      "bom-ref": "pkg:golang/github.com/pelletier/go-toml/v2@v2.0.9",
       "type": "library",
       "name": "github.com/pelletier/go-toml/v2",
-      "version": "v2.1.1",
+      "version": "v2.0.9",
       "licenses": [
         {
           "license": {
@@ -4050,11 +4050,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/github.com/pelletier/go-toml/v2@v2.1.1",
+      "purl": "pkg:golang/github.com/pelletier/go-toml/v2@v2.0.9",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "github.com/pelletier/go-toml/v2@v2.1.1"
+          "value": "github.com/pelletier/go-toml/v2@v2.0.9"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -5058,10 +5058,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/github.com/ugorji/go/codec@v1.2.12",
+      "bom-ref": "pkg:golang/github.com/ugorji/go/codec@v1.2.11",
       "type": "library",
       "name": "github.com/ugorji/go/codec",
-      "version": "v1.2.12",
+      "version": "v1.2.11",
       "licenses": [
         {
           "license": {
@@ -5069,11 +5069,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/github.com/ugorji/go/codec@v1.2.12",
+      "purl": "pkg:golang/github.com/ugorji/go/codec@v1.2.11",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "github.com/ugorji/go/codec@v1.2.12"
+          "value": "github.com/ugorji/go/codec@v1.2.11"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -5697,10 +5697,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:golang/golang.org/x/arch@v0.7.0",
+      "bom-ref": "pkg:golang/golang.org/x/arch@v0.3.0",
       "type": "library",
       "name": "golang.org/x/arch",
-      "version": "v0.7.0",
+      "version": "v0.3.0",
       "licenses": [
         {
           "license": {
@@ -5708,11 +5708,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/golang.org/x/arch@v0.7.0",
+      "purl": "pkg:golang/golang.org/x/arch@v0.3.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "golang.org/x/arch@v0.7.0"
+          "value": "golang.org/x/arch@v0.3.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -5736,10 +5736,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/golang.org/x/crypto@v0.58.0",
+      "bom-ref": "pkg:golang/golang.org/x/crypto@v0.31.0",
       "type": "library",
       "name": "golang.org/x/crypto",
-      "version": "v0.58.0",
+      "version": "v0.31.0",
       "licenses": [
         {
           "license": {
@@ -5747,11 +5747,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/golang.org/x/crypto@v0.58.0",
+      "purl": "pkg:golang/golang.org/x/crypto@v0.31.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "golang.org/x/crypto@v0.58.0"
+          "value": "golang.org/x/crypto@v0.31.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -5775,10 +5775,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/golang.org/x/net@v0.62.0",
+      "bom-ref": "pkg:golang/golang.org/x/net@v0.25.0",
       "type": "library",
       "name": "golang.org/x/net",
-      "version": "v0.62.0",
+      "version": "v0.25.0",
       "licenses": [
         {
           "license": {
@@ -5786,11 +5786,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/golang.org/x/net@v0.62.0",
+      "purl": "pkg:golang/golang.org/x/net@v0.25.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "golang.org/x/net@v0.62.0"
+          "value": "golang.org/x/net@v0.25.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -5814,10 +5814,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/golang.org/x/sync@v0.24.0",
+      "bom-ref": "pkg:golang/golang.org/x/sync@v0.10.0",
       "type": "library",
       "name": "golang.org/x/sync",
-      "version": "v0.24.0",
+      "version": "v0.10.0",
       "licenses": [
         {
           "license": {
@@ -5825,11 +5825,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/golang.org/x/sync@v0.24.0",
+      "purl": "pkg:golang/golang.org/x/sync@v0.10.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "golang.org/x/sync@v0.24.0"
+          "value": "golang.org/x/sync@v0.10.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -5853,10 +5853,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/golang.org/x/sys@v0.49.0",
+      "bom-ref": "pkg:golang/golang.org/x/sys@v0.28.0",
       "type": "library",
       "name": "golang.org/x/sys",
-      "version": "v0.49.0",
+      "version": "v0.28.0",
       "licenses": [
         {
           "license": {
@@ -5864,11 +5864,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/golang.org/x/sys@v0.49.0",
+      "purl": "pkg:golang/golang.org/x/sys@v0.28.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "golang.org/x/sys@v0.49.0"
+          "value": "golang.org/x/sys@v0.28.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -5892,10 +5892,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/golang.org/x/term@v0.47.0",
+      "bom-ref": "pkg:golang/golang.org/x/term@v0.27.0",
       "type": "library",
       "name": "golang.org/x/term",
-      "version": "v0.47.0",
+      "version": "v0.27.0",
       "licenses": [
         {
           "license": {
@@ -5903,11 +5903,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/golang.org/x/term@v0.47.0",
+      "purl": "pkg:golang/golang.org/x/term@v0.27.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "golang.org/x/term@v0.47.0"
+          "value": "golang.org/x/term@v0.27.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -5931,10 +5931,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/golang.org/x/text@v0.43.0",
+      "bom-ref": "pkg:golang/golang.org/x/text@v0.21.0",
       "type": "library",
       "name": "golang.org/x/text",
-      "version": "v0.43.0",
+      "version": "v0.21.0",
       "licenses": [
         {
           "license": {
@@ -5942,11 +5942,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/golang.org/x/text@v0.43.0",
+      "purl": "pkg:golang/golang.org/x/text@v0.21.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "golang.org/x/text@v0.43.0"
+          "value": "golang.org/x/text@v0.21.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -5970,10 +5970,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/golang.org/x/tools@v0.51.0",
+      "bom-ref": "pkg:golang/golang.org/x/tools@v0.21.1-0.20240508182429-e35e4ccd0d2d",
       "type": "library",
       "name": "golang.org/x/tools",
-      "version": "v0.51.0",
+      "version": "v0.21.1-0.20240508182429-e35e4ccd0d2d",
       "licenses": [
         {
           "license": {
@@ -5981,11 +5981,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/golang.org/x/tools@v0.51.0",
+      "purl": "pkg:golang/golang.org/x/tools@v0.21.1-0.20240508182429-e35e4ccd0d2d",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "golang.org/x/tools@v0.51.0"
+          "value": "golang.org/x/tools@v0.21.1-0.20240508182429-e35e4ccd0d2d"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -6009,10 +6009,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20260526163538-3dc84a4a5aaa",
+      "bom-ref": "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20231030173426-d783a09b4405",
       "type": "library",
       "name": "google.golang.org/genproto/googleapis/api",
-      "version": "v0.0.0-20260526163538-3dc84a4a5aaa",
+      "version": "v0.0.0-20231030173426-d783a09b4405",
       "licenses": [
         {
           "license": {
@@ -6020,11 +6020,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20260526163538-3dc84a4a5aaa",
+      "purl": "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20231030173426-d783a09b4405",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "google.golang.org/genproto/googleapis/api@v0.0.0-20260526163538-3dc84a4a5aaa"
+          "value": "google.golang.org/genproto/googleapis/api@v0.0.0-20231030173426-d783a09b4405"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -6048,10 +6048,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20260526163538-3dc84a4a5aaa",
+      "bom-ref": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20231030173426-d783a09b4405",
       "type": "library",
       "name": "google.golang.org/genproto/googleapis/rpc",
-      "version": "v0.0.0-20260526163538-3dc84a4a5aaa",
+      "version": "v0.0.0-20231030173426-d783a09b4405",
       "licenses": [
         {
           "license": {
@@ -6059,11 +6059,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20260526163538-3dc84a4a5aaa",
+      "purl": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20231030173426-d783a09b4405",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "google.golang.org/genproto/googleapis/rpc@v0.0.0-20260526163538-3dc84a4a5aaa"
+          "value": "google.golang.org/genproto/googleapis/rpc@v0.0.0-20231030173426-d783a09b4405"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -6087,10 +6087,49 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/google.golang.org/grpc@v1.83.2",
+      "bom-ref": "pkg:golang/google.golang.org/genproto@v0.0.0-20231030173426-d783a09b4405",
+      "type": "library",
+      "name": "google.golang.org/genproto",
+      "version": "v0.0.0-20231030173426-d783a09b4405",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:golang/google.golang.org/genproto@v0.0.0-20231030173426-d783a09b4405",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "google.golang.org/genproto@v0.0.0-20231030173426-d783a09b4405"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "gomod"
+        },
+        {
+          "name": "aibom:producer-source",
+          "value": "derived-from-purl"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-hash-value"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-hash-algorithm"
+        }
+      ],
+      "manufacturer": {
+        "name": "Google LLC"
+      }
+    },
+    {
+      "bom-ref": "pkg:golang/google.golang.org/grpc@v1.59.0",
       "type": "library",
       "name": "google.golang.org/grpc",
-      "version": "v1.83.2",
+      "version": "v1.59.0",
       "licenses": [
         {
           "license": {
@@ -6098,11 +6137,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/google.golang.org/grpc@v1.83.2",
+      "purl": "pkg:golang/google.golang.org/grpc@v1.59.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "google.golang.org/grpc@v1.83.2"
+          "value": "google.golang.org/grpc@v1.59.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -6126,10 +6165,10 @@
       }
     },
     {
-      "bom-ref": "pkg:golang/google.golang.org/protobuf@v1.36.11",
+      "bom-ref": "pkg:golang/google.golang.org/protobuf@v1.31.0",
       "type": "library",
       "name": "google.golang.org/protobuf",
-      "version": "v1.36.11",
+      "version": "v1.31.0",
       "licenses": [
         {
           "license": {
@@ -6137,11 +6176,11 @@
           }
         }
       ],
-      "purl": "pkg:golang/google.golang.org/protobuf@v1.36.11",
+      "purl": "pkg:golang/google.golang.org/protobuf@v1.31.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "google.golang.org/protobuf@v1.36.11"
+          "value": "google.golang.org/protobuf@v1.31.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -7857,23 +7896,23 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40isaacs/cliui@8.0.2",
+      "bom-ref": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
       "type": "library",
       "group": "@isaacs",
-      "name": "cliui",
-      "version": "8.0.2",
+      "name": "nonrecursive-glob-match",
+      "version": "1.1.0",
       "licenses": [
         {
           "license": {
-            "id": "ISC"
+            "id": "BlueOak-1.0.0"
           }
         }
       ],
-      "purl": "pkg:npm/%40isaacs/cliui@8.0.2",
+      "purl": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "@isaacs/cliui@8.0.2"
+          "value": "@isaacs/nonrecursive-glob-match@1.1.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -7887,7 +7926,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3bc8dc8da6d76a578e1bd0d0d3e0115d66414df9cfe16340ab3ba224aee5978e009b118abff2763384cf8f18d8df39c109fbc15c5cee726d6dc1dc85c9b16a10"
+          "content": "18f9bf0dbbe4e512e68519f15c86bb9d3a4ad31b65e04d308f432c96cb8d889d45211394fb6fbd960502fdd805ec4cb84025a17c4b20c6294c44c09d1cf7c37f"
         }
       ]
     },
@@ -8623,41 +8662,6 @@
         {
           "alg": "SHA-512",
           "content": "ec535e365f0d084eda20dc7b59788a42b3d86560bf86fad3b2693ace6c5b23b2d35c4ee155e93f9fc01f560a5edb2f36ce5df0d07bc21cdd1b54a301a09702d3"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40pkgjs/parseargs@0.11.0",
-      "type": "library",
-      "group": "@pkgjs",
-      "name": "parseargs",
-      "version": "0.11.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40pkgjs/parseargs@0.11.0",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "@pkgjs/parseargs@0.11.0"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-producer"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "fb55648dd0f44012cfa1d1ab2547aa6ab1fc54022f40e0c86f087d5e93f94b28ac7fb628420b0928f345a2aa8b425bbe550fed552b21311ea5a0f327f14f9d3e"
         }
       ]
     },
@@ -12701,6 +12705,40 @@
       ]
     },
     {
+      "bom-ref": "pkg:npm/balanced-match@4.0.4",
+      "type": "library",
+      "name": "balanced-match",
+      "version": "4.0.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/balanced-match@4.0.4",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "balanced-match@4.0.4"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "npm"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "04bae011c453c17da8ea01b118e08dc8cbc64a9df96287ee633c3d87520c4d198aaadb40659554ebb6dd6fd3ebdaf50703cfa3de2dad25f8cee82ebee26c864c"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:npm/base64-js@1.5.1",
       "type": "library",
       "name": "base64-js",
@@ -12880,10 +12918,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/brace-expansion@2.1.8",
+      "bom-ref": "pkg:npm/brace-expansion@5.0.13",
       "type": "library",
       "name": "brace-expansion",
-      "version": "2.1.8",
+      "version": "5.0.13",
       "licenses": [
         {
           "license": {
@@ -12891,11 +12929,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/brace-expansion@2.1.8",
+      "purl": "pkg:npm/brace-expansion@5.0.13",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "brace-expansion@2.1.8"
+          "value": "brace-expansion@5.0.13"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -12909,7 +12947,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "067943cc3610a29953b194af3e2f3a08dce66dc6f4ed7f2e7d1f1f935ce2bda8842655c9922ab5310c830959a559cb166e3e9a597a879ebc307af6eb9bf49a8a"
+          "content": "561ddd9856dce3065ea31eccf48ff42fd19f15df374aee3ec82724fce17d1a2fcffdd0079f4453ed7e0af51ee030d3210dc9370ef851e905ec9d07638e0c0dbd"
         }
       ]
     },
@@ -14782,40 +14820,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/eastasianwidth@0.2.0",
-      "type": "library",
-      "name": "eastasianwidth",
-      "version": "0.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/eastasianwidth@0.2.0",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "eastasianwidth@0.2.0"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-producer"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "23cf1361959cf578981d1438ff7739ae38df8248e12f25b696e18885e18445b350e8e63bc93c9b6a74a90d765af32ed550ff589837186be7b2ab871aee22ea58"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/ecc-jsbn@0.1.2",
       "type": "library",
       "name": "ecc-jsbn",
@@ -14954,40 +14958,6 @@
         {
           "alg": "SHA-512",
           "content": "3128d8cdc58d380d1ec001e9cf4331a5816fc20eb28f2d4d1b7c6d7a8ab3eb8e150a8fd13e09ebd7f186b7e89cde2253cd0f04bb74dd335e126b09d5526184e8"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/emoji-regex@9.2.2",
-      "type": "library",
-      "name": "emoji-regex",
-      "version": "9.2.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/emoji-regex@9.2.2",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "emoji-regex@9.2.2"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-producer"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "2f5f03689b17494936fb8da9bfc98bb398c94f686a164144e23db5c0e9a06d4aac67684bef636c514efce60f515e0a37b3464d815978d93887a7766d3affd5ca"
         }
       ]
     },
@@ -17024,40 +16994,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/foreground-child@3.3.1",
-      "type": "library",
-      "name": "foreground-child",
-      "version": "3.3.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "purl": "pkg:npm/foreground-child@3.3.1",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "foreground-child@3.3.1"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-producer"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "8085e32aab45b96120cc544903d58241e4892d90e380950e302333c6dbc5abfdfb2a88ccd41146b9faac0b2d2be2a4909982ec65831ec91ab321638cba9d37b3"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/forever-agent@0.6.1",
       "type": "library",
       "name": "forever-agent",
@@ -17521,22 +17457,22 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/glob@10.5.0",
+      "bom-ref": "pkg:npm/glob@14.0.2",
       "type": "library",
       "name": "glob",
-      "version": "10.5.0",
+      "version": "14.0.2",
       "licenses": [
         {
           "license": {
-            "id": "ISC"
+            "id": "BlueOak-1.0.0"
           }
         }
       ],
-      "purl": "pkg:npm/glob@10.5.0",
+      "purl": "pkg:npm/glob@14.0.2",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "glob@10.5.0"
+          "value": "glob@14.0.2"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -17550,7 +17486,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "0df5cdf037e127b347dce7bb7059aedcd0aed7029b911789f13a2bcd20056d22ab94d69048a7c8cea62a558f3395bb3634b05b5a9462539d865f63db68154d92"
+          "content": "bdf3204d1d9d8cc1cf51c86c24c2e9665610bed8d52fe987a44af9c0fa6809b42cdafaff14134afb71a797d02b6b50d2b3801e838786f478800dbe7fae463f64"
         }
       ]
     },
@@ -19518,40 +19454,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/jackspeak@3.4.3",
-      "type": "library",
-      "name": "jackspeak",
-      "version": "3.4.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "BlueOak-1.0.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/jackspeak@3.4.3",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "jackspeak@3.4.3"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-producer"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "386959429cf6c9f6a103f45dd58f0277d48812caaf5e42d5a12c3f720c219e114c0dbb1015e658a0927b6c86414bd05c6a6516f7a6acabf9e93d6ba033e45007"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/javascript-natural-sort@0.7.1",
       "type": "library",
       "name": "javascript-natural-sort",
@@ -20803,22 +20705,22 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/lru-cache@10.4.3",
+      "bom-ref": "pkg:npm/lru-cache@11.5.3",
       "type": "library",
       "name": "lru-cache",
-      "version": "10.4.3",
+      "version": "11.5.3",
       "licenses": [
         {
           "license": {
-            "id": "ISC"
+            "id": "BlueOak-1.0.0"
           }
         }
       ],
-      "purl": "pkg:npm/lru-cache@10.4.3",
+      "purl": "pkg:npm/lru-cache@11.5.3",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "lru-cache@10.4.3"
+          "value": "lru-cache@11.5.3"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -20832,7 +20734,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "24d03365c5eb0ade365462ee633d337c0cc37c0bc9596e807d8943050c835790c2948da6e6c0262be3883bbb39f577ec46c587a74da3009ad169d3d1193b7a49"
+          "content": "53837c160ce65b173c935547f0aafa950835f14ec58ef6f2eb05c75515ff659ec8c166d1320ad16cfd16adbe6ae4d5629ebca9e1241a9a91ca76fb5e708b7152"
         }
       ]
     },
@@ -21439,6 +21341,40 @@
       ]
     },
     {
+      "bom-ref": "pkg:npm/minimatch@11.0.1",
+      "type": "library",
+      "name": "minimatch",
+      "version": "11.0.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BlueOak-1.0.0"
+          }
+        }
+      ],
+      "purl": "pkg:npm/minimatch@11.0.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "minimatch@11.0.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "npm"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "b7e567e835f8c0f0b14b6df2d370b4ba117b4b58e98b519fa8fae79448a9089680db292235b3245650eeb59b66bcb7d171437a47c018565cd3b10ad3e116682d"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:npm/minimatch@3.1.5",
       "type": "library",
       "name": "minimatch",
@@ -21469,40 +21405,6 @@
         {
           "alg": "SHA-512",
           "content": "5608d652c9e74fa9fe35493a799abbef37857695b62d60f33facc51ab09b1d789836e9790f3aa4d871d0e6e147d83356e576e9f3e8d5cda78db7de2cb04125e3"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/minimatch@9.0.9",
-      "type": "library",
-      "name": "minimatch",
-      "version": "9.0.9",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "purl": "pkg:npm/minimatch@9.0.9",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "minimatch@9.0.9"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-producer"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "381c0137d00be1daa61139694b6cdab31faf4de59c956ce46e57d993b2930398f78de38e373fed4429d9a26532bcd83cdf02f966ff52b3a1cc2570202fc47662"
         }
       ]
     },
@@ -22504,40 +22406,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/package-json-from-dist@1.0.1",
-      "type": "library",
-      "name": "package-json-from-dist",
-      "version": "1.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "BlueOak-1.0.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/package-json-from-dist@1.0.1",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "package-json-from-dist@1.0.1"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-producer"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "5046484b7fdbcb8382f2f2f73f67535d1113a5e6cb236362239bc8ae3683ff952dae4157fed35bc234d2440182ffeec2028da921c05a4605a670104772c68223"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/parent-module@1.0.1",
       "type": "library",
       "name": "parent-module",
@@ -22794,10 +22662,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/path-scurry@1.11.1",
+      "bom-ref": "pkg:npm/path-scurry@3.0.0",
       "type": "library",
       "name": "path-scurry",
-      "version": "1.11.1",
+      "version": "3.0.0",
       "licenses": [
         {
           "license": {
@@ -22805,11 +22673,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/path-scurry@1.11.1",
+      "purl": "pkg:npm/path-scurry@3.0.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "path-scurry@1.11.1"
+          "value": "path-scurry@3.0.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -22823,7 +22691,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "5dae0dc35ec54bd02940527dba62e2252e28ac68e6ed9cf052bc1a99c190b874b30f2b61f5ba0a0dac9c61d0dc643baa6004d7c381c55e06aa59372d5bfbf51c"
+          "content": "d694db42a1f5c08c0c8bf7a5790e657854d30a4cc5b0f7205cd8f0380f181865bf5b8fe41d3dddb2c13b67a347fb3baa34b3b3381d2e683eb5ca5edc01c56182"
         }
       ]
     },
@@ -25467,40 +25335,6 @@
         {
           "alg": "SHA-512",
           "content": "c0ac90450a63274b08a7ad84ad265d1ac8cc256b1aa79a1136284786ee86ec954effd8c807a5327af2feb57b8eaab9e0f23fdcc4a4d6c96530bd24eb8a2673fe"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/string-width@5.1.2",
-      "type": "library",
-      "name": "string-width",
-      "version": "5.1.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/string-width@5.1.2",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "string-width@5.1.2"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-producer"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "1e72ce091def8dc63c6dea0d2ed723679fe7c67d9a7e6304ea586b0eb79ba24a8c6a9f976de5bc9fd4d7a4f0cea9d18ae6a708de84f418a4d6eb00bb10c895a8"
         }
       ]
     },
@@ -28330,79 +28164,6 @@
         {
           "alg": "SHA-512",
           "content": "04ddb607979a30c23d50cb63ac677983978260fa423c3532d052576d8b1a4f9cd8c6314e7244b9dd2403137a56915a16a475d56f706b61c10de13c1ae7907970"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/wrap-ansi@7.0.0",
-      "type": "library",
-      "name": "wrap-ansi",
-      "version": "7.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/wrap-ansi@7.0.0",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "wrap-ansi@7.0.0"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "aibom:producer-source",
-          "value": "npm-package-json-author"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
-        }
-      ],
-      "manufacturer": {
-        "name": "Sindre Sorhus"
-      }
-    },
-    {
-      "bom-ref": "pkg:npm/wrap-ansi@8.1.0",
-      "type": "library",
-      "name": "wrap-ansi",
-      "version": "8.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/wrap-ansi@8.1.0",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "wrap-ansi@8.1.0"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-producer"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "b22ed0588eb350cab9e9b11216f6a0b66ccc7463ada317d1f927b3d753286df73bb66f9591472493d6d6d9479f7d319551b3a4b31992c34000da0b3c83bd4d09"
         }
       ]
     },
@@ -34081,7 +33842,7 @@
         "pkg:golang/github.com/dgraph-io/badger/v3@v3.2103.5",
         "pkg:golang/github.com/docker/go-units@v0.5.0",
         "pkg:golang/github.com/getsentry/sentry-go@v0.17.0",
-        "pkg:golang/github.com/gin-contrib/cors@v1.6.0",
+        "pkg:golang/github.com/gin-contrib/cors@v1.4.0",
         "pkg:golang/github.com/gin-contrib/pprof@v1.4.0",
         "pkg:golang/github.com/gin-gonic/gin@v1.9.1",
         "pkg:golang/github.com/go-ego/gse@v0.80.2",
@@ -34095,7 +33856,6 @@
         "pkg:golang/github.com/rs/zerolog@v1.29.1",
         "pkg:golang/github.com/segmentio/analytics-go/v3@v3.2.1",
         "pkg:golang/github.com/shirou/gopsutil/v3@v3.23.10",
-        "pkg:golang/github.com/spf13/cobra@v1.10.2",
         "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/github.com/swaggo/files@v0.0.0-20220728132757-551d4a08d97a",
         "pkg:golang/github.com/swaggo/gin-swagger@v1.5.3",
@@ -34108,10 +33868,9 @@
         "pkg:golang/github.com/zincsearch/wal@v1.2.6",
         "pkg:golang/go.etcd.io/bbolt@v1.3.8",
         "pkg:golang/go.etcd.io/etcd/client/v3@v3.5.10",
-        "pkg:golang/golang.org/x/crypto@v0.58.0",
-        "pkg:golang/golang.org/x/sync@v0.24.0",
-        "pkg:golang/golang.org/x/term@v0.47.0",
-        "pkg:golang/golang.org/x/text@v0.43.0",
+        "pkg:golang/golang.org/x/crypto@v0.31.0",
+        "pkg:golang/golang.org/x/sync@v0.10.0",
+        "pkg:golang/golang.org/x/text@v0.21.0",
         "pkg:golang/gopkg.in/yaml.v3@v3.0.1",
         "pkg:npm/%40fontsource-variable/open-sans@5.3.0",
         "pkg:npm/%40openuidev/lang-core@1.0.1",
@@ -34151,7 +33910,6 @@
         "pkg:npm/vue3-apexcharts@1.4.1",
         "pkg:npm/vue@3.5.45",
         "pkg:npm/vuex@4.0.2",
-        "pkg:npm/wrap-ansi@7.0.0",
         "pkg:npm/zod@4.6.6",
         "pkg:pypi/kubesearch-ai-workspace@0.0.0",
         "skill/aibom-register",
@@ -34230,7 +33988,7 @@
     {
       "ref": "pkg:golang/github.com/blevesearch/mmap-go@v1.0.4",
       "dependsOn": [
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
@@ -34262,15 +34020,15 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:golang/github.com/bytedance/sonic@v1.11.2",
+      "ref": "pkg:golang/github.com/bytedance/sonic@v1.10.2",
       "dependsOn": [
         "pkg:golang/github.com/chenzhuoyu/base64x@v0.0.0-20230717121745-296ad89f973d",
         "pkg:golang/github.com/chenzhuoyu/iasm@v0.9.1",
         "pkg:golang/github.com/davecgh/go-spew@v1.1.1",
-        "pkg:golang/github.com/klauspost/cpuid/v2@v2.2.7",
+        "pkg:golang/github.com/klauspost/cpuid/v2@v2.2.5",
         "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/github.com/twitchyliquid64/golang-asm@v0.15.1",
-        "pkg:golang/golang.org/x/arch@v0.7.0"
+        "pkg:golang/golang.org/x/arch@v0.3.0"
       ]
     },
     {
@@ -34278,7 +34036,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:golang/github.com/cespare/xxhash/v2@v2.3.0",
+      "ref": "pkg:golang/github.com/cespare/xxhash/v2@v2.2.0",
       "dependsOn": []
     },
     {
@@ -34288,9 +34046,9 @@
     {
       "ref": "pkg:golang/github.com/chenzhuoyu/base64x@v0.0.0-20230717121745-296ad89f973d",
       "dependsOn": [
-        "pkg:golang/github.com/bytedance/sonic@v1.11.2",
+        "pkg:golang/github.com/bytedance/sonic@v1.10.2",
         "pkg:golang/github.com/davecgh/go-spew@v1.1.1",
-        "pkg:golang/github.com/klauspost/cpuid/v2@v2.2.7",
+        "pkg:golang/github.com/klauspost/cpuid/v2@v2.2.5",
         "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
     },
@@ -34298,7 +34056,7 @@
       "ref": "pkg:golang/github.com/chenzhuoyu/iasm@v0.9.1",
       "dependsOn": [
         "pkg:golang/github.com/davecgh/go-spew@v1.1.1",
-        "pkg:golang/github.com/klauspost/cpuid/v2@v2.2.7",
+        "pkg:golang/github.com/klauspost/cpuid/v2@v2.2.5",
         "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
     },
@@ -34318,7 +34076,7 @@
       "ref": "pkg:golang/github.com/danieljoos/wincred@v1.2.3",
       "dependsOn": [
         "pkg:golang/github.com/stretchr/testify@v1.11.1",
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
@@ -34332,27 +34090,27 @@
         "pkg:golang/github.com/dgraph-io/ristretto@v0.1.1",
         "pkg:golang/github.com/dustin/go-humanize@v1.0.1",
         "pkg:golang/github.com/gogo/protobuf@v1.3.2",
-        "pkg:golang/github.com/golang/protobuf@v1.5.4",
+        "pkg:golang/github.com/golang/protobuf@v1.5.3",
         "pkg:golang/github.com/golang/snappy@v0.0.4",
         "pkg:golang/github.com/google/flatbuffers@v1.12.1",
-        "pkg:golang/github.com/klauspost/compress@v1.18.7",
+        "pkg:golang/github.com/klauspost/compress@v1.17.8",
         "pkg:golang/github.com/pkg/errors@v0.9.1",
         "pkg:golang/github.com/spf13/cobra@v1.10.2",
         "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/go.opencensus.io@v0.22.6",
-        "pkg:golang/golang.org/x/net@v0.62.0",
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/net@v0.25.0",
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
       "ref": "pkg:golang/github.com/dgraph-io/ristretto@v0.1.1",
       "dependsOn": [
-        "pkg:golang/github.com/cespare/xxhash/v2@v2.3.0",
+        "pkg:golang/github.com/cespare/xxhash/v2@v2.2.0",
         "pkg:golang/github.com/dustin/go-humanize@v1.0.1",
-        "pkg:golang/github.com/golang/glog@v1.2.5",
+        "pkg:golang/github.com/golang/glog@v1.1.2",
         "pkg:golang/github.com/pkg/errors@v0.9.1",
         "pkg:golang/github.com/stretchr/testify@v1.11.1",
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
@@ -34370,7 +34128,7 @@
     {
       "ref": "pkg:golang/github.com/gabriel-vasile/mimetype@v1.4.3",
       "dependsOn": [
-        "pkg:golang/golang.org/x/net@v0.62.0"
+        "pkg:golang/golang.org/x/net@v0.25.0"
       ]
     },
     {
@@ -34379,12 +34137,12 @@
         "pkg:golang/github.com/gin-gonic/gin@v1.9.1",
         "pkg:golang/github.com/pkg/errors@v0.9.1",
         "pkg:golang/github.com/sirupsen/logrus@v1.9.3",
-        "pkg:golang/golang.org/x/sys@v0.49.0",
-        "pkg:golang/golang.org/x/text@v0.43.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0",
+        "pkg:golang/golang.org/x/text@v0.21.0"
       ]
     },
     {
-      "ref": "pkg:golang/github.com/gin-contrib/cors@v1.6.0",
+      "ref": "pkg:golang/github.com/gin-contrib/cors@v1.4.0",
       "dependsOn": [
         "pkg:golang/github.com/gin-gonic/gin@v1.9.1",
         "pkg:golang/github.com/stretchr/testify@v1.11.1"
@@ -34405,17 +34163,17 @@
     {
       "ref": "pkg:golang/github.com/gin-gonic/gin@v1.9.1",
       "dependsOn": [
-        "pkg:golang/github.com/bytedance/sonic@v1.11.2",
+        "pkg:golang/github.com/bytedance/sonic@v1.10.2",
         "pkg:golang/github.com/gin-contrib/sse@v0.1.0",
-        "pkg:golang/github.com/go-playground/validator/v10@v10.19.0",
+        "pkg:golang/github.com/go-playground/validator/v10@v10.14.1",
         "pkg:golang/github.com/goccy/go-json@v0.10.2",
         "pkg:golang/github.com/json-iterator/go@v1.1.12",
         "pkg:golang/github.com/mattn/go-isatty@v0.0.20",
-        "pkg:golang/github.com/pelletier/go-toml/v2@v2.1.1",
+        "pkg:golang/github.com/pelletier/go-toml/v2@v2.0.9",
         "pkg:golang/github.com/stretchr/testify@v1.11.1",
-        "pkg:golang/github.com/ugorji/go/codec@v1.2.12",
-        "pkg:golang/golang.org/x/net@v0.62.0",
-        "pkg:golang/google.golang.org/protobuf@v1.36.11",
+        "pkg:golang/github.com/ugorji/go/codec@v1.2.11",
+        "pkg:golang/golang.org/x/net@v0.25.0",
+        "pkg:golang/google.golang.org/protobuf@v1.31.0",
         "pkg:golang/gopkg.in/yaml.v3@v3.0.1"
       ]
     },
@@ -34428,7 +34186,7 @@
     {
       "ref": "pkg:golang/github.com/go-ole/go-ole@v1.2.6",
       "dependsOn": [
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
@@ -34465,7 +34223,7 @@
     {
       "ref": "pkg:golang/github.com/go-playground/locales@v0.14.1",
       "dependsOn": [
-        "pkg:golang/golang.org/x/text@v0.43.0"
+        "pkg:golang/golang.org/x/text@v0.21.0"
       ]
     },
     {
@@ -34475,14 +34233,14 @@
       ]
     },
     {
-      "ref": "pkg:golang/github.com/go-playground/validator/v10@v10.19.0",
+      "ref": "pkg:golang/github.com/go-playground/validator/v10@v10.14.1",
       "dependsOn": [
         "pkg:golang/github.com/gabriel-vasile/mimetype@v1.4.3",
         "pkg:golang/github.com/go-playground/locales@v0.14.1",
         "pkg:golang/github.com/go-playground/universal-translator@v0.18.1",
-        "pkg:golang/github.com/leodido/go-urn@v1.4.0",
-        "pkg:golang/golang.org/x/crypto@v0.58.0",
-        "pkg:golang/golang.org/x/text@v0.43.0"
+        "pkg:golang/github.com/leodido/go-urn@v1.2.4",
+        "pkg:golang/golang.org/x/crypto@v0.31.0",
+        "pkg:golang/golang.org/x/text@v0.21.0"
       ]
     },
     {
@@ -34492,7 +34250,7 @@
     {
       "ref": "pkg:golang/github.com/godbus/dbus/v5@v5.2.2",
       "dependsOn": [
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
@@ -34500,7 +34258,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:golang/github.com/golang/glog@v1.2.5",
+      "ref": "pkg:golang/github.com/golang/glog@v1.1.2",
       "dependsOn": []
     },
     {
@@ -34508,9 +34266,9 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:golang/github.com/golang/protobuf@v1.5.4",
+      "ref": "pkg:golang/github.com/golang/protobuf@v1.5.3",
       "dependsOn": [
-        "pkg:golang/google.golang.org/protobuf@v1.36.11"
+        "pkg:golang/google.golang.org/protobuf@v1.31.0"
       ]
     },
     {
@@ -34522,13 +34280,13 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:golang/github.com/google/uuid@v1.6.0",
+      "ref": "pkg:golang/github.com/google/uuid@v1.3.1",
       "dependsOn": []
     },
     {
       "ref": "pkg:golang/github.com/grafana/pyroscope-go/godeltaprof@v0.1.8",
       "dependsOn": [
-        "pkg:golang/github.com/klauspost/compress@v1.18.7"
+        "pkg:golang/github.com/klauspost/compress@v1.17.8"
       ]
     },
     {
@@ -34560,13 +34318,13 @@
       ]
     },
     {
-      "ref": "pkg:golang/github.com/klauspost/compress@v1.18.7",
+      "ref": "pkg:golang/github.com/klauspost/compress@v1.17.8",
       "dependsOn": []
     },
     {
-      "ref": "pkg:golang/github.com/klauspost/cpuid/v2@v2.2.7",
+      "ref": "pkg:golang/github.com/klauspost/cpuid/v2@v2.2.5",
       "dependsOn": [
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
@@ -34574,7 +34332,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:golang/github.com/leodido/go-urn@v1.4.0",
+      "ref": "pkg:golang/github.com/leodido/go-urn@v1.2.4",
       "dependsOn": [
         "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
@@ -34612,13 +34370,13 @@
     {
       "ref": "pkg:golang/github.com/mattn/go-isatty@v0.0.20",
       "dependsOn": [
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
       "ref": "pkg:golang/github.com/matttproud/golang_protobuf_extensions@v1.0.4",
       "dependsOn": [
-        "pkg:golang/github.com/golang/protobuf@v1.5.4"
+        "pkg:golang/github.com/golang/protobuf@v1.5.3"
       ]
     },
     {
@@ -34634,7 +34392,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:golang/github.com/pelletier/go-toml/v2@v2.1.1",
+      "ref": "pkg:golang/github.com/pelletier/go-toml/v2@v2.0.9",
       "dependsOn": [
         "pkg:golang/github.com/stretchr/testify@v1.11.1"
       ]
@@ -34650,45 +34408,45 @@
     {
       "ref": "pkg:golang/github.com/power-devops/perfstat@v0.0.0-20221212215047-62379fc7944b",
       "dependsOn": [
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
       "ref": "pkg:golang/github.com/prometheus/client_golang@v1.15.1",
       "dependsOn": [
         "pkg:golang/github.com/beorn7/perks@v1.0.1",
-        "pkg:golang/github.com/cespare/xxhash/v2@v2.3.0",
+        "pkg:golang/github.com/cespare/xxhash/v2@v2.2.0",
         "pkg:golang/github.com/davecgh/go-spew@v1.1.1",
-        "pkg:golang/github.com/golang/protobuf@v1.5.4",
+        "pkg:golang/github.com/golang/protobuf@v1.5.3",
         "pkg:golang/github.com/json-iterator/go@v1.1.12",
         "pkg:golang/github.com/prometheus/client_model@v0.3.0",
         "pkg:golang/github.com/prometheus/common@v0.42.0",
         "pkg:golang/github.com/prometheus/procfs@v0.9.0",
-        "pkg:golang/golang.org/x/sys@v0.49.0",
-        "pkg:golang/google.golang.org/protobuf@v1.36.11"
+        "pkg:golang/golang.org/x/sys@v0.28.0",
+        "pkg:golang/google.golang.org/protobuf@v1.31.0"
       ]
     },
     {
       "ref": "pkg:golang/github.com/prometheus/client_model@v0.3.0",
       "dependsOn": [
-        "pkg:golang/github.com/golang/protobuf@v1.5.4"
+        "pkg:golang/github.com/golang/protobuf@v1.5.3"
       ]
     },
     {
       "ref": "pkg:golang/github.com/prometheus/common@v0.42.0",
       "dependsOn": [
-        "pkg:golang/github.com/golang/protobuf@v1.5.4",
+        "pkg:golang/github.com/golang/protobuf@v1.5.3",
         "pkg:golang/github.com/matttproud/golang_protobuf_extensions@v1.0.4",
         "pkg:golang/github.com/prometheus/client_golang@v1.15.1",
         "pkg:golang/github.com/prometheus/client_model@v0.3.0",
-        "pkg:golang/golang.org/x/net@v0.62.0"
+        "pkg:golang/golang.org/x/net@v0.25.0"
       ]
     },
     {
       "ref": "pkg:golang/github.com/prometheus/procfs@v0.9.0",
       "dependsOn": [
-        "pkg:golang/golang.org/x/sync@v0.24.0",
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sync@v0.10.0",
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
@@ -34714,7 +34472,7 @@
     {
       "ref": "pkg:golang/github.com/segmentio/analytics-go/v3@v3.2.1",
       "dependsOn": [
-        "pkg:golang/github.com/google/uuid@v1.6.0",
+        "pkg:golang/github.com/google/uuid@v1.3.1",
         "pkg:golang/github.com/segmentio/backo-go@v1.0.1"
       ]
     },
@@ -34731,7 +34489,7 @@
         "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/github.com/tklauser/go-sysconf@v0.3.12",
         "pkg:golang/github.com/yusufpapurcu/wmi@v1.2.3",
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
@@ -34742,7 +34500,7 @@
       "ref": "pkg:golang/github.com/sirupsen/logrus@v1.9.3",
       "dependsOn": [
         "pkg:golang/github.com/stretchr/testify@v1.11.1",
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
@@ -34767,7 +34525,7 @@
     {
       "ref": "pkg:golang/github.com/swaggo/files@v0.0.0-20220728132757-551d4a08d97a",
       "dependsOn": [
-        "pkg:golang/golang.org/x/net@v0.62.0"
+        "pkg:golang/golang.org/x/net@v0.25.0"
       ]
     },
     {
@@ -34777,7 +34535,7 @@
         "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/github.com/swaggo/files@v0.0.0-20220728132757-551d4a08d97a",
         "pkg:golang/github.com/swaggo/swag@v1.8.12",
-        "pkg:golang/golang.org/x/net@v0.62.0"
+        "pkg:golang/golang.org/x/net@v0.25.0"
       ]
     },
     {
@@ -34786,7 +34544,7 @@
         "pkg:golang/github.com/go-openapi/spec@v0.20.9",
         "pkg:golang/github.com/kylebanks/depth@v1.2.1",
         "pkg:golang/github.com/stretchr/testify@v1.11.1",
-        "pkg:golang/golang.org/x/tools@v0.51.0"
+        "pkg:golang/golang.org/x/tools@v0.21.1-0.20240508182429-e35e4ccd0d2d"
       ]
     },
     {
@@ -34797,13 +34555,13 @@
       "ref": "pkg:golang/github.com/tklauser/go-sysconf@v0.3.12",
       "dependsOn": [
         "pkg:golang/github.com/tklauser/numcpus@v0.6.1",
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
       "ref": "pkg:golang/github.com/tklauser/numcpus@v0.6.1",
       "dependsOn": [
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
@@ -34811,7 +34569,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:golang/github.com/ugorji/go/codec@v1.2.12",
+      "ref": "pkg:golang/github.com/ugorji/go/codec@v1.2.11",
       "dependsOn": []
     },
     {
@@ -34844,8 +34602,8 @@
         "pkg:golang/github.com/caio/go-tdigest@v3.1.0%2Bincompatible",
         "pkg:golang/github.com/roaringbitmap/roaring@v0.9.4",
         "pkg:golang/github.com/spf13/cobra@v1.10.2",
-        "pkg:golang/golang.org/x/sys@v0.49.0",
-        "pkg:golang/golang.org/x/text@v0.43.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0",
+        "pkg:golang/golang.org/x/text@v0.21.0"
       ]
     },
     {
@@ -34867,7 +34625,7 @@
       "dependsOn": [
         "pkg:golang/github.com/blevesearch/mmap-go@v1.0.4",
         "pkg:golang/github.com/blevesearch/vellum@v1.0.10",
-        "pkg:golang/github.com/klauspost/compress@v1.18.7",
+        "pkg:golang/github.com/klauspost/compress@v1.17.8",
         "pkg:golang/github.com/roaringbitmap/roaring@v0.9.4",
         "pkg:golang/github.com/spf13/cobra@v1.10.2"
       ]
@@ -34882,7 +34640,7 @@
       "ref": "pkg:golang/go.etcd.io/bbolt@v1.3.8",
       "dependsOn": [
         "pkg:golang/github.com/stretchr/testify@v1.11.1",
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
@@ -34890,9 +34648,9 @@
       "dependsOn": [
         "pkg:golang/github.com/coreos/go-semver@v0.3.1",
         "pkg:golang/github.com/gogo/protobuf@v1.3.2",
-        "pkg:golang/github.com/golang/protobuf@v1.5.4",
-        "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20260526163538-3dc84a4a5aaa",
-        "pkg:golang/google.golang.org/grpc@v1.83.2"
+        "pkg:golang/github.com/golang/protobuf@v1.5.3",
+        "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20231030173426-d783a09b4405",
+        "pkg:golang/google.golang.org/grpc@v1.59.0"
       ]
     },
     {
@@ -34901,7 +34659,7 @@
         "pkg:golang/github.com/coreos/go-systemd/v22@v22.5.0",
         "pkg:golang/github.com/stretchr/testify@v1.11.1",
         "pkg:golang/go.uber.org/zap@v1.17.0",
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
@@ -34912,17 +34670,17 @@
         "pkg:golang/go.etcd.io/etcd/api/v3@v3.5.10",
         "pkg:golang/go.etcd.io/etcd/client/pkg/v3@v3.5.10",
         "pkg:golang/go.uber.org/zap@v1.17.0",
-        "pkg:golang/google.golang.org/grpc@v1.83.2"
+        "pkg:golang/google.golang.org/grpc@v1.59.0"
       ]
     },
     {
       "ref": "pkg:golang/go.opencensus.io@v0.22.6",
       "dependsOn": [
         "pkg:golang/github.com/golang/groupcache@v0.0.0-20210331224755-41bb18bfe9da",
-        "pkg:golang/github.com/golang/protobuf@v1.5.4",
+        "pkg:golang/github.com/golang/protobuf@v1.5.3",
         "pkg:golang/github.com/stretchr/testify@v1.11.1",
-        "pkg:golang/golang.org/x/net@v0.62.0",
-        "pkg:golang/google.golang.org/grpc@v1.83.2"
+        "pkg:golang/golang.org/x/net@v0.25.0",
+        "pkg:golang/google.golang.org/grpc@v1.59.0"
       ]
     },
     {
@@ -34948,85 +34706,97 @@
       ]
     },
     {
-      "ref": "pkg:golang/golang.org/x/arch@v0.7.0",
+      "ref": "pkg:golang/golang.org/x/arch@v0.3.0",
       "dependsOn": []
     },
     {
-      "ref": "pkg:golang/golang.org/x/crypto@v0.58.0",
+      "ref": "pkg:golang/golang.org/x/crypto@v0.31.0",
       "dependsOn": [
-        "pkg:golang/golang.org/x/net@v0.62.0",
-        "pkg:golang/golang.org/x/sys@v0.49.0",
-        "pkg:golang/golang.org/x/term@v0.47.0"
+        "pkg:golang/golang.org/x/net@v0.25.0",
+        "pkg:golang/golang.org/x/sys@v0.28.0",
+        "pkg:golang/golang.org/x/term@v0.27.0"
       ]
     },
     {
-      "ref": "pkg:golang/golang.org/x/net@v0.62.0",
+      "ref": "pkg:golang/golang.org/x/net@v0.25.0",
       "dependsOn": [
-        "pkg:golang/golang.org/x/crypto@v0.58.0",
-        "pkg:golang/golang.org/x/sys@v0.49.0",
-        "pkg:golang/golang.org/x/term@v0.47.0",
-        "pkg:golang/golang.org/x/text@v0.43.0"
+        "pkg:golang/golang.org/x/crypto@v0.31.0",
+        "pkg:golang/golang.org/x/sys@v0.28.0",
+        "pkg:golang/golang.org/x/term@v0.27.0",
+        "pkg:golang/golang.org/x/text@v0.21.0"
       ]
     },
     {
-      "ref": "pkg:golang/golang.org/x/sync@v0.24.0",
+      "ref": "pkg:golang/golang.org/x/sync@v0.10.0",
       "dependsOn": []
     },
     {
-      "ref": "pkg:golang/golang.org/x/sys@v0.49.0",
+      "ref": "pkg:golang/golang.org/x/sys@v0.28.0",
       "dependsOn": []
     },
     {
-      "ref": "pkg:golang/golang.org/x/term@v0.47.0",
+      "ref": "pkg:golang/golang.org/x/term@v0.27.0",
       "dependsOn": [
-        "pkg:golang/golang.org/x/sys@v0.49.0"
+        "pkg:golang/golang.org/x/sys@v0.28.0"
       ]
     },
     {
-      "ref": "pkg:golang/golang.org/x/text@v0.43.0",
+      "ref": "pkg:golang/golang.org/x/text@v0.21.0",
       "dependsOn": [
-        "pkg:golang/golang.org/x/tools@v0.51.0"
+        "pkg:golang/golang.org/x/tools@v0.21.1-0.20240508182429-e35e4ccd0d2d"
       ]
     },
     {
-      "ref": "pkg:golang/golang.org/x/tools@v0.51.0",
+      "ref": "pkg:golang/golang.org/x/tools@v0.21.1-0.20240508182429-e35e4ccd0d2d",
       "dependsOn": [
-        "pkg:golang/golang.org/x/net@v0.62.0",
-        "pkg:golang/golang.org/x/sync@v0.24.0"
+        "pkg:golang/golang.org/x/net@v0.25.0",
+        "pkg:golang/golang.org/x/sync@v0.10.0"
       ]
     },
     {
-      "ref": "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20260526163538-3dc84a4a5aaa",
+      "ref": "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20231030173426-d783a09b4405",
       "dependsOn": [
-        "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20260526163538-3dc84a4a5aaa",
-        "pkg:golang/google.golang.org/grpc@v1.83.2",
-        "pkg:golang/google.golang.org/protobuf@v1.36.11"
+        "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20231030173426-d783a09b4405",
+        "pkg:golang/google.golang.org/genproto@v0.0.0-20231030173426-d783a09b4405",
+        "pkg:golang/google.golang.org/grpc@v1.59.0",
+        "pkg:golang/google.golang.org/protobuf@v1.31.0"
       ]
     },
     {
-      "ref": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20260526163538-3dc84a4a5aaa",
+      "ref": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20231030173426-d783a09b4405",
       "dependsOn": [
-        "pkg:golang/google.golang.org/protobuf@v1.36.11"
+        "pkg:golang/google.golang.org/genproto@v0.0.0-20231030173426-d783a09b4405",
+        "pkg:golang/google.golang.org/protobuf@v1.31.0"
       ]
     },
     {
-      "ref": "pkg:golang/google.golang.org/grpc@v1.83.2",
+      "ref": "pkg:golang/google.golang.org/genproto@v0.0.0-20231030173426-d783a09b4405",
       "dependsOn": [
-        "pkg:golang/github.com/cespare/xxhash/v2@v2.3.0",
-        "pkg:golang/github.com/golang/glog@v1.2.5",
-        "pkg:golang/github.com/golang/protobuf@v1.5.4",
-        "pkg:golang/github.com/google/uuid@v1.6.0",
-        "pkg:golang/golang.org/x/net@v0.62.0",
-        "pkg:golang/golang.org/x/sync@v0.24.0",
-        "pkg:golang/golang.org/x/sys@v0.49.0",
-        "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20260526163538-3dc84a4a5aaa",
-        "pkg:golang/google.golang.org/protobuf@v1.36.11"
+        "pkg:golang/github.com/golang/protobuf@v1.5.3",
+        "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20231030173426-d783a09b4405",
+        "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20231030173426-d783a09b4405",
+        "pkg:golang/google.golang.org/grpc@v1.59.0",
+        "pkg:golang/google.golang.org/protobuf@v1.31.0"
       ]
     },
     {
-      "ref": "pkg:golang/google.golang.org/protobuf@v1.36.11",
+      "ref": "pkg:golang/google.golang.org/grpc@v1.59.0",
       "dependsOn": [
-        "pkg:golang/github.com/golang/protobuf@v1.5.4"
+        "pkg:golang/github.com/cespare/xxhash/v2@v2.2.0",
+        "pkg:golang/github.com/golang/glog@v1.1.2",
+        "pkg:golang/github.com/golang/protobuf@v1.5.3",
+        "pkg:golang/github.com/google/uuid@v1.3.1",
+        "pkg:golang/golang.org/x/net@v0.25.0",
+        "pkg:golang/golang.org/x/sync@v0.10.0",
+        "pkg:golang/golang.org/x/sys@v0.28.0",
+        "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20231030173426-d783a09b4405",
+        "pkg:golang/google.golang.org/protobuf@v1.31.0"
+      ]
+    },
+    {
+      "ref": "pkg:golang/google.golang.org/protobuf@v1.31.0",
+      "dependsOn": [
+        "pkg:golang/github.com/golang/protobuf@v1.5.3"
       ]
     },
     {
@@ -35281,12 +35051,8 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40isaacs/cliui@8.0.2",
-      "dependsOn": [
-        "pkg:npm/string-width@5.1.2",
-        "pkg:npm/strip-ansi@7.2.0",
-        "pkg:npm/wrap-ansi@8.1.0"
-      ]
+      "ref": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
+      "dependsOn": []
     },
     {
       "ref": "pkg:npm/%40jridgewell/resolve-uri@3.1.2",
@@ -35400,10 +35166,6 @@
         "pkg:npm/node-addon-api@7.1.1",
         "pkg:npm/picomatch@4.0.7"
       ]
-    },
-    {
-      "ref": "pkg:npm/%40pkgjs/parseargs@0.11.0",
-      "dependsOn": []
     },
     {
       "ref": "pkg:npm/%40polka/url@1.0.0-next.29",
@@ -36077,6 +35839,10 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:npm/balanced-match@4.0.4",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:npm/base64-js@1.5.1",
       "dependsOn": []
     },
@@ -36102,9 +35868,9 @@
       ]
     },
     {
-      "ref": "pkg:npm/brace-expansion@2.1.8",
+      "ref": "pkg:npm/brace-expansion@5.0.13",
       "dependsOn": [
-        "pkg:npm/balanced-match@1.0.2"
+        "pkg:npm/balanced-match@4.0.4"
       ]
     },
     {
@@ -36438,10 +36204,6 @@
       ]
     },
     {
-      "ref": "pkg:npm/eastasianwidth@0.2.0",
-      "dependsOn": []
-    },
-    {
       "ref": "pkg:npm/ecc-jsbn@0.1.2",
       "dependsOn": [
         "pkg:npm/jsbn@0.1.1",
@@ -36453,7 +36215,7 @@
       "dependsOn": [
         "pkg:npm/%40one-ini/wasm@0.1.1",
         "pkg:npm/commander@10.0.1",
-        "pkg:npm/minimatch@9.0.9",
+        "pkg:npm/minimatch@11.0.1",
         "pkg:npm/semver@7.8.6"
       ]
     },
@@ -36463,10 +36225,6 @@
     },
     {
       "ref": "pkg:npm/emoji-regex@8.0.0",
-      "dependsOn": []
-    },
-    {
-      "ref": "pkg:npm/emoji-regex@9.2.2",
       "dependsOn": []
     },
     {
@@ -36859,13 +36617,6 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/foreground-child@3.3.1",
-      "dependsOn": [
-        "pkg:npm/cross-spawn@7.0.6",
-        "pkg:npm/signal-exit@4.1.0"
-      ]
-    },
-    {
       "ref": "pkg:npm/forever-agent@0.6.1",
       "dependsOn": []
     },
@@ -36951,14 +36702,11 @@
       ]
     },
     {
-      "ref": "pkg:npm/glob@10.5.0",
+      "ref": "pkg:npm/glob@14.0.2",
       "dependsOn": [
-        "pkg:npm/foreground-child@3.3.1",
-        "pkg:npm/jackspeak@3.4.3",
-        "pkg:npm/minimatch@9.0.9",
+        "pkg:npm/minimatch@11.0.1",
         "pkg:npm/minipass@7.1.3",
-        "pkg:npm/package-json-from-dist@1.0.1",
-        "pkg:npm/path-scurry@1.11.1"
+        "pkg:npm/path-scurry@3.0.0"
       ]
     },
     {
@@ -37257,13 +37005,6 @@
       ]
     },
     {
-      "ref": "pkg:npm/jackspeak@3.4.3",
-      "dependsOn": [
-        "pkg:npm/%40isaacs/cliui@8.0.2",
-        "pkg:npm/%40pkgjs/parseargs@0.11.0"
-      ]
-    },
-    {
       "ref": "pkg:npm/javascript-natural-sort@0.7.1",
       "dependsOn": []
     },
@@ -37276,7 +37017,7 @@
       "dependsOn": [
         "pkg:npm/config-chain@1.1.13",
         "pkg:npm/editorconfig@1.0.7",
-        "pkg:npm/glob@10.5.0",
+        "pkg:npm/glob@14.0.2",
         "pkg:npm/js-cookie@3.0.7",
         "pkg:npm/nopt@7.2.1"
       ]
@@ -37455,7 +37196,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/lru-cache@10.4.3",
+      "ref": "pkg:npm/lru-cache@11.5.3",
       "dependsOn": []
     },
     {
@@ -37555,15 +37296,16 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/minimatch@3.1.5",
+      "ref": "pkg:npm/minimatch@11.0.1",
       "dependsOn": [
-        "pkg:npm/brace-expansion@1.1.22"
+        "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
+        "pkg:npm/brace-expansion@5.0.13"
       ]
     },
     {
-      "ref": "pkg:npm/minimatch@9.0.9",
+      "ref": "pkg:npm/minimatch@3.1.5",
       "dependsOn": [
-        "pkg:npm/brace-expansion@2.1.8"
+        "pkg:npm/brace-expansion@1.1.22"
       ]
     },
     {
@@ -37718,10 +37460,6 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/package-json-from-dist@1.0.1",
-      "dependsOn": []
-    },
-    {
       "ref": "pkg:npm/parent-module@1.0.1",
       "dependsOn": [
         "pkg:npm/callsites@3.1.0"
@@ -37757,9 +37495,9 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/path-scurry@1.11.1",
+      "ref": "pkg:npm/path-scurry@3.0.0",
       "dependsOn": [
-        "pkg:npm/lru-cache@10.4.3",
+        "pkg:npm/lru-cache@11.5.3",
         "pkg:npm/minipass@7.1.3"
       ]
     },
@@ -38198,14 +37936,6 @@
         "pkg:npm/emoji-regex@8.0.0",
         "pkg:npm/is-fullwidth-code-point@3.0.0",
         "pkg:npm/strip-ansi@6.0.1"
-      ]
-    },
-    {
-      "ref": "pkg:npm/string-width@5.1.2",
-      "dependsOn": [
-        "pkg:npm/eastasianwidth@0.2.0",
-        "pkg:npm/emoji-regex@9.2.2",
-        "pkg:npm/strip-ansi@7.2.0"
       ]
     },
     {
@@ -38724,22 +38454,6 @@
     {
       "ref": "pkg:npm/word-wrap@1.2.5",
       "dependsOn": []
-    },
-    {
-      "ref": "pkg:npm/wrap-ansi@7.0.0",
-      "dependsOn": [
-        "pkg:npm/ansi-styles@4.3.0",
-        "pkg:npm/string-width@4.2.3",
-        "pkg:npm/strip-ansi@6.0.1"
-      ]
-    },
-    {
-      "ref": "pkg:npm/wrap-ansi@8.1.0",
-      "dependsOn": [
-        "pkg:npm/ansi-styles@6.2.3",
-        "pkg:npm/string-width@5.1.2",
-        "pkg:npm/strip-ansi@7.2.0"
-      ]
     },
     {
       "ref": "pkg:npm/wrap-ansi@9.0.2",
@@ -39662,5 +39376,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 42
+  "version": 43
 }
