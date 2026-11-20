@@ -1,0 +1,61 @@
+# In-cluster OCI registry that holds the k8s/ manifests for Flux (the host registry listens on 127.0.0.1 only).
+# The artifact is rebuilt from the repository by scripts/flux_publish.sh, so the storage is disposable.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: manifest-registry
+  namespace: flux-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: manifest-registry}
+  template:
+    metadata:
+      labels: {app: manifest-registry}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: registry
+          image: docker.io/library/registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+          ports: [{containerPort: 5000, name: http}]
+          readinessProbe: {httpGet: {path: /v2/, port: http}}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts: [{name: data, mountPath: /var/lib/registry}]
+      volumes: [{name: data, emptyDir: {sizeLimit: 256Mi}}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: manifest-registry
+  namespace: flux-system
+spec:
+  selector: {app: manifest-registry}
+  ports: [{name: http, port: 5000, targetPort: http}]
+---
+# Only Flux's source-controller may reach the registry. Anything that can push here can change what Flux applies.
+# Publishing goes through `kubectl port-forward`, which needs RBAC on pods/portforward in flux-system.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: manifest-registry
+  namespace: flux-system
+spec:
+  podSelector:
+    matchLabels: {app: manifest-registry}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app: source-controller}
+      ports: [{port: 5000, protocol: TCP}]

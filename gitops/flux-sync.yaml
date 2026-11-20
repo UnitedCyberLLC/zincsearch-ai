@@ -1,0 +1,24 @@
+# Flux applies the manifests in k8s/ from the in-cluster registry (see scripts/flux_publish.sh).
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: kubesearch-manifests
+  namespace: flux-system
+spec:
+  interval: 5m
+  url: oci://manifest-registry.flux-system.svc.cluster.local:5000/kubesearch-manifests
+  ref: {tag: latest}
+  insecure: true  # plain HTTP inside the cluster
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kubesearch
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 2m
+  sourceRef: {kind: OCIRepository, name: kubesearch-manifests}
+  path: ./
+  prune: false  # switch to true once reconciliation has been seen to be clean
+  force: false

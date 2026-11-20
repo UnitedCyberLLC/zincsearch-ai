@@ -688,6 +688,31 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-035: Replace Argo CD with Flux v2.10.0, fed from an in-cluster OCI registry
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-19 |
+| **Deciders** | The platform owner ("Migrate Argo CD to Flux") |
+
+- Context: Argo CD v3.6.1 ran with no Application and no ApplicationSet, so it deployed nothing. The repository must not be
+  pushed (see CLAUDE.md), and the host registry on `127.0.0.1:32000` is not reachable from pods.
+- Decision: Flux v2.10.0 runs only the source-controller and kustomize-controller in `flux-system`. `k8s/` is published by
+  `scripts/flux_publish.sh` as an OCI artifact to `manifest-registry` (registry:2, a ClusterIP Service whose NetworkPolicy admits
+  only the source-controller). `gitops/flux-sync.yaml` holds the OCIRepository and the Kustomization `kubesearch`. Argo CD was
+  removed with `helm uninstall argocd` and its namespace was deleted; the `argoproj.io` CRDs were kept because the Argo
+  Workflows CRDs belong to the AMD GPU operator.
+- Consequences: Positive: the cluster is reconciled from `k8s/` every 10 minutes; the drift check reports 0 of 35 objects.
+  Negative: the first apply restarted the kubesearch pods. `prune` is `false` until a clean run is seen. The registry has no login and
+  artifacts are not signed, so anyone with `pods/portforward` in `flux-system` can change what Flux applies (owner: platform owner).
+  The Argo CD findings in ADR-033 no longer apply.
+- Instead of: a GitRepository on the GitHub remote (needs a push), an in-cluster Git server (one more component), rebinding the
+  host registry to the LAN (an open registry).
+- Rollback: `flux uninstall`; re-install Argo CD with `helm install argocd argo/argo-cd -n argocd --version 10.18.0`.
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?
