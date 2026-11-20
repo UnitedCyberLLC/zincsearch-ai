@@ -1,0 +1,79 @@
+version: '3'
+
+# KubeSearch AI: the Go server and agent, the Python services (PydanticAI), and the Vue web app.
+tasks:
+  build:go:
+    desc: Compile the Go packages
+    cmds:
+      - go build ./...
+
+  test:go:
+    desc: Go tests through the project's test.sh (it clears pkg/ and test/ data directories first)
+    cmds:
+      - ./test.sh
+
+  test:services:
+    desc: Python services tests
+    cmds:
+      - uv run --project services pytest -q
+
+  web:install:
+    desc: Install web dependencies from the lockfile
+    dir: web
+    status:
+      - test -d node_modules
+    cmds:
+      - npm ci
+
+  dev:web:
+    desc: Vite dev server for the web app
+    dir: web
+    deps: [web:install]
+    cmds:
+      - npm run dev
+
+  build:web:
+    desc: Type-check and build the web app
+    dir: web
+    deps: [web:install]
+    cmds:
+      - npm run build
+
+  lint:web:
+    desc: ESLint and Stylelint
+    dir: web
+    deps: [web:install]
+    cmds:
+      - npm run lint
+
+  test:web:
+    desc: Vitest, single run
+    dir: web
+    deps: [web:install]
+    cmds:
+      - npm run test-once
+
+  port-forward:
+    desc: Forward the in-cluster server to http://127.0.0.1:4083 (loopback only)
+    cmds:
+      - kubectl -n zincsearch port-forward --address 127.0.0.1 pod/zincsearch-0 4083:4080
+
+  bom:build:
+    desc: Rebuild the BOM if its sources changed (no signing)
+    cmds:
+      - scripts/bom.sh build
+
+  bom:check:
+    desc: Registration, freshness, signature and every minimum element
+    cmds:
+      - scripts/bom.sh check
+
+  bom:report:
+    desc: Element coverage per standard (measured, not a compliance claim)
+    cmds:
+      - scripts/bom.sh report
+
+  bom:verify:
+    desc: Verify the BOM signature with ai-bom/cosign.pub (needs cosign)
+    cmds:
+      - scripts/bom.sh verify
