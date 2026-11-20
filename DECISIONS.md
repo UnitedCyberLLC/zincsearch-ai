@@ -714,6 +714,35 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-036: Patch the remaining fixable images: NFD, ROCm exporter and device plugin, Postgres
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-19 |
+| **Deciders** | The platform owner ("We need to patch all of these") |
+
+- Context: a rescan of the 50 images the cluster runs (Trivy, remote registries, fixable HIGH/CRITICAL) left six components with
+  many findings that ADR-033 had not covered: Node Feature Discovery v0.18.3 (157), ROCm device-metrics-exporter v1.5.1 (123),
+  Keep 0.54.3 (92 API, 62 UI), ROCm GPU operator v1.5.1 (74), `postgres:17-alpine` (46) and the ROCm device plugin and labeller (7 each).
+- Decision: upgrade where a scan of the newer release showed fewer findings, with a backup first (Helm values, the DeviceConfig,
+  node labels and a pg_dumpall of each database, in `~/backups/cve-remediation-2026-11-19/`, mode 700). Applied, before to after:
+  NFD v0.18.3 to v0.20.1 (157 to 18, image tag overridden on the operator release, Helm revision 2); metrics exporter v1.5.1 to
+  v1.5.3 (123 to 76); device plugin and labeller `latest` to `1.31.0.12` and `labeller-1.31.0.12` (7 to 6, now pinned, set in the
+  DeviceConfig); `postgres:17-alpine` pinned to `sha256:526f86d93c6ea08fd3f1fe5605650cacc781b2c6013169a0ad8f42c7d3d84f32`
+  (PostgreSQL 17.12) in `keep-db`, `mattermost-db` and `mlflow-db` (46 to 27).
+- Not changed: Keep stays on 0.54.3, because 0.55.0 scans worse (93 and 68). The ROCm GPU operator, KMM operator and webhook
+  already run the newest release, v1.5.1 (74 and 10 each remain).
+- Consequences: Positive: about 207 fewer fixable HIGH/CRITICAL findings (counting each image once). The node kept all 65 NFD labels (4 were added), the GPU
+  is still allocatable, Mattermost answers `OK`, MLflow data is intact. Negative: the three databases restarted once; Keep logged
+  database errors for the second of its restart. NFD runs a version newer than the chart's default (the chart's CRDs were not
+  updated). Findings stay open on the Findings page until the new images are ingested.
+- Rollback: `helm rollback amd-gpu-operator 1 -n kube-amd-gpu`; restore the DeviceConfig from
+  `~/backups/cve-remediation-2026-11-19/deviceconfig.yaml`; `kubectl -n <ns> set image sts/<ns>-db postgres=postgres:17-alpine`
+  per database (restore the dump first only if a database is damaged).
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?
