@@ -613,6 +613,7 @@ Template:
 
 ## ADR-033: Upgrade third-party images to the newest upstream release to clear fixable findings
 - Status: Accepted. Date: 2026-11-15. Deciders: the platform owner (approved the three batches in the session).
+  Update 2026-11-19: Argo CD and Dex were removed from the cluster (ADR-035), so everything below about them is history.
 - Context: about 4,400 fixable Trivy findings were open on the MicroK8s cluster, mostly in third-party images whose
   upstream releases are newer (Go standard library and `golang.org/x/*` modules). KubeSearch's own two images had 0 and 5
   (all 5 in the upstream k8sgpt binary, v0.4.41 is the newest release).
@@ -634,7 +635,7 @@ Template:
   `argocd-server` Ingress, the service account of `argocd-redis`). The cluster is back on v3.4.2 with every pod Ready;
   Helm's record for the release says `failed`. Keep v0.54.3 to v0.55.0 was not changed (83 to 85, no gain). The AMD GPU
   operator chart (Node Feature Discovery, Argo workflow controller) was not in the approved batches.
-- Consequences: Negative: Argo CD and Dex still carry about 187 and 127 fixable findings until the manual patches are
+- Consequences: Negative (resolved 2026-11-19 by removing both, ADR-035): Argo CD and Dex still carried about 187 and 127 fixable findings until the manual patches are
   expressed as chart values and the upgrade is retried (owner: platform owner). Traefik was changed by overriding the image
   tag on chart 37.4.0 rather than moving to chart 42 (five chart majors), and its DaemonSet now uses `maxSurge: 0,
   maxUnavailable: 1` because a host-port pod cannot surge on a one-node cluster; ingress is down for a few seconds on each

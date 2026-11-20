@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "dff0d735781ac844d0bf50494de5e03eb3831682168cf615c085c637c8abe66c"
+        "value": "00fb8f651359a781c8fa0002ddfff9a7813bc9ea16f3198ece169284f46686f1"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-11-20T00:16:17Z"
+    "timestamp": "2026-11-20T03:46:05Z"
   },
   "components": [
     {
@@ -6770,192 +6770,142 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40intlify/core-base@9.2.2",
+      "bom-ref": "pkg:npm/%40intlify/core-base@11.4.14",
       "type": "library",
       "group": "@intlify",
       "name": "core-base",
-      "version": "9.2.2",
-      "purl": "pkg:npm/%40intlify/core-base@9.2.2",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "@intlify/core-base@9.2.2"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "aibom:producer-source",
-          "value": "npm-package-json-author"
-        }
-      ],
-      "manufacturer": {
-        "name": "kazuya kawaguchi"
-      },
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "26352942d35f9fe8e831bad7be947885317c889436b04173ccadca20448ec7e7febb0223830db48a03b26887617ec55504276cf1933ae0ca1e352c7e3c740c90"
-        }
-      ],
+      "version": "11.4.14",
       "licenses": [
         {
           "license": {
             "id": "MIT"
           }
         }
+      ],
+      "purl": "pkg:npm/%40intlify/core-base@11.4.14",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "@intlify/core-base@11.4.14"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "npm"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2e8c7ea911812e71187cdcf889a8ea2a9c35ceebd20169783edcc493ae786c433ed0d4f5181cbd01b39e731cd287b92bb32aa7f6618a8609afb6ec81b2a4baa1"
+        }
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40intlify/devtools-if@9.2.2",
+      "bom-ref": "pkg:npm/%40intlify/devtools-types@11.4.14",
       "type": "library",
       "group": "@intlify",
-      "name": "devtools-if",
-      "version": "9.2.2",
-      "purl": "pkg:npm/%40intlify/devtools-if@9.2.2",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "@intlify/devtools-if@9.2.2"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "aibom:producer-source",
-          "value": "npm-package-json-author"
-        }
-      ],
-      "manufacturer": {
-        "name": "kazuya kawaguchi"
-      },
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "e2db6bfc534edbdc3e9016d4ec767f5342f3ba1d9c44384ff149563ad57d1117231f3bb25d56668f295e1122ba7953fad2d182f50b505bdc9913e25e4610c792"
-        }
-      ],
+      "name": "devtools-types",
+      "version": "11.4.14",
       "licenses": [
         {
           "license": {
             "id": "MIT"
           }
         }
+      ],
+      "purl": "pkg:npm/%40intlify/devtools-types@11.4.14",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "@intlify/devtools-types@11.4.14"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "npm"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1101d162f79083ac87439d6478f7ec172696d965bed2193715d5714a92c3cae2ada85b6c445a32411d90cc04993e663bebbba3b3d8a9bb17360e218901192e89"
+        }
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40intlify/message-compiler@9.2.2",
+      "bom-ref": "pkg:npm/%40intlify/message-compiler@11.4.14",
       "type": "library",
       "group": "@intlify",
       "name": "message-compiler",
-      "version": "9.2.2",
-      "purl": "pkg:npm/%40intlify/message-compiler@9.2.2",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "@intlify/message-compiler@9.2.2"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "aibom:producer-source",
-          "value": "npm-package-json-author"
-        }
-      ],
-      "manufacturer": {
-        "name": "kazuya kawaguchi"
-      },
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "214ad05bb6f200a3767cc05ef33eac2baae21b5a6e7bde5ee637e8927f2103943706acb83012799490287d4b1ac102581dea0f27bb2f303c81695278774193b4"
-        }
-      ],
+      "version": "11.4.14",
       "licenses": [
         {
           "license": {
             "id": "MIT"
           }
         }
+      ],
+      "purl": "pkg:npm/%40intlify/message-compiler@11.4.14",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "@intlify/message-compiler@11.4.14"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "npm"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "cbbf466ad1df32137aef6568a31c34bfa9a05ffbdc9451e080ed4434be9a1ff42e6cb5e2579dbd597bbff8585551b605f872d37830e44299a7a5fbd225d7410a"
+        }
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40intlify/shared@9.2.2",
+      "bom-ref": "pkg:npm/%40intlify/shared@11.4.14",
       "type": "library",
       "group": "@intlify",
       "name": "shared",
-      "version": "9.2.2",
-      "purl": "pkg:npm/%40intlify/shared@9.2.2",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "@intlify/shared@9.2.2"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "aibom:producer-source",
-          "value": "npm-package-json-author"
-        }
-      ],
-      "manufacturer": {
-        "name": "kazuya kawaguchi"
-      },
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "c11c13a6cb258194b91cdc8ceee0d0619b719db235d9a1a20595115f705347d44520a2915a99654ec8331d6be3dc72a6dd8d928792cf0b5af43c308a121567f5"
-        }
-      ],
+      "version": "11.4.14",
       "licenses": [
         {
           "license": {
             "id": "MIT"
           }
         }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40intlify/vue-devtools@9.2.2",
-      "type": "library",
-      "group": "@intlify",
-      "name": "vue-devtools",
-      "version": "9.2.2",
-      "purl": "pkg:npm/%40intlify/vue-devtools@9.2.2",
+      ],
+      "purl": "pkg:npm/%40intlify/shared@11.4.14",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "@intlify/vue-devtools@9.2.2"
+          "value": "@intlify/shared@11.4.14"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
           "value": "npm"
         },
         {
-          "name": "aibom:producer-source",
-          "value": "npm-package-json-author"
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
         }
       ],
-      "manufacturer": {
-        "name": "kazuya kawaguchi"
-      },
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "f9d532ab20875876ff51cbd8d4c948a4ef3b9ae9de766dc69fa13d59661d5ab32e60b7282283845435924bcc52c2d94f53e900f8c1104cfe90d6223fa1cbac26"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
+          "content": "7fccd294fb38f9877dcdadc23d07d6f4e1f100904e79143307f8613a191b180ee196a5a4d16d1b52d495fcb9b2ac6370765f09ae206716d26a672175e346e31a"
         }
       ]
     },
@@ -9779,40 +9729,37 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40vue/devtools-api@6.4.5",
+      "bom-ref": "pkg:npm/%40vue/devtools-api@6.6.4",
       "type": "library",
       "group": "@vue",
       "name": "devtools-api",
-      "version": "6.4.5",
-      "purl": "pkg:npm/%40vue/devtools-api@6.4.5",
+      "version": "6.6.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40vue/devtools-api@6.6.4",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "@vue/devtools-api@6.4.5"
+          "value": "@vue/devtools-api@6.6.4"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
           "value": "npm"
         },
         {
-          "name": "aibom:producer-source",
-          "value": "npm-package-json-author"
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
         }
       ],
-      "manufacturer": {
-        "name": "Guillaume Chau"
-      },
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "243e5f71d22e1715387d0c9752edf0d8aa40247cd355d37ea7888e5f694c5921cc3a841d30072914b6739bd67fda79aca19d5af7a404859dba7b9d312c1b2039"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
+          "content": "b068533ccb97a99d6b54e937d91ca5ced5a47d74d186e4bbbe000abf4ce3aa4f206ec1e427bc5f15ffa36f24b1b7bb5639b109c3229a1cc8a457f5860e2426f2"
         }
       ]
     },
@@ -24071,39 +24018,36 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/js-cookie@3.0.1",
+      "bom-ref": "pkg:npm/js-cookie@3.0.7",
       "type": "library",
       "name": "js-cookie",
-      "version": "3.0.1",
-      "purl": "pkg:npm/js-cookie@3.0.1",
+      "version": "3.0.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/js-cookie@3.0.7",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "js-cookie@3.0.1"
+          "value": "js-cookie@3.0.7"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
           "value": "npm"
         },
         {
-          "name": "aibom:producer-source",
-          "value": "npm-package-json-author"
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
         }
       ],
-      "manufacturer": {
-        "name": "Klaus Hartl"
-      },
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "fb4ae0b145d9bb89dca4fc512fe94d129b5630e5a5f5eb6f3c773f928491a7a30fc294580219a4d1d506d342786f1555debf6e5337e8db8c16d249d2d3b48a4b"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
+          "content": "cffc196600eb90d575780d142e333f17dff9d186bc7dbce02a7792a683ec5d219dd0a9e976d1df39958af867302e4f8465b4b817d441854f8ad91833b83688b7"
         }
       ]
     },
@@ -25213,39 +25157,36 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/lodash-es@4.17.21",
+      "bom-ref": "pkg:npm/lodash-es@4.18.1",
       "type": "library",
       "name": "lodash-es",
-      "version": "4.17.21",
-      "purl": "pkg:npm/lodash-es@4.17.21",
+      "version": "4.18.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/lodash-es@4.18.1",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "lodash-es@4.17.21"
+          "value": "lodash-es@4.18.1"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
           "value": "npm"
         },
         {
-          "name": "aibom:producer-source",
-          "value": "npm-package-json-author"
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
         }
       ],
-      "manufacturer": {
-        "name": "John-David Dalton"
-      },
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "98a9c2f9027da56573bfe0b8fd4deb46c1daa457c7bd0168141f767b9db17b218c717ebf3a5225efc8ded6ef2f78fcd8652924a2030f276ca3c71b1bf3d731cb"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
+          "content": "27cc5ec0a0ff1a4db63996e1a4e552c1cb3ad3385df791120f07b3385b80dffd3df7ddb93dd1c9ece1473531ad6a32f7025664ca40f7d87ca488ca3e048048f0"
         }
       ]
     },
@@ -35413,39 +35354,36 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/vue-i18n@9.2.2",
+      "bom-ref": "pkg:npm/vue-i18n@11.4.14",
       "type": "library",
       "name": "vue-i18n",
-      "version": "9.2.2",
-      "purl": "pkg:npm/vue-i18n@9.2.2",
+      "version": "11.4.14",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/vue-i18n@11.4.14",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "vue-i18n@9.2.2"
+          "value": "vue-i18n@11.4.14"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
           "value": "npm"
         },
         {
-          "name": "aibom:producer-source",
-          "value": "npm-package-json-author"
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
         }
       ],
-      "manufacturer": {
-        "name": "kazuya kawaguchi"
-      },
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "cacc29c2d8fcf6b4c185e81402ff4cbb7ecb3739f2bb7369c8b426a331778b58583a1c291bc4637232052087e7bbed8c0d92464993d768a5af9d003bd58bfd4d"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
+          "content": "a11159b508d10d142d7f1bbbb4596c6659c26b980f920fca5fcf6424329d0bd6f3e06218828ddc00c683d1715e531fd61ee2a855b0cc453228f47be0ebb1e73f"
         }
       ]
     },
@@ -36810,10 +36748,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/zod@3.25.76",
+      "bom-ref": "pkg:npm/zod@4.6.6",
       "type": "library",
       "name": "zod",
-      "version": "3.25.76",
+      "version": "4.6.6",
       "licenses": [
         {
           "license": {
@@ -36821,11 +36759,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/zod@3.25.76",
+      "purl": "pkg:npm/zod@4.6.6",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "zod@3.25.76"
+          "value": "zod@4.6.6"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -36839,7 +36777,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "83352dfeab7cd675ec14628815c0b76277c4031e4d92e9c27e70e5bee0524854b4d9b717bb82e679ad001485306cb5b158fc7777da7c4b94286ae8ca70d43171"
+          "content": "e149b34141797f1bdf7181e56e30667a353ec3e85b0e7585c78692f24071ee73c11dc3b64aa3dba401bcb276dd83e5ec7b8a5179f47df2182316020c088fd484"
         }
       ]
     },
@@ -40777,6 +40715,210 @@
       ]
     },
     {
+      "bom-ref": "skill/gitops-cluster-debug",
+      "type": "library",
+      "name": "gitops-cluster-debug",
+      "description": "Skill that troubleshoots live Flux clusters through the Flux MCP server; not wired to any MCP server in this repository (development time only).",
+      "version": "0.3.0",
+      "manufacturer": {
+        "name": "Flux project (fluxcd/agent-skills)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:github/fluxcd/agent-skills@v0.3.0#skills/gitops-cluster-debug",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ae0fb1b8cd11f28aba4f360ba663903594194c179c9436b491c0c535081a33ae"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/fluxcd/agent-skills"
+        },
+        {
+          "type": "documentation",
+          "url": "https://fluxcd.io/flux/agent-skills/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".agents/skills/gitops-cluster-debug"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:flux-catalog-checksum",
+          "value": "h1:+bSaZmdh4ZjrrG09vQoZOFOI1vy/1CQI1OohIlx1UTM="
+        },
+        {
+          "name": "aibom:oci-artifact",
+          "value": "ghcr.io/fluxcd/agent-skills:v0.3.0@sha256:efc315cd463fc7494477e54e955367007ff8701e1f3b2ee17bc0c97265543530"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        },
+        {
+          "name": "aibom:runs-in",
+          "value": "claude-code"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/gitops-knowledge",
+      "type": "library",
+      "name": "gitops-knowledge",
+      "description": "Flux CD and Flux Operator expert skill that answers questions and generates schema-validated manifests (development time only).",
+      "version": "0.3.0",
+      "manufacturer": {
+        "name": "Flux project (fluxcd/agent-skills)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:github/fluxcd/agent-skills@v0.3.0#skills/gitops-knowledge",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8b05fee4ae93a7eafc07cd9671ebcca1edf1444d01f0148f35ee290beac05f1d"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/fluxcd/agent-skills"
+        },
+        {
+          "type": "documentation",
+          "url": "https://fluxcd.io/flux/agent-skills/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".agents/skills/gitops-knowledge"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:flux-catalog-checksum",
+          "value": "h1:9oiVZCKTx14DW+bYF4Ab34wLSsKMSd87/TLKGmu0JXU="
+        },
+        {
+          "name": "aibom:oci-artifact",
+          "value": "ghcr.io/fluxcd/agent-skills:v0.3.0@sha256:efc315cd463fc7494477e54e955367007ff8701e1f3b2ee17bc0c97265543530"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        },
+        {
+          "name": "aibom:runs-in",
+          "value": "claude-code"
+        }
+      ]
+    },
+    {
+      "bom-ref": "skill/gitops-repo-audit",
+      "type": "library",
+      "name": "gitops-repo-audit",
+      "description": "Skill that audits a GitOps repository on local files with flux schema, flux migrate and maintainer checklists (development time only; ships scripts).",
+      "version": "0.3.0",
+      "manufacturer": {
+        "name": "Flux project (fluxcd/agent-skills)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:github/fluxcd/agent-skills@v0.3.0#skills/gitops-repo-audit",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2529ebaad6e9898fbf79c648c7fed40cb97b8f16f9ac0fdae0c45e6937c9055a"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/fluxcd/agent-skills"
+        },
+        {
+          "type": "documentation",
+          "url": "https://fluxcd.io/flux/agent-skills/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "skill"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "third-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": ".agents/skills/gitops-repo-audit"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "aibom-dirhash-v1"
+        },
+        {
+          "name": "aibom:flux-catalog-checksum",
+          "value": "h1:lKQvXm17LSuj9ED0tm5ljJFYHjA1cWm8+MsvLkfQQ4Y="
+        },
+        {
+          "name": "aibom:oci-artifact",
+          "value": "ghcr.io/fluxcd/agent-skills:v0.3.0@sha256:efc315cd463fc7494477e54e955367007ff8701e1f3b2ee17bc0c97265543530"
+        },
+        {
+          "name": "aibom:role",
+          "value": "development-time"
+        },
+        {
+          "name": "aibom:runs-in",
+          "value": "claude-code"
+        }
+      ]
+    },
+    {
       "bom-ref": "skill/impeccable",
       "type": "library",
       "name": "impeccable",
@@ -42016,9 +42158,9 @@
         "pkg:npm/happy-dom@6.0.4",
         "pkg:npm/html-webpack-plugin@4.5.2",
         "pkg:npm/html-webpack-plugin@5.5.0",
-        "pkg:npm/js-cookie@3.0.1",
+        "pkg:npm/js-cookie@3.0.7",
         "pkg:npm/jsoneditor@9.9.2",
-        "pkg:npm/lodash-es@4.17.21",
+        "pkg:npm/lodash-es@4.18.1",
         "pkg:npm/prettier@2.8.4",
         "pkg:npm/quasar@2.8.4",
         "pkg:npm/sass-loader@13.0.2",
@@ -42028,13 +42170,13 @@
         "pkg:npm/typescript@4.7.4",
         "pkg:npm/vite@2.9.14",
         "pkg:npm/vitest@0.23.4",
-        "pkg:npm/vue-i18n@9.2.2",
+        "pkg:npm/vue-i18n@11.4.14",
         "pkg:npm/vue-router@4.1.6",
         "pkg:npm/vue-tsc@0.38.9",
         "pkg:npm/vue3-apexcharts@1.4.1",
         "pkg:npm/vue@3.2.41",
         "pkg:npm/vuex@4.0.2",
-        "pkg:npm/zod@3.25.76",
+        "pkg:npm/zod@4.6.6",
         "pkg:pypi/kubesearch-ai-workspace@0.0.0",
         "skill/aibom-register",
         "skill/click-ui",
@@ -42042,6 +42184,9 @@
         "skill/documenting-contracts",
         "skill/documenting-legacy-codebases",
         "skill/frontend-design-engineer",
+        "skill/gitops-cluster-debug",
+        "skill/gitops-knowledge",
+        "skill/gitops-repo-audit",
         "skill/openui",
         "skill/openui-lang",
         "skill/prefab",
@@ -43030,37 +43175,30 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40intlify/core-base@9.2.2",
+      "ref": "pkg:npm/%40intlify/core-base@11.4.14",
       "dependsOn": [
-        "pkg:npm/%40intlify/devtools-if@9.2.2",
-        "pkg:npm/%40intlify/message-compiler@9.2.2",
-        "pkg:npm/%40intlify/shared@9.2.2",
-        "pkg:npm/%40intlify/vue-devtools@9.2.2"
+        "pkg:npm/%40intlify/devtools-types@11.4.14",
+        "pkg:npm/%40intlify/message-compiler@11.4.14",
+        "pkg:npm/%40intlify/shared@11.4.14"
       ]
     },
     {
-      "ref": "pkg:npm/%40intlify/devtools-if@9.2.2",
+      "ref": "pkg:npm/%40intlify/devtools-types@11.4.14",
       "dependsOn": [
-        "pkg:npm/%40intlify/shared@9.2.2"
+        "pkg:npm/%40intlify/core-base@11.4.14",
+        "pkg:npm/%40intlify/shared@11.4.14"
       ]
     },
     {
-      "ref": "pkg:npm/%40intlify/message-compiler@9.2.2",
+      "ref": "pkg:npm/%40intlify/message-compiler@11.4.14",
       "dependsOn": [
-        "pkg:npm/%40intlify/shared@9.2.2",
-        "pkg:npm/source-map@0.6.1"
+        "pkg:npm/%40intlify/shared@11.4.14",
+        "pkg:npm/source-map-js@1.0.2"
       ]
     },
     {
-      "ref": "pkg:npm/%40intlify/shared@9.2.2",
+      "ref": "pkg:npm/%40intlify/shared@11.4.14",
       "dependsOn": []
-    },
-    {
-      "ref": "pkg:npm/%40intlify/vue-devtools@9.2.2",
-      "dependsOn": [
-        "pkg:npm/%40intlify/core-base@9.2.2",
-        "pkg:npm/%40intlify/shared@9.2.2"
-      ]
     },
     {
       "ref": "pkg:npm/%40istanbuljs/schema@0.1.3",
@@ -43126,7 +43264,7 @@
       "ref": "pkg:npm/%40openuidev/lang-core@1.0.1",
       "dependsOn": [
         "pkg:npm/ci-info@4.4.0",
-        "pkg:npm/zod@3.25.76"
+        "pkg:npm/zod@4.6.6"
       ]
     },
     {
@@ -43551,7 +43689,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/%40vue/devtools-api@6.4.5",
+      "ref": "pkg:npm/%40vue/devtools-api@6.6.4",
       "dependsOn": []
     },
     {
@@ -45935,7 +46073,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/js-cookie@3.0.1",
+      "ref": "pkg:npm/js-cookie@3.0.7",
       "dependsOn": []
     },
     {
@@ -46104,7 +46242,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/lodash-es@4.17.21",
+      "ref": "pkg:npm/lodash-es@4.18.1",
       "dependsOn": []
     },
     {
@@ -47763,19 +47901,19 @@
       ]
     },
     {
-      "ref": "pkg:npm/vue-i18n@9.2.2",
+      "ref": "pkg:npm/vue-i18n@11.4.14",
       "dependsOn": [
-        "pkg:npm/%40intlify/core-base@9.2.2",
-        "pkg:npm/%40intlify/shared@9.2.2",
-        "pkg:npm/%40intlify/vue-devtools@9.2.2",
-        "pkg:npm/%40vue/devtools-api@6.4.5",
+        "pkg:npm/%40intlify/core-base@11.4.14",
+        "pkg:npm/%40intlify/devtools-types@11.4.14",
+        "pkg:npm/%40intlify/shared@11.4.14",
+        "pkg:npm/%40vue/devtools-api@6.6.4",
         "pkg:npm/vue@3.2.41"
       ]
     },
     {
       "ref": "pkg:npm/vue-router@4.1.6",
       "dependsOn": [
-        "pkg:npm/%40vue/devtools-api@6.4.5",
+        "pkg:npm/%40vue/devtools-api@6.6.4",
         "pkg:npm/vue@3.2.41"
       ]
     },
@@ -47806,7 +47944,7 @@
     {
       "ref": "pkg:npm/vuex@4.0.2",
       "dependsOn": [
-        "pkg:npm/%40vue/devtools-api@6.4.5",
+        "pkg:npm/%40vue/devtools-api@6.6.4",
         "pkg:npm/vue@3.2.41"
       ]
     },
@@ -48051,7 +48189,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/zod@3.25.76",
+      "ref": "pkg:npm/zod@4.6.6",
       "dependsOn": []
     },
     {
@@ -48828,6 +48966,18 @@
       "dependsOn": []
     },
     {
+      "ref": "skill/gitops-cluster-debug",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/gitops-knowledge",
+      "dependsOn": []
+    },
+    {
+      "ref": "skill/gitops-repo-audit",
+      "dependsOn": []
+    },
+    {
       "ref": "skill/impeccable",
       "dependsOn": []
     },
@@ -48913,5 +49063,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 34
+  "version": 37
 }
