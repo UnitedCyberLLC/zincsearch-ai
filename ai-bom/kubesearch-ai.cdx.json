@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "fb4c4ff8de26a70cbd936ecb262ebe7ccd00c663f9e7074b53d315883a0ad952"
+        "value": "f59e4152cd74f7164e61562be66d4f1b79713523a9510eee4556c007e000ae97"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-11-20T05:46:39Z"
+    "timestamp": "2026-11-20T06:29:57Z"
   },
   "components": [
     {
@@ -745,7 +745,7 @@
       "bom-ref": "infra/kubesearch-server-image",
       "type": "container",
       "name": "kubesearch-ai",
-      "description": "The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final18 to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "description": "The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final19 to the local registry only. The hash is the manifest digest. Not signed yet.",
       "version": "0.1.0",
       "manufacturer": {
         "name": "United Cyber LLC"
@@ -757,11 +757,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-ai@sha256%3A4cb6b11ea53e1c793cbbddaaf1c5bfe7fa48688b6d3501bd7cbd5a1e39e0c9b5?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-ai@sha256%3Aef4f8fe9363760dc433b5dc5d5fc8335a16f9f35ce7436b27e88b4a8ce931889?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "4cb6b11ea53e1c793cbbddaaf1c5bfe7fa48688b6d3501bd7cbd5a1e39e0c9b5"
+          "content": "ef4f8fe9363760dc433b5dc5d5fc8335a16f9f35ce7436b27e88b4a8ce931889"
         }
       ],
       "properties": [
@@ -775,7 +775,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-ai@sha256:4cb6b11ea53e1c793cbbddaaf1c5bfe7fa48688b6d3501bd7cbd5a1e39e0c9b5"
+          "value": "localhost:32000/kubesearch-ai@sha256:ef4f8fe9363760dc433b5dc5d5fc8335a16f9f35ce7436b27e88b4a8ce931889"
         },
         {
           "name": "aibom:role",
@@ -787,7 +787,7 @@
       "bom-ref": "infra/kubesearch-services-image",
       "type": "container",
       "name": "kubesearch-services",
-      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag askallow to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final21 to the local registry only. The hash is the manifest digest. Not signed yet.",
       "version": "0.1.0",
       "manufacturer": {
         "name": "United Cyber LLC"
@@ -799,11 +799,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-services@sha256%3A8e13af24a7a412a2d0b1d9ab5ef38da6b6ec91490b456006f68a524563feada4?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-services@sha256%3Ac3c3a86b5b2dbf20c21194021298f2b6c88abcaba85e81e5df3dfa6ccfb4958c?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8e13af24a7a412a2d0b1d9ab5ef38da6b6ec91490b456006f68a524563feada4"
+          "content": "c3c3a86b5b2dbf20c21194021298f2b6c88abcaba85e81e5df3dfa6ccfb4958c"
         }
       ],
       "properties": [
@@ -817,7 +817,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-services@sha256:306c9c49770284885f2b2073ba569e0d8edefee444d129d2f4fe4dd61ec1e1ec"
+          "value": "localhost:32000/kubesearch-services@sha256:c3c3a86b5b2dbf20c21194021298f2b6c88abcaba85e81e5df3dfa6ccfb4958c"
         },
         {
           "name": "aibom:role",
@@ -39662,5 +39662,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 41
+  "version": 42
 }

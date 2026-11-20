@@ -774,6 +774,34 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-038: The Overview separates findings from distinct CVEs, says how old the scan is, and draws the Log ingest trend
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-20 |
+| **Deciders** | The platform owner ("Not sure what the true count is now for vulnerability management") |
+
+- Context: the Overview showed 40 critical, 1,039 high, "834 have a fix" and 2,244 fixable, and none of them said what it counted. Measured on
+  2026-11-20: 834 is critical and high findings with a fixed version, one per CVE and image, so the same CVE in 30 images counts 30 times.
+  It is 296 distinct CVEs. 2,244 is the same count over all four severities. Every finding was last seen on 11-14 or 11-15, before the
+  NFD, ROCm, Postgres and Argo CD changes, and the 50 reports from the rescan had not been ingested. A fresh Trivy scan of the 50 running
+  images found 46 critical and 1,442 high findings, 370 distinct critical and high CVEs (343 with a fix) and 911 fixable critical and high
+  findings, on 45 images. The page was out of date and understated the risk, because Trivy's database had also moved on.
+- Decision: `trivy_by_cluster` returns, per cluster and in total, the distinct critical and high CVEs, how many have a fix, the images they
+  affect, and each cluster's newest scan time. The totals count a CVE once across clusters. The page shows the distinct CVEs beside the
+  findings, labels "fixable" as findings, and warns when the newest scan is more than 24 hours old. The Go ingest tracker keeps accepted
+  writes in twelve 5-minute buckets (`series`) so the Log ingest panel can draw a trend. It counts from the process start and the
+  panel draws nothing while every bucket is zero.
+- Not decided here: findings are not hidden or auto-resolved by age. A retired image is retired with the console's audited Retire action
+  (`scripts/retire-stale-images.sh`), and the counts then follow the scans that are ingested.
+- Consequences: Positive: the three numbers are no longer confusable, and a stale scan is visible on the page. Negative: the Go server and
+  the services image both changed, so both are rebuilt and re-pinned (console `final19`, services `final21`). The ingest series resets on a
+  restart. The page cannot yet tell a retired image from one that is simply not rescanned.
+- Rollback: pin the previous digests (console `4cb6b11e`, services `306c9c49`) and publish. The added API fields are optional for the web UI.
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?

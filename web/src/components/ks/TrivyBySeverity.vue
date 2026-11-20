@@ -24,6 +24,11 @@
             />
           </dd>
         </div>
+        <div v-if="summary.totals.cves != null">
+          <dt>{{ t("ks.trivy.cves") }}</dt>
+          <dd class="ks-num" data-test="total-cves">{{ summary.totals.cves.toLocaleString() }}</dd>
+          <dd class="ks-trivy__hint">{{ t("ks.trivy.cvesHint", { fixable: (summary.totals.fixable_cves ?? 0).toLocaleString(), images: (summary.totals.images ?? 0).toLocaleString() }) }}</dd>
+        </div>
         <div>
           <dt>{{ t("ks.trivy.fixable") }}</dt>
           <dd class="ks-num" data-test="total-fixable">{{ summary.totals.fixable.toLocaleString() }}</dd>
@@ -64,13 +69,14 @@
           </tr>
         </tbody>
       </table>
+      <p v-if="staleAge" class="ks-trivy__note ks-trivy__stale" data-test="stale-scan" role="status">{{ t("ks.trivy.staleScan", { age: staleAge }) }}</p>
       <p class="ks-trivy__note">{{ t("ks.trivy.note") }}</p>
     </template>
   </section>
 </template>
 
 <script lang="ts">
-import { defineComponent, type PropType } from "vue";
+import { computed, defineComponent, type PropType } from "vue";
 import { useI18n } from "vue-i18n";
 import KsSparkline from "./Sparkline.vue";
 import type { ApiTrivyCluster, ApiTrivySummary, ApiVulnTrend } from "../../services/core";
@@ -94,12 +100,23 @@ export default defineComponent({
       const total = severities.reduce((n, k) => n + c[k], 0);
       return total ? `${(c[s] / total) * 100}%` : "0%";
     };
-    return { t, severities, share, series };
+    // A scan more than a day old describes an earlier cluster: say so instead of presenting its counts as current.
+    const staleAge = computed(() => {
+      const at = props.summary.last_scan ? new Date(props.summary.last_scan).getTime() : NaN;
+      const hours = (Date.now() - at) / 3600e3;
+      if (!Number.isFinite(hours) || hours < 24) return "";
+      return hours < 48 ? `${Math.round(hours)} hours` : `${Math.round(hours / 24)} days`;
+    });
+    return { t, severities, share, series, staleAge };
   },
 });
 </script>
 
 <style lang="scss">
+.ks-trivy__stale {
+  color: var(--ks-sev-high, #b45309);
+}
+
 .ks-trivy__totals {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));

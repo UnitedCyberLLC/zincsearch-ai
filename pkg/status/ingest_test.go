@@ -81,3 +81,27 @@ func TestTracker(t *testing.T) {
 		assert.Equal(t, IngestOK, tr.Snapshot(15*time.Minute).State)
 	})
 }
+
+func TestTrackerSeries(t *testing.T) {
+	start := time.Date(2026, 10, 14, 12, 0, 0, 0, time.UTC)
+	tr, now := fakeClock(start)
+
+	s := tr.Snapshot(0)
+	assert.Equal(t, int64(300), s.SeriesBucketS)
+	assert.Equal(t, make([]uint64, 12), s.Series, "a fresh tracker reads zero in every bucket")
+
+	tr.Record("a")
+	tr.Record("a")
+	*now = start.Add(10 * time.Minute)
+	tr.Record("b")
+	s = tr.Snapshot(0)
+	assert.Len(t, s.Series, 12)
+	assert.Equal(t, uint64(1), s.Series[11], "the current bucket")
+	assert.Equal(t, uint64(2), s.Series[9], "two buckets earlier")
+	assert.Equal(t, uint64(3), s.TotalAccept)
+
+	*now = start.Add(2 * time.Hour)
+	s = tr.Snapshot(0)
+	assert.Equal(t, make([]uint64, 12), s.Series, "writes older than the window drop out of the series")
+	assert.Equal(t, uint64(3), s.TotalAccept, "the running total keeps them")
+}

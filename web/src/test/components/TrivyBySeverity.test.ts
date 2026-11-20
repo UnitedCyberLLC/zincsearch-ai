@@ -41,4 +41,24 @@ describe("Trivy by severity", () => {
     expect(w.text()).toContain("No Trivy scan received");
     expect(w.find("table").exists()).toBe(false);
   });
+
+  it("counts distinct CVEs apart from findings, and says how many images they touch", () => {
+    const base = summary();
+    const w = mountIt(summary({ totals: { ...base.totals, cves: 296, fixable_cves: 120, images: 14 } }));
+    expect(w.get('[data-test="total-cves"]').text()).toBe("296");
+    expect(w.text()).toContain("120 have a fix");
+    expect(w.text()).toContain("14 images affected");
+  });
+
+  it("leaves the distinct-CVE tile out when an older server does not send it", () => {
+    expect(mountIt(summary()).find('[data-test="total-cves"]').exists()).toBe(false);
+  });
+
+  it("warns when the newest scan is more than a day old, and not when it is fresh", () => {
+    const hoursAgo = (h: number) => new Date(Date.now() - h * 3600e3).toISOString();
+    const old = mountIt(summary({ last_scan: hoursAgo(5 * 24) }));
+    expect(old.get('[data-test="stale-scan"]').text()).toContain("5 days old");
+    expect(mountIt(summary({ last_scan: hoursAgo(30) })).get('[data-test="stale-scan"]').text()).toContain("30 hours old");
+    expect(mountIt(summary({ last_scan: hoursAgo(2) })).find('[data-test="stale-scan"]').exists()).toBe(false);
+  });
 });

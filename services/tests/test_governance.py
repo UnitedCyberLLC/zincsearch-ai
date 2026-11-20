@@ -71,6 +71,25 @@ def test_trivy_counts_are_split_by_cluster_and_severity(db) -> None:
     assert s["totals"]["critical"] == 2
 
 
+def test_distinct_cves_and_images_are_counted_apart_from_findings(db) -> None:
+    # One CVE in two images is two findings, one CVE, and two affected images.
+    _ingest(db, _trivy([("CVE-1", "CRITICAL", "3.0.2"), ("CVE-2", "HIGH", None)], artifact="img-a:1"), cluster="microk8s")
+    _ingest(db, _trivy([("CVE-1", "CRITICAL", "3.0.2")], artifact="img-b:1"), cluster="microk8s")
+    t = repo.trivy_by_cluster(db)["totals"]
+    assert (t["critical"], t["high"]) == (2, 1)  # findings
+    assert (t["cves"], t["fixable_cves"], t["images"]) == (2, 1, 2)
+    c = repo.trivy_by_cluster(db)["clusters"][0]
+    assert (c["cves"], c["fixable_cves"], c["images"]) == (2, 1, 2) and c["last_scan"] is not None
+
+
+def test_a_cve_open_in_two_clusters_is_one_cve_in_the_totals(db) -> None:
+    _ingest(db, _trivy([("CVE-1", "CRITICAL", "3.0.2")]), cluster="microk8s")
+    _ingest(db, _trivy([("CVE-1", "CRITICAL", "3.0.2")]), cluster="edge")
+    s = repo.trivy_by_cluster(db)
+    assert [c["cves"] for c in s["clusters"]] == [1, 1] and s["totals"]["cves"] == 1
+    assert repo.trivy_by_cluster(db, only="edge")["totals"]["cves"] == 1
+
+
 def test_rows_stored_before_clusters_existed_are_reported_under_the_configured_cluster(db, monkeypatch) -> None:
     monkeypatch.setenv("KUBESEARCH_CLUSTER_NAME", "microk8s")
     from kubesearch import config

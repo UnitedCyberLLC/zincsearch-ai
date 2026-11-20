@@ -97,6 +97,12 @@ export interface ApiTrivyCluster {
   info: number;
   /** Critical and high findings that have a fixed version: the ones to act on first. */
   fixable: number;
+  /** Distinct critical and high CVEs (the same CVE in 30 images is 30 findings but one CVE), how many of them have a fix, and the images they affect. */
+  cves?: number;
+  fixable_cves?: number;
+  images?: number;
+  /** When this cluster's newest Trivy report arrived. */
+  last_scan?: string | null;
   /** Findings covered by an approved risk acceptance (or waived in the repo). Not in the severity counts. */
   accepted: number;
   total: number;
@@ -164,7 +170,14 @@ export interface ApiServerStatus {
   version: string;
   uptime_seconds: number;
   indexes: number;
-  ingest: { state: "never" | "ok" | "stale"; age_seconds?: number; accepted_since_start: number };
+  ingest: {
+    state: "never" | "ok" | "stale";
+    age_seconds?: number;
+    accepted_since_start: number;
+    /** Accepted writes per bucket, oldest first, counted from the server start. */
+    series?: number[];
+    series_bucket_seconds?: number;
+  };
   core: { configured: boolean; state: string };
 }
 

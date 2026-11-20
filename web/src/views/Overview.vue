@@ -216,7 +216,7 @@ export default defineComponent({
     const hours = computed(() => HOURS[range.value] || 6);
     const windowLabel = computed(() => relativeFor(store.state.timeRange).label);
 
-    const server = ref<{ ingest?: { state: string; age_seconds?: number; accepted_since_start: number } } | null>(null);
+    const server = ref<{ ingest?: { state: string; age_seconds?: number; accepted_since_start: number; series?: number[] } } | null>(null);
     const pendingRows = ref<ReturnType<typeof toApproval>[]>([]);
 
     const { data, loading, error, loaded, reload: reloadOverview } = useAsync(
@@ -267,6 +267,9 @@ export default defineComponent({
           : ing.state === "stale"
           ? t("ks.overview.delta.ingestStale", { age })
           : t("ks.overview.delta.ingestOk", { age });
+      // Writes accepted in each 5-minute bucket of the last hour, from the server. A flat zero line says nothing, so draw none.
+      const raw = ing?.series;
+      const ingestSeries = raw && raw.length > 1 && raw.some((n) => n > 0) ? raw : null;
       const sig = o.supply;
       const unverified = sig.signed_total - sig.signed;
       const cumulative: number[] = [];
@@ -278,10 +281,10 @@ export default defineComponent({
       const oldest = o.oldest_pending ? ageText((Date.now() - new Date(o.oldest_pending).getTime()) / 1000) : "";
       return [
         { id: "alerts", value: String(o.alerts_open_total), delta: t("ks.overview.delta.alerts", { critical: crit, high }), trend: cumulative.length > 1 ? cumulative : null, tone: crit ? "critical" : high ? "high" : "info" },
-        { id: "ingest", value: (ing?.accepted_since_start ?? 0).toLocaleString(), delta: ingestDelta, trend: null, tone: ing?.state === "stale" ? "critical" : "info" },
+        { id: "ingest", value: (ing?.accepted_since_start ?? 0).toLocaleString(), delta: ingestDelta, trend: ingestSeries, tone: ing?.state === "stale" ? "critical" : "info" },
         { id: "approvals", value: String(o.pending_approvals), delta: o.pending_approvals ? t("ks.overview.delta.approvalsOldest", { age: oldest }) : t("ks.overview.delta.approvalsNone"), trend: null, tone: "action" },
         { id: "signed", value: sig.signed_total ? `${sig.signed} / ${sig.signed_total}` : "—", delta: !sig.signed_total ? t("ks.overview.delta.signedNone") : unverified ? t("ks.overview.delta.signedSome", { n: unverified }) : t("ks.overview.delta.signedAll"), trend: null, tone: unverified ? "high" : "info" },
-        { id: "vulns", value: `${o.findings.trivy.totals.critical} · ${o.findings.trivy.totals.high}`, delta: t("ks.overview.delta.vulns", { fixable: o.findings.trivy.totals.fixable }), trend: vulnSeries.value, tone: o.findings.trivy.totals.critical ? "critical" : o.findings.trivy.totals.high ? "high" : "info" },
+        { id: "vulns", value: `${o.findings.trivy.totals.critical} · ${o.findings.trivy.totals.high}`, delta: t("ks.overview.delta.vulns", { cves: (o.findings.trivy.totals.cves ?? 0).toLocaleString(), fixable: o.findings.trivy.totals.fixable.toLocaleString() }), trend: vulnSeries.value, tone: o.findings.trivy.totals.critical ? "critical" : o.findings.trivy.totals.high ? "high" : "info" },
       ];
     });
 

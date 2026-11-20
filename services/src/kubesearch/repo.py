@@ -205,10 +205,32 @@ def trivy_by_cluster(conn: Conn, only: str | None = None) -> dict[str, Any]:
         c[r["severity"]] += r["n"]
         c["fixable"] += r["fixable"] if r["severity"] in ("critical", "high") else 0  # "fixable" counts the ones to act on first
         c["total"] += r["n"]
+    # The counts above are findings: one per (CVE, image, package). The same CVE in 30 images is 30 findings but one CVE to look up,
+    # so critical and high are also counted as distinct CVEs and as images they affect, per cluster and over everything shown.
+    distinct = conn.execute(
+        """
+        SELECT coalesce(cluster, %s) AS cluster, count(DISTINCT vuln_id) AS cves,
+               count(DISTINCT vuln_id) FILTER (WHERE coalesce(fixed_version, '') <> '') AS fixable_cves, count(DISTINCT target) AS images
+        FROM findings WHERE scanner='trivy' AND kind='vulnerability' AND status='open' AND severity IN ('critical','high')
+        GROUP BY ROLLUP (1)
+        """, (default,)).fetchall()
+    scans = {r["cluster"]: r["t"] for r in conn.execute(
+        "SELECT coalesce(cluster, %s) AS cluster, max(last_seen) AS t FROM findings WHERE scanner='trivy' GROUP BY 1", (default,))}
+    zero = {"cves": 0, "fixable_cves": 0, "images": 0}
+    by_cluster = {r["cluster"]: r for r in distinct if r["cluster"] is not None}
+    for c in clusters.values():
+        d = by_cluster.get(c["cluster"], zero)
+        c.update(cves=d["cves"], fixable_cves=d["fixable_cves"], images=d["images"], last_scan=scans.get(c["cluster"]))
     if only is not None:
         clusters = {k: v for k, v in clusters.items() if k == only}
     ordered = sorted(clusters.values(), key=lambda c: (-c["critical"], -c["high"], c["cluster"]))
     totals = {s: sum(c[s] for c in ordered) for s in (*sevs, "info", "fixable", "accepted", "total")}
+    # A CVE open in two clusters is one CVE, so the totals cannot be the sum of the clusters' numbers.
+    if only is None:
+        whole = next((r for r in distinct if r["cluster"] is None), zero)
+    else:
+        whole = by_cluster.get(only, zero)
+    totals.update(cves=whole["cves"], fixable_cves=whole["fixable_cves"], images=whole["images"])
     last = conn.execute("SELECT max(last_seen) AS t FROM findings WHERE scanner='trivy'").fetchone()["t"]  # type: ignore[index]
     return {"clusters": ordered, "totals": totals, "last_scan": last}
 
