@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "2cef68ab0ac1fbe4f8ea8086b1571f1ae1001dd8f7db7a0a65c4492ac3027ef5"
+        "value": "dff0d735781ac844d0bf50494de5e03eb3831682168cf615c085c637c8abe66c"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-11-16T07:10:37Z"
+    "timestamp": "2026-11-20T00:16:17Z"
   },
   "components": [
     {
@@ -775,7 +775,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-ai@sha256:c4f6d890831b458d35b4cee0cacc376a2a0e545fdd9e6795ceb933fba89dba52"
+          "value": "localhost:32000/kubesearch-ai@sha256:7f30491127517018d68aefc7d712a1fc367814ae00b723d1012d8b2a28d7cf29"
         },
         {
           "name": "aibom:role",
@@ -817,7 +817,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-services@sha256:8e13af24a7a412a2d0b1d9ab5ef38da6b6ec91490b456006f68a524563feada4"
+          "value": "localhost:32000/kubesearch-services@sha256:306c9c49770284885f2b2073ba569e0d8edefee444d129d2f4fe4dd61ec1e1ec"
         },
         {
           "name": "aibom:role",
@@ -48913,5 +48913,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 33
+  "version": 34
 }
