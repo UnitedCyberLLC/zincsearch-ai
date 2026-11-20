@@ -704,7 +704,7 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
   removed with `helm uninstall argocd` and its namespace was deleted; the `argoproj.io` CRDs were kept because the Argo
   Workflows CRDs belong to the AMD GPU operator.
 - Consequences: Positive: the cluster is reconciled from `k8s/` every 10 minutes; the drift check reports 0 of 35 objects.
-  Negative: the first apply restarted the kubesearch pods. `prune` is `false` until a clean run is seen. The registry has no login and
+  Negative: the first apply restarted the kubesearch pods. The registry has no login and
   artifacts are not signed, so anyone with `pods/portforward` in `flux-system` can change what Flux applies (owner: platform owner).
   The Argo CD findings in ADR-033 no longer apply.
 - Instead of: a GitRepository on the GitHub remote (needs a push), an in-cluster Git server (one more component), rebinding the

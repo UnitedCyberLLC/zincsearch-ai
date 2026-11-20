@@ -20,5 +20,5 @@ spec:
   retryInterval: 2m
   sourceRef: {kind: OCIRepository, name: kubesearch-manifests}
   path: ./
-  prune: false  # switch to true once reconciliation has been seen to be clean
+  prune: true  # objects removed from k8s/ are deleted from the cluster; only objects Flux applied are pruned
   force: false
