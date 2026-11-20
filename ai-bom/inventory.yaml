@@ -603,10 +603,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: c4f6d890831b458d35b4cee0cacc376a2a0e545fdd9e6795ceb933fba89dba52}
-    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3Ac4f6d890831b458d35b4cee0cacc376a2a0e545fdd9e6795ceb933fba89dba52?repository_url=localhost%3A32000"}
-    description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag askstatus to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-ai@sha256:7f30491127517018d68aefc7d712a1fc367814ae00b723d1012d8b2a28d7cf29", role: log-store-and-api}
+    hash: {alg: SHA-256, value: 4cb6b11ea53e1c793cbbddaaf1c5bfe7fa48688b6d3501bd7cbd5a1e39e0c9b5}
+    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3A4cb6b11ea53e1c793cbbddaaf1c5bfe7fa48688b6d3501bd7cbd5a1e39e0c9b5?repository_url=localhost%3A32000"}
+    description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final18 to the local registry only. The hash is the manifest digest. Not signed yet.
+    properties: {image: "localhost:32000/kubesearch-ai@sha256:4cb6b11ea53e1c793cbbddaaf1c5bfe7fa48688b6d3501bd7cbd5a1e39e0c9b5", role: log-store-and-api}
 
   - id: infra/kubesearch-services-image
     kind: infrastructure
