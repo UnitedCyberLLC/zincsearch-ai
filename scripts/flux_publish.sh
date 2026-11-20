@@ -38,5 +38,7 @@ if [ "$sign" = 1 ]; then
     "${REPO#oci://}@$digest" >/dev/null && echo "signature verifies against $PUB"
 fi
 
+# The OCIRepository is pinned by digest, so a new artifact is ignored until the pin moves to it. The signature was checked above.
+kubectl -n flux-system patch ocirepository kubesearch-manifests --type merge -p "{\"spec\":{\"ref\":{\"digest\":\"$digest\"}}}"
 flux reconcile source oci kubesearch-manifests -n flux-system
 flux reconcile kustomization kubesearch -n flux-system
