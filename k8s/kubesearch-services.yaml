@@ -13,7 +13,7 @@ data:
   KUBESEARCH_ZINC_URL: http://z.zincsearch.svc.cluster.local:4080
   # Where Ollama answers. Point this at your Ollama (a Service, or the node address) and tighten the network policy below.
   KUBESEARCH_OLLAMA_URL: http://ollama.ai.svc.cluster.local:11434
-  KUBESEARCH_CLUSTER_NAME: my-cluster
+  KUBESEARCH_CLUSTER_NAME: microk8s
   KUBESEARCH_AUTONOMY: L2
   KUBESEARCH_L3_EXECUTE: "false"
   KUBESEARCH_SUMMARIZE_EVERY_S: "900"
