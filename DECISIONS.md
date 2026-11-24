@@ -802,6 +802,27 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-039: Turn off Flux artifact signature verification until the open vulnerabilities are fixed
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-23 |
+| **Deciders** | The platform owner ("disable cosign for now as we need to get all the vulnerabilities fixed first before we enable cosign") |
+
+- Context: ADR-035 made Flux apply only artifacts signed with the BOM key (`spec.verify`, cosign). Every publish needs the key passphrase,
+  which slows the image and manifest changes needed to clear the findings in the 2026-11-23 evaluation (registry 3.1.2, fluent-bit, services).
+- Decision: remove `verify` from the OCIRepository `kubesearch-manifests` (manifest and live object) and make `scripts/flux_publish.sh`
+  push unsigned by default (`--sign` signs and verifies). The Secret `cosign-pub` and `ai-bom/cosign.pub` stay. BOM signing and its commit hook are unchanged.
+- Consequences: Negative: Flux now applies whatever artifact the pinned digest names, and anyone with `pods/portforward` in `flux-system`
+  can push to the registry (the registry has no login) and, with `patch` on the OCIRepository, move the pin. The NetworkPolicy still limits who reaches
+  the registry in-cluster. Findings stay open on the Findings page until the new images are ingested.
+- Re-enable: restore `verify: {provider: cosign, secretRef: {name: cosign-pub}}` in `gitops/flux-sync.yaml`, apply it, and publish with `scripts/flux_publish.sh --sign`.
+  Do this once the fixes land, and sign the first artifact before applying the verify block, or Flux will reject the current unsigned one.
+- Rollback: the re-enable steps above.
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?

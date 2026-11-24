@@ -9,9 +9,9 @@ spec:
   url: oci://manifest-registry.flux-system.svc.cluster.local:5000/kubesearch-manifests
   ref: {tag: latest}
   insecure: true  # plain HTTP inside the cluster
-  verify:  # scripts/flux_publish.sh signs each artifact with the BOM key; the public key is ai-bom/cosign.pub
-    provider: cosign
-    secretRef: {name: cosign-pub}
+  # Signature verification is OFF while the open vulnerabilities are fixed (ADR-039). To turn it back on, restore:
+  #   verify: {provider: cosign, secretRef: {name: cosign-pub}}
+  # and publish with scripts/flux_publish.sh --sign. The Secret cosign-pub is kept in flux-system.
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
