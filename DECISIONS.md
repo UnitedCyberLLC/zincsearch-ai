@@ -848,6 +848,28 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-041: Remove the remaining Argo components (workflow controller and CRDs)
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-23 |
+| **Deciders** | The platform owner ("I am not using argocd, we should be using flux-cd, so argo should be completely removed") |
+
+- Context: ADR-035 replaced Argo CD with Flux but kept the `argoproj.io` CRDs and the AMD GPU operator's Argo workflow controller
+  (`quay.io/argoproj/workflow-controller:v4.0.3`), which the operator installs from its `remediation` subchart. Remediation was
+  not in use (`DeviceConfig.spec.remediationWorkflow.enable: false`, 0 Workflow objects), and the controller held 63 fixable critical/high findings.
+- Decision: `helm upgrade amd-gpu-operator rocm/gpu-operator-charts --version v1.5.1 --reuse-values --set remediation.enabled=false` (revision 3), then delete the
+  11 `argoproj.io` CRDs (3 from Argo CD, 8 from Argo Workflows; all had 0 objects). NFD (v0.20.1), the operator (v1.5.1) and the DeviceConfig were not changed.
+- Consequences: Positive: no Argo workload or CRD remains, and the workflow controller's findings go away once its image is retired in the console.
+  Negative: the GPU operator's node remediation workflow can no longer be enabled until `remediation.enabled=true` is set again and its CRDs are
+  restored. The Radar cluster viewer still tries to watch the deleted CRDs and logs errors until its pod restarts.
+- Verified: the operator and KMM deployments are available, `amd.com/gpu` allocatable is still 1, and the operator logs show no Workflow errors.
+- Rollback: `helm rollback amd-gpu-operator 2 -n kube-amd-gpu` (reinstalls the controller and the chart's CRDs). Backups of the release values, history, the
+  DeviceConfig and the old CRDs are in `~/backups/argo-removal-2026-11-23/` (mode 700).
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?
