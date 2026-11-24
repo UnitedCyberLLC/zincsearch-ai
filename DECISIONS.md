@@ -870,6 +870,25 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-042: Upgrade Ollama and the Caddy gateway of the RAG backend
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-23 |
+| **Deciders** | The platform owner ("Upgrade caddy and ollama") |
+
+- Context: the StatefulSet `ollama-rag` in `rag-system` (an `ollama` container and a `gateway` Caddy sidecar) held 53 and 33 fixable critical/high findings.
+  A Trivy scan of the newest release outside the 7-day cooldown showed 3 for Ollama 0.40.16 and 1 for Caddy 2.11.9.
+- Decision: pin by digest, `ollama/ollama@sha256:910d0d81...` (0.40.2 to 0.40.16) and `library/caddy@sha256:4851e54a...` (2.11.4 to 2.11.9), with `kubectl set image`.
+  Ollama 0.40.17 (11-21) and the rebuilt `postgres:17-alpine` (11-21) are inside the cooldown and were not taken. The StatefulSet is not in this repository; it was applied by hand.
+- Consequences: Positive: about 80 fewer fixable findings. Negative: one restart of the single replica (about a minute without the RAG backend; `rag-api` was not ready until it was back, then recovered). The
+  `kubectl.kubernetes.io/last-applied-configuration` annotation still names the old tags. Findings stay open until the new images are ingested and the old tags retired.
+- Verified: pod 2/2 Ready, `ollama --version` 0.40.16, both models (`gemma3:1b`, `embeddinggemma:300m-qat-q8_0`) still listed from the PVC, `rag-api` 1/1 Ready.
+- Rollback: `kubectl -n rag-system apply -f ~/backups/ollama-caddy-2026-11-23/ollama-rag-sts.yaml` (the earlier tags `ollama/ollama:0.40.2`, `caddy:2.11.4`).
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?
