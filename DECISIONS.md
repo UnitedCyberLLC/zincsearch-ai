@@ -887,6 +887,24 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 - Verified: pod 2/2 Ready, `ollama --version` 0.40.16, both models (`gemma3:1b`, `embeddinggemma:300m-qat-q8_0`) still listed from the PVC, `rag-api` 1/1 Ready.
 - Rollback: `kubectl -n rag-system apply -f ~/backups/ollama-caddy-2026-11-23/ollama-rag-sts.yaml` (the earlier tags `ollama/ollama:0.40.2`, `caddy:2.11.4`).
 
+## ADR-043: Run patched derived images for the Python and curl workloads
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-24 |
+| **Deciders** | The platform owner ("Yes, build the derived Python and curl images") |
+
+- Context: `python:3.12-alpine` (Mattermost approval bridge, `k8sgpt-analyze`, `k8sgpt-explain`; one digest) and `curlimages/curl:8.12.1` (init container `model-policy` of `ollama-rag`) carried 16 and 35 fixable critical/high findings.
+  Both are Alpine packages that the upstream base images have not rebuilt yet. Upstream has no newer tag that fixes them.
+- Decision: build `images/python/Dockerfile` (pinned base digest `1b668429...` plus `apk upgrade --no-cache`) and `images/curl/Dockerfile` (curl 8.23.0, pinned digest `3fb7e13e...`, plus `apk upgrade`, runs as uid 100), push to `localhost:32000`, pin by digest:
+  `kubesearch-python@sha256:66a3c044...` and `kubesearch-curl@sha256:eb2e30fb...`. Trivy shows 0 critical/high for both. Applied with `kubectl set image`; none of the four objects is in `k8s/`.
+  A `postgres:17-alpine` derived image was tried and removed from the plan: 26 of its 27 findings are not Alpine packages.
+- Consequences: Positive: about 70 fewer fixable findings (16 bridge, about 19 per k8sgpt CronJob image, 35 curl). Negative: we own two images and must rebuild when the base digest or Alpine packages change.
+  Registering both in `ai-bom/inventory.yaml` and releasing the BOM is still to do; the working tree holds another session's staged BOM changes, so it waits for them to be committed.
+- Verified: bridge pod 1/1 Ready on the new digest, CronJobs point at it, `ollama-rag-0` 2/2 Ready and the `model-policy` init container exited 0.
+- Rollback: `kubectl apply -f ~/backups/derived-images-2026-11-24/{bridge.yaml,k8sgpt-cronjobs.yaml,ollama-rag-sts.yaml}`.
+
 ---
 
 ## Open questions
