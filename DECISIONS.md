@@ -806,7 +806,7 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 | | |
 |---|---|
-| **Status** | Accepted |
+| **Status** | Superseded by ADR-040 (the same day) |
 | **Date** | 2026-11-23 |
 | **Deciders** | The platform owner ("disable cosign for now as we need to get all the vulnerabilities fixed first before we enable cosign") |
 
@@ -820,6 +820,31 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 - Re-enable: restore `verify: {provider: cosign, secretRef: {name: cosign-pub}}` in `gitops/flux-sync.yaml`, apply it, and publish with `scripts/flux_publish.sh --sign`.
   Do this once the fixes land, and sign the first artifact before applying the verify block, or Flux will reject the current unsigned one.
 - Rollback: the re-enable steps above.
+
+---
+
+## ADR-040: Sign Flux artifacts with their own passphrase-free key and turn verification back on
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-23 |
+| **Deciders** | The platform owner (chose a separate passphrase-free key over Vault/OpenBao or leaving verification off) |
+
+- Context: ADR-039 turned verification off because every publish needed the BOM key's passphrase. A security review of that change flagged the
+  loss of the control. The real friction was the passphrase, not the signature.
+- Decision: a new cosign key pair, used only for the manifest artifact, with an empty passphrase. The private key is
+  `~/.config/unitedcyber/flux-artifact.key` (mode 600, outside the repository). The public key is `gitops/flux-artifact.pub` and the Secret
+  `cosign-pub` in `flux-system`. `scripts/flux_publish.sh` signs with it by default (`--no-sign` skips) and verifies before moving the pin.
+  `verify` is back on the OCIRepository. The artifact Flux was pinned to (`b6d65d79`) was signed with the new key before `verify` was applied, so Flux never
+  saw an unverifiable artifact. The BOM key keeps its passphrase and still signs only the BOM.
+- Consequences: Positive: publishing needs no passphrase and Flux again applies only signed artifacts. Negative: whoever can read
+  the private key file can sign an artifact, and it is not hardware-backed. Anyone with `patch` on the OCIRepository can still move the
+  pin to a digest that is signed (verification checks the signature, not who asked). Rotate by generating a new pair, signing the pinned
+  artifact, and updating `cosign-pub` before changing the key in the script.
+- Instead of: Vault or OpenBao in the cluster (a new service to run), keyless signing (an identity provider and a public transparency log), a
+  passphrase held in an environment variable.
+- Rollback: remove `verify` from `gitops/flux-sync.yaml` and the live object, as in ADR-039.
 
 ---
 
