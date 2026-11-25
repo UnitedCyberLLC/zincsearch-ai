@@ -974,6 +974,21 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 - Verified: both `flux` targets `up`; all 26 dashboard queries return data; `flux check` passes after the policy was applied.
 - Rollback: `kubectl delete -f gitops/flux-metrics.yaml`, remove the `flux` job and the provisioned file, then reload Prometheus (`prometheus.yml.pre-flux-2026-11-25` is in `~/backups/`).
 
+## ADR-048: Deliver alerts to Mattermost, Keep and the Grafana Alertmanager
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-25 |
+| **Deciders** | The platform owner ("Alerts should go to mattermost and grafana alertmanager", "We should send alerts to keep as well") |
+
+- Context: the host Alertmanager had one receiver, `null`, so alerts were visible but nobody was notified. `keep-isolation` and `mattermost-isolation` blocked the Docker network that Alertmanager runs in.
+- Decision: `dockprom-ai/alertmanager/config.yml` routes every alert to Keep (`/alerts/event/prometheus`, basic auth with a key read from a file) and critical and warning alerts to Mattermost (a Slack-format incoming webhook, URL read from a file). Both files live in `alertmanager/secrets/` (mode 600, git-ignored, readable by the container user through an ACL on that one uid).
+  `gitops/alertmanager-access.yaml` adds two NetworkPolicies that admit 172.18.0.0/16 to `keep-backend:8080` and `mattermost:8065` only. Grafana's Alertmanager datasource sets `handleGrafanaManagedAlerts: true` and `alertmanagersChoice` is `all`, so Grafana-managed alerts go to Grafana's own Alertmanager and to the host one.
+- Consequences: Positive: alerts now notify; Grafana-managed alerts (for example the Flux signature check) take the same route. Negative: info alerts reach Keep only; four alerts that were already firing notified when this went live; Grafana's own `grafana-default-email` receiver still fails because no SMTP is configured.
+- Verified: Mattermost received 7 notifications with 0 failures, including a temporary Grafana alert that was deleted afterwards. Keep returns `401 Invalid API Key` for the stored key, so delivery to Keep is not working yet.
+- Rollback: restore `~/backups/alertmanager-config.yml.pre-delivery-2026-11-25`, reload Alertmanager (`POST /-/reload` inside the container), and `kubectl delete -f gitops/alertmanager-access.yaml`.
+
 ---
 
 ## Open questions

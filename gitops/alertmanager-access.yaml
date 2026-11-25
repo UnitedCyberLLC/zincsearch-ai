@@ -1,0 +1,28 @@
+# Lets the host Alertmanager (Docker network dockprom_monitor-net, 172.18.0.0/16) deliver alerts to Keep and Mattermost.
+# keep-isolation and mattermost-isolation stay as they are; NetworkPolicies add up, so these only widen ingress for one
+# source network, one pod set and one port each. Applied with kubectl; it is not part of the Flux artifact.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-host-alertmanager-to-keep
+  namespace: keep
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: keep, keep-component: backend}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ipBlock: {cidr: 172.18.0.0/16}}]
+      ports: [{port: 8080, protocol: TCP}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-host-alertmanager-to-mattermost
+  namespace: mattermost
+spec:
+  podSelector:
+    matchLabels: {app: mattermost}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ipBlock: {cidr: 172.18.0.0/16}}]
+      ports: [{port: 8065, protocol: TCP}]
