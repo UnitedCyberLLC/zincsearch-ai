@@ -27,6 +27,7 @@ UNUSABLE_FIX_MIN = 20  # a finding that HAS a fix needs a real explanation of wh
 
 _SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
 MAX_GROUPS_PER_CALL = 500
+SELF_REASON_MIN = 20
 _SNAPSHOT = ("scanner", "kind", "target", "component", "version", "vuln_id", "severity", "fixed_version", "title", "cluster")
 
 
@@ -173,8 +174,11 @@ def get_request(conn: Conn, request_id: int) -> dict[str, Any]:
     return row
 
 
-def decide(conn: Conn, request_id: int, approve: bool, who: Identity, reason: str) -> dict[str, Any]:
-    """Approve or reject a pending request, once, by someone other than its requester."""
+def decide(conn: Conn, request_id: int, approve: bool, who: Identity, reason: str, allow_self: bool = False) -> dict[str, Any]:
+    """Approve or reject a pending request, once, by someone other than its requester.
+
+    allow_self (KUBESEARCH_ALLOW_SELF_APPROVAL, off by default) lets the requester decide their own request. It is for a
+    single-operator setup; every such decision needs a reason of at least SELF_REASON_MIN characters and is audited as self_approved."""
     if not who.may_approve():
         raise Forbidden("this credential may not approve or reject requests")
     _expire(conn)
@@ -183,8 +187,11 @@ def decide(conn: Conn, request_id: int, approve: bool, who: Identity, reason: st
         raise NotFound(f"request {request_id}")
     if cur["status"] != "pending":
         raise Conflict(f"request {request_id} is already {cur['status']}")
-    if cur["requested_by"] == who.actor or (cur["requested_by_user"] and cur["requested_by_user"] == who.user):
+    own = cur["requested_by"] == who.actor or bool(cur["requested_by_user"] and cur["requested_by_user"] == who.user)
+    if own and not allow_self:
         raise Forbidden("the requester cannot decide their own request")
+    if own and len(reason.strip()) < SELF_REASON_MIN:
+        raise Conflict(f"deciding your own request needs a reason of at least {SELF_REASON_MIN} characters")
     if approve and len(reason.strip()) < 3:
         raise Conflict("approving needs a reason")
     valid_until = None
@@ -201,7 +208,8 @@ def decide(conn: Conn, request_id: int, approve: bool, who: Identity, reason: st
     if valid_until is not None:
         conn.execute("UPDATE findings SET status='accepted' WHERE fingerprint = ANY(%s) AND status='open'", (_fingerprints(cur),))
     db.audit(conn, who.actor, f"{cur['kind']}.{'approve' if approve else 'reject'}", "governance", request_id,
-             {"subject": cur["subject"], "reason": reason.strip()[:200], "valid_until": valid_until.isoformat() if valid_until else None})
+             {"subject": cur["subject"], "reason": reason.strip()[:200], "valid_until": valid_until.isoformat() if valid_until else None,
+              "self_approved": own})
     return row
 
 

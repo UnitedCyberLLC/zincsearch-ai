@@ -615,10 +615,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: c3c3a86b5b2dbf20c21194021298f2b6c88abcaba85e81e5df3dfa6ccfb4958c}
-    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3Ac3c3a86b5b2dbf20c21194021298f2b6c88abcaba85e81e5df3dfa6ccfb4958c?repository_url=localhost%3A32000"}
-    description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final21 to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-services@sha256:c3c3a86b5b2dbf20c21194021298f2b6c88abcaba85e81e5df3dfa6ccfb4958c", role: services}
+    hash: {alg: SHA-256, value: b0b247833bb8553a6662221adf0a1c8c07148dd023c25d01d9d1f795d77d0834}
+    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3Ab0b247833bb8553a6662221adf0a1c8c07148dd023c25d01d9d1f795d77d0834?repository_url=localhost%3A32000"}
+    description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final22 to the local registry only. The hash is the manifest digest. Not signed yet.
+    properties: {image: "localhost:32000/kubesearch-services@sha256:b0b247833bb8553a6662221adf0a1c8c07148dd023c25d01d9d1f795d77d0834", role: services}
 
   - id: infra/kubesearch-python-image
     kind: infrastructure

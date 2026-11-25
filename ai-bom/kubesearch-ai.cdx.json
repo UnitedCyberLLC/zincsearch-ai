@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "fdf1b281856734296dca7e4be85c06dd883bd7213ce032d2461f32e509121ef4"
+        "value": "3907ff0e56b329dfc5bd7f8945ccbba7e869b014881242bc5eb47b528e87e0b8"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-11-25T02:11:11Z"
+    "timestamp": "2026-11-25T06:19:51Z"
   },
   "components": [
     {
@@ -1138,7 +1138,7 @@
       "bom-ref": "infra/kubesearch-services-image",
       "type": "container",
       "name": "kubesearch-services",
-      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final21 to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final22 to the local registry only. The hash is the manifest digest. Not signed yet.",
       "version": "0.1.0",
       "manufacturer": {
         "name": "United Cyber LLC"
@@ -1150,11 +1150,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-services@sha256%3Ac3c3a86b5b2dbf20c21194021298f2b6c88abcaba85e81e5df3dfa6ccfb4958c?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-services@sha256%3Ab0b247833bb8553a6662221adf0a1c8c07148dd023c25d01d9d1f795d77d0834?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c3c3a86b5b2dbf20c21194021298f2b6c88abcaba85e81e5df3dfa6ccfb4958c"
+          "content": "b0b247833bb8553a6662221adf0a1c8c07148dd023c25d01d9d1f795d77d0834"
         }
       ],
       "properties": [
@@ -1168,7 +1168,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-services@sha256:c3c3a86b5b2dbf20c21194021298f2b6c88abcaba85e81e5df3dfa6ccfb4958c"
+          "value": "localhost:32000/kubesearch-services@sha256:b0b247833bb8553a6662221adf0a1c8c07148dd023c25d01d9d1f795d77d0834"
         },
         {
           "name": "aibom:role",
@@ -39705,5 +39705,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 50
+  "version": 51
 }

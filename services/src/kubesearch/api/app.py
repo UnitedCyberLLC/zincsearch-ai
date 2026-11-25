@@ -335,11 +335,11 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
 
     @app.post("/v1/governance/{request_id}/approve", tags=["governance"])
     def governance_approve(request_id: int, body: DecisionBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
-        return _gov(lambda c: governance.decide(c, request_id, True, who, body.reason))
+        return _gov(lambda c: governance.decide(c, request_id, True, who, body.reason, svc.settings.allow_self_approval))
 
     @app.post("/v1/governance/{request_id}/reject", tags=["governance"])
     def governance_reject(request_id: int, body: DecisionBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
-        return _gov(lambda c: governance.decide(c, request_id, False, who, body.reason))
+        return _gov(lambda c: governance.decide(c, request_id, False, who, body.reason, svc.settings.allow_self_approval))
 
     @app.post("/v1/governance/{request_id}/revoke", tags=["governance"])
     def governance_revoke(request_id: int, body: ReasonBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:

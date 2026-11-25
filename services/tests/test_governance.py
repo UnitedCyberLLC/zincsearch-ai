@@ -133,6 +133,20 @@ def test_the_requester_cannot_decide_their_own_request(db) -> None:
     assert db.execute("SELECT status FROM findings").fetchone()["status"] == "open"
 
 
+def test_self_approval_is_off_unless_enabled_and_then_needs_a_long_reason_and_is_audited(db) -> None:
+    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    req = _request(db)
+    with pytest.raises(repo.Forbidden):
+        governance.decide(db, req["id"], True, ALICE, "a long enough reason for self approval", allow_self=False)
+    with pytest.raises(repo.Conflict):
+        governance.decide(db, req["id"], True, ALICE, "too short", allow_self=True)
+    done = governance.decide(db, req["id"], True, ALICE, "single operator: reviewed the image list and the 30 day term", allow_self=True)
+    assert done["status"] == "approved"
+    assert db.execute("SELECT status FROM findings").fetchone()["status"] == "accepted"
+    detail = db.execute("SELECT detail FROM audit_log WHERE action='risk_acceptance.approve'").fetchone()["detail"]
+    assert detail["self_approved"] is True
+
+
 def test_the_waiver_length_is_capped(db) -> None:
     _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
     for days in (0, 91):

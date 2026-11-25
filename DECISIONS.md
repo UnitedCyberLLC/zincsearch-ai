@@ -1005,6 +1005,19 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 - Correction to ADR-048: Keep delivery works with a new key (6 successful sends after the key was replaced); the "not working yet" line was true when written. A first Mattermost test failed because `chmod 600` cleared the ACL mask on the secret file.
 - Rollback: `kubectl -n keep apply -f ~/backups/keep-integrations-2026-11-25/keep-backend.yaml`, then `kubectl delete -f gitops/keep-integrations.yaml`.
 
+## ADR-050: Let the requester decide their own risk acceptance in a single-operator setup
+
+| | |
+|---|---|
+| **Status** | Accepted, to be reviewed when a second approver exists |
+| **Date** | 2026-11-25 |
+| **Deciders** | The platform owner ("Lets disable roles for now ... admin is allowed to approve") |
+
+- Context: ADR-031 requires a person other than the requester to decide a risk acceptance. The 155 pending no-fix groups (2,160 findings) could not be decided: the `compliance` approver account was created, but approvals did not land and the cause was not found before the owner chose to stop.
+- Decision: a new setting `KUBESEARCH_ALLOW_SELF_APPROVAL` (default off) lets the requester decide their own request. It is on for `kubesearch-core` only. Each self-decision needs a reason of at least 20 characters, and the audit entry carries `self_approved: true`. Image `kubesearch-services` moves to `sha256:b0b24783…` (tag final22); Trivy counts are identical to the previous image (3 critical, 110 high).
+- Consequences: Positive: one operator can close no-fix findings within the 30-day terms. Negative: a self-approved acceptance is weaker evidence than a two-person one and an auditor can see that in the log; the 30-day expiry, the no-fix-only rule and the audit trail are unchanged. The `compliance` user and the `compliance-approver` role still exist and are unused.
+- Rollback: set the variable to `false` (or remove it) in `k8s/kubesearch-services.yaml` and re-apply, or restore `~/backups/self-approval-2026-11-25/deployments.yaml`. Acceptances already made stay until their expiry unless revoked.
+
 ---
 
 ## Open questions

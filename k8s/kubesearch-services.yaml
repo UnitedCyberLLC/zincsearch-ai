@@ -191,7 +191,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: core
-          image: localhost:32000/kubesearch-services@sha256:c3c3a86b5b2dbf20c21194021298f2b6c88abcaba85e81e5df3dfa6ccfb4958c
+          image: localhost:32000/kubesearch-services@sha256:b0b247833bb8553a6662221adf0a1c8c07148dd023c25d01d9d1f795d77d0834
           imagePullPolicy: IfNotPresent
           args: []
           # Alert channels: the optional kubesearch-integrations Secret (see k8s/README.md). Absent means no channel is on.
@@ -205,6 +205,9 @@ spec:
               valueFrom: {secretKeyRef: {name: kubesearch-core, key: zinc-read-token}}
             - name: KUBESEARCH_ZINC_INGEST_TOKEN
               valueFrom: {secretKeyRef: {name: kubesearch-core, key: zinc-ingest-token}}
+            # Single-operator setup: the requester may decide their own risk acceptance (ADR-050). Each such decision needs a
+            # reason of 20+ characters and is audited as self_approved. Set to "false" or remove once a second approver exists.
+            - {name: KUBESEARCH_ALLOW_SELF_APPROVAL, value: "true"}
           ports: [{name: http, containerPort: 8090}]
           readinessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 10}
           livenessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 20, failureThreshold: 6}
@@ -241,7 +244,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: agent
-          image: localhost:32000/kubesearch-services@sha256:c3c3a86b5b2dbf20c21194021298f2b6c88abcaba85e81e5df3dfa6ccfb4958c
+          image: localhost:32000/kubesearch-services@sha256:b0b247833bb8553a6662221adf0a1c8c07148dd023c25d01d9d1f795d77d0834
           imagePullPolicy: IfNotPresent
           command: ["kubesearch-agent"]
           args: ["run"]
@@ -304,7 +307,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: mcp
-          image: localhost:32000/kubesearch-services@sha256:c3c3a86b5b2dbf20c21194021298f2b6c88abcaba85e81e5df3dfa6ccfb4958c
+          image: localhost:32000/kubesearch-services@sha256:b0b247833bb8553a6662221adf0a1c8c07148dd023c25d01d9d1f795d77d0834
           imagePullPolicy: IfNotPresent
           command: ["kubesearch-mcp"]
           args: ["--transport", "http"]
