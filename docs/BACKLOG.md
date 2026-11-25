@@ -54,3 +54,16 @@ The plan owns the detail; these entries only schedule it.
 | BL-004 | Registry persistence or metrics | Backlog, low priority | Only if the log-based registry alert proves insufficient |
 
 Quick wins Q1 to Q4 in the plan are not backlog items: they are ready to build.
+
+## BL-005: Narrow the Keep service account's cluster role
+
+| | |
+|---|---|
+| **Status** | Backlog, not started |
+| **Added** | 2026-11-25 |
+| **Owner** | Platform owner |
+| **Source** | `kubectl auth can-i --as=system:serviceaccount:keep:keep` on 2026-11-25 |
+
+`keep-cluster-role` (Helm chart) is bound cluster-wide to `keep/keep`. It grants `create`, `update`, `patch` and `delete` on pods, `pods/exec`, `pods/eviction`, deployments, statefulsets and daemonsets, and the `secret-manager-role` grants Secrets access in `keep`. Keep runs images with open Python and Node findings, so a compromise reaches the whole cluster. This is related to CIS 5.1.1 and 5.1.2 in BL-001.
+
+Proposed change: remove the `keep-cluster-rolebinding` and rely on `keep-kubernetes-readonly` (already applied, get and list only). **Risk:** Keep workflows that restart or delete workloads stop working; none are provisioned today. **Test:** apply in the `keep` namespace first with `kubectl auth can-i` checks, then confirm the providers still list pods. **Rollback:** re-create the binding from `~/backups/keep-integrations-2026-11-25/` (the role itself is unchanged).

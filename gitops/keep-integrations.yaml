@@ -1,0 +1,242 @@
+# Keep integrations: providers (Kubernetes, Ollama) and the operations dashboard.
+# Applied with kubectl (Keep itself is Helm-managed). Providers are re-applied by Keep on every restart.
+# keep-kubernetes-readonly is the read-only role Keep needs (get and list; no Secrets, exec or write verbs).
+# It does not restrict anything today: the Helm chart's keep-cluster-role (cluster-wide, includes pods/exec, delete and patch)
+# is still bound to the same service account. Replacing that role with this one is BL-005.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: keep-kubernetes-readonly
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events, nodes, namespaces, services, persistentvolumeclaims]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets, daemonsets, replicasets]
+    verbs: [get, list]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: keep-kubernetes-readonly
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: keep-kubernetes-readonly}
+subjects:
+  - {kind: ServiceAccount, name: keep, namespace: keep}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: keep-providers
+  namespace: keep
+data:
+  kubernetes.yaml: |
+    name: kubernetes-microk8s
+    type: kubernetes
+    authentication:
+      use_in_cluster_config: true
+  ollama.yaml: |
+    name: ollama-rag
+    type: ollama
+    authentication:
+      host: http://ollama-rag.rag-system.svc.cluster.local:11434
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: keep-dashboards
+  namespace: keep
+data:
+  dashboards.json: |
+    [
+      {
+        "dashboard_name": "KubeSearch operations",
+        "dashboard_config": {
+          "layout": [
+            {
+              "i": "w-crit",
+              "x": 0,
+              "y": 0,
+              "w": 4,
+              "h": 4,
+              "minW": 2,
+              "minH": 2,
+              "static": false
+            },
+            {
+              "i": "w-warn",
+              "x": 4,
+              "y": 0,
+              "w": 4,
+              "h": 4,
+              "minW": 2,
+              "minH": 2,
+              "static": false
+            },
+            {
+              "i": "w-flux",
+              "x": 8,
+              "y": 0,
+              "w": 4,
+              "h": 4,
+              "minW": 2,
+              "minH": 2,
+              "static": false
+            },
+            {
+              "i": "w-all",
+              "x": 0,
+              "y": 4,
+              "w": 12,
+              "h": 6,
+              "minW": 2,
+              "minH": 2,
+              "static": false
+            }
+          ],
+          "widget_data": [
+            {
+              "i": "w-crit",
+              "x": 0,
+              "y": 0,
+              "w": 4,
+              "h": 4,
+              "minW": 2,
+              "minH": 2,
+              "static": false,
+              "name": "Critical firing",
+              "thresholds": [
+                {
+                  "value": 0,
+                  "color": "#d00000"
+                }
+              ],
+              "preset": {
+                "id": "a4f42bdf-858f-511b-8dfa-282747b0abb3",
+                "name": "Critical firing",
+                "options": [
+                  {
+                    "label": "CEL",
+                    "value": "severity == \"critical\" && status == \"firing\""
+                  }
+                ],
+                "created_by": "provisioned",
+                "is_private": false,
+                "is_noisy": false,
+                "should_do_noise_now": false,
+                "alerts_count": 0,
+                "static": false,
+                "tags": []
+              }
+            },
+            {
+              "i": "w-warn",
+              "x": 4,
+              "y": 0,
+              "w": 4,
+              "h": 4,
+              "minW": 2,
+              "minH": 2,
+              "static": false,
+              "name": "Warning firing",
+              "thresholds": [
+                {
+                  "value": 0,
+                  "color": "#e8a200"
+                }
+              ],
+              "preset": {
+                "id": "3b646213-24d8-5945-a73a-0ce060035280",
+                "name": "Warning firing",
+                "options": [
+                  {
+                    "label": "CEL",
+                    "value": "severity == \"warning\" && status == \"firing\""
+                  }
+                ],
+                "created_by": "provisioned",
+                "is_private": false,
+                "is_noisy": false,
+                "should_do_noise_now": false,
+                "alerts_count": 0,
+                "static": false,
+                "tags": []
+              }
+            },
+            {
+              "i": "w-flux",
+              "x": 8,
+              "y": 0,
+              "w": 4,
+              "h": 4,
+              "minW": 2,
+              "minH": 2,
+              "static": false,
+              "name": "Flux (gitops)",
+              "thresholds": [
+                {
+                  "value": 0,
+                  "color": "#5470c6"
+                }
+              ],
+              "preset": {
+                "id": "42a2dd9f-56cb-51df-8421-d2df16eeeac8",
+                "name": "Flux (gitops)",
+                "options": [
+                  {
+                    "label": "CEL",
+                    "value": "labels.category == \"gitops\" && status == \"firing\""
+                  }
+                ],
+                "created_by": "provisioned",
+                "is_private": false,
+                "is_noisy": false,
+                "should_do_noise_now": false,
+                "alerts_count": 0,
+                "static": false,
+                "tags": []
+              }
+            },
+            {
+              "i": "w-all",
+              "x": 0,
+              "y": 4,
+              "w": 12,
+              "h": 6,
+              "minW": 2,
+              "minH": 2,
+              "static": false,
+              "name": "All active alerts",
+              "thresholds": [
+                {
+                  "value": 0,
+                  "color": "#5470c6"
+                }
+              ],
+              "preset": {
+                "id": "aa39394f-4f6d-57b9-ae17-d4700d345340",
+                "name": "All active alerts",
+                "options": [
+                  {
+                    "label": "CEL",
+                    "value": "status == \"firing\""
+                  }
+                ],
+                "created_by": "provisioned",
+                "is_private": false,
+                "is_noisy": false,
+                "should_do_noise_now": false,
+                "alerts_count": 0,
+                "static": false,
+                "tags": []
+              }
+            }
+          ]
+        }
+      }
+    ]

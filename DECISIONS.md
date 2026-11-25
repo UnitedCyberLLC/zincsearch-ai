@@ -989,6 +989,22 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 - Verified: Mattermost received 7 notifications with 0 failures, including a temporary Grafana alert that was deleted afterwards. Keep returns `401 Invalid API Key` for the stored key, so delivery to Keep is not working yet.
 - Rollback: restore `~/backups/alertmanager-config.yml.pre-delivery-2026-11-25`, reload Alertmanager (`POST /-/reload` inside the container), and `kubectl delete -f gitops/alertmanager-access.yaml`.
 
+## ADR-049: Enable the Kubernetes and Ollama providers and a dashboard in Keep
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-25 |
+| **Deciders** | The platform owner (asked for the Kubernetes and Ollama providers, the most-used providers and a Keep dashboard) |
+
+- Context: Keep had no providers and no dashboard. Its API key for Alertmanager has the `webhook` role only, so it cannot list or create providers, and the admin keys in `keep-auth` are secrets that were not read.
+- Decision: provision through Keep's startup variables. `gitops/keep-integrations.yaml` adds ConfigMaps `keep-providers` (provider `kubernetes-microk8s` with `use_in_cluster_config`, provider `ollama-rag` at `ollama-rag.rag-system.svc.cluster.local:11434`) and `keep-dashboards` (dashboard "KubeSearch operations": critical, warning, Flux and all firing alerts), plus ClusterRole `keep-kubernetes-readonly`. `gitops/keep-integrations-patch.yaml` sets `KEEP_PROVIDERS_DIRECTORY` and `KEEP_DASHBOARDS` on `keep-backend`. Both files are applied with kubectl; the Deployment change is outside the Helm release and a `helm upgrade` reverts it.
+- Verified: Keep logged both providers and the dashboard as provisioned; it reaches Ollama and the API server; Secrets are not readable by the service account. Not verified: the dashboard widgets and CEL filters in the UI, and each provider's connectivity scope test (needs a signed-in session).
+- Consequences: Positive: no token or password is stored for either provider. Negative: the new role is redundant, because the Helm chart's `keep-cluster-role` is bound to the same service account cluster-wide and grants `pods/exec`, `create`, `update`, `patch` and `delete` on pods, deployments, statefulsets and daemonsets, and Secrets access in `keep`. A compromised Keep can act on the whole cluster. Narrowing it is BL-005.
+- Not enabled: Grafana, Prometheus and Mattermost providers need a token, a password or a webhook URL; they wait for the owner to supply those as files.
+- Correction to ADR-048: Keep delivery works with a new key (6 successful sends after the key was replaced); the "not working yet" line was true when written. A first Mattermost test failed because `chmod 600` cleared the ACL mask on the secret file.
+- Rollback: `kubectl -n keep apply -f ~/backups/keep-integrations-2026-11-25/keep-backend.yaml`, then `kubectl delete -f gitops/keep-integrations.yaml`.
+
 ---
 
 ## Open questions

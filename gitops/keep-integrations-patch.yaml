@@ -1,0 +1,17 @@
+# Strategic-merge patch for deployment/keep-backend: mounts the provider files and reads the dashboard JSON.
+# usage: kubectl -n keep patch deploy keep-backend --patch-file gitops/keep-integrations-patch.yaml
+# Roll back: kubectl -n keep apply -f ~/backups/keep-integrations-2026-11-25/keep-backend.yaml (a helm upgrade also reverts it).
+spec:
+  template:
+    spec:
+      containers:
+        - name: keep
+          env:
+            - {name: KEEP_PROVIDERS_DIRECTORY, value: /providers}
+            - name: KEEP_DASHBOARDS
+              valueFrom: {configMapKeyRef: {name: keep-dashboards, key: dashboards.json}}
+          volumeMounts:
+            - {name: keep-providers, mountPath: /providers, readOnly: true}
+      volumes:
+        - name: keep-providers
+          configMap: {name: keep-providers}
