@@ -1065,6 +1065,22 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-054: Pod Security baseline on five namespaces and Keep's write access removed (BL-001 step 1, BL-005)
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-25 |
+| **Deciders** | The platform owner ("Fix all the open items") |
+
+- Context: Trivy's CIS scan reported no admission control on five namespaces, and `keep/keep` held cluster-wide create, patch and delete on pods, pods/exec and workloads through `keep-cluster-rolebinding`, although no Keep workflow needs them (`docs/BACKLOG.md`, BL-001 and BL-005).
+- Decision: label `cert-manager`, `default`, `flux-system`, `radar` and `zincsearch` with `pod-security.kubernetes.io/enforce=baseline` and `warn=restricted` (a server-side dry-run showed no existing pod violates `baseline`); delete `keep-cluster-rolebinding`, leaving `keep-kubernetes-readonly`.
+- Consequences: Positive: a new privileged pod in those namespaces is refused; a compromised Keep pod can no longer delete pods, exec into them or patch workloads. Checked with `kubectl auth can-i --as=system:serviceaccount:keep:keep`: delete pods, create pods/exec and patch deployments now `no`; get and list pods and deployments still `yes`. The three Keep pods stayed Running. Negative: a Keep workflow that restarts or deletes workloads fails; none are provisioned. A future privileged pod in the five namespaces needs a label change first. `warn=restricted` prints warnings on apply.
+- Not changed: BL-001 steps 2 to 4 (per-workload security contexts, kubelet `--authorization-mode=Webhook`, the `radar` ClusterRole), and the documented exceptions (CNI, GPU, logging, storage, Traefik HostPort, cluster-admin bindings).
+- Rollback: `kubectl label ns <name> pod-security.kubernetes.io/enforce- pod-security.kubernetes.io/warn-`; `kubectl apply -f ~/backups/cis-keep-2026-11-25/keep-cluster-rolebinding.yaml` (strip `resourceVersion` and `uid` first).
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?

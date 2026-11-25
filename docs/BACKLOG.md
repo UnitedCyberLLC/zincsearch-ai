@@ -6,7 +6,7 @@ Work that is agreed but not scheduled. Each item says what is known, what is unt
 
 | | |
 |---|---|
-| **Status** | Backlog, not started |
+| **Status** | Step 1 done 2026-11-25 (ADR-054); steps 2 to 4 not started |
 | **Added** | 2026-11-25 |
 | **Owner** | Platform owner |
 | **Source** | Fresh Trivy `k8s-cis-1.23` scan (`cis.json`); the dashboard still shows the older 2026-11-15 rows |
@@ -59,7 +59,7 @@ Quick wins Q1 to Q4 in the plan are not backlog items: they are ready to build.
 
 | | |
 |---|---|
-| **Status** | Backlog, not started |
+| **Status** | Done 2026-11-25 (ADR-054) |
 | **Added** | 2026-11-25 |
 | **Owner** | Platform owner |
 | **Source** | `kubectl auth can-i --as=system:serviceaccount:keep:keep` on 2026-11-25 |
