@@ -320,7 +320,8 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
                         status: str | None = Query(None, pattern="^(pending|approved|rejected|expired|revoked)$"), limit: int = Query(100, ge=1, le=500),
                         _: Identity = Depends(current_identity)) -> dict[str, Any]:
         with db.connection() as conn, conn.transaction():
-            return {"items": governance.list_requests(conn, kind, status, limit), "max_days": svc.settings.risk_acceptance_max_days}
+            return {"items": governance.list_requests(conn, kind, status, limit), "max_days": svc.settings.risk_acceptance_max_days,
+                    "allow_self_approval": svc.settings.allow_self_approval}
 
     @app.post("/v1/risk-acceptances", status_code=201, tags=["governance"])
     def risk_acceptance_request(body: RiskAcceptanceBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:

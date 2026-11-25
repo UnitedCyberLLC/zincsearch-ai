@@ -39,9 +39,9 @@
           <p class="ks-approval__why ks-muted">{{ t("ks.risk.ifApproved", { days: r.payload.days }) }}</p>
         </div>
         <div class="ks-approval__acts">
-          <q-btn unelevated no-caps color="primary" :label="t('ks.approvals.approve')" :disable="isMine(r)" @click="decide(r, true)" />
-          <q-btn outline no-caps color="primary" :label="t('ks.approvals.reject')" :disable="isMine(r)" @click="decide(r, false)" />
-          <p v-if="isMine(r)" class="ks-approval__why ks-muted">{{ t("ks.risk.own") }}</p>
+          <q-btn unelevated no-caps color="primary" :label="t('ks.approvals.approve')" :disable="!canDecide(r)" @click="decide(r, true)" />
+          <q-btn outline no-caps color="primary" :label="t('ks.approvals.reject')" :disable="!canDecide(r)" @click="decide(r, false)" />
+          <p v-if="isMine(r)" class="ks-approval__why ks-muted">{{ allowSelf ? t("ks.risk.ownAllowed") : t("ks.risk.own") }}</p>
         </div>
       </article>
 
@@ -186,6 +186,10 @@ export default defineComponent({
 
     // The server enforces separation of duties too; the screen just does not offer what would be refused.
     const isMine = (r: ApiGovernanceRequest) => !!r.requested_by_user && r.requested_by_user === store.state.user._id;
+    const allowSelf = computed(() => !!state.data.value.gov.allow_self_approval);
+    // With self-approval on, the server accepts your own decision only with a reason of 20 or more characters (audited).
+    const canDecide = (r: ApiGovernanceRequest) => !isMine(r) || allowSelf.value;
+    const minReason = (r: ApiGovernanceRequest, approve: boolean) => (isMine(r) ? 20 : approve ? 3 : 0);
     const fail = (e: any) => $q.notify({ message: String(e?.response?.data?.detail || t("ks.core.failed")).slice(0, 200), color: "negative", position: "bottom-right" });
     const ok = (message: string) => $q.notify({ message, color: "dark", position: "bottom-right" });
 
@@ -193,7 +197,7 @@ export default defineComponent({
       $q.dialog({
         title: approve ? t("ks.risk.approveTitle") : t("ks.risk.rejectTitle"),
         message: t("ks.risk.confirm", { vuln: r.payload.finding.vuln_id, days: r.payload.days }) + " " + t("ks.approvals.reasonHint"),
-        prompt: { model: "", type: "text", isValid: (v: string) => !approve || v.trim().length >= 3, label: t("ks.approvals.reason") },
+        prompt: { model: "", type: "text", isValid: (v: string) => v.trim().length >= minReason(r, approve), label: t("ks.approvals.reason") },
         cancel: { flat: true, noCaps: true, label: t("ks.approvals.cancel") },
         ok: { unelevated: true, noCaps: true, color: "primary", label: approve ? t("ks.approvals.approve") : t("ks.approvals.reject") },
         persistent: true,
@@ -252,7 +256,7 @@ export default defineComponent({
     const repoCols = [sev, c("vuln", t("ks.findings.col.vuln"), "vuln", true), c("pkg", t("ks.findings.col.pkg"), "pkg"), c("reason", t("ks.findings.col.waiver"), "reason"), c("source", t("ks.findings.col.source"), "source")];
     const historyCols = [c("state", t("ks.approvals.col.decision"), "state", true), c("vuln", t("ks.findings.col.vuln"), "vuln", true), c("image", t("ks.findings.col.image"), "image"), c("by", t("ks.approvals.col.by"), "by"), c("when", t("ks.approvals.col.when"), "when", true), c("reason", t("ks.risk.reason"), "reason")];
 
-    return { t, coreStatus, loading, loaded, error, reloadAll, maxDays, pending, active, candidates, repoWaivers, history, isMine, decide, revoke, dialog, dialogValid, bulk, bulkValid, submitBulk, openRequest, submit, activeCols, candidateCols, repoCols, historyCols };
+    return { t, coreStatus, loading, loaded, error, reloadAll, maxDays, pending, active, candidates, repoWaivers, history, isMine, allowSelf, canDecide, decide, revoke, dialog, dialogValid, bulk, bulkValid, submitBulk, openRequest, submit, activeCols, candidateCols, repoCols, historyCols };
   },
 });
 </script>

@@ -320,7 +320,7 @@ export const core = {
   inventory: () => get<ApiInventory>("/api/v1/inventory"),
   retireImage: (body: { target: string; reason: string; cluster?: string }) => post<{ target: string; retired: number }>("/api/v1/inventory/retire", body),
   findingsSummary: () => get<ApiOverview["findings"]>("/api/v1/findings/summary"),
-  governance: (params: Record<string, unknown> = {}) => get<{ items: ApiGovernanceRequest[]; max_days: number }>("/api/v1/governance", { limit: 200, ...params }),
+  governance: (params: Record<string, unknown> = {}) => get<{ items: ApiGovernanceRequest[]; max_days: number; allow_self_approval?: boolean }>("/api/v1/governance", { limit: 200, ...params }),
   requestBulkRiskAcceptance: (body: { reason: string; days: number; cluster?: string; components?: string[]; fix_unusable_reason?: string }) =>
     post<{ created: number; findings: number; skipped_groups: number; ids: number[] }>("/api/v1/risk-acceptances/bulk", body),
   requestRiskAcceptance: (body: { fingerprint: string; reason: string; days: number; fix_unusable_reason?: string }) =>

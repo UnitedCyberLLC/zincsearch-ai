@@ -89,9 +89,9 @@
           <p v-if="r.status !== 'pending' && r.decision_reason" class="ks-icard__note">{{ r.decided_by }}: {{ r.decision_reason }}</p>
         </div>
         <div v-if="r.status === 'pending'" class="ks-approval__acts">
-          <q-btn unelevated no-caps color="primary" :label="t('ks.approvals.approve')" :disable="isMine(r)" @click="decideUpgrade(r, true)" />
-          <q-btn outline no-caps color="primary" :label="t('ks.approvals.reject')" :disable="isMine(r)" @click="decideUpgrade(r, false)" />
-          <p v-if="isMine(r)" class="ks-icard__note">{{ t("ks.risk.own") }}</p>
+          <q-btn unelevated no-caps color="primary" :label="t('ks.approvals.approve')" :disable="!canDecide(r)" @click="decideUpgrade(r, true)" />
+          <q-btn outline no-caps color="primary" :label="t('ks.approvals.reject')" :disable="!canDecide(r)" @click="decideUpgrade(r, false)" />
+          <p v-if="isMine(r)" class="ks-icard__note">{{ allowSelf ? t("ks.risk.ownAllowed") : t("ks.risk.own") }}</p>
         </div>
       </article>
       <p class="ks-icard__note q-pa-md">{{ t("ks.integrations.upgradeNote") }}</p>
@@ -379,11 +379,15 @@ owasp-cve-lite heal .` },
     const upgradeRequests = computed(() => upgradesQ.data.value.items.slice(0, 10));
     // The server enforces separation of duties too; the screen just does not offer what would be refused.
     const isMine = (r: ApiGovernanceRequest) => !!r.requested_by_user && r.requested_by_user === store.state.user._id;
+    const allowSelf = computed(() => !!upgradesQ.data.value.allow_self_approval);
+    // With self-approval on, the server accepts your own decision only with a reason of 20 or more characters (audited).
+    const canDecide = (r: ApiGovernanceRequest) => !isMine(r) || allowSelf.value;
+    const minReason = (r: ApiGovernanceRequest, approve: boolean) => (isMine(r) ? 20 : approve ? 3 : 0);
     const decideUpgrade = (r: ApiGovernanceRequest, approve: boolean) => {
       $q.dialog({
         title: approve ? t("ks.integrations.approveUpgrade") : t("ks.integrations.rejectUpgrade"),
         message: `${r.payload.name} ${r.payload.from ?? ""} → ${r.payload.to}. ${t("ks.approvals.reasonHint")}`,
-        prompt: { model: "", type: "text", isValid: (v: string) => !approve || v.trim().length >= 3, label: t("ks.approvals.reason") },
+        prompt: { model: "", type: "text", isValid: (v: string) => v.trim().length >= minReason(r, approve), label: t("ks.approvals.reason") },
         cancel: { flat: true, noCaps: true, label: t("ks.approvals.cancel") },
         ok: { unelevated: true, noCaps: true, color: "primary", label: approve ? t("ks.approvals.approve") : t("ks.approvals.reject") },
         persistent: true,
@@ -411,7 +415,7 @@ owasp-cve-lite heal .` },
       { name: "status", label: t("ks.integrations.colStatus"), field: "status", align: "left" },
     ];
 
-    return { checking, lastChecked, toolBadge, canUpgrade, checkUpdates, upgrade, openUpgrade, submitUpgrade, upgradeRequests, isMine, decideUpgrade, t, connectOpen, connectToken, connectDays, connecting, dayOptions, openConnect, closeConnect, createConnection, agentCommand, fluentBlock, testCommand, allText, groups, loading, error, reloadAll, open, copied, testing, ago, stateLabel, copy, runTest, agents: agentsQ.data, deliveries: deliveriesQ.data, agentCols, deliveryCols };
+    return { checking, lastChecked, toolBadge, canUpgrade, checkUpdates, upgrade, openUpgrade, submitUpgrade, upgradeRequests, isMine, allowSelf, canDecide, decideUpgrade, t, connectOpen, connectToken, connectDays, connecting, dayOptions, openConnect, closeConnect, createConnection, agentCommand, fluentBlock, testCommand, allText, groups, loading, error, reloadAll, open, copied, testing, ago, stateLabel, copy, runTest, agents: agentsQ.data, deliveries: deliveriesQ.data, agentCols, deliveryCols };
   },
 });
 </script>

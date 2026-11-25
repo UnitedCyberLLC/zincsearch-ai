@@ -222,4 +222,20 @@ describe("Integrations", () => {
     const approve = panel.findAll("button").find((b) => b.text() === "Approve")!;
     expect(approve.attributes("disabled")).toBeUndefined(); // the signed-in user is not alice
   });
+
+  it("blocks deciding your own upgrade request unless self-approval is on", async () => {
+    mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
+    const own = { id: 5, kind: "tool_upgrade", subject: "grype", status: "pending", requested_by: "session:admin", requested_by_user: "admin", reason: "fixes", decided_by: null, decision_reason: null,
+      payload: { name: "grype", from: "0.1", to: "0.2", major: false, instructions: "Install grype" } };
+    store.state.user._id = "admin";
+    mocks.governance.mockResolvedValue({ max_days: 90, items: [own] });
+    let w = await mountIt();
+    let approve = w.get('[data-cy="upgrade-requests"]').findAll("button").find((b) => b.text() === "Approve")!;
+    expect(approve.attributes("disabled")).toBeDefined();
+    mocks.governance.mockResolvedValue({ max_days: 90, allow_self_approval: true, items: [own] });
+    w = await mountIt();
+    approve = w.get('[data-cy="upgrade-requests"]').findAll("button").find((b) => b.text() === "Approve")!;
+    expect(approve.attributes("disabled")).toBeUndefined();
+    expect(w.get('[data-cy="upgrade-requests"]').text()).toContain("Self-approval is on");
+  });
 });

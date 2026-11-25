@@ -344,6 +344,7 @@ export default {
       fixExists: "A fix exists ({version}); why it cannot be used",
       ifApproved: "If approved, the finding is accepted for {days} days.",
       own: "You made this request, so someone else must decide it.",
+      ownAllowed: "You made this request. Self-approval is on, so you may decide it; give a reason of at least 20 characters. It is recorded as a self-approval.",
       active: "Active acceptances ({n})",
       noneActive: "No active acceptances.",
       candidates: "Findings with no fix ({n})",

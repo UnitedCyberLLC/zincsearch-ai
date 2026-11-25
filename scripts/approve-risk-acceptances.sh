@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Approve the pending no-fix risk-acceptance requests in one pass, as the console user you sign in with.
-# usage: scripts/approve-risk-acceptances.sh [--apply] [--skip-critical]
+# usage: scripts/approve-risk-acceptances.sh [--apply] [--skip-critical] [--kind risk_acceptance|tool_upgrade]
 # Without --apply it lists what is pending and sends nothing. With --apply it asks for your console login and an approval
 # reason, shows the count, and needs you to type the count back before it approves anything.
 # Approving your own requests works only while KUBESEARCH_ALLOW_SELF_APPROVAL=true (ADR-050); each decision then needs a reason
@@ -8,8 +8,9 @@
 # for a second approver.
 # Needs the console API at KUBESEARCH_URL (default http://localhost:4083, from: kubectl -n zincsearch port-forward svc/z 4083:4080).
 set -euo pipefail
-apply=0; skipcrit=0
-for a in "$@"; do case "$a" in --apply) apply=1 ;; --skip-critical) skipcrit=1 ;; *) echo "unknown option: $a" >&2; exit 2 ;; esac; done
+apply=0; skipcrit=0; kind=risk_acceptance
+while [ $# -gt 0 ]; do case "$1" in --apply) apply=1 ;; --skip-critical) skipcrit=1 ;; --kind) shift; kind="${1:-}" ;; *) echo "unknown option: $1" >&2; exit 2 ;; esac; shift; done
+case "$kind" in risk_acceptance|tool_upgrade) ;; *) echo "--kind must be risk_acceptance or tool_upgrade" >&2; exit 2 ;; esac
 base="${KUBESEARCH_URL:-http://localhost:4083}"
 case "$base" in
   https://*|http://localhost|http://localhost:*|http://127.0.0.1|http://127.0.0.1:*) ;;
@@ -21,7 +22,7 @@ read -rp "Console user id: " user; read -rsp "Password: " pass; echo
 call() { printf 'user = "%s:%s"\n' "$user" "$pass" | curl -s -m 60 -K - -w '\n%{http_code}' -H 'Content-Type: application/json' \
          -H 'X-Requested-With: KubeSearch' "$@"; }
 
-out=$(call "$base/api/v1/governance?kind=risk_acceptance&status=pending&limit=500")
+out=$(call "$base/api/v1/governance?kind=$kind&status=pending&limit=500")
 code=${out##*$'\n'}; body=${out%$'\n'*}
 [ "$code" = 200 ] || { echo "listing failed: HTTP $code" >&2; unset pass; exit 1; }
 ids=$(printf '%s' "$body" | SKIPCRIT=$skipcrit python3 -I -c '
