@@ -1020,6 +1020,21 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-051: Reach Ollama in rag-system from the KubeSearch services
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-25 |
+| **Deciders** | The platform owner ("the AI Log Analytics Agent is showing unreachable") |
+
+- Context: `KUBESEARCH_OLLAMA_URL` named `ollama.ai.svc.cluster.local`, which does not exist. Ollama runs as `ollama-rag` in `rag-system`, behind a gateway (service port 11434, container port 8080) whose NetworkPolicy admits only namespaces labelled `dockprom-ai/rag-client=true`.
+- Decision: point the URL at `ollama-rag.rag-system.svc.cluster.local:11434`; label the `zincsearch` namespace `dockprom-ai/rag-client=true` (the documented mechanism, already used by `keep`); limit the egress rule of `kubesearch-core`, `-agent` and `-mcp` to the `rag-system` namespace on ports 11434 and 8080 (it was open to any address on 11434, and the policy sees the pod port 8080 after the Service translation).
+- Consequences: Positive: the agent connects (`/api/tags` returns 200) and egress is narrower than before. Negative: any pod in `zincsearch` can now call the Ollama gateway. Open: the summariser model `unitedcybergcp/k8s-log-summarizer:latest` is not on this Ollama (allowed: `gemma3:1b`, `embeddinggemma:300m-qat-q8_0`), so summaries return 404 until the model is added or `KUBESEARCH_SUMMARIZER_MODEL` is changed.
+- Rollback: `kubectl label ns zincsearch dockprom-ai/rag-client-`; restore the earlier manifest from git. The namespace was backed up to `~/backups/zincsearch-ns-2026-11-25.yaml`.
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?

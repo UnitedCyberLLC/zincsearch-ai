@@ -11,8 +11,9 @@ metadata:
   namespace: zincsearch
 data:
   KUBESEARCH_ZINC_URL: http://z.zincsearch.svc.cluster.local:4080
-  # Where Ollama answers. Point this at your Ollama (a Service, or the node address) and tighten the network policy below.
-  KUBESEARCH_OLLAMA_URL: http://ollama.ai.svc.cluster.local:11434
+  # Where Ollama answers: the ollama-rag Service in rag-system. Its NetworkPolicy admits only namespaces labelled
+  # dockprom-ai/rag-client=true, so this namespace carries that label (kubectl label ns zincsearch dockprom-ai/rag-client=true).
+  KUBESEARCH_OLLAMA_URL: http://ollama-rag.rag-system.svc.cluster.local:11434
   KUBESEARCH_CLUSTER_NAME: microk8s
   KUBESEARCH_AUTONOMY: L2
   KUBESEARCH_L3_EXECUTE: "false"
@@ -378,8 +379,9 @@ spec:
       ports: [{protocol: TCP, port: 5432}]
     - to: [{podSelector: {matchLabels: {app: zincsearch}}}]
       ports: [{protocol: TCP, port: 4080}]
-    # Ollama. Replace with the address of your Ollama to tighten this.
-    - ports: [{protocol: TCP, port: 11434}]
+    # Ollama in rag-system: the Service port is 11434 and the gateway container listens on 8080 (policy sees the pod port).
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: rag-system}}}]
+      ports: [{protocol: TCP, port: 11434}, {protocol: TCP, port: 8080}]
     # The Kubernetes API (MicroK8s serves it on 16443), to describe the target of a proposal.
     - ports: [{protocol: TCP, port: 443}, {protocol: TCP, port: 6443}, {protocol: TCP, port: 16443}]
     # Alert channels. HTTPS channels (Slack, PagerDuty, webhooks) use 443 above; these are the in-cluster Mattermost and
@@ -403,7 +405,8 @@ spec:
       ports: [{protocol: TCP, port: 5432}]
     - to: [{podSelector: {matchLabels: {app: zincsearch}}}]
       ports: [{protocol: TCP, port: 4080}]
-    - ports: [{protocol: TCP, port: 11434}]
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: rag-system}}}]
+      ports: [{protocol: TCP, port: 11434}, {protocol: TCP, port: 8080}]
     - ports: [{protocol: TCP, port: 443}, {protocol: TCP, port: 6443}, {protocol: TCP, port: 16443}]
 ---
 apiVersion: networking.k8s.io/v1
@@ -420,7 +423,8 @@ spec:
       ports: [{protocol: TCP, port: 5432}]
     - to: [{podSelector: {matchLabels: {app: zincsearch}}}]
       ports: [{protocol: TCP, port: 4080}]
-    - ports: [{protocol: TCP, port: 11434}]
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: rag-system}}}]
+      ports: [{protocol: TCP, port: 11434}, {protocol: TCP, port: 8080}]
     - ports: [{protocol: TCP, port: 443}, {protocol: TCP, port: 6443}, {protocol: TCP, port: 16443}]
 ---
 apiVersion: networking.k8s.io/v1
