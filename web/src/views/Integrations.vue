@@ -63,6 +63,7 @@
             <q-btn v-if="c.test" outline dense no-caps color="primary" icon="send" :label="t('ks.integrations.test')" :loading="testing === c.id" @click="c.test && runTest(c.test)" />
             <q-btn v-if="c.connect" outline dense no-caps color="primary" icon="link" :label="t('ks.integrations.connect')" :data-cy="`connect-${c.id}`" @click="openConnect" />
             <q-btn v-if="c.link" flat dense no-caps color="primary" icon-right="arrow_forward" :label="t('ks.integrations.open')" :to="c.link" />
+            <q-btn v-if="c.href" flat dense no-caps color="primary" icon-right="open_in_new" :label="t('ks.integrations.openUi')" :href="c.href" target="_blank" rel="noopener noreferrer" :data-cy="`open-${c.id}`" />
             <q-btn v-if="c.setup" flat dense no-caps color="primary" :icon-right="open[c.id] ? 'expand_less' : 'expand_more'" :label="open[c.id] ? t('ks.integrations.hide') : t('ks.integrations.setup')" :aria-expanded="!!open[c.id]" @click="open[c.id] = !open[c.id]" />
           </div>
           <div v-if="c.setup && open[c.id]" class="ks-icard__setup">
@@ -177,12 +178,15 @@ interface Card {
   test?: ChannelKind;
   connect?: boolean;
   link?: string;
+  href?: string;
   setup?: string;
   env?: boolean;
   tool?: ApiTool;
 }
 
 const origin = window.location.origin;
+// The read-only Chainloop UI runs on the same machine as this console (chainloop-ui, 127.0.0.1:18090), so it follows the host you opened.
+const chainloopUrl = `${window.location.protocol}//${window.location.hostname}:18090`;
 
 export default defineComponent({
   name: "PageIntegrations",
@@ -272,6 +276,7 @@ owasp-cve-lite heal .` },
         { id: "flux", icon: "sync_alt", title: "Flux", desc: t("ks.integrations.fluxDesc"), state: "available", setup: "flux --version\nflux check --pre\n# bootstrap or upgrade a cluster to the version shown above:\nflux install" },
         { id: "mcp", icon: "extension", title: "MCP server", desc: t("ks.integrations.mcpDesc"), state: coreActive, setup: `kubesearch-mcp --transport http  # streamable HTTP on :8091, bearer-token auth\n# client: { "url": "http://HOST:8091/mcp", "headers": { "Authorization": "Bearer ksat_..." } }` },
         { id: "cve-now", icon: "rss_feed", title: "cve.now MCP", desc: t("ks.integrations.cveNowDesc"), state: "active", note: "https://mcp.cve.now/mcp · get_vulnerability, list_feed, check_stack", setup: `claude mcp add --transport http cve-now https://mcp.cve.now/mcp\n# or in mcp_config.json / .cursor/mcp.json:\n# { "mcpServers": { "cve-now": { "url": "https://mcp.cve.now/mcp" } } }` },
+        { id: "chainloop", icon: "verified_user", title: "Chainloop", desc: t("ks.integrations.chainloopDesc"), state: "available", href: chainloopUrl },
         { id: "cli", icon: "terminal", title: "kubesearch CLI", desc: t("ks.integrations.cliDesc"), state: serverActive, link: "/cli" },
         { id: "sbom", icon: "fact_check", title: t("ks.integrations.sbomTitle"), desc: t("ks.integrations.sbomDesc"), state: serverActive, setup: `curl -s ${origin}/api/sbom -o kubesearch-ai.cdx.json\ncurl -s ${origin}/api/sbom/signature -o kubesearch-ai.cdx.json.sig\ncurl -s ${origin}/api/sbom/key -o cosign.pub\ncosign verify-blob --key cosign.pub --signature kubesearch-ai.cdx.json.sig kubesearch-ai.cdx.json` },
       ];

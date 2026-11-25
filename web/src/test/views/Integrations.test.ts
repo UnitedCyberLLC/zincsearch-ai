@@ -50,6 +50,17 @@ describe("Integrations", () => {
     mocks.governance.mockResolvedValue({ items: [], max_days: 90 });
   });
 
+  it("links the Chainloop UI on the host the console was opened from, in a new tab", async () => {
+    mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
+    const w = await mountIt();
+    const card = w.get('[data-cy="integration-chainloop"]');
+    expect(card.text()).toContain("Chainloop");
+    const link = card.get('[data-cy="open-chainloop"]');
+    expect(link.attributes("href")).toBe(`${window.location.protocol}//${window.location.hostname}:18090`);
+    expect(link.attributes("target")).toBe("_blank");
+    expect(link.attributes("rel")).toContain("noopener");
+  });
+
   it("shows an unconfigured channel as not configured with its setup, and never offers a test", async () => {
     mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
     const w = await mountIt();

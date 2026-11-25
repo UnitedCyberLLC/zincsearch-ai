@@ -587,6 +587,8 @@ export default {
       colEvent: "Event",
       colStatus: "Status",
       open: "Open",
+      openUi: "Open UI",
+      chainloopDesc: "Attestations, policy results and evidence for the BOM, from the local Chainloop control plane. Read only; opens the Chainloop UI on this machine.",
       copy: "Copy",
       copied: "Copied",
       allClear: "Everything configured is working.",
