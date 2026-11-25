@@ -958,6 +958,22 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 - Verified: `flux check` passes, OCIRepository and Kustomization Ready, `kubectl diff` of the v2.10.1 manifests empty; Keep pods Ready, `/healthcheck` 200.
 - Rollback: Flux `kubectl apply --server-side --force-conflicts -f` the v2.10.0 export (`flux install --components=source-controller,kustomize-controller --export` with CLI v2.10.0), backups in `~/backups/flux-2.10.1-2026-11-25/`; Keep `kubectl apply -f ~/backups/keep-0.55.0-2026-11-25/keep-deploys.yaml` (database dump `keep-db.sql` in the same folder).
 
+## ADR-047: Scrape the Flux controllers and replace the Flux2 Grafana dashboard
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-25 |
+| **Deciders** | The platform owner ("Rebuild the Grafana Flux dashboard. Perform the recommendations from the proposal") |
+
+- Context: Prometheus had no Flux job, and the imported Flux2 dashboard (uid `eM7_f4V7z`) queries `gotk_reconcile_condition` and `gotk_suspend_status`, which Flux v2.10 no longer exports. Eight of its twelve panels could never show data.
+- Decision: `gitops/flux-metrics.yaml` adds a metrics Service for source-controller and kustomize-controller and a NetworkPolicy `allow-host-prometheus-scraping` (172.18.0.0/16, the Prometheus Docker network, port 8080 only, those two controllers only). Flux's own `allow-scraping` policy is unchanged.
+  The host Prometheus gets a `flux` job on the two Service ClusterIPs (`dockprom-ai/prometheus/prometheus.yml`). A new dashboard `Flux Controllers` (uid `flux-controllers`, `dockprom-ai/grafana/provisioning/dashboards/flux2_controllers.json`) covers health, reconcile rate and errors, latency (p50/p95/p99 and a heatmap), work queues and controller resources. The old dashboard is left in place.
+  Not done: kube-state-metrics for per-object readiness (a new cluster component); it would restore the Ready, Suspended and failing-object panels.
+- Consequences: Positive: Flux errors, latency and queue depth are visible and queryable for alerts. Negative: the Service ClusterIPs are written into `prometheus.yml` and must be updated if the Services are recreated; per-object readiness is still missing.
+- Verified: both `flux` targets `up`; all 26 dashboard queries return data; `flux check` passes after the policy was applied.
+- Rollback: `kubectl delete -f gitops/flux-metrics.yaml`, remove the `flux` job and the provisioned file, then reload Prometheus (`prometheus.yml.pre-flux-2026-11-25` is in `~/backups/`).
+
 ---
 
 ## Open questions

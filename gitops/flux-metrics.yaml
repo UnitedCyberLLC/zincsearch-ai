@@ -1,0 +1,38 @@
+# Metrics endpoints of the Flux controllers, so the host Prometheus can scrape them by a stable ClusterIP
+# (dockprom-ai/prometheus/prometheus.yml, job "flux"). The controllers already serve /metrics on 8080 and the
+# allow-scraping NetworkPolicy admits that port. Applied with kubectl; it is not part of the Flux artifact.
+apiVersion: v1
+kind: Service
+metadata:
+  name: source-controller-metrics
+  namespace: flux-system
+  labels: {app.kubernetes.io/part-of: flux, app.kubernetes.io/component: source-controller}
+spec:
+  selector: {app: source-controller}
+  ports: [{name: http-prom, port: 8080, targetPort: http-prom}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kustomize-controller-metrics
+  namespace: flux-system
+  labels: {app.kubernetes.io/part-of: flux, app.kubernetes.io/component: kustomize-controller}
+spec:
+  selector: {app: kustomize-controller}
+  ports: [{name: http-prom, port: 8080, targetPort: http-prom}]
+---
+# The host Prometheus runs in Docker (network dockprom_monitor-net, 172.18.0.0/16). Flux's own allow-scraping policy admits
+# pods only, so this adds that one subnet on the metrics port and nothing else.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-host-prometheus-scraping
+  namespace: flux-system
+spec:
+  podSelector:
+    matchExpressions:
+      - {key: app, operator: In, values: [source-controller, kustomize-controller]}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ipBlock: {cidr: 172.18.0.0/16}}]
+      ports: [{port: 8080, protocol: TCP}]
