@@ -8,6 +8,10 @@
 set -euo pipefail
 file="${1:?usage: $0 REQUESTS.json [--apply]}"; apply=0; [ "${2:-}" = "--apply" ] && apply=1
 base="${KUBESEARCH_URL:-http://localhost:4083}"
+case "$base" in
+  https://*|http://localhost|http://localhost:*|http://127.0.0.1|http://127.0.0.1:*) ;;
+  *) echo "refusing to send credentials over plain HTTP to $base (use https, or localhost through a port-forward)" >&2; exit 1 ;;
+esac
 python3 -I - "$file" <<'PY'
 import json,sys
 d=json.load(open(sys.argv[1]))
@@ -20,8 +24,9 @@ read -rp "Console user id: " user; read -rsp "Password: " pass; echo
 n=$(python3 -I -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["calls"]))' "$file")
 for i in $(seq 0 $((n-1))); do
   body=$(python3 -I -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["calls"][int(sys.argv[2])]["body"]))' "$file" "$i")
-  out=$(curl -s -m 60 -w '\n%{http_code}' -u "$user:$pass" -H 'Content-Type: application/json' -H 'X-Requested-With: KubeSearch' \
-        -X POST "$base/api/v1/risk-acceptances/bulk" -d "$body")
+  # The credential goes to curl on stdin (-K -), not in its arguments, so it is not visible in the process list.
+  out=$(printf 'user = "%s:%s"\n' "$user" "$pass" | curl -s -m 60 -K - -w '\n%{http_code}' -H 'Content-Type: application/json' \
+        -H 'X-Requested-With: KubeSearch' -X POST "$base/api/v1/risk-acceptances/bulk" -d "$body")
   code=${out##*$'\n'}; echo "call $((i+1))/$n -> HTTP $code: $(printf '%s' "${out%$'\n'*}" | python3 -I -c 'import json,sys
 try:
     d=json.load(sys.stdin); print({k:(v if not isinstance(v,list) else len(v)) for k,v in d.items()})
