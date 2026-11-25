@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "0d38accb9187a933d9e15998c3493f1d6c96c50e831af6fc7734a9540253c549"
+        "value": "fdf1b281856734296dca7e4be85c06dd883bd7213ce032d2461f32e509121ef4"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-11-20T10:16:39Z"
+    "timestamp": "2026-11-25T02:11:11Z"
   },
   "components": [
     {
@@ -715,11 +715,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/fluent/fluent-bit@sha256%3Aa48190bf67679495a332fd61025421a46e7e4d168380185a8e16da2e9acc3126?repository_url=docker.io",
+      "purl": "pkg:docker/fluent/fluent-bit@sha256%3Ae2718c47aaab7d99587fdffe78818549bdd09dee5e30a9199d2ff3da6e2c7628?repository_url=docker.io",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a48190bf67679495a332fd61025421a46e7e4d168380185a8e16da2e9acc3126"
+          "content": "e2718c47aaab7d99587fdffe78818549bdd09dee5e30a9199d2ff3da6e2c7628"
         }
       ],
       "properties": [
@@ -733,7 +733,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "fluent/fluent-bit@sha256:a48190bf67679495a332fd61025421a46e7e4d168380185a8e16da2e9acc3126"
+          "value": "fluent/fluent-bit@sha256:e2718c47aaab7d99587fdffe78818549bdd09dee5e30a9199d2ff3da6e2c7628"
         },
         {
           "name": "aibom:role",
@@ -742,26 +742,19 @@
       ]
     },
     {
-      "bom-ref": "infra/kubesearch-server-image",
+      "bom-ref": "infra/kubesearch-curl-image",
       "type": "container",
-      "name": "kubesearch-ai",
-      "description": "The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final19 to the local registry only. The hash is the manifest digest. Not signed yet.",
-      "version": "0.1.0",
+      "name": "kubesearch-curl",
+      "description": "curlimages/curl 8.23.0 (base digest 3fb7e13e...) with the Alpine packages upgraded (ADR-043). Runs the model-policy init container of ollama-rag. Built from images/image/Dockerfile, pushed to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "version": "8.23.0-r1",
       "manufacturer": {
         "name": "United Cyber LLC"
       },
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:docker/kubesearch-ai@sha256%3Aef4f8fe9363760dc433b5dc5d5fc8335a16f9f35ce7436b27e88b4a8ce931889?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-curl@sha256%3Aeb2e30fb02b33b4e1eda2833710a24115775ce4333a7286475db6ed7dd91238e?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "ef4f8fe9363760dc433b5dc5d5fc8335a16f9f35ce7436b27e88b4a8ce931889"
+          "content": "eb2e30fb02b33b4e1eda2833710a24115775ce4333a7286475db6ed7dd91238e"
         }
       ],
       "properties": [
@@ -775,7 +768,365 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-ai@sha256:ef4f8fe9363760dc433b5dc5d5fc8335a16f9f35ce7436b27e88b4a8ce931889"
+          "value": "localhost:32000/kubesearch-curl@sha256:eb2e30fb02b33b4e1eda2833710a24115775ce4333a7286475db6ed7dd91238e"
+        },
+        {
+          "name": "aibom:role",
+          "value": "init-container"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ]
+    },
+    {
+      "bom-ref": "infra/kubesearch-device-plugin-image",
+      "type": "container",
+      "name": "kubesearch-device-plugin",
+      "description": "rocm/k8s-device-plugin 1.31.0.12 with the OS packages upgraded (ADR-044). The image is the unmodified upstream image plus one package-upgrade layer, pushed to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "version": "r1",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "purl": "pkg:docker/kubesearch-device-plugin@sha256%3A8df369973adcba9a9a1a4c60b7a90c8f6559a68c78289d2b2a986b1c692ce6ea?repository_url=localhost%3A32000",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8df369973adcba9a9a1a4c60b7a90c8f6559a68c78289d2b2a986b1c692ce6ea"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:image",
+          "value": "localhost:32000/kubesearch-device-plugin@sha256:8df369973adcba9a9a1a4c60b7a90c8f6559a68c78289d2b2a986b1c692ce6ea"
+        },
+        {
+          "name": "aibom:role",
+          "value": "runtime"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ]
+    },
+    {
+      "bom-ref": "infra/kubesearch-gpu-operator-image",
+      "type": "container",
+      "name": "kubesearch-gpu-operator",
+      "description": "rocm/gpu-operator v1.5.1 with the OS packages upgraded (ADR-044). The image is the unmodified upstream image plus one package-upgrade layer, pushed to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "version": "r1",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "purl": "pkg:docker/kubesearch-gpu-operator@sha256%3Af60a42bd69634b7c8f764088030e678207888d1ed069bee79586452784e3ef60?repository_url=localhost%3A32000",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f60a42bd69634b7c8f764088030e678207888d1ed069bee79586452784e3ef60"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:image",
+          "value": "localhost:32000/kubesearch-gpu-operator@sha256:f60a42bd69634b7c8f764088030e678207888d1ed069bee79586452784e3ef60"
+        },
+        {
+          "name": "aibom:role",
+          "value": "runtime"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ]
+    },
+    {
+      "bom-ref": "infra/kubesearch-keep-api-image",
+      "type": "container",
+      "name": "kubesearch-keep-api",
+      "description": "keep-api 0.55.0 with the OS packages upgraded (ADR-044). The image is the unmodified upstream image plus one package-upgrade layer, pushed to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "version": "r1",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "purl": "pkg:docker/kubesearch-keep-api@sha256%3Af2e21fa85ad780af85a94013055a8d4a52e2bf4cb1ee72924638e30465ba7442?repository_url=localhost%3A32000",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f2e21fa85ad780af85a94013055a8d4a52e2bf4cb1ee72924638e30465ba7442"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:image",
+          "value": "localhost:32000/kubesearch-keep-api@sha256:f2e21fa85ad780af85a94013055a8d4a52e2bf4cb1ee72924638e30465ba7442"
+        },
+        {
+          "name": "aibom:role",
+          "value": "runtime"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ]
+    },
+    {
+      "bom-ref": "infra/kubesearch-keep-ui-image",
+      "type": "container",
+      "name": "kubesearch-keep-ui",
+      "description": "keep-ui 0.55.0 with the OS packages upgraded (ADR-044). The image is the unmodified upstream image plus one package-upgrade layer, pushed to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "version": "r1",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "purl": "pkg:docker/kubesearch-keep-ui@sha256%3Aaf7df4c2f4431b997e906041520788b4e1f20b52946496744401e4ecfb0078b4?repository_url=localhost%3A32000",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "af7df4c2f4431b997e906041520788b4e1f20b52946496744401e4ecfb0078b4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:image",
+          "value": "localhost:32000/kubesearch-keep-ui@sha256:af7df4c2f4431b997e906041520788b4e1f20b52946496744401e4ecfb0078b4"
+        },
+        {
+          "name": "aibom:role",
+          "value": "runtime"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ]
+    },
+    {
+      "bom-ref": "infra/kubesearch-metrics-exporter-image",
+      "type": "container",
+      "name": "kubesearch-metrics-exporter",
+      "description": "rocm/device-metrics-exporter v1.5.3 with the OS packages upgraded (ADR-044). The image is the unmodified upstream image plus one package-upgrade layer, pushed to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "version": "r1",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "purl": "pkg:docker/kubesearch-metrics-exporter@sha256%3Ae4d25da7aa314eb88cd158c15f2cf2382165a2de7c5c4d96880ac2e0fe063b3e?repository_url=localhost%3A32000",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e4d25da7aa314eb88cd158c15f2cf2382165a2de7c5c4d96880ac2e0fe063b3e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:image",
+          "value": "localhost:32000/kubesearch-metrics-exporter@sha256:e4d25da7aa314eb88cd158c15f2cf2382165a2de7c5c4d96880ac2e0fe063b3e"
+        },
+        {
+          "name": "aibom:role",
+          "value": "runtime"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ]
+    },
+    {
+      "bom-ref": "infra/kubesearch-node-labeller-image",
+      "type": "container",
+      "name": "kubesearch-node-labeller",
+      "description": "rocm/k8s-device-plugin labeller-1.31.0.12 with the OS packages upgraded (ADR-044). The image is the unmodified upstream image plus one package-upgrade layer, pushed to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "version": "r1",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "purl": "pkg:docker/kubesearch-node-labeller@sha256%3A15521be81d5e1964cf6acd12de02cec6d9756bd599794749068d7f939947811c?repository_url=localhost%3A32000",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "15521be81d5e1964cf6acd12de02cec6d9756bd599794749068d7f939947811c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:image",
+          "value": "localhost:32000/kubesearch-node-labeller@sha256:15521be81d5e1964cf6acd12de02cec6d9756bd599794749068d7f939947811c"
+        },
+        {
+          "name": "aibom:role",
+          "value": "runtime"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ]
+    },
+    {
+      "bom-ref": "infra/kubesearch-pgvector-image",
+      "type": "container",
+      "name": "kubesearch-pgvector",
+      "description": "pgvector/pgvector 0.8.7-pg18-trixie (base digest ab49524d...) with the OS packages upgraded (ADR-044). The image is the unmodified upstream image plus one package-upgrade layer, pushed to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "version": "r1",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "purl": "pkg:docker/kubesearch-pgvector@sha256%3Ad097a5bcea5cc7cf554423fb8af95cac6b20303792f46262c0b477697bf493be?repository_url=localhost%3A32000",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d097a5bcea5cc7cf554423fb8af95cac6b20303792f46262c0b477697bf493be"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:image",
+          "value": "localhost:32000/kubesearch-pgvector@sha256:d097a5bcea5cc7cf554423fb8af95cac6b20303792f46262c0b477697bf493be"
+        },
+        {
+          "name": "aibom:role",
+          "value": "runtime"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ]
+    },
+    {
+      "bom-ref": "infra/kubesearch-python-image",
+      "type": "container",
+      "name": "kubesearch-python",
+      "description": "python:3.12-alpine (base digest 1b668429...) with the Alpine packages upgraded (ADR-043). Runs the Mattermost approval bridge and the k8sgpt CronJobs. Built from images/image/Dockerfile, pushed to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "version": "3.12-alpine-r1",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "purl": "pkg:docker/kubesearch-python@sha256%3A66a3c044ccc9ce7d187972b08f37745bc967dbe7790f3d60dbbf6d1a66e50ecb?repository_url=localhost%3A32000",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "66a3c044ccc9ce7d187972b08f37745bc967dbe7790f3d60dbbf6d1a66e50ecb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:image",
+          "value": "localhost:32000/kubesearch-python@sha256:66a3c044ccc9ce7d187972b08f37745bc967dbe7790f3d60dbbf6d1a66e50ecb"
+        },
+        {
+          "name": "aibom:role",
+          "value": "runtime"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ]
+    },
+    {
+      "bom-ref": "infra/kubesearch-server-image",
+      "type": "container",
+      "name": "kubesearch-ai",
+      "description": "The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final20 to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "version": "0.1.0",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:docker/kubesearch-ai@sha256%3Aa475ff5d9ebf69be7291555aeb82b4f7a9bb71088f937d8e98edba66de1936e4?repository_url=localhost%3A32000",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a475ff5d9ebf69be7291555aeb82b4f7a9bb71088f937d8e98edba66de1936e4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:image",
+          "value": "localhost:32000/kubesearch-ai@sha256:a475ff5d9ebf69be7291555aeb82b4f7a9bb71088f937d8e98edba66de1936e4"
         },
         {
           "name": "aibom:role",
@@ -822,6 +1173,45 @@
         {
           "name": "aibom:role",
           "value": "services"
+        }
+      ]
+    },
+    {
+      "bom-ref": "infra/kubesearch-uv-image",
+      "type": "container",
+      "name": "kubesearch-uv",
+      "description": "ghcr.io/astral-sh/uv (base digest e5b65587..., Debian 12) with the Debian packages upgraded (ADR-043). Built from images/uv/Dockerfile, pushed to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "version": "r1",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "purl": "pkg:docker/kubesearch-uv@sha256%3A7df681b00f5ea1de467bd4b99a61f3908d280008ddf10c0ff27cd8f94a25255a?repository_url=localhost%3A32000",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7df681b00f5ea1de467bd4b99a61f3908d280008ddf10c0ff27cd8f94a25255a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:image",
+          "value": "localhost:32000/kubesearch-uv@sha256:7df681b00f5ea1de467bd4b99a61f3908d280008ddf10c0ff27cd8f94a25255a"
+        },
+        {
+          "name": "aibom:role",
+          "value": "runtime"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
         }
       ]
     },
@@ -10313,41 +10703,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40types/yauzl@2.10.3",
-      "type": "library",
-      "group": "@types",
-      "name": "yauzl",
-      "version": "2.10.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40types/yauzl@2.10.3",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "@types/yauzl@2.10.3"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-producer"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "a09a1fb6fd0b4ae683644dcb7b80db297f8a4bd1b7e8dcce7926a9f745082b4c8c03f36128986a9521ad3433913516886d07f38d70eb41ad32b49ea63511b3fd"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/%40typescript-eslint/eslint-plugin@5.42.1",
       "type": "library",
       "group": "@typescript-eslint",
@@ -12089,10 +12444,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/arch@2.2.0",
+      "bom-ref": "pkg:npm/arch@3.0.0",
       "type": "library",
       "name": "arch",
-      "version": "2.2.0",
+      "version": "3.0.0",
       "licenses": [
         {
           "license": {
@@ -12100,28 +12455,25 @@
           }
         }
       ],
-      "purl": "pkg:npm/arch@2.2.0",
+      "purl": "pkg:npm/arch@3.0.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "arch@2.2.0"
+          "value": "arch@3.0.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
           "value": "npm"
         },
         {
-          "name": "aibom:producer-source",
-          "value": "npm-package-json-author"
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
         }
       ],
-      "manufacturer": {
-        "name": "Feross Aboukhadijeh"
-      },
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "39ffd1d30aa9f377201e8cdf2182db04c9de8fbf54fd254638ecae07755516fd4d44cfcf48530ad76c7d295b6263326a9a7539591daaa74679ac76fbb161a715"
+          "content": "0262000be5ad9b6014f2519f4ed1ecc3463d42d7edc76617104b6204fd74c4552d30e03eb071f1e8e01d7722f9da650a875bec5d0ebfc359950e9b590b252de1"
         }
       ]
     },
@@ -12947,43 +13299,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/buffer-crc32@0.2.13",
-      "type": "library",
-      "name": "buffer-crc32",
-      "version": "0.2.13",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/buffer-crc32@0.2.13",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "buffer-crc32@0.2.13"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "aibom:producer-source",
-          "value": "npm-package-json-author"
-        }
-      ],
-      "manufacturer": {
-        "name": "Brian J. Brennan"
-      },
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "54ef47b7ffa9dd237b48a5aa72b804ce319b4522584f1f90d694d00b4c2b5aa1f1d2fa49ada43a1ad1f1f2dbdc835ae52b56f2854e6071cc603a08fb0744c391"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/buffer-image-size@0.6.4",
       "type": "library",
       "name": "buffer-image-size",
@@ -13444,6 +13759,40 @@
       ]
     },
     {
+      "bom-ref": "pkg:npm/chrome-remote-interface@0.33.3",
+      "type": "library",
+      "name": "chrome-remote-interface",
+      "version": "0.33.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/chrome-remote-interface@0.33.3",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "chrome-remote-interface@0.33.3"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "npm"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ccd9e7d29ad42fce937abbba502019d725355de5e58c7977823eceadf3dc6ab11f53ad8e514e08ba30cf7530d6ddd016c11a8ddd9306fc2861921da03cbff08b"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:npm/ci-info@4.5.0",
       "type": "library",
       "name": "ci-info",
@@ -13827,6 +14176,40 @@
       ]
     },
     {
+      "bom-ref": "pkg:npm/commander@2.11.0",
+      "type": "library",
+      "name": "commander",
+      "version": "2.11.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/commander@2.11.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "commander@2.11.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "npm"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6f4e79dee600e580041a0c982066113b3290ed7e5102a79d91f8e2671c22d242f58376ce68134d65f624cedfc22f4ba6803e7073d25e73615b07df028e4311bd"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:npm/commander@6.2.1",
       "type": "library",
       "name": "commander",
@@ -14176,10 +14559,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/cypress@15.15.0",
+      "bom-ref": "pkg:npm/cypress@16.3.0",
       "type": "library",
       "name": "cypress",
-      "version": "15.15.0",
+      "version": "16.3.0",
       "licenses": [
         {
           "license": {
@@ -14187,11 +14570,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/cypress@15.15.0",
+      "purl": "pkg:npm/cypress@16.3.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "cypress@15.15.0"
+          "value": "cypress@16.3.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -14205,7 +14588,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "37ca81bf7014627eb17c81bbdcee4ee7c9130a5501499edadc2d3c2101644864d47446ae27706ac1315bfdff4a3d981a75fb686639650b45d2c03ef134da256c"
+          "content": "879aaae86f7080d10c5845057a3781c23edfcf02658eb3b9e27df001aef25b643ff0e46792ae2d401a94858e20f54339b8e6b32a6af86b2f1870a8be4892759e"
         }
       ]
     },
@@ -16251,43 +16634,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/extract-zip@2.0.1",
-      "type": "library",
-      "name": "extract-zip",
-      "version": "2.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-2-Clause"
-          }
-        }
-      ],
-      "purl": "pkg:npm/extract-zip@2.0.1",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "extract-zip@2.0.1"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "aibom:producer-source",
-          "value": "npm-package-json-author"
-        }
-      ],
-      "manufacturer": {
-        "name": "max ogden"
-      },
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "183854f67b70b8ac865dd6415204c87bebd79d68f47e9a5412d3032f4fa275de52b5af131a91ecb27fdebac03d9ab3ebf6a343ca6e92c406198cdbc29fff5106"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/extsprintf@1.3.0",
       "type": "library",
       "name": "extsprintf",
@@ -16599,43 +16945,6 @@
         {
           "alg": "SHA-512",
           "content": "5cabf99e72ecea72c5ef536088a24b21914b90fc8812e3ac7a52c6eee8d99c6ad17d02bc1e9bd8f96a8a84025401d2e89b054712b552e0b7f11653ead3f15303"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/fd-slicer@1.1.0",
-      "type": "library",
-      "name": "fd-slicer",
-      "version": "1.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/fd-slicer@1.1.0",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "fd-slicer@1.1.0"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "npm"
-        },
-        {
-          "name": "aibom:producer-source",
-          "value": "npm-package-json-author"
-        }
-      ],
-      "manufacturer": {
-        "name": "Andrew Kelley"
-      },
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "704d6ab01fd5c32428cd9faad5d1b147c2c160d65ea1f84475434648c6d00f71b0da50335fd65bdee214e846dcfc59b28e8f405967e79f4014087aad7afb3ff2"
         }
       ]
     },
@@ -28234,6 +28543,40 @@
       ]
     },
     {
+      "bom-ref": "pkg:npm/ws@7.5.14",
+      "type": "library",
+      "name": "ws",
+      "version": "7.5.14",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/ws@7.5.14",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "ws@7.5.14"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "npm"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "bbd3a2da743c4999d35007fab292cb285e53caaa06dcd6dbadde1a8ba4a3a383f6e1bc9c0dec2142ab4d3088386c5a67a47fd30f8aa4e08b805614f41c822aba"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:npm/ws@8.22.2",
       "type": "library",
       "name": "ws",
@@ -28376,10 +28719,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/yauzl@2.10.0",
+      "bom-ref": "pkg:npm/yauzl@3.4.0",
       "type": "library",
       "name": "yauzl",
-      "version": "2.10.0",
+      "version": "3.4.0",
       "licenses": [
         {
           "license": {
@@ -28387,28 +28730,25 @@
           }
         }
       ],
-      "purl": "pkg:npm/yauzl@2.10.0",
+      "purl": "pkg:npm/yauzl@3.4.0",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "yauzl@2.10.0"
+          "value": "yauzl@3.4.0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
           "value": "npm"
         },
         {
-          "name": "aibom:producer-source",
-          "value": "npm-package-json-author"
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
         }
       ],
-      "manufacturer": {
-        "name": "Josh Wolfe"
-      },
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "a786bd23a5fa9eee888681a606a01c6c9cb59a50b88f6eef10f657f45e0be3fbd94f72f2ab5564147c3f57f3d4701f41ba8f831b7887913d31dd0c9ae7ccdcde"
+          "content": "8c81fdc8b47dc2aaf4c0e4b44e906fa3f83fd948191f9a9e3d56e3811962885d0162f399c9a0649cab05fb1f4886dd0eeacaa09c1f77ac220274e64579c26e0f"
         }
       ]
     },
@@ -33776,11 +34116,51 @@
       "dependsOn": []
     },
     {
+      "ref": "infra/kubesearch-curl-image",
+      "dependsOn": []
+    },
+    {
+      "ref": "infra/kubesearch-device-plugin-image",
+      "dependsOn": []
+    },
+    {
+      "ref": "infra/kubesearch-gpu-operator-image",
+      "dependsOn": []
+    },
+    {
+      "ref": "infra/kubesearch-keep-api-image",
+      "dependsOn": []
+    },
+    {
+      "ref": "infra/kubesearch-keep-ui-image",
+      "dependsOn": []
+    },
+    {
+      "ref": "infra/kubesearch-metrics-exporter-image",
+      "dependsOn": []
+    },
+    {
+      "ref": "infra/kubesearch-node-labeller-image",
+      "dependsOn": []
+    },
+    {
+      "ref": "infra/kubesearch-pgvector-image",
+      "dependsOn": []
+    },
+    {
+      "ref": "infra/kubesearch-python-image",
+      "dependsOn": []
+    },
+    {
       "ref": "infra/kubesearch-server-image",
       "dependsOn": []
     },
     {
       "ref": "infra/kubesearch-services-image",
+      "dependsOn": []
+    },
+    {
+      "ref": "infra/kubesearch-uv-image",
       "dependsOn": []
     },
     {
@@ -33795,6 +34175,16 @@
         "agent/impeccable-finish-reviewer",
         "agent/impeccable-manual-edit-applier",
         "ai-system/kubesearch-triage",
+        "infra/kubesearch-curl-image",
+        "infra/kubesearch-device-plugin-image",
+        "infra/kubesearch-gpu-operator-image",
+        "infra/kubesearch-keep-api-image",
+        "infra/kubesearch-keep-ui-image",
+        "infra/kubesearch-metrics-exporter-image",
+        "infra/kubesearch-node-labeller-image",
+        "infra/kubesearch-pgvector-image",
+        "infra/kubesearch-python-image",
+        "infra/kubesearch-uv-image",
         "mcp-server/cve-now",
         "pkg:golang/github.com/adamzy/cedar-go@v0.0.0-20170805034717-80a9c64b256d",
         "pkg:golang/github.com/blugelabs/query_string@v0.3.0",
@@ -33850,7 +34240,7 @@
         "pkg:npm/apexcharts@3.36.3",
         "pkg:npm/axios@1.20.0",
         "pkg:npm/buffer@6.0.3",
-        "pkg:npm/cypress@15.15.0",
+        "pkg:npm/cypress@16.3.0",
         "pkg:npm/eslint-config-prettier@8.10.2",
         "pkg:npm/eslint-plugin-prettier@4.2.5",
         "pkg:npm/eslint-plugin-vue@7.20.0",
@@ -35325,12 +35715,6 @@
       ]
     },
     {
-      "ref": "pkg:npm/%40types/yauzl@2.10.3",
-      "dependsOn": [
-        "pkg:npm/%40types/node@26.6.6"
-      ]
-    },
-    {
       "ref": "pkg:npm/%40typescript-eslint/eslint-plugin@5.42.1",
       "dependsOn": [
         "pkg:npm/%40typescript-eslint/parser@5.42.1",
@@ -35715,7 +36099,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/arch@2.2.0",
+      "ref": "pkg:npm/arch@3.0.0",
       "dependsOn": []
     },
     {
@@ -35831,10 +36215,6 @@
       ]
     },
     {
-      "ref": "pkg:npm/buffer-crc32@0.2.13",
-      "dependsOn": []
-    },
-    {
       "ref": "pkg:npm/buffer-image-size@0.6.4",
       "dependsOn": [
         "pkg:npm/%40types/node@26.6.6"
@@ -35910,6 +36290,13 @@
       ]
     },
     {
+      "ref": "pkg:npm/chrome-remote-interface@0.33.3",
+      "dependsOn": [
+        "pkg:npm/commander@2.11.0",
+        "pkg:npm/ws@7.5.14"
+      ]
+    },
+    {
       "ref": "pkg:npm/ci-info@4.5.0",
       "dependsOn": []
     },
@@ -35966,6 +36353,10 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:npm/commander@2.11.0",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:npm/commander@6.2.1",
       "dependsOn": []
     },
@@ -36019,19 +36410,20 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/cypress@15.15.0",
+      "ref": "pkg:npm/cypress@16.3.0",
       "dependsOn": [
         "pkg:npm/%40cypress/request@4.0.1",
         "pkg:npm/%40cypress/xvfb@1.2.4",
         "pkg:npm/%40types/sinonjs__fake-timers@8.1.1",
         "pkg:npm/%40types/sizzle@2.3.10",
         "pkg:npm/%40types/tmp@0.2.6",
-        "pkg:npm/arch@2.2.0",
+        "pkg:npm/arch@3.0.0",
         "pkg:npm/blob-util@2.0.2",
         "pkg:npm/bluebird@3.7.2",
         "pkg:npm/buffer@5.7.1",
         "pkg:npm/cachedir@2.4.0",
         "pkg:npm/chalk@4.1.2",
+        "pkg:npm/chrome-remote-interface@0.33.3",
         "pkg:npm/ci-info@4.5.0",
         "pkg:npm/cli-table3@0.6.1",
         "pkg:npm/commander@6.2.1",
@@ -36041,7 +36433,6 @@
         "pkg:npm/eventemitter2@6.4.7",
         "pkg:npm/execa@4.1.0",
         "pkg:npm/executable@4.1.1",
-        "pkg:npm/extract-zip@2.0.1",
         "pkg:npm/fs-extra@9.1.0",
         "pkg:npm/hasha@5.2.2",
         "pkg:npm/is-installed-globally@0.4.0",
@@ -36058,9 +36449,8 @@
         "pkg:npm/systeminformation@5.33.23",
         "pkg:npm/tmp@0.2.7",
         "pkg:npm/tree-kill@1.2.2",
-        "pkg:npm/tslib@1.14.1",
         "pkg:npm/untildify@4.0.0",
-        "pkg:npm/yauzl@2.10.0"
+        "pkg:npm/yauzl@3.4.0"
       ]
     },
     {
@@ -36457,15 +36847,6 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/extract-zip@2.0.1",
-      "dependsOn": [
-        "pkg:npm/%40types/yauzl@2.10.3",
-        "pkg:npm/debug@4.4.3",
-        "pkg:npm/get-stream@5.2.0",
-        "pkg:npm/yauzl@2.10.0"
-      ]
-    },
-    {
       "ref": "pkg:npm/extsprintf@1.3.0",
       "dependsOn": []
     },
@@ -36507,12 +36888,6 @@
       "ref": "pkg:npm/fastq@1.20.3",
       "dependsOn": [
         "pkg:npm/reusify@1.1.0"
-      ]
-    },
-    {
-      "ref": "pkg:npm/fd-slicer@1.1.0",
-      "dependsOn": [
-        "pkg:npm/pend@1.2.0"
       ]
     },
     {
@@ -38426,6 +38801,10 @@
       ]
     },
     {
+      "ref": "pkg:npm/ws@7.5.14",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:npm/ws@8.22.2",
       "dependsOn": []
     },
@@ -38442,10 +38821,9 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/yauzl@2.10.0",
+      "ref": "pkg:npm/yauzl@3.4.0",
       "dependsOn": [
-        "pkg:npm/buffer-crc32@0.2.13",
-        "pkg:npm/fd-slicer@1.1.0"
+        "pkg:npm/pend@1.2.0"
       ]
     },
     {
@@ -39327,5 +39705,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 44
+  "version": 50
 }

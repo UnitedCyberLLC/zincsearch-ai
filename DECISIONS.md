@@ -903,7 +903,60 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 - Consequences: Positive: about 70 fewer fixable findings (16 bridge, about 19 per k8sgpt CronJob image, 35 curl). Negative: we own two images and must rebuild when the base digest or Alpine packages change.
   Registering both in `ai-bom/inventory.yaml` and releasing the BOM is still to do; the working tree holds another session's staged BOM changes, so it waits for them to be committed.
 - Verified: bridge pod 1/1 Ready on the new digest, CronJobs point at it, `ollama-rag-0` 2/2 Ready and the `model-policy` init container exited 0.
-- Rollback: `kubectl apply -f ~/backups/derived-images-2026-11-24/{bridge.yaml,k8sgpt-cronjobs.yaml,ollama-rag-sts.yaml}`.
+- Addendum 2026-11-24: `images/uv/Dockerfile` (uv base digest `e5b65587...`, Debian 12, plus `apt-get upgrade`) now runs `rag-api` and its `uv-sync` init container, `kubesearch-uv@sha256:7df681b0...`. Fixable critical/high findings 41 to 0 (103 remain, none with a fix). `rag-api` 1/1 Ready, startup complete.
+- Rollback: `kubectl apply -f ~/backups/derived-images-2026-11-24/{bridge.yaml,k8sgpt-cronjobs.yaml,ollama-rag-sts.yaml,rag-api.yaml}`.
+
+## ADR-044: Patched derived images for Keep, the ROCm stack and pgvector
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-24 |
+| **Deciders** | The platform owner ("Perform all upgrades, fix all old python digests and fix remaining issues") |
+
+- Context: no newer upstream release was outside the 7-day cooldown for these images. Upgrading the OS packages in each image (`images/<name>/Dockerfile`, a pinned upstream digest plus `apk`, `microdnf` or `apt-get upgrade`) removes the findings that have a fix in the distribution.
+  Trivy fixable critical/high before and after: Keep API 93 to 62, Keep UI 68 to 61, ROCm gpu-operator 95 to 43, device-metrics-exporter 82 to 24, device plugin and labeller 5 to 2 each, pgvector 83 to 26.
+  What remains is Go standard-library and module findings compiled into the binaries, and Python or Node packages: only a rebuilt upstream release fixes those.
+- Decision: push each as `localhost:32000/kubesearch-<name>@sha256:...` and apply: `kubectl set image` for Keep (`keep-backend`, `keep-frontend`), the GPU operator controller, and the `rag-db` and `kubesearch-postgres` StatefulSets (pgvector, PostgreSQL stays 18.7); `DeviceConfig/default` for the exporter, device plugin and node labeller.
+  The Helm release `amd-gpu-operator` and `keep` now differ from the live objects. Not changed: KMM operator and webhook, NFD, hostpath-provisioner, fluent-bit, Mattermost and k8sgpt images (no shell or package manager), Calico (CNI change on the only node, needs a decision), registry and fluent-bit (cooldown ends 2026-11-24 18:54 UTC).
+  A finished k8sgpt job pod that still held the old Python digest was deleted so that digest can be retired.
+- Consequences: Positive: roughly 200 fewer fixable findings. Negative: we own seven more images and must rebuild them when bases move; the operators re-apply the Helm values on a chart upgrade (re-run the image overrides).
+  The Postgres pods restarted once (about 20 seconds each, data on the PVC); a pg_dump of the findings database was taken first.
+- Verified: Keep pods 1/1, GPU still allocatable (1), device plugin, labeller, exporter and operator Running, both PostgreSQL pods Ready, 19255 findings rows present.
+- Rollback: `kubectl apply -f ~/backups/derived-images-2026-11-24/<file>.yaml` (`keep`, `deviceconfig`, `gpu-operator-controller`, `rag-db`, `kubesearch-postgres`); the findings dump is `findings.dump` in the same folder.
+
+## ADR-045: Upgrade registry 3.1.2, fluent-bit 5.2.0 (rebuilt digest) and Calico v3.33.1
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-25 |
+| **Deciders** | The platform owner ("I want to ensure I have the latest updates installed. If the python and go binaries will break application then do not update") |
+
+- Context: the 7-day cooldown ended 2026-11-24 18:54 UTC for the registry 3.1.2 and fluent-bit 5.2.0 rebuild; Calico v3.33.1 and tigera operator v1.44.1 were published 2026-11-16.
+- Decision: pin `registry@sha256:82f6ff4a...` (`gitops/flux-registry.yaml`, applied with kubectl: the file is not part of the Flux artifact) and `fluent-bit@sha256:e2718c47...` (`k8s/fluent-bit-daemonset.yaml`, rolled out by Flux).
+  The artifact was published from a clean checkout of the last commit plus these two edits, so another session's staged `kube-deployment.yaml` did not reach the cluster. The registry swap emptied its storage, so the artifact was published a second time.
+  Calico: `kubectl apply --server-side` of the upstream `operator-crds.yaml` and `tigera-operator.yaml` for v3.33.1; the operator rolled the data plane.
+  No Python or Go packages were upgraded inside images: raising individual libraries (Keep API's Python packages, the Go modules in the ROCm binaries) can break the applications, so only OS-package layers were taken (ADR-043, ADR-044).
+- Consequences: Positive: fluent-bit fixable critical/high 90 to 56 rows, registry 32 to 8, Calico v3.33.1 images 0 fixable except 1 in `node`. Negative: Flux signed publishing now depends on the registry being re-populated after any pod restart (the storage is an emptyDir).
+- Verified: Flux `OCIRepository` and `Kustomization` Ready with signature verification on, all 50 pods Running/Completed, `tigerastatus` all Available, GPU allocatable 1.
+- Rollback: registry `kubectl apply -f ~/backups/fluentbit-registry-2026-11-25/registry.yaml`, then `scripts/flux_publish.sh`; Calico `kubectl apply -f ~/backups/calico-2026-11-25/operator.yaml` (v1.42.8; also re-apply the v3.32.4 CRDs if the operator complains); fluent-bit pin `a48190bf...`.
+
+## ADR-046: Keep 0.55.0 and Flux v2.10.1 ahead of the release cooldown
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-25 |
+| **Deciders** | The platform owner ("I want to update Keep and Keep UI to 0.55.0. I also want to update flux to v2.10.1 ... Clear remaining fixable issues") |
+
+- Context: Flux v2.10.1 was published 2026-11-20, inside the 7-day cooldown; the owner asked for it explicitly, so this is a recorded exception. Keep v0.55.0 (2026-11-03) is outside the cooldown but scans the same as 0.54.3 (62 and 61 fixable with the OS layer), so it was taken for currency, not for findings.
+- Flux: the export of `flux install --components=source-controller,kustomize-controller` differs between v2.10.0 and v2.10.1 only in the two controller images (v1.10.1 to v1.10.2) and version labels; the live objects matched the v2.10.0 export exactly, so nothing was customised. CLI v2.10.1 verified against the release checksums, applied server-side.
+  Trivy: source-controller v1.10.2 0 fixable, kustomize-controller v1.10.2 1.
+- Keep: `images/keep-api` and `images/keep-ui` rebuilt on the 0.55.0 digests plus `apk upgrade`, pushed as `kubesearch-keep-api@sha256:f2e21fa8...` and `kubesearch-keep-ui@sha256:af7df4c2...`; `kubectl set image` on `keep-backend` and `keep-frontend`. The Helm chart (0.1.97, app 0.54.3) now differs from the live objects.
+- Consequences: Positive: current upstream versions, 15 plus 2 Flux findings cleared. Negative: Keep findings did not fall; the system `flux` CLI on the host is still v2.10.0 until it is replaced.
+- Verified: `flux check` passes, OCIRepository and Kustomization Ready, `kubectl diff` of the v2.10.1 manifests empty; Keep pods Ready, `/healthcheck` 200.
+- Rollback: Flux `kubectl apply --server-side --force-conflicts -f` the v2.10.0 export (`flux install --components=source-controller,kustomize-controller --export` with CLI v2.10.0), backups in `~/backups/flux-2.10.1-2026-11-25/`; Keep `kubectl apply -f ~/backups/keep-0.55.0-2026-11-25/keep-deploys.yaml` (database dump `keep-db.sql` in the same folder).
 
 ---
 
