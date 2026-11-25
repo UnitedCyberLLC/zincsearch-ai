@@ -42,3 +42,15 @@ These need the privilege and are recorded as a documented exception for the owne
 ### Related, not part of this item
 
 - 5 `trivy-secret` rows stay open on the old Keep digests (`e6a1a75e…`, `5cb81b2e…`). `scripts/retire-stale-images.sh` retires vulnerability rows only. Resolving them needs the retire endpoint extended or an owner decision. The same detections exist on the current Keep digests and need someone to read them.
+
+## Flux monitoring (plan: `FLUX_MONITORING_PLAN.md`)
+
+The plan owns the detail; these entries only schedule it.
+
+| ID | Item | Status | Needs |
+|---|---|---|---|
+| BL-002 | kube-state-metrics with the Flux custom-resource-state config | Backlog | Owner approval of a new cluster component; image scan, inventory entry, ADR |
+| BL-003 | API server audit policy and log shipping to Loki (also closes CIS 3.2.1 and 3.2.2) | Backlog | A maintenance window; API server restart; backed-up args file |
+| BL-004 | Registry persistence or metrics | Backlog, low priority | Only if the log-based registry alert proves insufficient |
+
+Quick wins Q1 to Q4 in the plan are not backlog items: they are ready to build.
