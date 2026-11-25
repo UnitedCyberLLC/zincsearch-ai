@@ -1035,6 +1035,36 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-052: Fluent Bit 5.2.1 and the four approved tool upgrades
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-25 |
+| **Deciders** | The platform owner ("Override the cooldown for fluent-bit 5.2.1", "Perform the 4 upgrades") |
+
+- Context: Fluent Bit 5.2.0 (the running image) has 57 fixable critical or high findings in OS packages; 5.2.1 (published 2026-11-24) has 1 (`libzstd1`), by a Trivy scan of both. The 7-day cooldown ends 2026-12-01, and the owner overrode it. Upgrade requests 354 to 357 (ollama, grype, cosign, owasp-cve-lite) were approved by `admin` as self-approvals (ADR-050).
+- Decision: pin `fluent/fluent-bit` to the 5.2.1 index digest `8db4e4fc...` in `k8s/fluent-bit-daemonset.yaml` and the inventory. Install grype v0.122.1 (checksum verified; released 2026-11-18, past the cooldown), cosign v3.1.5 (release signature verified with the previous cosign against the Sigstore project identity) and OWASP CVE Lite v1.43.0 (npm integrity, `--ignore-scripts`) in `~/.local`. The owner's override covers cosign and CVE Lite, which are also under 7 days old. Ollama v0.40.18 on the host needs `sudo` and is left to the owner.
+- Consequences: Positive: about 56 fewer fixable findings once the next scan is ingested. Negative: three tools run versions under a week old. The host `cosign` that the BOM tool uses first on `PATH` is now v3.1.5, while the inventory records 2.6.5 for `~/go/bin/cosign`; that entry is out of date and is not changed here. Verified: Fluent Bit ships logs (HTTP 200 from ZincSearch); `scan --json` output has the same top-level fields on 1.42.0 and 1.43.0; `scripts/bom.sh verify` passes with cosign v3.1.5.
+- Rollback: Fluent Bit: `kubectl apply -f ~/backups/fluent-bit-2026-11-25/ds.yaml` (or pin `e2718c47...`). Tools: restore from `~/backups/tools-2026-11-25/`.
+
+---
+
+## ADR-053: Keep self-approval as it is (option A)
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-11-25 |
+| **Deciders** | The platform owner ("Lets go with A") |
+
+- Context: an automated security review of ADR-050 flagged that `KUBESEARCH_ALLOW_SELF_APPROVAL=true` weakens separation of duties. Three hardening options were offered: A keep as is; B limit self-approval to signed-in people and alert on every self-approval; C B plus no self-approval for critical findings.
+- Decision: A. The setting stays on for `kubesearch-core`, with the 20-character reason and the `self_approved` audit field from ADR-050. B and C are not built.
+- Consequences: Positive: no further image rebuild or BOM signing. Negative: a token or agent with the approve scope can still approve a request it filed, and nothing alerts on a self-approval. Review again when a second human approver exists; then set the variable to `false` (ADR-050 rollback).
+- Rollback: not applicable; to tighten later, build B or C.
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?

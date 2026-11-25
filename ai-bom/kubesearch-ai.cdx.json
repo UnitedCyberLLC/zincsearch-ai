@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "3907ff0e56b329dfc5bd7f8945ccbba7e869b014881242bc5eb47b528e87e0b8"
+        "value": "1e1163e5525dda93a22a4799bb15d4c480fbd1d51d6ed51ad845e783c8b376ae"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-11-25T06:19:51Z"
+    "timestamp": "2026-11-25T19:34:01Z"
   },
   "components": [
     {
@@ -703,8 +703,8 @@
       "bom-ref": "infra/fluent-bit",
       "type": "container",
       "name": "fluent-bit",
-      "description": "Log shipper DaemonSet. The hash is the image manifest digest of the v5.2.0 image (rolled out 2026-11-15; v5.1.4 was the previous pin).",
-      "version": "5.2.0",
+      "description": "Log shipper DaemonSet. The hash is the image manifest digest of the v5.2.1 image (published 2026-11-24, rolled out 2026-11-25 with the owner's explicit override of the 7-day cooldown; v5.2.0 was the previous pin).",
+      "version": "5.2.1",
       "manufacturer": {
         "name": "Fluent Bit project (Fluent Organization, CNCF)"
       },
@@ -715,11 +715,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/fluent/fluent-bit@sha256%3Ae2718c47aaab7d99587fdffe78818549bdd09dee5e30a9199d2ff3da6e2c7628?repository_url=docker.io",
+      "purl": "pkg:docker/fluent/fluent-bit@sha256%3A8db4e4fc1009fd6dabac7e6a3366ad006ca0c3a140ea938db79044d52964943d?repository_url=docker.io",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "e2718c47aaab7d99587fdffe78818549bdd09dee5e30a9199d2ff3da6e2c7628"
+          "content": "8db4e4fc1009fd6dabac7e6a3366ad006ca0c3a140ea938db79044d52964943d"
         }
       ],
       "properties": [
@@ -733,7 +733,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "fluent/fluent-bit@sha256:e2718c47aaab7d99587fdffe78818549bdd09dee5e30a9199d2ff3da6e2c7628"
+          "value": "fluent/fluent-bit@sha256:8db4e4fc1009fd6dabac7e6a3366ad006ca0c3a140ea938db79044d52964943d"
         },
         {
           "name": "aibom:role",
@@ -39705,5 +39705,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 51
+  "version": 52
 }
