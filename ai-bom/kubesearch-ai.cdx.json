@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "ae3a926868178b7d79ae3fdd971fdae3e357eaa423973ee4a725ea22cdbd608f"
+        "value": "3cfa7b4c6eb40d1b1bc971f3ab2f7f699c17070c68e3464a9b48efe18e0938ee"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-11-30T05:17:36Z"
+    "timestamp": "2026-11-30T05:44:06Z"
   },
   "components": [
     {
@@ -1178,6 +1178,45 @@
         {
           "name": "aibom:role",
           "value": "runtime"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ]
+    },
+    {
+      "bom-ref": "infra/kubesearch-registry-image",
+      "type": "container",
+      "name": "kubesearch-registry",
+      "description": "registry 3.1.2 (base index digest 82f6ff4a..., the latest tag) with the Alpine packages upgraded (libssl3 and libcrypto3 3.5.9-r1). The registry binary and its Go findings are upstream's. Built from images/registry/Dockerfile, pushed to the local registry only. Serves the Flux manifest artifacts (manifest-registry in flux-system). The hash is the manifest digest. Not signed yet.",
+      "version": "3.1.2-r1",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "purl": "pkg:docker/kubesearch-registry@sha256%3A8eda0db36f956349eaa4a60f77be0e158d71b17a77387b77cd13e197c9b3d932?repository_url=localhost%3A32000",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8eda0db36f956349eaa4a60f77be0e158d71b17a77387b77cd13e197c9b3d932"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:image",
+          "value": "localhost:32000/kubesearch-registry@sha256:8eda0db36f956349eaa4a60f77be0e158d71b17a77387b77cd13e197c9b3d932"
+        },
+        {
+          "name": "aibom:role",
+          "value": "manifest-registry"
         },
         {
           "name": "minimum-elements:unknown",
@@ -34186,6 +34225,7 @@
         "dataset/summarizer-eval",
         "infra/fluent-bit",
         "infra/kubesearch-postgres-alpine-image",
+        "infra/kubesearch-registry-image",
         "infra/kubesearch-server-image",
         "infra/kubesearch-services-image",
         "infra/pgvector-pg18",
@@ -34258,6 +34298,10 @@
     },
     {
       "ref": "infra/kubesearch-python-image",
+      "dependsOn": []
+    },
+    {
+      "ref": "infra/kubesearch-registry-image",
       "dependsOn": []
     },
     {
@@ -39814,5 +39858,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 53
+  "version": 55
 }

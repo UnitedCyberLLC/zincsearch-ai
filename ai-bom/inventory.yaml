@@ -645,6 +645,18 @@ entries:
     description: postgres:17-alpine (PostgreSQL 17.12, base index digest f9cf3e1f...) with the Alpine packages upgraded, which fixes the libxml2 findings. The gosu binary is unchanged (owner decision), so its Go standard library findings remain. Built from images/postgres-alpine/Dockerfile, pushed to the local registry only. Runs the Keep, Mattermost and MLflow databases. The hash is the manifest digest. Not signed yet.
     properties: {image: "localhost:32000/kubesearch-postgres-alpine@sha256:32824489cba1d0c0a8cea0563c0fcf5689d74a5607f80037d61fe44ae29f1fb0", role: database}
 
+  - id: infra/kubesearch-registry-image
+    kind: infrastructure
+    name: kubesearch-registry
+    version: 3.1.2-r1
+    producer: United Cyber LLC
+    license: unknown
+    origin: first-party
+    hash: {alg: SHA-256, value: 8eda0db36f956349eaa4a60f77be0e158d71b17a77387b77cd13e197c9b3d932}
+    identifiers: {purl: "pkg:docker/kubesearch-registry@sha256%3A8eda0db36f956349eaa4a60f77be0e158d71b17a77387b77cd13e197c9b3d932?repository_url=localhost%3A32000"}
+    description: registry 3.1.2 (base index digest 82f6ff4a..., the latest tag) with the Alpine packages upgraded (libssl3 and libcrypto3 3.5.9-r1). The registry binary and its Go findings are upstream's. Built from images/registry/Dockerfile, pushed to the local registry only. Serves the Flux manifest artifacts (manifest-registry in flux-system). The hash is the manifest digest. Not signed yet.
+    properties: {image: "localhost:32000/kubesearch-registry@sha256:8eda0db36f956349eaa4a60f77be0e158d71b17a77387b77cd13e197c9b3d932", role: manifest-registry}
+
   - id: infra/kubesearch-python-image
     kind: infrastructure
     name: kubesearch-python
@@ -811,6 +823,7 @@ entries:
       - infra/kubesearch-server-image
       - infra/kubesearch-services-image
       - infra/kubesearch-postgres-alpine-image
+      - infra/kubesearch-registry-image
       - infra/fluent-bit
     g7:
       timestamp: "2026-10-14"
