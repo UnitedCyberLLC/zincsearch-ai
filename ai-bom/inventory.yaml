@@ -564,6 +564,20 @@ entries:
     depends_on: ["pypi:fastmcp", dataset/runbooks]
     properties: {role: runtime, mcp-name: kubesearch-ai, transport: "stdio, streamable-http"}
 
+  - id: mcp-server/radar
+    kind: mcp-server
+    name: radar
+    version: 1.20.2
+    producer: skyhook-io
+    license: Apache-2.0
+    origin: third-party
+    hash: {alg: SHA-256, value: 68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7}
+    identifiers: {purl: "pkg:docker/skyhook-io/radar@sha256%3A68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7?repository_url=ghcr.io"}
+    description: Kubernetes web UI with a built-in MCP server (github.com/skyhook-io/radar), deployed in the radar namespace as a ClusterIP service on port 9280 and reached through a port-forward. The MCP endpoint is /mcp (streamable HTTP, no authentication). It lists 37 tools, including write tools (apply_resource, delete_resource, patch_resource, manage_workload, manage_node, manage_helm); its service account is bound to a get/list/watch ClusterRole, so the cluster refuses them (checked 2026-11-30). Pod exec is disabled (--disable-exec). The hash is the image manifest digest of the running image.
+    external_references: [{type: vcs, url: "https://github.com/skyhook-io/radar"}]
+    depends_on: [infra/radar-image]
+    properties: {role: runtime, mcp-name: radar, transport: streamable-http, image: "ghcr.io/skyhook-io/radar@sha256:68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7", tools: "37", rbac: read-only, network-policy: "default-deny; ingress only from the host"}
+
   - id: mcp-server/cve-now
     kind: mcp-server
     name: cve-now
@@ -616,10 +630,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: b824c3503f0a7af54b25810bc05dc5db24fd55da11c784694a561b42141c427b}
-    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3Ab824c3503f0a7af54b25810bc05dc5db24fd55da11c784694a561b42141c427b?repository_url=localhost%3A32000"}
-    description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag v0.1.0-wal4 to the local registry only. Carries the WAL empty-entry fix, 7-day log retention, the build-time version and the Integrations and Alerts page fixes. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-ai@sha256:b824c3503f0a7af54b25810bc05dc5db24fd55da11c784694a561b42141c427b", role: log-store-and-api}
+    hash: {alg: SHA-256, value: 1ae903228341870477cf1c909468c13406d291b27472704f05db4494eaaeca94}
+    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3A1ae903228341870477cf1c909468c13406d291b27472704f05db4494eaaeca94?repository_url=localhost%3A32000"}
+    description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag v0.1.0-wal5 to the local registry only. Carries the WAL empty-entry fix, 7-day log retention, the build-time version, the Integrations and Alerts page fixes and the Radar card. The hash is the manifest digest. Not signed yet.
+    properties: {image: "localhost:32000/kubesearch-ai@sha256:1ae903228341870477cf1c909468c13406d291b27472704f05db4494eaaeca94", role: log-store-and-api}
 
   - id: infra/kubesearch-services-image
     kind: infrastructure
@@ -656,6 +670,18 @@ entries:
     identifiers: {purl: "pkg:docker/kubesearch-registry@sha256%3A8eda0db36f956349eaa4a60f77be0e158d71b17a77387b77cd13e197c9b3d932?repository_url=localhost%3A32000"}
     description: registry 3.1.2 (base index digest 82f6ff4a..., the latest tag) with the Alpine packages upgraded (libssl3 and libcrypto3 3.5.9-r1). The registry binary and its Go findings are upstream's. Built from images/registry/Dockerfile, pushed to the local registry only. Serves the Flux manifest artifacts (manifest-registry in flux-system). The hash is the manifest digest. Not signed yet.
     properties: {image: "localhost:32000/kubesearch-registry@sha256:8eda0db36f956349eaa4a60f77be0e158d71b17a77387b77cd13e197c9b3d932", role: manifest-registry}
+
+  - id: infra/radar-image
+    kind: infrastructure
+    name: radar
+    version: 1.20.2
+    producer: skyhook-io
+    license: Apache-2.0
+    origin: third-party
+    hash: {alg: SHA-256, value: 68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7}
+    identifiers: {purl: "pkg:docker/skyhook-io/radar@sha256%3A68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7?repository_url=ghcr.io"}
+    description: The Radar image (tag 1.20.2, published 2026-11-09), installed from the Helm chart radar-1.20.2 into the radar namespace. Runs as user 65532 with a read-only root filesystem. The hash is the manifest digest.
+    properties: {image: "ghcr.io/skyhook-io/radar@sha256:68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7", role: kubernetes-ui}
 
   - id: infra/kubesearch-python-image
     kind: infrastructure

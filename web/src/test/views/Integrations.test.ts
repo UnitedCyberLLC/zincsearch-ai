@@ -286,4 +286,22 @@ describe("Integrations", () => {
     expect(text).toContain("reason-199");
     expect(text).not.toContain("reason-198");
   });
+
+  it("lists Radar with its port-forward URL, active when it answers and needs attention when it does not", async () => {
+    mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
+    const f = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null));
+    let w = await mountIt();
+    const card = w.get('[data-cy="integration-radar"]');
+    expect(card.text()).toContain("Radar");
+    expect(card.text()).toContain("Active");
+    const link = card.get('[data-cy="open-radar"]');
+    expect(link.attributes("href")).toBe(`${window.location.protocol}//${window.location.hostname}:9280`);
+    expect(link.attributes("target")).toBe("_blank");
+    f.mockRejectedValue(new TypeError("Failed to fetch"));
+    w = await mountIt();
+    const down = w.get('[data-cy="integration-radar"]').text();
+    expect(down).toContain("Needs attention");
+    expect(down).toContain("port-forward");
+    f.mockRestore();
+  });
 });

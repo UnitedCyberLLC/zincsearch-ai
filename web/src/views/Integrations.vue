@@ -187,6 +187,9 @@ interface Card {
 const origin = window.location.origin;
 // The read-only Chainloop UI runs on the same machine as this console (chainloop-ui, 127.0.0.1:18090), so it follows the host you opened.
 const chainloopUrl = `${window.location.protocol}//${window.location.hostname}:18090`;
+// Radar (read-only Kubernetes UI with an MCP server) is a ClusterIP service in the radar namespace. It is opened through
+// a port-forward on this machine: kubectl -n radar port-forward svc/radar 9280:9280
+const radarUrl = `${window.location.protocol}//${window.location.hostname}:9280`;
 
 export default defineComponent({
   name: "PageIntegrations",
@@ -209,20 +212,26 @@ export default defineComponent({
       await Promise.all([ints.reload(), agentsQ.reload(), deliveriesQ.reload(), status.reload(), server.reload(), toolsQ.reload(), upgradesQ.reload()]);
     };
 
-    // Whether the Chainloop OSS UI answers. The page cannot read its reply (another origin), only that something answered.
-    const chainloopUp = ref<boolean | null>(null);
-    const chainloopState = computed<CardState>(() => (chainloopUp.value === null ? "waiting" : chainloopUp.value ? "active" : "attention"));
-    onMounted(async () => {
+    // Whether a UI on this machine answers. The page cannot read its reply (another origin), only that something answered.
+    const answers = async (url: string): Promise<boolean> => {
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 4000);
       try {
-        await fetch(chainloopUrl, { mode: "no-cors", signal: ctl.signal });
-        chainloopUp.value = true;
+        await fetch(url, { mode: "no-cors", signal: ctl.signal });
+        return true;
       } catch {
-        chainloopUp.value = false;
+        return false;
       } finally {
         clearTimeout(timer);
       }
+    };
+    const chainloopUp = ref<boolean | null>(null);
+    const radarUp = ref<boolean | null>(null);
+    const upState = (up: boolean | null): CardState => (up === null ? "waiting" : up ? "active" : "attention");
+    const chainloopState = computed<CardState>(() => upState(chainloopUp.value));
+    const radarState = computed<CardState>(() => upState(radarUp.value));
+    onMounted(async () => {
+      [chainloopUp.value, radarUp.value] = await Promise.all([answers(chainloopUrl), answers(radarUrl)]);
     });
 
     const open = reactive<Record<string, boolean>>({});
@@ -293,6 +302,7 @@ owasp-cve-lite heal .` },
         { id: "mcp", icon: "extension", title: "MCP server", desc: t("ks.integrations.mcpDesc"), state: coreActive, setup: `kubesearch-mcp --transport http  # streamable HTTP on :8091, bearer-token auth\n# client: { "url": "http://HOST:8091/mcp", "headers": { "Authorization": "Bearer ksat_..." } }` },
         { id: "cve-now", icon: "rss_feed", title: "cve.now MCP", desc: t("ks.integrations.cveNowDesc"), state: "available", note: "https://mcp.cve.now/mcp · search, execute", setup: `claude mcp add --transport http cve-now https://mcp.cve.now/mcp\n# or in mcp_config.json / .cursor/mcp.json:\n# { "mcpServers": { "cve-now": { "url": "https://mcp.cve.now/mcp" } } }` },
         { id: "chainloop", icon: "verified_user", title: "Chainloop", desc: t("ks.integrations.chainloopDesc"), state: chainloopState.value, note: chainloopUp.value === null ? undefined : t(chainloopUp.value ? "ks.integrations.chainloopUp" : "ks.integrations.chainloopDown", { url: chainloopUrl }), href: chainloopUrl },
+        { id: "radar", icon: "hub", title: "Radar", desc: t("ks.integrations.radarDesc"), state: radarState.value, note: radarUp.value === null ? undefined : t(radarUp.value ? "ks.integrations.radarUp" : "ks.integrations.radarDown", { url: radarUrl }), setup: "# Radar runs inside the cluster (radar namespace, ClusterIP). Open it on this machine with:\nkubectl -n radar port-forward svc/radar 9280:9280\n# then browse to http://127.0.0.1:9280 (MCP endpoint: http://127.0.0.1:9280/mcp)", href: radarUrl },
         { id: "cli", icon: "terminal", title: "kubesearch CLI", desc: t("ks.integrations.cliDesc"), state: serverActive, link: "/cli" },
         { id: "sbom", icon: "fact_check", title: t("ks.integrations.sbomTitle"), desc: t("ks.integrations.sbomDesc"), state: serverActive, setup: `# these need a token with the read scope (API tokens page)\nAUTH="Authorization: Bearer $KUBESEARCH_TOKEN"\ncurl -s -H "$AUTH" ${origin}/api/sbom -o kubesearch-ai.cdx.json\ncurl -s -H "$AUTH" ${origin}/api/sbom/signature -o kubesearch-ai.cdx.json.sig\ncurl -s -H "$AUTH" ${origin}/api/sbom/key -o cosign.pub\ncosign verify-blob --key cosign.pub --signature kubesearch-ai.cdx.json.sig kubesearch-ai.cdx.json` },
       ];

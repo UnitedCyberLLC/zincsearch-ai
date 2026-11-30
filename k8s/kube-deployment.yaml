@@ -43,7 +43,7 @@ spec:
       # terminationGracePeriodSeconds: 0
       containers:
         - name: zincsearch
-          image: localhost:32000/kubesearch-ai@sha256:b824c3503f0a7af54b25810bc05dc5db24fd55da11c784694a561b42141c427b # build with: docker build -t localhost:32000/kubesearch-ai:TAG . and push  (upstream zincsearch images do not contain this fork)
+          image: localhost:32000/kubesearch-ai@sha256:1ae903228341870477cf1c909468c13406d291b27472704f05db4494eaaeca94 # build with: docker build -t localhost:32000/kubesearch-ai:TAG . and push  (upstream zincsearch images do not contain this fork)
           env:
             # The first admin comes from a Secret you create (see k8s/README.md); no password lives in git.
             - name: ZINC_FIRST_ADMIN_USER
@@ -80,7 +80,7 @@ spec:
           # 8Gi: the WAL consumer holds a batch per shard in memory while it drains a backlog; 2Gi was OOM-killed (2026-11-30).
           resources:
             limits:
-              cpu: 3072m
+              cpu: 2048m
               memory: 8192Mi
             requests:
               cpu: 32m
