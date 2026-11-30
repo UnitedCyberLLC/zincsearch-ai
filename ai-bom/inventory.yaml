@@ -312,13 +312,13 @@ entries:
   - id: tool/ollama
     kind: tool
     name: Ollama
-    version: 0.40.4
+    version: 0.40.19
     producer: Ollama
     license: MIT
     origin: third-party
-    hash: {alg: SHA-256, value: 391486fad732fb98eba039aa74c345ece211290f89333637024577a9803280d7}
-    identifiers: {purl: "pkg:github/ollama/ollama@v0.40.4"}
-    description: Local model runtime. All inference and embedding calls go to it; nothing leaves the host.
+    hash: {alg: SHA-256, value: 04debe59a42b00835bd60b34045f94d5611d75b169443e1b5ba6a16b6f2195d7}
+    identifiers: {purl: "pkg:github/ollama/ollama@v0.40.19"}
+    description: Local model runtime on the build host (/usr/local/bin/ollama, version read from `ollama --version` on 2026-11-30). The in-cluster ollama-rag service runs the same version from the image digest sha256:7e8c7ba3...; nothing leaves the host.
     external_references:
       - {type: vcs, url: "https://github.com/ollama/ollama"}
     properties:
@@ -375,18 +375,18 @@ entries:
   - id: tool/cosign
     kind: tool
     name: cosign
-    version: 2.6.5
+    version: 3.1.6
     producer: The Sigstore Authors
     license: Apache-2.0
     origin: third-party
-    hash: {alg: SHA-256, value: b1472ff595e5b4ea3892de483bdd514a1c9bdad67087acde65d4dc3cedb584a0}
-    identifiers: {purl: "pkg:github/sigstore/cosign@v2.6.5"}
+    hash: {alg: SHA-256, value: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6}
+    identifiers: {purl: "pkg:github/sigstore/cosign@v3.1.6"}
     description: Signs the BOM (SBOM author signature) and verifies scanner attestations.
     external_references:
       - {type: vcs, url: "https://github.com/sigstore/cosign"}
     properties:
       role: build-and-scan
-      probe: "sha256 of $(go env GOPATH)/bin/cosign on the build host"
+      probe: "sha256 of ~/.local/bin/cosign on the build host; matches cosign-linux-amd64 in the v3.1.6 release checksums"
 
   # ------------------------------------------------------------------ models (G7: Models cluster)
   - id: model/k8s-log-summarizer
