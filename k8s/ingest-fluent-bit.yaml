@@ -53,6 +53,15 @@ data:
         K8S-Logging.Parser  On
         K8S-Logging.Exclude Off
 
+    # log_processed.ts is a number in the k8s-logs index (k8sgpt logs an epoch), but the Flux controllers log it as an
+    # ISO string. ZincSearch answers a whole bulk request with HTTP 500 when one line has the wrong type, so every
+    # chunk holding a Flux line was dropped (2026-11-30). The event time is already in @timestamp; drop this field.
+    [FILTER]
+        Name    lua
+        Match   kube.*
+        call    drop_ts
+        code    function drop_ts(tag, timestamp, record) local lp = record["log_processed"]; if type(lp) == "table" and lp["ts"] ~= nil then lp["ts"] = nil; return 2, timestamp, record end; return 0, timestamp, record end
+
   output-kubesearch.conf: |
     # Logs go to KubeSearch's multi-document endpoint with an API token that has the "ingest" scope only:
     # it can write log lines and cannot read anything back. The token comes from the kubesearch-ingest
