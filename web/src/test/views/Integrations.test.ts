@@ -249,4 +249,41 @@ describe("Integrations", () => {
     expect(approve.attributes("disabled")).toBeUndefined();
     expect(w.get('[data-cy="upgrade-requests"]').text()).toContain("Self-approval is on");
   });
+
+  it("reports the Chainloop OSS UI as running only when it answers, and says so when it does not", async () => {
+    mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
+    const f = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null));
+    let w = await mountIt();
+    expect(w.get('[data-cy="integration-chainloop"]').text()).toContain("Active");
+    expect(w.get('[data-cy="integration-chainloop"]').text()).toContain("answers at");
+    f.mockRejectedValue(new TypeError("Failed to fetch"));
+    w = await mountIt();
+    const down = w.get('[data-cy="integration-chainloop"]').text();
+    expect(down).toContain("Needs attention");
+    expect(down).toContain("did not answer");
+    expect(down).not.toContain("Available");
+    f.mockRestore();
+  });
+
+  it("does not claim the cve.now feed is active, and names its real tools", async () => {
+    mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
+    const w = await mountIt();
+    const card = w.get('[data-cy="integration-cve-now"]').text();
+    expect(card).toContain("Available");
+    expect(card).not.toContain("Active");
+    expect(card).toContain("search, execute");
+    expect(card).not.toContain("get_vulnerability");
+  });
+
+  it("hides settled upgrade requests for a tool that is now current, and keeps pending ones", async () => {
+    mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
+    mocks.tools.mockResolvedValue({ tools: [{ id: "mattermost", name: "Mattermost", status: "current", installed: "12.1.0", latest: "v12.1.0" }, { id: "ollama", name: "Ollama", status: "update", installed: "0.40.16", latest: "v0.40.19" }] });
+    const req = (id: number, subject: string, status: string) => ({ id, kind: "tool_upgrade", subject, status, payload: { name: subject, from: "1", to: "2" }, reason: `reason-${id}`, requested_by: "x", created_at: "2026-11-15T00:00:00Z" });
+    mocks.governance.mockResolvedValue({ max_days: 90, items: [req(198, "mattermost", "expired"), req(199, "ollama", "expired"), req(200, "mattermost", "pending")] });
+    const w = await mountIt();
+    const text = w.get('[data-cy="upgrade-requests"]').text();
+    expect(text).toContain("reason-200");
+    expect(text).toContain("reason-199");
+    expect(text).not.toContain("reason-198");
+  });
 });

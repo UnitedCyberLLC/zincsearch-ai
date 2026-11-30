@@ -538,6 +538,19 @@ entries:
     depends_on: [model/k8s-log-summarizer, model/nomic-embed-text, dataset/runbooks, dataset/distro-docs, "pypi:pydantic-ai-slim"]
     properties: {role: runtime, tools: "search_logs, retrieve_runbooks, get_incident, get_k8s_events, propose_remediation", write-tools: propose-only}
 
+  - id: agent/alert-summary
+    kind: agent
+    name: alert-summary
+    version: 0.1.0
+    producer: United Cyber LLC
+    license: Apache-2.0
+    origin: first-party
+    path: services/src/kubesearch/agent/alert_summary.py
+    identifiers: {purl: "pkg:generic/kubesearch-alert-summary@0.1.0"}
+    description: PydanticAI agent behind the Alerts page summary. It reads the open alerts and the nearest runbook chunks from the RAG store, and returns a typed AlertSummary. It has no tools, rejects any alert number or runbook slug it was not shown, drops commands that are not read-only, and redacts secrets before the model sees alert text. Exact counts come from SQL, not from the model.
+    depends_on: [model/k8s-log-summarizer, model/granite4.2-3b, model/nomic-embed-text, dataset/runbooks, "pypi:pydantic-ai-slim"]
+    properties: {role: runtime, tools: none, output: typed-validated}
+
   - id: mcp-server/kubesearch-mcp
     kind: mcp-server
     name: kubesearch-mcp
@@ -603,10 +616,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: a475ff5d9ebf69be7291555aeb82b4f7a9bb71088f937d8e98edba66de1936e4}
-    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3Aa475ff5d9ebf69be7291555aeb82b4f7a9bb71088f937d8e98edba66de1936e4?repository_url=localhost%3A32000"}
-    description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final20 to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-ai@sha256:a475ff5d9ebf69be7291555aeb82b4f7a9bb71088f937d8e98edba66de1936e4", role: log-store-and-api}
+    hash: {alg: SHA-256, value: b824c3503f0a7af54b25810bc05dc5db24fd55da11c784694a561b42141c427b}
+    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3Ab824c3503f0a7af54b25810bc05dc5db24fd55da11c784694a561b42141c427b?repository_url=localhost%3A32000"}
+    description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag v0.1.0-wal4 to the local registry only. Carries the WAL empty-entry fix, 7-day log retention, the build-time version and the Integrations and Alerts page fixes. The hash is the manifest digest. Not signed yet.
+    properties: {image: "localhost:32000/kubesearch-ai@sha256:b824c3503f0a7af54b25810bc05dc5db24fd55da11c784694a561b42141c427b", role: log-store-and-api}
 
   - id: infra/kubesearch-services-image
     kind: infrastructure
@@ -615,10 +628,22 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: b0b247833bb8553a6662221adf0a1c8c07148dd023c25d01d9d1f795d77d0834}
-    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3Ab0b247833bb8553a6662221adf0a1c8c07148dd023c25d01d9d1f795d77d0834?repository_url=localhost%3A32000"}
-    description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final22 to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-services@sha256:b0b247833bb8553a6662221adf0a1c8c07148dd023c25d01d9d1f795d77d0834", role: services}
+    hash: {alg: SHA-256, value: 0a0e1347aaa862d93ddaf46728798415518ec26870e58d646156c8f0e76295af}
+    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3A0a0e1347aaa862d93ddaf46728798415518ec26870e58d646156c8f0e76295af?repository_url=localhost%3A32000"}
+    description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag v0.1.0-alertsum3 to the local registry only. Adds the alert summary agent and the Flux, Keep and Mattermost version detectors. The hash is the manifest digest. Not signed yet.
+    properties: {image: "localhost:32000/kubesearch-services@sha256:0a0e1347aaa862d93ddaf46728798415518ec26870e58d646156c8f0e76295af", role: services}
+
+  - id: infra/kubesearch-postgres-alpine-image
+    kind: infrastructure
+    name: kubesearch-postgres-alpine
+    version: 17.12-1
+    producer: United Cyber LLC
+    license: unknown
+    origin: first-party
+    hash: {alg: SHA-256, value: 32824489cba1d0c0a8cea0563c0fcf5689d74a5607f80037d61fe44ae29f1fb0}
+    identifiers: {purl: "pkg:docker/kubesearch-postgres-alpine@sha256%3A32824489cba1d0c0a8cea0563c0fcf5689d74a5607f80037d61fe44ae29f1fb0?repository_url=localhost%3A32000"}
+    description: postgres:17-alpine (PostgreSQL 17.12, base index digest f9cf3e1f...) with the Alpine packages upgraded, which fixes the libxml2 findings. The gosu binary is unchanged (owner decision), so its Go standard library findings remain. Built from images/postgres-alpine/Dockerfile, pushed to the local registry only. Runs the Keep, Mattermost and MLflow databases. The hash is the manifest digest. Not signed yet.
+    properties: {image: "localhost:32000/kubesearch-postgres-alpine@sha256:32824489cba1d0c0a8cea0563c0fcf5689d74a5607f80037d61fe44ae29f1fb0", role: database}
 
   - id: infra/kubesearch-python-image
     kind: infrastructure
@@ -771,6 +796,7 @@ entries:
       - dataset/summarizer-eval
       - agent/log-summarizer
       - agent/assistant
+      - agent/alert-summary
       - mcp-server/kubesearch-mcp
       - "pypi:pydantic-ai-slim"
       - "pypi:fastmcp"
@@ -784,6 +810,7 @@ entries:
       - infra/pgvector-pg18
       - infra/kubesearch-server-image
       - infra/kubesearch-services-image
+      - infra/kubesearch-postgres-alpine-image
       - infra/fluent-bit
     g7:
       timestamp: "2026-10-14"

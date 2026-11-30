@@ -104,15 +104,30 @@ def _detect_fluent_bit(kube: Any) -> str | None:
 
 
 def _detect_keep(settings: Settings, client: httpx.Client) -> str | None:
-    """Keep's backend reports its version at /about."""
+    """Keep's backend reports its version at /about (keep_version). Builds without that route still publish it as the
+    OpenAPI document's info.version, so that is the fallback."""
     try:
         from .notify import validate_url
-        r = client.get(validate_url(settings.keep_url.rstrip("/") + "/about"), headers={"X-API-KEY": settings.keep_api_key.get_secret_value()}, timeout=4)
-        r.raise_for_status()
-        v = str(r.json().get("keep_version") or "")
-        return v if parse_version(v) else None
+        base, headers = settings.keep_url.rstrip("/"), {"X-API-KEY": settings.keep_api_key.get_secret_value()}
+        for path, pick in (("/about", lambda j: j.get("keep_version")), ("/openapi.json", lambda j: (j.get("info") or {}).get("version"))):
+            r = client.get(validate_url(base + path), headers=headers, timeout=4)
+            if r.status_code != 200:
+                continue
+            v = str(pick(r.json()) or "")
+            if parse_version(v):
+                return v
     except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def _detect_flux(kube: Any) -> str | None:
+    """The version label Flux puts on its own controllers (source-controller is always installed)."""
+    try:
+        v = kube.workload_label("deployment", "flux-system", "source-controller", "app.kubernetes.io/version") if kube is not None and hasattr(kube, "workload_label") else None
+    except Exception:  # noqa: BLE001 - an unreachable cluster must not break the page
         return None
+    return v if v and parse_version(v) else None
 
 
 def _detect_mattermost(settings: Settings, client: httpx.Client) -> str | None:
@@ -122,8 +137,9 @@ def _detect_mattermost(settings: Settings, client: httpx.Client) -> str | None:
         from .notify import validate_url
         u = urlsplit(settings.mattermost_webhook_url.get_secret_value())
         r = client.get(validate_url(f"{u.scheme}://{u.netloc}/api/v4/system/ping"), timeout=4)
-        v = r.headers.get("x-version-id", "")
-        return v if parse_version(v) else None
+        # The header is "12.1.0.<build>.<hash>.<flag>"; only the release number means anything to a person.
+        v = parse_version(r.headers.get("x-version-id", ""))
+        return ".".join(map(str, v)) if v else None
     except Exception:  # noqa: BLE001
         return None
 
@@ -138,7 +154,7 @@ def enabled_tools(settings: Settings) -> set[str]:
 def record_detected(conn: Conn, settings: Settings, client: httpx.Client, kube: Any = None) -> None:
     """Ask the tools the core can reach for their own version and remember the answer."""
     on = enabled_tools(settings)
-    found = [("ollama", _detect_ollama(settings, client)), ("k8sgpt", _detect_k8sgpt()), ("fluent-bit", _detect_fluent_bit(kube))]
+    found = [("ollama", _detect_ollama(settings, client)), ("k8sgpt", _detect_k8sgpt()), ("fluent-bit", _detect_fluent_bit(kube)), ("flux", _detect_flux(kube))]
     if "keep" in on:
         found.append(("keep", _detect_keep(settings, client)))
     if "mattermost" in on:

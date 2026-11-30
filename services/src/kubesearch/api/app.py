@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from pydantic_ai.models import Model
 
 from .. import db, governance, notify, repo, tools
-from ..agent import assistant, summarize
+from ..agent import alert_summary, assistant, summarize
 from ..config import Settings, get_settings
 from ..ingest import ReportError, parse_report
 from ..kube import Kube
@@ -220,6 +220,13 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
                q: str | None = Query(None, max_length=200), limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0), _: Identity = Depends(current_identity)) -> dict[str, Any]:
         with db.connection() as conn:
             return repo.list_alerts(conn, status, severity, q, limit, offset)
+
+    @app.post("/v1/alerts/summary", tags=["alerts"])
+    async def alerts_summary(_: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """Exact counts for the open alerts, plus a written summary from the alert summary agent when a model can produce one."""
+        r = await alert_summary.summarize_alerts(svc.settings, svc.embedder, svc.model_for)
+        return {"stats": r.stats, "summary": r.summary.model_dump(mode="json") if r.summary else None, "alerts_shown": r.alerts_shown,
+                "model": r.model, "error": r.error}
 
     @app.get("/v1/alerts/{alert_id}", tags=["alerts"])
     def alert(alert_id: int, _: Identity = Depends(current_identity)) -> dict[str, Any]:

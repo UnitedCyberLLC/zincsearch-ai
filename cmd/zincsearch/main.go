@@ -33,6 +33,7 @@ import (
 
 	"github.com/zincsearch/zincsearch/pkg/config"
 	"github.com/zincsearch/zincsearch/pkg/core"
+	"github.com/zincsearch/zincsearch/pkg/handlers/search"
 	"github.com/zincsearch/zincsearch/pkg/meta"
 	"github.com/zincsearch/zincsearch/pkg/metadata"
 	"github.com/zincsearch/zincsearch/pkg/routes"
@@ -66,6 +67,11 @@ func main() {
 	sentries()
 	// Continuous profiling
 	profiling()
+
+	// Log retention (off unless ZINC_LOG_RETENTION_DAYS is set)
+	retentionCtx, stopRetention := context.WithCancel(context.Background())
+	defer stopRetention()
+	search.StartRetention(retentionCtx)
 
 	// HTTP init
 	app := gin.New()

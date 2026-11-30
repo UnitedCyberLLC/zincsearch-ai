@@ -303,6 +303,21 @@ const get = async <T>(path: string, params?: Record<string, unknown>): Promise<T
 const post = async <T>(path: string, body?: unknown): Promise<T> =>
   (await http().post(path, body)).data as T;
 
+export interface AlertSummaryReply {
+  stats: { total: number; by_severity: Record<string, number>; new_24h: number; namespaces: number };
+  summary: {
+    headline: string;
+    severity: ApiAlert["severity"];
+    overview: string;
+    issues: { alert_id: number; statement: string; runbooks: string[] }[];
+    next_steps: string[];
+    commands: string[];
+  } | null;
+  alerts_shown: number;
+  model: string | null;
+  error: string | null;
+}
+
 export const core = {
   serverStatus: () => get<ApiServerStatus>("/api/status"),
   about: () => get<ApiAbout>("/api/about"),
@@ -313,6 +328,7 @@ export const core = {
   alerts: (params: Record<string, unknown> = {}) =>
     get<{ total: number; items: ApiAlert[] }>("/api/v1/alerts", { limit: 200, ...params }),
   alert: (id: number) => get<ApiAlert>(`/api/v1/alerts/${id}`),
+  alertSummary: () => post<AlertSummaryReply>("/api/v1/alerts/summary"),
   setAlertStatus: (id: number, status: ApiAlert["status"]) => post<ApiAlert>(`/api/v1/alerts/${id}/status`, { status }),
   findings: (params: Record<string, unknown> = {}) =>
     get<{ total: number; items: ApiFinding[] }>("/api/v1/findings", { limit: 500, ...params }),

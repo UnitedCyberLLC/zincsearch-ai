@@ -18,7 +18,7 @@ else
 fi
 
 # Get build metadata
-VERSION=$(git describe --tags --always 2>/dev/null || echo "dev")
+VERSION=$("$(dirname "$0")/scripts/version.sh")
 BUILD_DATE=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 COMMIT_HASH=$(git rev-parse HEAD 2>/dev/null || echo "unknown")
 

@@ -1636,6 +1636,81 @@
         "x-ks-scope": "read"
       }
     },
+    "/api/v1/alerts/summary": {
+      "post": {
+        "description": "Exact counts for the open alerts, plus a written summary from the alert summary agent when a model can produce one.",
+        "operationId": "alerts_summary_v1_alerts_summary_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-KS-Identity",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ks-Identity"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-KS-Signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ks-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Alerts Summary V1 Alerts Summary Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not allowed for this role or token scope"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Alerts Summary",
+        "tags": [
+          "alerts"
+        ],
+        "x-ks-scope": "session"
+      }
+    },
     "/api/v1/alerts/{alert_id}": {
       "get": {
         "operationId": "alert_v1_alerts__alert_id__get",

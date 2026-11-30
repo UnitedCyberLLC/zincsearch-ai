@@ -104,7 +104,7 @@
           <h2 class="ks-dialog__title">{{ t("ks.integrations.upgradeTitle", { name: upgrade.tool?.name }) }}</h2>
           <p class="ks-mono">{{ upgrade.tool?.installed || t("ks.integrations.unknownVersion") }} → {{ upgrade.tool?.latest }}</p>
           <p v-if="upgrade.tool?.status === 'major_upgrade'" class="ks-icard__error">{{ t("ks.integrations.majorWarning") }}</p>
-          <p class="ks-muted">{{ t("ks.integrations.upgradeText") }}</p>
+          <p class="ks-muted">{{ t(allowSelf ? "ks.integrations.upgradeTextSelf" : "ks.integrations.upgradeText") }}</p>
           <q-input v-model="upgrade.reason" outlined autogrow :label="t('ks.risk.reasonLabel')" data-cy="upgrade-reason" />
         </q-card-section>
         <q-card-actions align="right">
@@ -158,7 +158,7 @@
 
 <script lang="ts">
 import type { QTableColumn } from "quasar";
-import { computed, defineComponent, reactive, ref } from "vue";
+import { computed, defineComponent, onMounted, reactive, ref } from "vue";
 import { useQuasar } from "quasar";
 import { useI18n } from "vue-i18n";
 import { useStore } from "vuex";
@@ -208,6 +208,22 @@ export default defineComponent({
     const reloadAll = async () => {
       await Promise.all([ints.reload(), agentsQ.reload(), deliveriesQ.reload(), status.reload(), server.reload(), toolsQ.reload(), upgradesQ.reload()]);
     };
+
+    // Whether the Chainloop OSS UI answers. The page cannot read its reply (another origin), only that something answered.
+    const chainloopUp = ref<boolean | null>(null);
+    const chainloopState = computed<CardState>(() => (chainloopUp.value === null ? "waiting" : chainloopUp.value ? "active" : "attention"));
+    onMounted(async () => {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 4000);
+      try {
+        await fetch(chainloopUrl, { mode: "no-cors", signal: ctl.signal });
+        chainloopUp.value = true;
+      } catch {
+        chainloopUp.value = false;
+      } finally {
+        clearTimeout(timer);
+      }
+    });
 
     const open = reactive<Record<string, boolean>>({});
     const copied = ref("");
@@ -275,10 +291,10 @@ owasp-cve-lite heal .` },
           note: ollama?.models_missing.length ? ollama.models_missing.join(", ") : undefined },
         { id: "flux", icon: "sync_alt", title: "Flux", desc: t("ks.integrations.fluxDesc"), state: "available", setup: "flux --version\nflux check --pre\n# bootstrap or upgrade a cluster to the version shown above:\nflux install" },
         { id: "mcp", icon: "extension", title: "MCP server", desc: t("ks.integrations.mcpDesc"), state: coreActive, setup: `kubesearch-mcp --transport http  # streamable HTTP on :8091, bearer-token auth\n# client: { "url": "http://HOST:8091/mcp", "headers": { "Authorization": "Bearer ksat_..." } }` },
-        { id: "cve-now", icon: "rss_feed", title: "cve.now MCP", desc: t("ks.integrations.cveNowDesc"), state: "active", note: "https://mcp.cve.now/mcp · get_vulnerability, list_feed, check_stack", setup: `claude mcp add --transport http cve-now https://mcp.cve.now/mcp\n# or in mcp_config.json / .cursor/mcp.json:\n# { "mcpServers": { "cve-now": { "url": "https://mcp.cve.now/mcp" } } }` },
-        { id: "chainloop", icon: "verified_user", title: "Chainloop", desc: t("ks.integrations.chainloopDesc"), state: "available", href: chainloopUrl },
+        { id: "cve-now", icon: "rss_feed", title: "cve.now MCP", desc: t("ks.integrations.cveNowDesc"), state: "available", note: "https://mcp.cve.now/mcp · search, execute", setup: `claude mcp add --transport http cve-now https://mcp.cve.now/mcp\n# or in mcp_config.json / .cursor/mcp.json:\n# { "mcpServers": { "cve-now": { "url": "https://mcp.cve.now/mcp" } } }` },
+        { id: "chainloop", icon: "verified_user", title: "Chainloop", desc: t("ks.integrations.chainloopDesc"), state: chainloopState.value, note: chainloopUp.value === null ? undefined : t(chainloopUp.value ? "ks.integrations.chainloopUp" : "ks.integrations.chainloopDown", { url: chainloopUrl }), href: chainloopUrl },
         { id: "cli", icon: "terminal", title: "kubesearch CLI", desc: t("ks.integrations.cliDesc"), state: serverActive, link: "/cli" },
-        { id: "sbom", icon: "fact_check", title: t("ks.integrations.sbomTitle"), desc: t("ks.integrations.sbomDesc"), state: serverActive, setup: `curl -s ${origin}/api/sbom -o kubesearch-ai.cdx.json\ncurl -s ${origin}/api/sbom/signature -o kubesearch-ai.cdx.json.sig\ncurl -s ${origin}/api/sbom/key -o cosign.pub\ncosign verify-blob --key cosign.pub --signature kubesearch-ai.cdx.json.sig kubesearch-ai.cdx.json` },
+        { id: "sbom", icon: "fact_check", title: t("ks.integrations.sbomTitle"), desc: t("ks.integrations.sbomDesc"), state: serverActive, setup: `# these need a token with the read scope (API tokens page)\nAUTH="Authorization: Bearer $KUBESEARCH_TOKEN"\ncurl -s -H "$AUTH" ${origin}/api/sbom -o kubesearch-ai.cdx.json\ncurl -s -H "$AUTH" ${origin}/api/sbom/signature -o kubesearch-ai.cdx.json.sig\ncurl -s -H "$AUTH" ${origin}/api/sbom/key -o cosign.pub\ncosign verify-blob --key cosign.pub --signature kubesearch-ai.cdx.json.sig kubesearch-ai.cdx.json` },
       ];
       const toolId = (cardId: string) => (cardId === "fluentbit" ? "fluent-bit" : cardId);
       const byTool = new Map(toolsQ.data.value.tools.map((x) => [x.id, x]));
@@ -381,7 +397,12 @@ owasp-cve-lite heal .` },
         await Promise.all([toolsQ.reload(), upgradesQ.reload()]);
       }
     };
-    const upgradeRequests = computed(() => upgradesQ.data.value.items.slice(0, 10));
+    // A request that is no longer pending says nothing useful once its tool is up to date (an expired Mattermost request
+    // from before the upgrade, for example). Pending ones always show. The Approvals page keeps the whole history.
+    const upgradeRequests = computed(() => {
+      const status = new Map(toolsQ.data.value.tools.map((x) => [x.id, x.status]));
+      return upgradesQ.data.value.items.filter((r) => r.status === "pending" || status.get(r.subject) !== "current").slice(0, 10);
+    });
     // The server enforces separation of duties too; the screen just does not offer what would be refused.
     const isMine = (r: ApiGovernanceRequest) => !!r.requested_by_user && r.requested_by_user === store.state.user._id;
     const allowSelf = computed(() => !!upgradesQ.data.value.allow_self_approval);

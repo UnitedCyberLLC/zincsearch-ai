@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "1e1163e5525dda93a22a4799bb15d4c480fbd1d51d6ed51ad845e783c8b376ae"
+        "value": "ae3a926868178b7d79ae3fdd971fdae3e357eaa423973ee4a725ea22cdbd608f"
       }
     ],
     "authors": [
@@ -94,9 +94,63 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-11-25T19:34:01Z"
+    "timestamp": "2026-11-30T05:17:36Z"
   },
   "components": [
+    {
+      "bom-ref": "agent/alert-summary",
+      "type": "application",
+      "name": "alert-summary",
+      "description": "PydanticAI agent behind the Alerts page summary. It reads the open alerts and the nearest runbook chunks from the RAG store, and returns a typed AlertSummary. It has no tools, rejects any alert number or runbook slug it was not shown, drops commands that are not read-only, and redacts secrets before the model sees alert text. Exact counts come from SQL, not from the model.",
+      "version": "0.1.0",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:generic/kubesearch-alert-summary@0.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "32224cc7db4ed1501aa5658eeba80a00d4067a3df1aca220efe2564aca8aebb0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "agent"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": "services/src/kubesearch/agent/alert_summary.py"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "file-sha256"
+        },
+        {
+          "name": "aibom:output",
+          "value": "typed-validated"
+        },
+        {
+          "name": "aibom:role",
+          "value": "runtime"
+        },
+        {
+          "name": "aibom:tools",
+          "value": "none"
+        }
+      ]
+    },
     {
       "bom-ref": "agent/assistant",
       "type": "application",
@@ -1054,6 +1108,45 @@
       ]
     },
     {
+      "bom-ref": "infra/kubesearch-postgres-alpine-image",
+      "type": "container",
+      "name": "kubesearch-postgres-alpine",
+      "description": "postgres:17-alpine (PostgreSQL 17.12, base index digest f9cf3e1f...) with the Alpine packages upgraded, which fixes the libxml2 findings. The gosu binary is unchanged (owner decision), so its Go standard library findings remain. Built from images/postgres-alpine/Dockerfile, pushed to the local registry only. Runs the Keep, Mattermost and MLflow databases. The hash is the manifest digest. Not signed yet.",
+      "version": "17.12-1",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "purl": "pkg:docker/kubesearch-postgres-alpine@sha256%3A32824489cba1d0c0a8cea0563c0fcf5689d74a5607f80037d61fe44ae29f1fb0?repository_url=localhost%3A32000",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "32824489cba1d0c0a8cea0563c0fcf5689d74a5607f80037d61fe44ae29f1fb0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:image",
+          "value": "localhost:32000/kubesearch-postgres-alpine@sha256:32824489cba1d0c0a8cea0563c0fcf5689d74a5607f80037d61fe44ae29f1fb0"
+        },
+        {
+          "name": "aibom:role",
+          "value": "database"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ]
+    },
+    {
       "bom-ref": "infra/kubesearch-python-image",
       "type": "container",
       "name": "kubesearch-python",
@@ -1096,7 +1189,7 @@
       "bom-ref": "infra/kubesearch-server-image",
       "type": "container",
       "name": "kubesearch-ai",
-      "description": "The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag final20 to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "description": "The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag v0.1.0-wal4 to the local registry only. Carries the WAL empty-entry fix, 7-day log retention, the build-time version and the Integrations and Alerts page fixes. The hash is the manifest digest. Not signed yet.",
       "version": "0.1.0",
       "manufacturer": {
         "name": "United Cyber LLC"
@@ -1108,11 +1201,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-ai@sha256%3Aa475ff5d9ebf69be7291555aeb82b4f7a9bb71088f937d8e98edba66de1936e4?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-ai@sha256%3Ab824c3503f0a7af54b25810bc05dc5db24fd55da11c784694a561b42141c427b?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a475ff5d9ebf69be7291555aeb82b4f7a9bb71088f937d8e98edba66de1936e4"
+          "content": "b824c3503f0a7af54b25810bc05dc5db24fd55da11c784694a561b42141c427b"
         }
       ],
       "properties": [
@@ -1126,7 +1219,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-ai@sha256:a475ff5d9ebf69be7291555aeb82b4f7a9bb71088f937d8e98edba66de1936e4"
+          "value": "localhost:32000/kubesearch-ai@sha256:b824c3503f0a7af54b25810bc05dc5db24fd55da11c784694a561b42141c427b"
         },
         {
           "name": "aibom:role",
@@ -1138,7 +1231,7 @@
       "bom-ref": "infra/kubesearch-services-image",
       "type": "container",
       "name": "kubesearch-services",
-      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag final22 to the local registry only. The hash is the manifest digest. Not signed yet.",
+      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag v0.1.0-alertsum3 to the local registry only. Adds the alert summary agent and the Flux, Keep and Mattermost version detectors. The hash is the manifest digest. Not signed yet.",
       "version": "0.1.0",
       "manufacturer": {
         "name": "United Cyber LLC"
@@ -1150,11 +1243,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-services@sha256%3Ab0b247833bb8553a6662221adf0a1c8c07148dd023c25d01d9d1f795d77d0834?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-services@sha256%3A0a0e1347aaa862d93ddaf46728798415518ec26870e58d646156c8f0e76295af?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b0b247833bb8553a6662221adf0a1c8c07148dd023c25d01d9d1f795d77d0834"
+          "content": "0a0e1347aaa862d93ddaf46728798415518ec26870e58d646156c8f0e76295af"
         }
       ],
       "properties": [
@@ -1168,7 +1261,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-services@sha256:b0b247833bb8553a6662221adf0a1c8c07148dd023c25d01d9d1f795d77d0834"
+          "value": "localhost:32000/kubesearch-services@sha256:0a0e1347aaa862d93ddaf46728798415518ec26870e58d646156c8f0e76295af"
         },
         {
           "name": "aibom:role",
@@ -34031,6 +34124,16 @@
   ],
   "dependencies": [
     {
+      "ref": "agent/alert-summary",
+      "dependsOn": [
+        "dataset/runbooks",
+        "model/granite4.2-3b",
+        "model/k8s-log-summarizer",
+        "model/nomic-embed-text",
+        "pkg:pypi/pydantic-ai-slim@2.56.0"
+      ]
+    },
+    {
       "ref": "agent/assistant",
       "dependsOn": [
         "dataset/distro-docs",
@@ -34076,11 +34179,13 @@
     {
       "ref": "ai-system/kubesearch-triage",
       "dependsOn": [
+        "agent/alert-summary",
         "agent/assistant",
         "agent/log-summarizer",
         "dataset/runbooks",
         "dataset/summarizer-eval",
         "infra/fluent-bit",
+        "infra/kubesearch-postgres-alpine-image",
         "infra/kubesearch-server-image",
         "infra/kubesearch-services-image",
         "infra/pgvector-pg18",
@@ -34145,6 +34250,10 @@
     },
     {
       "ref": "infra/kubesearch-pgvector-image",
+      "dependsOn": []
+    },
+    {
+      "ref": "infra/kubesearch-postgres-alpine-image",
       "dependsOn": []
     },
     {
@@ -39705,5 +39814,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 52
+  "version": 53
 }

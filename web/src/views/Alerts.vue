@@ -12,6 +12,102 @@
 
     <ks-state :loading="loading" :loaded="loaded" :error="error" @retry="reload" />
 
+    <section v-if="loaded" class="ks-panel q-mb-md" data-cy="alert-summary">
+      <header class="ks-panel__head">
+        <h2 class="ks-panel__title">{{ t("ks.alerts.aiSummary.title") }}</h2>
+        <q-btn
+          outline
+          no-caps
+          dense
+          color="primary"
+          icon="auto_awesome"
+          :label="
+            t(
+              sumReply
+                ? 'ks.alerts.aiSummary.rewrite'
+                : 'ks.alerts.aiSummary.write'
+            )
+          "
+          :loading="sumLoading"
+          @click="writeSummary"
+        />
+      </header>
+      <div class="ks-panel__body">
+        <p v-if="!sumReply && !sumLoading && !sumFailed" class="ks-muted">
+          {{ t("ks.alerts.aiSummary.hint") }}
+        </p>
+        <p v-if="sumLoading" class="ks-muted" role="status">
+          {{ t("ks.alerts.aiSummary.working") }}
+        </p>
+        <p v-if="sumFailed" class="ks-about-error" role="status">
+          {{ t("ks.alerts.aiSummary.failed") }}
+        </p>
+        <template v-if="sumReply && !sumLoading">
+          <p class="ks-muted ks-num" data-cy="summary-counts">
+            {{
+              t("ks.alerts.aiSummary.counts", {
+                total: sumReply.stats.total,
+                fresh: sumReply.stats.new_24h,
+                ns: sumReply.stats.namespaces,
+              })
+            }}
+          </p>
+          <p v-if="sumReply.stats.total === 0">
+            {{ t("ks.alerts.aiSummary.quiet") }}
+          </p>
+          <template v-if="sumReply.summary">
+            <p class="ks-sum__head">
+              <span :class="`ks-sev ks-sev--${sumReply.summary.severity}`">{{
+                t(`ks.severity.${sumReply.summary.severity}`)
+              }}</span>
+              {{ sumReply.summary.headline }}
+            </p>
+            <p>{{ sumReply.summary.overview }}</p>
+            <h3 v-if="sumReply.summary.issues.length" class="ks-sum__h">
+              {{ t("ks.alerts.aiSummary.issues") }}
+            </h3>
+            <ul v-if="sumReply.summary.issues.length" class="ks-sum__list">
+              <li v-for="i in sumReply.summary.issues" :key="i.alert_id">
+                <span class="ks-mono">#{{ i.alert_id }}</span> {{ i.statement }}
+                <span v-for="r in i.runbooks" :key="r" class="ks-tag q-ml-xs">{{
+                  r
+                }}</span>
+              </li>
+            </ul>
+            <h3 v-if="sumReply.summary.next_steps.length" class="ks-sum__h">
+              {{ t("ks.alerts.aiSummary.steps") }}
+            </h3>
+            <ol v-if="sumReply.summary.next_steps.length" class="ks-sum__list">
+              <li v-for="(n, k) in sumReply.summary.next_steps" :key="k">
+                {{ n }}
+              </li>
+            </ol>
+            <h3 v-if="sumReply.summary.commands.length" class="ks-sum__h">
+              {{ t("ks.alerts.aiSummary.commands") }}
+            </h3>
+            <pre
+              v-if="sumReply.summary.commands.length"
+              class="ks-sum__cmds ks-mono"
+              >{{ sumReply.summary.commands.join("\n") }}</pre
+            >
+            <p class="ks-muted">
+              {{
+                t("ks.alerts.aiSummary.model", {
+                  model: sumReply.model,
+                  shown: sumReply.alerts_shown,
+                })
+              }}
+            </p>
+          </template>
+          <p v-else-if="sumReply.stats.total > 0" class="ks-muted">
+            {{
+              t("ks.alerts.aiSummary.noModel", { error: sumReply.error || "-" })
+            }}
+          </p>
+        </template>
+      </div>
+    </section>
+
     <section v-if="loaded" class="ks-panel ks-filterbar" :aria-label="t('ks.alerts.filter')">
       <q-input
         v-model="query"
@@ -230,7 +326,7 @@ import KsState from "../components/ks/KsState.vue";
 import { useAsync } from "../composables/useAsync";
 import { coreStatus, loadCoreStatus } from "../composables/useCoreStatus";
 import { statusToApi, toAlert } from "../services/adapt";
-import { core } from "../services/core";
+import { core, type AlertSummaryReply } from "../services/core";
 import { Alert, Severity, SEVERITIES } from "../types/ks";
 import { relativeFor } from "../utils/timeRange";
 
@@ -249,6 +345,21 @@ export default defineComponent({
       [] as Alert[]
     );
     loadCoreStatus();
+
+    const sumReply = ref<AlertSummaryReply | null>(null);
+    const sumLoading = ref(false);
+    const sumFailed = ref(false);
+    async function writeSummary() {
+      sumLoading.value = true;
+      sumFailed.value = false;
+      try {
+        sumReply.value = await core.alertSummary();
+      } catch {
+        sumFailed.value = true;
+      } finally {
+        sumLoading.value = false;
+      }
+    }
     const rangeLabel = computed(() => relativeFor(store.state.timeRange).label);
     const query = ref("");
     const sevFilter = ref<Severity[]>([...SEVERITIES]);
@@ -380,6 +491,10 @@ export default defineComponent({
     });
 
     return {
+      sumReply,
+      sumLoading,
+      sumFailed,
+      writeSummary,
       t, coreStatus, rangeLabel, loading, loaded, error, reload, alerts, query, sevFilter, statusFilter, statusOptions, SEVERITIES,
       filtered, columns, countBy, toggleSev, reset, techniques, fmt,
       detailOpen, selected, open, setStatus,
@@ -605,5 +720,25 @@ export default defineComponent({
   margin-top: 24px;
   padding-top: 16px;
   border-top: 1px solid var(--ks-border);
+}
+.ks-sum__head {
+  font-weight: 600;
+  margin: 0 0 var(--ks-space-2, 8px);
+}
+.ks-sum__h {
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: var(--ks-space-3, 16px) 0 var(--ks-space-1, 4px);
+}
+.ks-sum__list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.ks-sum__cmds {
+  margin: 0;
+  padding: 8px 12px;
+  overflow-x: auto;
+  white-space: pre;
 }
 </style>

@@ -3,8 +3,8 @@
 # eg.1 : sh build-image.sh
 # eg.2, set image: sh build-image.sh public.ecr.aws/zinclabs/zincsearch
 
-VERSION=`git describe --tags --always` # eg.: 0.2.5
-BUILD_DATE=`date +%Y%m%d` # eg.: 20220701
+VERSION=$("$(dirname "$0")/scripts/version.sh") # eg.: 0.2.5; a git tag, else the newest release in releases/feed.json
+BUILD_DATE=`date -u +%Y-%m-%d` # eg.: 2022-07-01
 COMMIT_HASH=`git rev-parse HEAD` #
 IMAGE="zinclabs/zincsearch"
 

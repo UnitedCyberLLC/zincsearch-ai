@@ -52,6 +52,8 @@ type config struct {
 	PrometheusEnable          bool          `env:"ZINC_PROMETHEUS_ENABLE,default=false"`
 	EnableTextKeywordMapping  bool          `env:"ZINC_ENABLE_TEXT_KEYWORD_MAPPING,default=false"`
 	BatchSize                 int           `env:"ZINC_BATCH_SIZE,default=1024"`
+	LogRetentionDays          int           `env:"ZINC_LOG_RETENTION_DAYS,default=0"`         // delete documents older than this many days from the retention index; 0 keeps everything
+	LogRetentionIndex         string        `env:"ZINC_LOG_RETENTION_INDEX,default=k8s-logs"` // the index the retention loop trims
 	MaxResults                int           `env:"ZINC_MAX_RESULTS,default=10000"`
 	AggregationTermsSize      int           `env:"ZINC_AGGREGATION_TERMS_SIZE,default=1000"`
 	MaxDocumentSize           int           `env:"ZINC_MAX_DOCUMENT_SIZE,default=1m"`      // Max size for a single document . Default = 1 MB = 1024 * 1024

@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"strings"
 	"sync/atomic"
+	"time"
 
 	"github.com/blugelabs/bluge"
 	blugeindex "github.com/blugelabs/bluge/index"
@@ -112,6 +113,10 @@ func (s *IndexShard) Rollback() error {
 			return err
 		}
 
+		if len(entry) == 0 {
+			continue // an empty entry carries no document
+		}
+
 		doc := make(map[string]interface{})
 		err = json.Unmarshal(entry, &doc)
 		if err != nil {
@@ -168,6 +173,7 @@ func (s *IndexShard) ConsumeWAL() bool {
 
 	batch := blugeindex.NewBatch()
 	docs := make(walMergeDocs)
+	skipped, expired := 0, 0
 	minID++
 	for startID = minID; minID <= maxID; minID++ {
 		entry, err = s.wal.Read(minID)
@@ -176,11 +182,24 @@ func (s *IndexShard) ConsumeWAL() bool {
 			return false
 		}
 
+		// A zero-length entry carries no document (a gap left in a segment). Failing on it would stop this shard
+		// from ever indexing anything after it, so it is skipped; the commit below still moves past its ID.
+		if len(entry) == 0 {
+			skipped++
+			continue
+		}
+
 		doc := make(map[string]interface{})
 		err = json.Unmarshal(entry, &doc)
 		if err != nil {
 			log.Error().Err(err).Str("index", s.GetIndexName()).Str("shard", s.GetID()).Msg("consume wal.entry.Unmarshal()")
 			return false
+		}
+		// Log retention would delete this document as soon as it was indexed, so do not index it. The commit
+		// below still moves past its ID. Only the retention index, and only while retention is on.
+		if olderThanRetention(s.GetIndexName(), doc) {
+			expired++
+			continue
 		}
 		docs.AddDocument(doc)
 		if docs.MaxShardLen() >= config.Global.BatchSize {
@@ -202,9 +221,15 @@ func (s *IndexShard) ConsumeWAL() bool {
 	}
 
 	minID-- // need reduce one, because the next loop add one
+	if expired > 0 {
+		log.Warn().Str("index", s.GetIndexName()).Str("shard", s.GetID()).Int("expired", expired).Msg("consume wal skipped entries older than log retention")
+	}
+	if skipped > 0 {
+		log.Warn().Str("index", s.GetIndexName()).Str("shard", s.GetID()).Int("skipped", skipped).Msg("consume wal skipped empty entries")
+	}
 
-	// check if there is any docs to write
-	if docs.MaxShardLen() > 0 {
+	// check if there is any docs to write; a batch of only skipped entries still moves the redo log past them
+	if docs.MaxShardLen() > 0 || skipped > 0 || expired > 0 {
 		if err = s.writeRedoLog(RedoActionRead, startID, minID); err != nil {
 			log.Error().Err(err).Str("index", s.GetIndexName()).Str("shard", s.GetID()).Str("stage", "read").Msg("consume wal.redolog.Write()")
 			return false
@@ -477,4 +502,18 @@ func (w *walMergeDocs) WriteToShardRollback(shard *IndexShard, shardID int64, ba
 	}
 
 	return writer.Batch(batch)
+}
+
+// olderThanRetention reports whether a WAL entry is for the log retention index and is older than the retention
+// period. Entries without a readable timestamp are kept.
+func olderThanRetention(indexName string, doc map[string]interface{}) bool {
+	days := config.Global.LogRetentionDays
+	if days <= 0 || indexName != config.Global.LogRetentionIndex {
+		return false
+	}
+	ts, ok := doc[meta.TimeFieldName].(float64) // nanoseconds since the epoch
+	if !ok {
+		return false
+	}
+	return time.Unix(0, int64(ts)).Before(time.Now().Add(-time.Duration(days) * 24 * time.Hour))
 }

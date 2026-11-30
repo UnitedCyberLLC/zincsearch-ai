@@ -18,7 +18,7 @@ RUN npm run build
 ############################
 # FROM golang:alpine AS builder
 FROM public.ecr.aws/docker/library/golang:1.27 as builder
-ARG VERSION
+ARG VERSION=0.1.0
 ARG COMMIT_HASH
 ARG BUILD_DATE
 
@@ -56,7 +56,7 @@ ENV VERSION=$VERSION
 ENV COMMIT_HASH=$COMMIT_HASH
 ENV BUILD_DATE=$BUILD_DATE
 
-RUN CGO_ENABLED=0 go build -ldflags="-s -w -X github.com/zincsearch/zincsearch/pkg/meta.Version=${VERSION} -X github.com/zincsearch/zincsearch/pkg/meta.CommitHash=${COMMIT_HASH} -X github.com/zincsearch/zincsearch/pkg/meta.BuildDate=${BUILD_DATE}" -o zincsearch cmd/zincsearch/main.go
+RUN CGO_ENABLED=0 go build -ldflags="-s -w -X github.com/zincsearch/zincsearch/pkg/meta.Version=${VERSION:-0.1.0} -X github.com/zincsearch/zincsearch/pkg/meta.CommitHash=${COMMIT_HASH} -X github.com/zincsearch/zincsearch/pkg/meta.BuildDate=${BUILD_DATE}" -o zincsearch cmd/zincsearch/main.go
 ############################
 # STEP 3 build a small image
 ############################
