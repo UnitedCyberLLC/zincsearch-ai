@@ -13,7 +13,7 @@
         {
           "type": "application",
           "name": "trivy",
-          "version": "0.76.2",
+          "version": "0.77.0",
           "manufacturer": {
             "name": "Aqua Security Software Ltd."
           }
@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "8d78970c35391508106aa874ea9da1acd22adecd9d6d983a5bcc1f570f44ba19"
+        "value": "28b2b0325d0e9cc29c7e41e7446f4b1e03a8d6a842ba3fea0e426f8732b905b9"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-11-30T06:54:42Z"
+    "timestamp": "2026-12-02T15:22:49Z"
   },
   "components": [
     {
@@ -425,7 +425,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "e603ff8cd9b2a39839132c7d40cff924de066780b97b0e71df2a49f68f3f269f"
+          "content": "a782e07c75f62c9eb661a9f312ddbc363af841bdc620cc605570a82a6295c62b"
         }
       ],
       "properties": [
@@ -1228,7 +1228,7 @@
       "bom-ref": "infra/kubesearch-server-image",
       "type": "container",
       "name": "kubesearch-ai",
-      "description": "The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag v0.1.0-wal5 to the local registry only. Carries the WAL empty-entry fix, 7-day log retention, the build-time version, the Integrations and Alerts page fixes and the Radar card. The hash is the manifest digest. Not signed yet.",
+      "description": "The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed to the local registry only. Carries the WAL empty-entry fix, 7-day log retention, the build-time version, the Integrations and Alerts page fixes, the Radar card and its read-only MCP URL, and Flux active-state reporting. The hash is the manifest digest. Not signed yet.",
       "version": "0.1.0",
       "manufacturer": {
         "name": "United Cyber LLC"
@@ -1240,11 +1240,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-ai@sha256%3A1ae903228341870477cf1c909468c13406d291b27472704f05db4494eaaeca94?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-ai@sha256%3Ad3bd34dca1549048b0fa98e5c56758c698fcdd1de34691927f14713f14a8aeea?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "1ae903228341870477cf1c909468c13406d291b27472704f05db4494eaaeca94"
+          "content": "d3bd34dca1549048b0fa98e5c56758c698fcdd1de34691927f14713f14a8aeea"
         }
       ],
       "properties": [
@@ -1258,7 +1258,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-ai@sha256:1ae903228341870477cf1c909468c13406d291b27472704f05db4494eaaeca94"
+          "value": "localhost:32000/kubesearch-ai@sha256:d3bd34dca1549048b0fa98e5c56758c698fcdd1de34691927f14713f14a8aeea"
         },
         {
           "name": "aibom:role",
@@ -1270,7 +1270,7 @@
       "bom-ref": "infra/kubesearch-services-image",
       "type": "container",
       "name": "kubesearch-services",
-      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag v0.1.0-alertsum3 to the local registry only. Adds the alert summary agent and the Flux, Keep and Mattermost version detectors. The hash is the manifest digest. Not signed yet.",
+      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed to the local registry only. Adds the alert summary agent, the Flux, Keep and Mattermost version detectors, a one-call cap on each log summary window, and periodic 60s agent keep-alive heartbeats. The hash is the manifest digest. Not signed yet.",
       "version": "0.1.0",
       "manufacturer": {
         "name": "United Cyber LLC"
@@ -1282,11 +1282,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-services@sha256%3A0a0e1347aaa862d93ddaf46728798415518ec26870e58d646156c8f0e76295af?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-services@sha256%3A908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "0a0e1347aaa862d93ddaf46728798415518ec26870e58d646156c8f0e76295af"
+          "content": "908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d"
         }
       ],
       "properties": [
@@ -1300,7 +1300,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-services@sha256:0a0e1347aaa862d93ddaf46728798415518ec26870e58d646156c8f0e76295af"
+          "value": "localhost:32000/kubesearch-services@sha256:908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d"
         },
         {
           "name": "aibom:role",
@@ -1547,7 +1547,7 @@
       "bom-ref": "mcp-server/radar",
       "type": "application",
       "name": "radar",
-      "description": "Kubernetes web UI with a built-in MCP server (github.com/skyhook-io/radar), deployed in the radar namespace as a ClusterIP service on port 9280 and reached through a port-forward. The MCP endpoint is /mcp (streamable HTTP, no authentication). It lists 37 tools, including write tools (apply_resource, delete_resource, patch_resource, manage_workload, manage_node, manage_helm); its service account is bound to a get/list/watch ClusterRole, so the cluster refuses them (checked 2026-11-30). Pod exec is disabled (--disable-exec). The hash is the image manifest digest of the running image.",
+      "description": "Kubernetes web UI with a built-in MCP server (github.com/skyhook-io/radar), deployed in the radar namespace as a ClusterIP service on port 9280 and reached through a port-forward. Installed with Helm (chart radar-1.20.2) with --mcp-read-only and --disable-helm-write, which moves the MCP endpoint to /mcp-readonly (streamable HTTP, no authentication) and lists 28 read-only tools; the default build lists 37 including write tools (apply_resource, delete_resource, patch_resource, manage_*). Its service account is also bound to a get/list/watch ClusterRole, and pod exec is disabled (--disable-exec). Checked 2026-11-30. The hash is the image manifest digest of the running image.",
       "version": "1.20.2",
       "manufacturer": {
         "name": "skyhook-io"
@@ -1582,6 +1582,10 @@
           "value": "third-party"
         },
         {
+          "name": "aibom:endpoint",
+          "value": "/mcp-readonly"
+        },
+        {
           "name": "aibom:image",
           "value": "ghcr.io/skyhook-io/radar@sha256:68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7"
         },
@@ -1603,7 +1607,7 @@
         },
         {
           "name": "aibom:tools",
-          "value": "37"
+          "value": "28"
         },
         {
           "name": "aibom:transport",
@@ -1860,6 +1864,12 @@
       "type": "library",
       "name": "github.com/adamzy/cedar-go",
       "version": "v0.0.0-20170805034717-80a9c64b256d",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8abfc8149539c5b8dae546811102e372f9fb680534d67a94fcd532381114f9ec"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -1878,16 +1888,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:8abfc8149539c5b8dae546811102e372f9fb680534d67a94fcd532381114f9ec"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -1899,6 +1905,12 @@
       "type": "library",
       "name": "github.com/axiomhq/hyperloglog",
       "version": "v0.0.0-20230201085229-3ddf4bad03dc",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "29ea3bc10ed438351a1dc122ee5b443616c02b65606637dab7a98bcb4ded433a"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -1917,16 +1929,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:29ea3bc10ed438351a1dc122ee5b443616c02b65606637dab7a98bcb4ded433a"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -1938,6 +1946,12 @@
       "type": "library",
       "name": "github.com/beorn7/perks",
       "version": "v1.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5656ca2a735f57c6c9cdeaa86b870e2aa3ba6d8af75a0299c4ef19d7afa1b0e3"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -1956,16 +1970,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:5656ca2a735f57c6c9cdeaa86b870e2aa3ba6d8af75a0299c4ef19d7afa1b0e3"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -1977,6 +1987,12 @@
       "type": "library",
       "name": "github.com/bits-and-blooms/bitset",
       "version": "v1.2.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "27981b5f4e46a4c7418c2bd0f4cb5e220d8a283131afb0eb80af98735e45bc89"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -1995,16 +2011,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:27981b5f4e46a4c7418c2bd0f4cb5e220d8a283131afb0eb80af98735e45bc89"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2016,6 +2028,12 @@
       "type": "library",
       "name": "github.com/blevesearch/go-porterstemmer",
       "version": "v1.0.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1ad9aca880f469974248d898f1292e3c9d76a43e2323e0dd5d3027e1845c1c2a"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2034,16 +2052,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:1ad9aca880f469974248d898f1292e3c9d76a43e2323e0dd5d3027e1845c1c2a"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2055,6 +2069,12 @@
       "type": "library",
       "name": "github.com/blevesearch/mmap-go",
       "version": "v1.0.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "395843853e41fccd4734fa583c1288109683d05dd28be0ab10a50b1820cf5a67"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2073,16 +2093,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:395843853e41fccd4734fa583c1288109683d05dd28be0ab10a50b1820cf5a67"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2094,6 +2110,12 @@
       "type": "library",
       "name": "github.com/blevesearch/segment",
       "version": "v0.9.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f9d4e10f2f8bbe08f924cc6198e5658057e452d655da4c38f716b1e3e8d37d25"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2112,16 +2134,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:f9d4e10f2f8bbe08f924cc6198e5658057e452d655da4c38f716b1e3e8d37d25"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2133,6 +2151,12 @@
       "type": "library",
       "name": "github.com/blevesearch/snowballstem",
       "version": "v0.9.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "94c435f3d62ca463fab17bd9438599f8c2dac1f57cc0e98fa03fe259e3579bcb"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2151,16 +2175,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:94c435f3d62ca463fab17bd9438599f8c2dac1f57cc0e98fa03fe259e3579bcb"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2172,6 +2192,12 @@
       "type": "library",
       "name": "github.com/blevesearch/vellum",
       "version": "v1.0.10",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1c63c90d3d9b4ef6b5da1ac77a9553deb3b220a145178b7b19feb2331c8c20f2"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2190,16 +2216,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:1c63c90d3d9b4ef6b5da1ac77a9553deb3b220a145178b7b19feb2331c8c20f2"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2211,6 +2233,12 @@
       "type": "library",
       "name": "github.com/blugelabs/query_string",
       "version": "v0.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ff65cc77fdc0d25228df74935cc5289f89212dc4d3c9bac07320b49812e6780f"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2229,16 +2257,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:ff65cc77fdc0d25228df74935cc5289f89212dc4d3c9bac07320b49812e6780f"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2250,6 +2274,12 @@
       "type": "library",
       "name": "github.com/bmizerany/assert",
       "version": "v0.0.0-20160611221934-b7ed37b82869",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0c319f1daec15a32f86270baf84eb774f7311e8dac5310c8bbc8374201097516"
+        }
+      ],
       "purl": "pkg:golang/github.com/bmizerany/assert@v0.0.0-20160611221934-b7ed37b82869",
       "properties": [
         {
@@ -2261,16 +2291,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:0c319f1daec15a32f86270baf84eb774f7311e8dac5310c8bbc8374201097516"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         },
         {
           "name": "minimum-elements:unknown",
@@ -2286,6 +2312,12 @@
       "type": "library",
       "name": "github.com/bwmarrin/snowflake",
       "version": "v0.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c66ebb6c48642a1ea28f5efdd0907cdceba33d1e42ccd7bc42e42a02021264dd"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2304,16 +2336,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:c66ebb6c48642a1ea28f5efdd0907cdceba33d1e42ccd7bc42e42a02021264dd"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2325,6 +2353,12 @@
       "type": "library",
       "name": "github.com/bytedance/sonic",
       "version": "v1.11.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cb07f0a346bfde3f4747cc2c6065ac2169769af46c23de741f2a31881111c390"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2343,16 +2377,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:cb07f0a346bfde3f4747cc2c6065ac2169769af46c23de741f2a31881111c390"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2364,6 +2394,12 @@
       "type": "library",
       "name": "github.com/caio/go-tdigest",
       "version": "v3.1.0+incompatible",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ba854c2774399579952c20aa68c1872c15a76c6a0de8ba6eece0143d1eb471db"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2382,16 +2418,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:ba854c2774399579952c20aa68c1872c15a76c6a0de8ba6eece0143d1eb471db"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2403,6 +2435,12 @@
       "type": "library",
       "name": "github.com/cespare/xxhash/v2",
       "version": "v2.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "50bf35e7153d4aab059626f3ba08338d786883b6cbea85fd05b3599cbd9416fb"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2421,16 +2459,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:50bf35e7153d4aab059626f3ba08338d786883b6cbea85fd05b3599cbd9416fb"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2442,6 +2476,12 @@
       "type": "library",
       "name": "github.com/cespare/xxhash",
       "version": "v1.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6ba1eb4279a439b8f22fe1aceb47338a52141aaaf32aeb500fa5d9a20de9fa4a"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2460,16 +2500,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:6ba1eb4279a439b8f22fe1aceb47338a52141aaaf32aeb500fa5d9a20de9fa4a"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2481,6 +2517,12 @@
       "type": "library",
       "name": "github.com/chenzhuoyu/base64x",
       "version": "v0.0.0-20230717121745-296ad89f973d",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "efb704aba12b8b24d9d20fea7d1769eb56b752efc05ab808ab6b340a5255d60d"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2499,16 +2541,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:efb704aba12b8b24d9d20fea7d1769eb56b752efc05ab808ab6b340a5255d60d"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2520,6 +2558,12 @@
       "type": "library",
       "name": "github.com/chenzhuoyu/iasm",
       "version": "v0.9.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b541d0257a3736106ac3ab37df09069fd48fddbbeb58b76554827785004becfd"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2538,16 +2582,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:b541d0257a3736106ac3ab37df09069fd48fddbbeb58b76554827785004becfd"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2559,6 +2599,12 @@
       "type": "library",
       "name": "github.com/coreos/go-semver",
       "version": "v0.3.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ca2db56292a7af1d60b7947e95af27e56812d240abb0fa77ddd984c8745e66be"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2577,16 +2623,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:ca2db56292a7af1d60b7947e95af27e56812d240abb0fa77ddd984c8745e66be"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2598,6 +2640,12 @@
       "type": "library",
       "name": "github.com/coreos/go-systemd/v22",
       "version": "v22.5.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "46baa01a361029a96e96457c3465487e45d07fa61898eca224a93c8975e17d9b"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2616,16 +2664,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:46baa01a361029a96e96457c3465487e45d07fa61898eca224a93c8975e17d9b"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2637,6 +2681,12 @@
       "type": "library",
       "name": "github.com/danieljoos/wincred",
       "version": "v1.2.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bfb7590b6c77d94b779c47d11febe1a191af37bdbe750fec9d55e8fef3052dd4"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2655,16 +2705,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:bfb7590b6c77d94b779c47d11febe1a191af37bdbe750fec9d55e8fef3052dd4"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2676,6 +2722,12 @@
       "type": "library",
       "name": "github.com/davecgh/go-spew",
       "version": "v1.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "be3f63feed5baa7bc211f24ec1486d94e011aacdfeae41d8635de36164d4f7b7"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2694,16 +2746,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:be3f63feed5baa7bc211f24ec1486d94e011aacdfeae41d8635de36164d4f7b7"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2715,6 +2763,12 @@
       "type": "library",
       "name": "github.com/dgraph-io/badger/v3",
       "version": "v3.2103.5",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ca53daeaacdb8d8450314ea3a24a23e30cdc6b0787ca5b7ffc21f400ab746a48"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2733,16 +2787,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:ca53daeaacdb8d8450314ea3a24a23e30cdc6b0787ca5b7ffc21f400ab746a48"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2754,6 +2804,12 @@
       "type": "library",
       "name": "github.com/dgraph-io/ristretto",
       "version": "v0.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e825b0e6d24d8297a002b487a4d1c92a574d7aad371500b062f7cc5566a338af"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2772,16 +2828,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:e825b0e6d24d8297a002b487a4d1c92a574d7aad371500b062f7cc5566a338af"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2793,6 +2845,12 @@
       "type": "library",
       "name": "github.com/dgryski/go-metro",
       "version": "v0.0.0-20211217172704-adc40b04c140",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cbbcb439ae946b0a9314f083c3d246ea974ab7817da40847bf407b14c19a183d"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2811,16 +2869,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:cbbcb439ae946b0a9314f083c3d246ea974ab7817da40847bf407b14c19a183d"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2832,6 +2886,12 @@
       "type": "library",
       "name": "github.com/docker/go-units",
       "version": "v0.5.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ebdaf15dc064dbb4af49a6b14ed2e1ffc9657070fcbd81d3ed649d459fe3bebe"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2850,16 +2910,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:ebdaf15dc064dbb4af49a6b14ed2e1ffc9657070fcbd81d3ed649d459fe3bebe"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2871,6 +2927,12 @@
       "type": "library",
       "name": "github.com/dustin/go-humanize",
       "version": "v1.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1b392163b4f954d8449301f43d52608f3f9f5f5ae106b47ba514f79839297826"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2889,16 +2951,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:1b392163b4f954d8449301f43d52608f3f9f5f5ae106b47ba514f79839297826"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2910,6 +2968,12 @@
       "type": "library",
       "name": "github.com/gabriel-vasile/mimetype",
       "version": "v1.4.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8a7dae51c89d0ae15c0cab5d701c65474ac9d7e7eca2459ffaeab18141636c8d"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2928,16 +2992,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:8a7dae51c89d0ae15c0cab5d701c65474ac9d7e7eca2459ffaeab18141636c8d"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2949,6 +3009,12 @@
       "type": "library",
       "name": "github.com/getsentry/sentry-go",
       "version": "v0.17.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "52eb2d5569cea03147052ec825407640afe7079a5aa7be3c644a74b309d025a9"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -2967,16 +3033,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:52eb2d5569cea03147052ec825407640afe7079a5aa7be3c644a74b309d025a9"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -2988,6 +3050,12 @@
       "type": "library",
       "name": "github.com/gin-contrib/cors",
       "version": "v1.6.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d19ec3fdb56113a8dad3b948f024e34e89e9e92074ee8f1b36e17245bb015108"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3006,16 +3074,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:d19ec3fdb56113a8dad3b948f024e34e89e9e92074ee8f1b36e17245bb015108"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3027,6 +3091,12 @@
       "type": "library",
       "name": "github.com/gin-contrib/pprof",
       "version": "v1.4.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5f188149fe63599e62d7a94d38f6cc4d57601c17617c6443e4f6752d66b3cef8"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3045,16 +3115,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:5f188149fe63599e62d7a94d38f6cc4d57601c17617c6443e4f6752d66b3cef8"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3066,6 +3132,12 @@
       "type": "library",
       "name": "github.com/gin-contrib/sse",
       "version": "v0.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "63fca5ffe60d3bc1994a30218ccb12b8bb76f6e5911477476146f9958395f6a1"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3084,16 +3156,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:63fca5ffe60d3bc1994a30218ccb12b8bb76f6e5911477476146f9958395f6a1"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3105,6 +3173,12 @@
       "type": "library",
       "name": "github.com/gin-gonic/gin",
       "version": "v1.9.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e227440277109d4e5c07b05e3a43edc637c24b27b40009b547445522a27e2668"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3123,16 +3197,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:e227440277109d4e5c07b05e3a43edc637c24b27b40009b547445522a27e2668"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3144,6 +3214,12 @@
       "type": "library",
       "name": "github.com/go-ego/gse",
       "version": "v0.80.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dcb45f91a06ec25b07b2690e66f9e14dcb183d75008623f4e92a9c89dee63b53"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3162,16 +3238,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:dcb45f91a06ec25b07b2690e66f9e14dcb183d75008623f4e92a9c89dee63b53"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3183,6 +3255,12 @@
       "type": "library",
       "name": "github.com/go-ole/go-ole",
       "version": "v1.2.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fc5a5fea814fa1e16293db72eec8a86f41ba29ef10bd012e55cb82869c17ce96"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3201,16 +3279,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:fc5a5fea814fa1e16293db72eec8a86f41ba29ef10bd012e55cb82869c17ce96"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3222,6 +3296,12 @@
       "type": "library",
       "name": "github.com/go-openapi/jsonpointer",
       "version": "v0.19.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "782b377f1a088b75a1eafb6098b4ce8dd852a62aa9850f8368f9f7f0dd9976b1"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3240,16 +3320,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:782b377f1a088b75a1eafb6098b4ce8dd852a62aa9850f8368f9f7f0dd9976b1"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3261,6 +3337,12 @@
       "type": "library",
       "name": "github.com/go-openapi/jsonreference",
       "version": "v0.20.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dec56388aebafae5caffaa10f3181c44a705810e4a5dad8abe7251ba6a4c19b1"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3279,16 +3361,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:dec56388aebafae5caffaa10f3181c44a705810e4a5dad8abe7251ba6a4c19b1"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3300,6 +3378,12 @@
       "type": "library",
       "name": "github.com/go-openapi/spec",
       "version": "v0.20.9",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c6795835003029dd9541145fc13108d0370afb671bbaf23fd1cee3c77800f3ff"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3318,16 +3402,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:c6795835003029dd9541145fc13108d0370afb671bbaf23fd1cee3c77800f3ff"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3339,6 +3419,12 @@
       "type": "library",
       "name": "github.com/go-openapi/swag",
       "version": "v0.22.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "40b3333499cc18f44d0c26f24a5723d71d35b7353cffd2d34cbf616596688015"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3357,16 +3443,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:40b3333499cc18f44d0c26f24a5723d71d35b7353cffd2d34cbf616596688015"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3378,6 +3460,12 @@
       "type": "library",
       "name": "github.com/go-playground/locales",
       "version": "v0.14.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "116690ff0b308e295f28b4c40a25f3ed187edc18c585f0c52affe85ec9448c90"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3396,16 +3484,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:116690ff0b308e295f28b4c40a25f3ed187edc18c585f0c52affe85ec9448c90"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3417,6 +3501,12 @@
       "type": "library",
       "name": "github.com/go-playground/universal-translator",
       "version": "v0.18.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "05c9e6d19c2c1b259b0b32265effa90099d82bd4b8ef72d016ecc26c36df4856"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3435,16 +3525,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:05c9e6d19c2c1b259b0b32265effa90099d82bd4b8ef72d016ecc26c36df4856"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3456,6 +3542,12 @@
       "type": "library",
       "name": "github.com/go-playground/validator/v10",
       "version": "v10.19.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a25fb916ef9c4aaf490fb4a84aa7b4e06308f7671b9f4fb0bd0ddb67c6ff014e"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3474,16 +3566,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:a25fb916ef9c4aaf490fb4a84aa7b4e06308f7671b9f4fb0bd0ddb67c6ff014e"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3495,6 +3583,12 @@
       "type": "library",
       "name": "github.com/goccy/go-json",
       "version": "v0.10.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0abc42990a980e4bf5cfb94eed66e1d8737ddeea2f50782b10268ee59ac25c05"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3513,16 +3607,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:0abc42990a980e4bf5cfb94eed66e1d8737ddeea2f50782b10268ee59ac25c05"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3534,6 +3624,12 @@
       "type": "library",
       "name": "github.com/godbus/dbus/v5",
       "version": "v5.2.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4d44774e0b525439a38973a0000c9a65b62621e3f70cf9257778e028657c9974"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3552,16 +3648,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:4d44774e0b525439a38973a0000c9a65b62621e3f70cf9257778e028657c9974"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3573,6 +3665,12 @@
       "type": "library",
       "name": "github.com/gogo/protobuf",
       "version": "v1.3.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3afd5cbdce7c505ddbe578c19d9bfbfa8a5c4dc40565e6d88d6ce2df8bdd9b84"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3591,16 +3689,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:3afd5cbdce7c505ddbe578c19d9bfbfa8a5c4dc40565e6d88d6ce2df8bdd9b84"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3612,6 +3706,12 @@
       "type": "library",
       "name": "github.com/golang/glog",
       "version": "v1.2.5",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0eb5ba8469e3221b6f84e22200a4fa3ec87f29dfe575ea446bcd4329e8912792"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3630,16 +3730,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:0eb5ba8469e3221b6f84e22200a4fa3ec87f29dfe575ea446bcd4329e8912792"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3651,6 +3747,12 @@
       "type": "library",
       "name": "github.com/golang/groupcache",
       "version": "v0.0.0-20210331224755-41bb18bfe9da",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a08e710aab02a39eb897c88d53e0f00797a9c66b1aa81fab8462f49b98ed62a1"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3669,16 +3771,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:a08e710aab02a39eb897c88d53e0f00797a9c66b1aa81fab8462f49b98ed62a1"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3690,6 +3788,12 @@
       "type": "library",
       "name": "github.com/golang/protobuf",
       "version": "v1.5.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8bb7892fca994e94845ce3d3c4d2a1012629327fbc7b943a01d9dd55ad5d59e9"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3708,16 +3812,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:8bb7892fca994e94845ce3d3c4d2a1012629327fbc7b943a01d9dd55ad5d59e9"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3729,6 +3829,12 @@
       "type": "library",
       "name": "github.com/golang/snappy",
       "version": "v0.0.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c80197ee1b861d795c2ce12d067178c3b150c00dbac288cd0b039800484b8d03"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3747,16 +3853,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:c80197ee1b861d795c2ce12d067178c3b150c00dbac288cd0b039800484b8d03"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3768,6 +3870,12 @@
       "type": "library",
       "name": "github.com/google/flatbuffers",
       "version": "v1.12.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "31596e97ba503680f35912d3c398a6c18b25faeb2b4b54d71b61f88e0e88986c"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3786,16 +3894,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:31596e97ba503680f35912d3c398a6c18b25faeb2b4b54d71b61f88e0e88986c"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3807,6 +3911,12 @@
       "type": "library",
       "name": "github.com/google/uuid",
       "version": "v1.6.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "348bda24330eb231c0f27d630212d2833ac0cf2d4782bfa136b6f9edefbde05d"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3825,16 +3935,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:348bda24330eb231c0f27d630212d2833ac0cf2d4782bfa136b6f9edefbde05d"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3846,6 +3952,12 @@
       "type": "library",
       "name": "github.com/grafana/pyroscope-go/godeltaprof",
       "version": "v0.1.8",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8b03ad61779e55201e61e7c935ac43cad8232ad52e2906c9aa00088e59e270a8"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3864,16 +3976,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:8b03ad61779e55201e61e7c935ac43cad8232ad52e2906c9aa00088e59e270a8"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3885,6 +3993,12 @@
       "type": "library",
       "name": "github.com/grafana/pyroscope-go",
       "version": "v1.2.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6882cb2a34e3f024bc7ffdb838f3063dec1049896199d40c066a25d5ddca1a3f"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3903,16 +4017,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:6882cb2a34e3f024bc7ffdb838f3063dec1049896199d40c066a25d5ddca1a3f"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3924,6 +4034,12 @@
       "type": "library",
       "name": "github.com/inconshreveable/mousetrap",
       "version": "v1.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c0dfb1e0d546a4cb0eec4ad49ff994237bc4a04e89b75dd7dacd1bab0a7db5cf"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3942,16 +4058,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:c0dfb1e0d546a4cb0eec4ad49ff994237bc4a04e89b75dd7dacd1bab0a7db5cf"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -3963,6 +4075,12 @@
       "type": "library",
       "name": "github.com/joho/godotenv",
       "version": "v1.4.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "de5e3e37acdf3169e46cf1172a7836a36fcc479992c13ac18a1e19124933d658"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -3981,16 +4099,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:de5e3e37acdf3169e46cf1172a7836a36fcc479992c13ac18a1e19124933d658"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4002,6 +4116,12 @@
       "type": "library",
       "name": "github.com/josharian/intern",
       "version": "v1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "be54b8cf9e2849d8e6d1b823462808f86d47a45fad23ef6b1392cbcce83c1e66"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4020,16 +4140,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:be54b8cf9e2849d8e6d1b823462808f86d47a45fad23ef6b1392cbcce83c1e66"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4041,6 +4157,12 @@
       "type": "library",
       "name": "github.com/json-iterator/go",
       "version": "v1.1.12",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3d5f29788e1ad32b27733ae0f8bb71ca40fc2df298f4c2fabb68e7c5a127ae73"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4059,16 +4181,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:3d5f29788e1ad32b27733ae0f8bb71ca40fc2df298f4c2fabb68e7c5a127ae73"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4080,6 +4198,12 @@
       "type": "library",
       "name": "github.com/klauspost/compress",
       "version": "v1.18.7",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "694c99b12e241f74132aead88403b0007c659553e73ad85bdef3df9c5d44863c"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4108,16 +4232,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:694c99b12e241f74132aead88403b0007c659553e73ad85bdef3df9c5d44863c"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4129,6 +4249,12 @@
       "type": "library",
       "name": "github.com/klauspost/cpuid/v2",
       "version": "v2.2.7",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "656481de2804b3e774aaf9f147f641cd7566c6482df037733fa9bda5fb952c33"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4147,16 +4273,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:656481de2804b3e774aaf9f147f641cd7566c6482df037733fa9bda5fb952c33"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4168,6 +4290,12 @@
       "type": "library",
       "name": "github.com/KyleBanks/depth",
       "version": "v1.2.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e61f1f4000c5ad6b5aad376d0ee74c986b02ec63db380bba4550777dfb151477"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4186,16 +4314,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:e61f1f4000c5ad6b5aad376d0ee74c986b02ec63db380bba4550777dfb151477"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4207,6 +4331,12 @@
       "type": "library",
       "name": "github.com/leodido/go-urn",
       "version": "v1.4.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "593f47c04f521840aede583877f74803e8f19658c46b5fdf7d72a6463a9d9884"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4225,16 +4355,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:593f47c04f521840aede583877f74803e8f19658c46b5fdf7d72a6463a9d9884"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4246,6 +4372,12 @@
       "type": "library",
       "name": "github.com/liuzl/cedar-go",
       "version": "v0.0.0-20170805034717-80a9c64b256d",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a929841938239044945f990f312189e2970152d6150dd90dcccae3432bd1be9d"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4264,16 +4396,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:a929841938239044945f990f312189e2970152d6150dd90dcccae3432bd1be9d"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4285,6 +4413,12 @@
       "type": "library",
       "name": "github.com/liuzl/da",
       "version": "v0.0.0-20180704015230-14771aad5b1d",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8534432292751634bd50b26e133bbaf67dea4e0735f1e23ecedc3fa49bf8ee1b"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4303,16 +4437,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:8534432292751634bd50b26e133bbaf67dea4e0735f1e23ecedc3fa49bf8ee1b"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4324,6 +4454,12 @@
       "type": "library",
       "name": "github.com/liuzl/gocc",
       "version": "v0.0.0-20231231122217-0372e1059ca5",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c276c721e3f5517f029581162869f0eba3df62f45e087bbd1b99574ad7b74aa7"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4342,16 +4478,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:c276c721e3f5517f029581162869f0eba3df62f45e087bbd1b99574ad7b74aa7"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4363,6 +4495,12 @@
       "type": "library",
       "name": "github.com/lufia/plan9stats",
       "version": "v0.0.0-20231016141302-07b5767bb0ed",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d37e88b1c1817c9b05220250ce5ba2ee72b535c9b4b69da4b663e3f313b837fd"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4381,16 +4519,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:d37e88b1c1817c9b05220250ce5ba2ee72b535c9b4b69da4b663e3f313b837fd"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4402,6 +4536,12 @@
       "type": "library",
       "name": "github.com/mailru/easyjson",
       "version": "v0.7.7",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "506600bcac5edec06c103ccef1979639294841f5859716f32d97bb87015446bd"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4420,16 +4560,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:506600bcac5edec06c103ccef1979639294841f5859716f32d97bb87015446bd"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4441,6 +4577,12 @@
       "type": "library",
       "name": "github.com/mattn/go-colorable",
       "version": "v0.1.13",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7c5038599c5d105e2d5cf65528c2f00fca149c24d3a34f1db94ef0c5e71d12f0"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4459,16 +4601,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:7c5038599c5d105e2d5cf65528c2f00fca149c24d3a34f1db94ef0c5e71d12f0"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4480,6 +4618,12 @@
       "type": "library",
       "name": "github.com/mattn/go-isatty",
       "version": "v0.0.20",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c5f0f4883b842a70e4974deae258a607ebc7f86c4b12d2ff8dbe315494965846"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4498,16 +4642,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:c5f0f4883b842a70e4974deae258a607ebc7f86c4b12d2ff8dbe315494965846"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4519,6 +4659,12 @@
       "type": "library",
       "name": "github.com/matttproud/golang_protobuf_extensions",
       "version": "v1.0.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9a60d5a2b5ccecf0862b0f7872ce7391f03d3d2cb9a44bcd5913f4113d13215a"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4537,16 +4683,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:9a60d5a2b5ccecf0862b0f7872ce7391f03d3d2cb9a44bcd5913f4113d13215a"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4558,6 +4700,12 @@
       "type": "library",
       "name": "github.com/modern-go/concurrent",
       "version": "v0.0.0-20180306012644-bacd9c7ef1dd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4d12da67d703ff0f0f561f779ec3d76b556b43a8e5c0be6837c975e1095c35f8"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4576,16 +4724,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:4d12da67d703ff0f0f561f779ec3d76b556b43a8e5c0be6837c975e1095c35f8"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4597,6 +4741,12 @@
       "type": "library",
       "name": "github.com/modern-go/reflect2",
       "version": "v1.0.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c416a0a0bb45b3de02067b7196e29e696813329bcbc42e2eaf79cc682f46cf43"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4615,16 +4765,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:c416a0a0bb45b3de02067b7196e29e696813329bcbc42e2eaf79cc682f46cf43"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4636,6 +4782,12 @@
       "type": "library",
       "name": "github.com/mschoch/smat",
       "version": "v0.2.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f229b142c8c39bcc851005417bb6b32a62928334a46570ee2a44aaf77ef89213"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4654,16 +4806,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:f229b142c8c39bcc851005417bb6b32a62928334a46570ee2a44aaf77ef89213"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4675,6 +4823,12 @@
       "type": "library",
       "name": "github.com/pelletier/go-toml/v2",
       "version": "v2.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2d6009c1f36f8d06421480ca59841a33ad8d7187985620a6588c26392b68c002"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4693,16 +4847,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:2d6009c1f36f8d06421480ca59841a33ad8d7187985620a6588c26392b68c002"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4714,6 +4864,12 @@
       "type": "library",
       "name": "github.com/pkg/errors",
       "version": "v0.9.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "14404bc75cd2db5e28c298f2eeab017a2c5b51192e850030acae54c0b193c2de"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4732,16 +4888,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:14404bc75cd2db5e28c298f2eeab017a2c5b51192e850030acae54c0b193c2de"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4753,6 +4905,12 @@
       "type": "library",
       "name": "github.com/pmezard/go-difflib",
       "version": "v1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e030700c4d0d1b24280476cb4183f04943e808c591e41133224fdfd6565b0103"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4771,16 +4929,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:e030700c4d0d1b24280476cb4183f04943e808c591e41133224fdfd6565b0103"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4792,6 +4946,12 @@
       "type": "library",
       "name": "github.com/power-devops/perfstat",
       "version": "v0.0.0-20221212215047-62379fc7944b",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d0b17063a43780c0024e301b3190635c0a933b33b015a8f62dde9c8de43b4628"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4810,16 +4970,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:d0b17063a43780c0024e301b3190635c0a933b33b015a8f62dde9c8de43b4628"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4831,6 +4987,12 @@
       "type": "library",
       "name": "github.com/prometheus/client_golang",
       "version": "v1.15.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f2d5e94e625bc87e65c9dcc53e8c52209d09e3a8dd877b7295bbccd710afd0b2"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4849,16 +5011,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:f2d5e94e625bc87e65c9dcc53e8c52209d09e3a8dd877b7295bbccd710afd0b2"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4870,6 +5028,12 @@
       "type": "library",
       "name": "github.com/prometheus/client_model",
       "version": "v0.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "501806147a98746fd33c50f5075a20672c03a84930a777c132fa9d890ed77b0e"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4888,16 +5052,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:501806147a98746fd33c50f5075a20672c03a84930a777c132fa9d890ed77b0e"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4909,6 +5069,12 @@
       "type": "library",
       "name": "github.com/prometheus/common",
       "version": "v0.42.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "10ab1f5c4628e09a563071f9720f8a39459eb894a8bf521df33191f1e788d583"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4927,16 +5093,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:10ab1f5c4628e09a563071f9720f8a39459eb894a8bf521df33191f1e788d583"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4948,6 +5110,12 @@
       "type": "library",
       "name": "github.com/prometheus/procfs",
       "version": "v0.9.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c33087bc8bcce52c56a98bf08152fbc8963c2f3dcf2a7e3d290b6980c6097e12"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -4966,16 +5134,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:c33087bc8bcce52c56a98bf08152fbc8963c2f3dcf2a7e3d290b6980c6097e12"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -4987,6 +5151,12 @@
       "type": "library",
       "name": "github.com/RoaringBitmap/roaring",
       "version": "v0.9.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "724bd9497e60c0245a25804d7bbb3235ac02539a2bb98f604268d7969e2b8b0a"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5010,16 +5180,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:724bd9497e60c0245a25804d7bbb3235ac02539a2bb98f604268d7969e2b8b0a"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5031,6 +5197,12 @@
       "type": "library",
       "name": "github.com/robfig/cron/v3",
       "version": "v3.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "59d47192f6c9ced9fc2cccff404bcb379b0153ec4aa52ab0c143b53e3af8a83b"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5049,16 +5221,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:59d47192f6c9ced9fc2cccff404bcb379b0153ec4aa52ab0c143b53e3af8a83b"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5070,6 +5238,12 @@
       "type": "library",
       "name": "github.com/rs/zerolog",
       "version": "v1.29.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "70ef9deb40879249c26efcc45b13f44bd2ba2aac938eb08d532d4b7502c218f7"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5088,16 +5262,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:70ef9deb40879249c26efcc45b13f44bd2ba2aac938eb08d532d4b7502c218f7"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5109,6 +5279,12 @@
       "type": "library",
       "name": "github.com/segmentio/analytics-go/v3",
       "version": "v3.2.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1be7fdd33c6d735a7d1be5a2815c93474c4d7ce821386b3f3d80259632cec9e8"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5127,16 +5303,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:1be7fdd33c6d735a7d1be5a2815c93474c4d7ce821386b3f3d80259632cec9e8"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5148,6 +5320,12 @@
       "type": "library",
       "name": "github.com/segmentio/backo-go",
       "version": "v1.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ebc45071c825c597b2511cbddc0481ff691cf50b9dce02037b127ddbb37efb2e"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5166,16 +5344,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:ebc45071c825c597b2511cbddc0481ff691cf50b9dce02037b127ddbb37efb2e"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5187,6 +5361,12 @@
       "type": "library",
       "name": "github.com/shirou/gopsutil/v3",
       "version": "v3.23.10",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fcde36a295a56337a061a56459e8d7589a5bccabf6243cb79ab806ccab21f613"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5205,16 +5385,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:fcde36a295a56337a061a56459e8d7589a5bccabf6243cb79ab806ccab21f613"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5226,6 +5402,12 @@
       "type": "library",
       "name": "github.com/shoenig/go-m1cpu",
       "version": "v0.1.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9f174a40d70407abf3800d84d9bbf3288611b8d8fb5cd2784bf6914b02b316d3"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5244,16 +5426,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:9f174a40d70407abf3800d84d9bbf3288611b8d8fb5cd2784bf6914b02b316d3"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5265,6 +5443,12 @@
       "type": "library",
       "name": "github.com/sirupsen/logrus",
       "version": "v1.9.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "76e794409d42daaf6813717bc2f992180695b539948b345ebba7e337cbaacdb4"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5283,16 +5467,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:76e794409d42daaf6813717bc2f992180695b539948b345ebba7e337cbaacdb4"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5304,6 +5484,12 @@
       "type": "library",
       "name": "github.com/spf13/cobra",
       "version": "v1.10.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0cc4d3a27c799bae4873418ea11636735e9609b1f138ec3ac717b3b8b681a5c5"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5322,16 +5508,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:0cc4d3a27c799bae4873418ea11636735e9609b1f138ec3ac717b3b8b681a5c5"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5343,6 +5525,12 @@
       "type": "library",
       "name": "github.com/spf13/pflag",
       "version": "v1.0.9",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f5ec5a41a30e0b07df2a28a2624ebf06775406ffa245588d5bee2510c8b43ef6"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5361,16 +5549,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:f5ec5a41a30e0b07df2a28a2624ebf06775406ffa245588d5bee2510c8b43ef6"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5382,6 +5566,12 @@
       "type": "library",
       "name": "github.com/stretchr/testify",
       "version": "v1.11.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "eecda2181ce9e44c11eff68866bf1aa39f9dadadf0890c8a8e316ebe054abbb5"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5400,16 +5590,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:eecda2181ce9e44c11eff68866bf1aa39f9dadadf0890c8a8e316ebe054abbb5"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5421,6 +5607,12 @@
       "type": "library",
       "name": "github.com/swaggo/files",
       "version": "v0.0.0-20220728132757-551d4a08d97a",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9007b8612bb43b45059f50e8c0da36318e69eb1ceab49ff043b2d9ca74af19a6"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5439,16 +5631,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:9007b8612bb43b45059f50e8c0da36318e69eb1ceab49ff043b2d9ca74af19a6"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5460,6 +5648,12 @@
       "type": "library",
       "name": "github.com/swaggo/gin-swagger",
       "version": "v1.5.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f265a61cba2521bae12494df96c685a19cd1058566104ec964622ad3c1220b44"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5478,16 +5672,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:f265a61cba2521bae12494df96c685a19cd1058566104ec964622ad3c1220b44"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5499,6 +5689,12 @@
       "type": "library",
       "name": "github.com/swaggo/swag",
       "version": "v1.8.12",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a5cb7390d3eed009503f6ae8caa5f76a98ca090a270277fb286a3178ee32eb8c"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5517,16 +5713,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:a5cb7390d3eed009503f6ae8caa5f76a98ca090a270277fb286a3178ee32eb8c"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5538,6 +5730,12 @@
       "type": "library",
       "name": "github.com/tidwall/tinylru",
       "version": "v1.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5d8e8851fcd54d4f6ba7076129417a9d074286009d1a390c7cbcdb5b289abba2"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5556,16 +5754,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:5d8e8851fcd54d4f6ba7076129417a9d074286009d1a390c7cbcdb5b289abba2"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5577,6 +5771,12 @@
       "type": "library",
       "name": "github.com/tklauser/go-sysconf",
       "version": "v0.3.12",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d1068650539d41a21574f81f2136336937a066f7428e660ee767121401159aa5"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5595,16 +5795,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:d1068650539d41a21574f81f2136336937a066f7428e660ee767121401159aa5"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5616,6 +5812,12 @@
       "type": "library",
       "name": "github.com/tklauser/numcpus",
       "version": "v0.6.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9e0f6c7184bb6b3d019383992efacd5cd4803b63f1af55d74403f28e1231f859"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5634,16 +5836,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:9e0f6c7184bb6b3d019383992efacd5cd4803b63f1af55d74403f28e1231f859"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5655,6 +5853,12 @@
       "type": "library",
       "name": "github.com/twitchyliquid64/golang-asm",
       "version": "v0.15.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "494e6f48c47b867c0dc63db8c37e19c828bf1660d94e44b8321a8c85d164e582"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5673,16 +5877,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:494e6f48c47b867c0dc63db8c37e19c828bf1660d94e44b8321a8c85d164e582"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5694,6 +5894,12 @@
       "type": "library",
       "name": "github.com/ugorji/go/codec",
       "version": "v1.2.12",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f4b0bcdf31ab1e1b9403d975e82f401d702a115ff6c014389e4bee98013ae441"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5712,16 +5918,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:f4b0bcdf31ab1e1b9403d975e82f401d702a115ff6c014389e4bee98013ae441"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5733,6 +5935,12 @@
       "type": "library",
       "name": "github.com/vcaesar/cedar",
       "version": "v0.20.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7033a6616769aceed95bc727809ac38bc662be7b1c8fd740ff2f18fb6481d4fd"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5751,16 +5959,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:7033a6616769aceed95bc727809ac38bc662be7b1c8fd740ff2f18fb6481d4fd"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5772,6 +5976,12 @@
       "type": "library",
       "name": "github.com/yusufpapurcu/wmi",
       "version": "v1.2.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "13572dbc1eee28530e270ddf74e5b7d83c0613d23bb7ef8245410c2af168162c"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5790,16 +6000,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:13572dbc1eee28530e270ddf74e5b7d83c0613d23bb7ef8245410c2af168162c"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5811,6 +6017,12 @@
       "type": "library",
       "name": "github.com/zalando/go-keyring",
       "version": "v0.2.8",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "eac0ff51ca65ee336ad74accda982a4ecd2c67d577a8caea7c8232e583dc707b"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5829,16 +6041,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:eac0ff51ca65ee336ad74accda982a4ecd2c67d577a8caea7c8232e583dc707b"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5850,6 +6058,12 @@
       "type": "library",
       "name": "github.com/zincsearch/bluge",
       "version": "v1.1.5",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4536aeda4bef82e3e988e077e5567890d5d9d5fc6394dfd98ec99d57d2590980"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5868,16 +6082,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:4536aeda4bef82e3e988e077e5567890d5d9d5fc6394dfd98ec99d57d2590980"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5889,6 +6099,12 @@
       "type": "library",
       "name": "github.com/zincsearch/bluge_segment_api",
       "version": "v1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "95c808f3e7f07788b8b4e55c29939284056732ba2e6c98ef8fd0f9538e12ef3f"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5907,16 +6123,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:95c808f3e7f07788b8b4e55c29939284056732ba2e6c98ef8fd0f9538e12ef3f"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5928,6 +6140,12 @@
       "type": "library",
       "name": "github.com/zincsearch/go-gin-prometheus",
       "version": "v0.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7100c3bf8ca0216d539d0051799929d6f015386ca2043dc36b5090f59dc69af4"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5946,16 +6164,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:7100c3bf8ca0216d539d0051799929d6f015386ca2043dc36b5090f59dc69af4"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -5967,6 +6181,12 @@
       "type": "library",
       "name": "github.com/zincsearch/ice",
       "version": "v1.1.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2b564ed985baf0b5e5a43cd120de203f1cfc2583e71fdba963d768390dde6cd4"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -5985,16 +6205,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:2b564ed985baf0b5e5a43cd120de203f1cfc2583e71fdba963d768390dde6cd4"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -6006,6 +6222,12 @@
       "type": "library",
       "name": "github.com/zincsearch/wal",
       "version": "v1.2.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ca5f4286052c46c6afa9cf4ffdac528490cc693a495d21aa2178716a30f47ec0"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6024,16 +6246,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:ca5f4286052c46c6afa9cf4ffdac528490cc693a495d21aa2178716a30f47ec0"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -6045,6 +6263,12 @@
       "type": "library",
       "name": "go.etcd.io/bbolt",
       "version": "v1.3.8",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c6cf3c06bbc4bf6ef752c07bf5ed21715ae5516992d1af2ea6290c1614b202d0"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6063,16 +6287,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:c6cf3c06bbc4bf6ef752c07bf5ed21715ae5516992d1af2ea6290c1614b202d0"
+        },
+        {
           "name": "minimum-elements:unknown",
           "value": "component-producer"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ]
     },
@@ -6081,6 +6301,12 @@
       "type": "library",
       "name": "go.etcd.io/etcd/api/v3",
       "version": "v3.5.10",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b3345a8ee5146cbca9a6486cf4ae8146d8d8dfb97ae974109b0ee865100d1389"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6099,16 +6325,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:b3345a8ee5146cbca9a6486cf4ae8146d8d8dfb97ae974109b0ee865100d1389"
+        },
+        {
           "name": "minimum-elements:unknown",
           "value": "component-producer"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ]
     },
@@ -6117,6 +6339,12 @@
       "type": "library",
       "name": "go.etcd.io/etcd/client/pkg/v3",
       "version": "v3.5.10",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "91f6087507ed0676c0abca545855dfa6ebb11522b39663397129fbe89072893d"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6135,16 +6363,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:91f6087507ed0676c0abca545855dfa6ebb11522b39663397129fbe89072893d"
+        },
+        {
           "name": "minimum-elements:unknown",
           "value": "component-producer"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ]
     },
@@ -6153,6 +6377,12 @@
       "type": "library",
       "name": "go.etcd.io/etcd/client/v3",
       "version": "v3.5.10",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5bd4d7359fa807730277ff148f11d358ae49f4daaec3d7d004b25de677b9fc0a"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6171,16 +6401,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:5bd4d7359fa807730277ff148f11d358ae49f4daaec3d7d004b25de677b9fc0a"
+        },
+        {
           "name": "minimum-elements:unknown",
           "value": "component-producer"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ]
     },
@@ -6189,6 +6415,12 @@
       "type": "library",
       "name": "go.opencensus.io",
       "version": "v0.22.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "05d92b6d6af30e557d7676f3a0feec7cdf9d1e1789e09f4939a6317140cbfa89"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6207,16 +6439,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:05d92b6d6af30e557d7676f3a0feec7cdf9d1e1789e09f4939a6317140cbfa89"
+        },
+        {
           "name": "minimum-elements:unknown",
           "value": "component-producer"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ]
     },
@@ -6225,6 +6453,12 @@
       "type": "library",
       "name": "go.uber.org/atomic",
       "version": "v1.7.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "00352a9991a02c30df6d22fd6663f1293c9b7281181e0a587c42cda0dfbb86cc"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6243,16 +6477,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:00352a9991a02c30df6d22fd6663f1293c9b7281181e0a587c42cda0dfbb86cc"
+        },
+        {
           "name": "minimum-elements:unknown",
           "value": "component-producer"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ]
     },
@@ -6261,6 +6491,12 @@
       "type": "library",
       "name": "go.uber.org/multierr",
       "version": "v1.6.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cba20f152b530084f962d97bfd76261efcd743b4b783f21e656f61c99e6d870e"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6279,16 +6515,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:cba20f152b530084f962d97bfd76261efcd743b4b783f21e656f61c99e6d870e"
+        },
+        {
           "name": "minimum-elements:unknown",
           "value": "component-producer"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ]
     },
@@ -6297,6 +6529,12 @@
       "type": "library",
       "name": "go.uber.org/zap",
       "version": "v1.17.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3138e016ee992cabd8e8fbdaaa4f7b1a5c4d06e3295781f2ff73fab511a52365"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6315,16 +6553,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:3138e016ee992cabd8e8fbdaaa4f7b1a5c4d06e3295781f2ff73fab511a52365"
+        },
+        {
           "name": "minimum-elements:unknown",
           "value": "component-producer"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ]
     },
@@ -6333,6 +6567,12 @@
       "type": "library",
       "name": "golang.org/x/arch",
       "version": "v0.7.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a6c93278987fdc09a843c08f13de6fc472eaa751b519f18d5d399c97d3442937"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6351,16 +6591,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:a6c93278987fdc09a843c08f13de6fc472eaa751b519f18d5d399c97d3442937"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -6372,6 +6608,12 @@
       "type": "library",
       "name": "golang.org/x/crypto",
       "version": "v0.58.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "08e9182ebe24ee70c8e2be90b4c30bd807f3788b30587009b612d2e8afccff9e"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6390,16 +6632,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:08e9182ebe24ee70c8e2be90b4c30bd807f3788b30587009b612d2e8afccff9e"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -6411,6 +6649,12 @@
       "type": "library",
       "name": "golang.org/x/net",
       "version": "v0.62.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d7c10b6a57cce7e5cd470cccda762a5ec650f41c92d6e863d8efd4efee63a916"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6429,16 +6673,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:d7c10b6a57cce7e5cd470cccda762a5ec650f41c92d6e863d8efd4efee63a916"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -6450,6 +6690,12 @@
       "type": "library",
       "name": "golang.org/x/sync",
       "version": "v0.24.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8aa883ac6a03832baf00aae12d0b61504cd4fd1dfbf0defc8176c18f179dee80"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6468,16 +6714,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:8aa883ac6a03832baf00aae12d0b61504cd4fd1dfbf0defc8176c18f179dee80"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -6489,6 +6731,12 @@
       "type": "library",
       "name": "golang.org/x/sys",
       "version": "v0.49.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5dbce481824776a87ff26d94bb45bf750bfc9e4b71c780451e9d4cd2044e4d70"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6507,16 +6755,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:5dbce481824776a87ff26d94bb45bf750bfc9e4b71c780451e9d4cd2044e4d70"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -6528,6 +6772,12 @@
       "type": "library",
       "name": "golang.org/x/term",
       "version": "v0.47.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "729c8ec1092bd8dcf17b6a7a2a7ad31bb122db0b738ecb928e1a575dea59fc13"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6546,16 +6796,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:729c8ec1092bd8dcf17b6a7a2a7ad31bb122db0b738ecb928e1a575dea59fc13"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -6567,6 +6813,12 @@
       "type": "library",
       "name": "golang.org/x/text",
       "version": "v0.43.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d508afae587002c9cc39caa039d97d9b2eecf4ec9997c3b9fd41944c9557a167"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6585,16 +6837,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:d508afae587002c9cc39caa039d97d9b2eecf4ec9997c3b9fd41944c9557a167"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -6606,6 +6854,12 @@
       "type": "library",
       "name": "golang.org/x/tools",
       "version": "v0.51.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9385dcff53a6f63c24049068e0d54b3120110685ad2b5d26c7e5b90675c27802"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6624,16 +6878,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:9385dcff53a6f63c24049068e0d54b3120110685ad2b5d26c7e5b90675c27802"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -6645,6 +6895,12 @@
       "type": "library",
       "name": "google.golang.org/genproto/googleapis/api",
       "version": "v0.0.0-20260526163538-3dc84a4a5aaa",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2a39f4374b42ac38220055be9463b8259ddc938e027a1bc940c0308fd405d06f"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6663,16 +6919,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:2a39f4374b42ac38220055be9463b8259ddc938e027a1bc940c0308fd405d06f"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -6684,6 +6936,12 @@
       "type": "library",
       "name": "google.golang.org/genproto/googleapis/rpc",
       "version": "v0.0.0-20260526163538-3dc84a4a5aaa",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9991c774f665d1d6c61c27e566002afd0e3af0359515c536c21841d8a028f1f9"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6702,16 +6960,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:9991c774f665d1d6c61c27e566002afd0e3af0359515c536c21841d8a028f1f9"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -6723,6 +6977,12 @@
       "type": "library",
       "name": "google.golang.org/grpc",
       "version": "v1.83.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "10c6a7791a264ce6c0d0153b23cbd7820ffbf2e139309f4cf01dfd117d96b1c5"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6741,16 +7001,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:10c6a7791a264ce6c0d0153b23cbd7820ffbf2e139309f4cf01dfd117d96b1c5"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -6762,6 +7018,12 @@
       "type": "library",
       "name": "google.golang.org/protobuf",
       "version": "v1.36.11",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7d5e99c21368703c812cad1d8fe7e0f1e92d7157a0041b84a25a5b4d0c813551"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6780,16 +7042,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:7d5e99c21368703c812cad1d8fe7e0f1e92d7157a0041b84a25a5b4d0c813551"
+        },
+        {
           "name": "aibom:producer-source",
           "value": "derived-from-purl"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ],
       "manufacturer": {
@@ -6801,6 +7059,12 @@
       "type": "library",
       "name": "gopkg.in/yaml.v3",
       "version": "v3.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7f1566fc6cc0cc45aa2c7baf72d23dd4a4bd8613669963a85aed174d8252ec20"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -6824,16 +7088,12 @@
           "value": "gomod"
         },
         {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "go-module-h1:sha256:7f1566fc6cc0cc45aa2c7baf72d23dd4a4bd8613669963a85aed174d8252ec20"
+        },
+        {
           "name": "minimum-elements:unknown",
           "value": "component-producer"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-value"
-        },
-        {
-          "name": "minimum-elements:unknown",
-          "value": "component-hash-algorithm"
         }
       ]
     },
@@ -14699,10 +14959,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/cross-spawn@7.0.6",
+      "bom-ref": "pkg:npm/cross-spawn@7.1.2",
       "type": "library",
       "name": "cross-spawn",
-      "version": "7.0.6",
+      "version": "7.1.2",
       "licenses": [
         {
           "license": {
@@ -14710,11 +14970,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/cross-spawn@7.0.6",
+      "purl": "pkg:npm/cross-spawn@7.1.2",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "cross-spawn@7.0.6"
+          "value": "cross-spawn@7.1.2"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -14728,7 +14988,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "b95d903963f69d6ceccb668ca7c69189b862f5d9731791e0879487681f4e893184c834e2249cb1d2ecb9d505ddc966ed00736e6b85c9cd429c6b73b3294777bc"
+          "content": "f013cadabfac2960bcb038a74702f0ac532ada55d3041c33618101f4b882ce77ccbab3a2e053af41f96add738b186f873dd3125697be93fb3debe02d0c43a03e"
         }
       ]
     },
@@ -17969,10 +18229,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/glob@14.0.2",
+      "bom-ref": "pkg:npm/glob@14.0.6",
       "type": "library",
       "name": "glob",
-      "version": "14.0.2",
+      "version": "14.0.6",
       "licenses": [
         {
           "license": {
@@ -17980,11 +18240,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/glob@14.0.2",
+      "purl": "pkg:npm/glob@14.0.6",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "glob@14.0.2"
+          "value": "glob@14.0.6"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -17998,7 +18258,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "bdf3204d1d9d8cc1cf51c86c24c2e9665610bed8d52fe987a44af9c0fa6809b42cdafaff14134afb71a797d02b6b50d2b3801e838786f478800dbe7fae463f64"
+          "content": "3b05e354fdacbd8e44c8b63be557a4f7a0bca8ae3782aaede31b19faa4882dd9da12224f5e477ada671f512371fd3404ad045dbb9b8ce6417aeec7ce36b6a02b"
         }
       ]
     },
@@ -21853,10 +22113,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/minimatch@11.0.1",
+      "bom-ref": "pkg:npm/minimatch@11.0.8",
       "type": "library",
       "name": "minimatch",
-      "version": "11.0.1",
+      "version": "11.0.8",
       "licenses": [
         {
           "license": {
@@ -21864,11 +22124,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/minimatch@11.0.1",
+      "purl": "pkg:npm/minimatch@11.0.8",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "minimatch@11.0.1"
+          "value": "minimatch@11.0.8"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -21882,7 +22142,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "b7e567e835f8c0f0b14b6df2d370b4ba117b4b58e98b519fa8fae79448a9089680db292235b3245650eeb59b66bcb7d171437a47c018565cd3b10ad3e116682d"
+          "content": "9c542e6124d5ac6bf2b15069b39221fb405d9d814dfc28f70bcd7aafafa9ef22be147ad52c61383b837d005c3292b94d96f3361d8b7e45a775522ae8ea1f3c22"
         }
       ]
     },
@@ -28819,10 +29079,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/ws@8.22.2",
+      "bom-ref": "pkg:npm/ws@8.23.1",
       "type": "library",
       "name": "ws",
-      "version": "8.22.2",
+      "version": "8.23.1",
       "licenses": [
         {
           "license": {
@@ -28830,11 +29090,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/ws@8.22.2",
+      "purl": "pkg:npm/ws@8.23.1",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "ws@8.22.2"
+          "value": "ws@8.23.1"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -28848,7 +29108,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "feb119d9e8e8c27d8de60c554c752ef5b5550bbb6dbb4fd38337f985b4ce8b147716cee66db5e09f60db75b70a8093a6a5032dac85168afb58b95327a7f5bfc8"
+          "content": "d6bcd60d237434e8b7b69c201ec404c63591a0a506b630a427681945a691b738582dba0ccad388f698fd3d4ef20a0637edabaa75de0ec8ba1f6436e47ae6663c"
         }
       ]
     },
@@ -34227,7 +34487,7 @@
       "type": "application",
       "name": "Trivy",
       "description": "Vulnerability and license scanner; also generates the dependency inventory for this BOM.",
-      "version": "0.75.0",
+      "version": "0.77.0",
       "manufacturer": {
         "name": "Aqua Security Software Ltd."
       },
@@ -34238,11 +34498,11 @@
           }
         }
       ],
-      "purl": "pkg:github/aquasecurity/trivy@v0.75.0",
+      "purl": "pkg:github/aquasecurity/trivy@v0.77.0",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "93f9da8e4ba5e0c1c76d8234ed2494cf9afb0a96fd21953e424bb795f3299b8e"
+          "content": "ced1c210b96d6c27142c6d08b2abcd5a818cc3248c9d98deb23e8f93ed39ac37"
         }
       ],
       "externalReferences": [
@@ -36668,7 +36928,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/cross-spawn@7.0.6",
+      "ref": "pkg:npm/cross-spawn@7.1.2",
       "dependsOn": [
         "pkg:npm/path-key@3.1.1",
         "pkg:npm/shebang-command@2.0.0",
@@ -36830,7 +37090,7 @@
       "dependsOn": [
         "pkg:npm/%40one-ini/wasm@0.1.1",
         "pkg:npm/commander@10.0.1",
-        "pkg:npm/minimatch@11.0.1",
+        "pkg:npm/minimatch@11.0.8",
         "pkg:npm/semver@7.8.6"
       ]
     },
@@ -37004,7 +37264,7 @@
         "pkg:npm/%40ungap/structured-clone@1.4.0",
         "pkg:npm/ajv@6.15.0",
         "pkg:npm/chalk@4.1.2",
-        "pkg:npm/cross-spawn@7.0.6",
+        "pkg:npm/cross-spawn@7.1.2",
         "pkg:npm/debug@4.4.3",
         "pkg:npm/doctrine@3.0.0",
         "pkg:npm/escape-string-regexp@4.0.0",
@@ -37095,7 +37355,7 @@
     {
       "ref": "pkg:npm/execa@4.1.0",
       "dependsOn": [
-        "pkg:npm/cross-spawn@7.0.6",
+        "pkg:npm/cross-spawn@7.1.2",
         "pkg:npm/get-stream@5.2.0",
         "pkg:npm/human-signals@1.1.1",
         "pkg:npm/is-stream@2.0.1",
@@ -37302,9 +37562,9 @@
       ]
     },
     {
-      "ref": "pkg:npm/glob@14.0.2",
+      "ref": "pkg:npm/glob@14.0.6",
       "dependsOn": [
-        "pkg:npm/minimatch@11.0.1",
+        "pkg:npm/minimatch@11.0.8",
         "pkg:npm/minipass@7.1.3",
         "pkg:npm/path-scurry@3.0.0"
       ]
@@ -37382,7 +37642,7 @@
         "pkg:npm/buffer-image-size@0.6.4",
         "pkg:npm/entities@7.0.1",
         "pkg:npm/whatwg-mimetype@3.0.0",
-        "pkg:npm/ws@8.22.2"
+        "pkg:npm/ws@8.23.1"
       ]
     },
     {
@@ -37617,7 +37877,7 @@
       "dependsOn": [
         "pkg:npm/config-chain@1.1.13",
         "pkg:npm/editorconfig@1.0.7",
-        "pkg:npm/glob@14.0.2",
+        "pkg:npm/glob@14.0.6",
         "pkg:npm/js-cookie@3.0.7",
         "pkg:npm/nopt@7.2.1"
       ]
@@ -37896,7 +38156,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/minimatch@11.0.1",
+      "ref": "pkg:npm/minimatch@11.0.8",
       "dependsOn": [
         "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
         "pkg:npm/brace-expansion@5.0.13"
@@ -39079,7 +39339,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/ws@8.22.2",
+      "ref": "pkg:npm/ws@8.23.1",
       "dependsOn": []
     },
     {
@@ -39979,5 +40239,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 57
+  "version": 62
 }

@@ -41,6 +41,18 @@ data:
         Match   kube.*
         Rename  message log
 
+    # The server logs every ingest request it receives ("/api/k8s-logs/_multi"). Shipping those lines back into the index
+    # makes each batch write new log lines: about 99% of the documents (2.3 million an hour, 2026-11-30) were this loop.
+    # A canceled search also logs one "failed to do search" error per shard (hundreds per request), which fed the loop the
+    # same way. Those two kinds of line are dropped; the server's other warnings and errors still ship, and the pod's own
+    # log (kubectl logs) keeps everything.
+    # Scoped to the server's own container and anchored to its JSON log format, so no other workload can hide a log line by
+    # repeating these words.
+    [FILTER]
+        Name    grep
+        Match   kube.var.log.containers.zincsearch-0_zincsearch_zincsearch-*
+        Exclude log ^\{"level":"(info|error)",.*"message":"(/api/k8s-logs/_multi|failed to do search)"\}\s*$
+
     [FILTER]
         Name                kubernetes
         Match               kube.*

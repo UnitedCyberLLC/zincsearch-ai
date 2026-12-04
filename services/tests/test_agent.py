@@ -268,6 +268,27 @@ async def test_window_pipeline_stores_summary_alert_and_telemetry(db, monkeypatc
 
 
 @pytest.mark.asyncio
+async def test_a_busy_window_costs_one_model_call_not_a_map_reduce(db):
+    """Dozens of templates used to mean several CPU-bound calls plus a merge, and the scheduled pass timed out."""
+    def word(i: int, j: int) -> str:
+        n, out = (i + 1) * 131 + j * 17, ""
+        while n:
+            out, n = out + chr(97 + n % 26), n // 26
+        return out + "x" * (j % 3)
+
+    many = [LogDoc("k8s-logs", f"d{i}", f"2026-10-14T11:{i % 60:02d}:00Z", "shop", "p", "error",
+                   " ".join(word(i, j) for j in range(3 + i % 8))) for i in range(45)]
+    assert len(cluster(many, max_clusters=60)) > summarize.MAX_CLUSTERS, "the fixture must exceed the cap"
+    top = cluster(summarize.redact_docs(many)[0], summarize.MAX_CLUSTERS)
+    seen: list = []
+    s = Settings(agent_output_mode="tool", assistant_mode="tools", core_shared_secret="x")
+    model = scripted([good_summary([top[0].evidence[0]])], seen)
+    result = await summarize.summarize_window(s, FakeZinc(many), None, START, END, model_for=lambda name: model)
+    assert len(seen) == 1, "one model call for the whole window"
+    assert result.clusters <= summarize.MAX_CLUSTERS and result.documents == len(many)
+
+
+@pytest.mark.asyncio
 async def test_info_summaries_do_not_raise_alerts(db):
     s = Settings(agent_output_mode="tool", assistant_mode="tools", core_shared_secret="x")
     quiet = [LogDoc("k8s-logs", f"o{i}", "2026-10-14T11:00:00Z", "shop", "p", "info", f"GET /health 200 in {i}ms") for i in range(10)]

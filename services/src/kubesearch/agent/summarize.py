@@ -9,6 +9,7 @@ os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")  # a server log is no place 
 import asyncio
 import hashlib
 import json
+import logging
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -32,6 +33,11 @@ from .schemas import LogSummary
 from .templates import Cluster, cluster
 
 CLUSTERS_PER_CALL = 18
+# A busy window can mine dozens of templates. Each extra group of 18 is another CPU-bound model call plus a merge call
+# (about 90 to 200 seconds for 42 clusters, 2026-11-30, on a node that was also indexing), so the scheduled pass timed out.
+# Only the highest-weight clusters go to the model: one call. The rest are still counted in the window's document total.
+MAX_CLUSTERS = CLUSTERS_PER_CALL
+log = logging.getLogger(__name__)
 # Bounded generation: a small local model can loop, so cap the output and the wait.
 MODEL_SETTINGS: dict[str, Any] = {"temperature": 0.1, "max_tokens": 1800, "timeout": 180.0}
 
@@ -179,7 +185,7 @@ async def summarize_window(
     """The scheduled and on-demand pipeline. Raw logs are read, never stored; the summary is."""
     docs = await asyncio.to_thread(zinc.search_logs, start, end, query, namespace)
     docs, redactions = redact_docs(docs)
-    clusters = cluster(docs)
+    clusters = cluster(docs, MAX_CLUSTERS)
     model_for = model_for or (lambda n: make_model(n, settings))
     models = [settings.summarizer_model, settings.fallback_model]
     started = time.monotonic()
@@ -193,6 +199,8 @@ async def summarize_window(
         except Exception as e:  # noqa: BLE001 - recorded and retried with the fallback model
             last_error = "invalid_output" if "validation" in type(e).__name__.lower() or "retries" in str(e).lower() else "error"
             used = name
+            # The type and a short head of the message only: the message can echo model output, which is untrusted.
+            log.warning("summarizer model %s failed (%s): %s", name, type(e).__name__, str(e)[:120].replace("\n", " "))
     if summary is None:
         await asyncio.to_thread(_record_call, "summarize", used, phash or "none", redactions, started, last_error, actor)
         raise RuntimeError(f"summarization failed with {', '.join(dict.fromkeys(models))}: {last_error}")

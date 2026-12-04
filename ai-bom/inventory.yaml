@@ -344,12 +344,12 @@ entries:
   - id: tool/trivy
     kind: tool
     name: Trivy
-    version: 0.75.0
+    version: 0.77.0
     producer: Aqua Security Software Ltd.
     license: Apache-2.0
     origin: third-party
-    hash: {alg: SHA-256, value: 93f9da8e4ba5e0c1c76d8234ed2494cf9afb0a96fd21953e424bb795f3299b8e}
-    identifiers: {purl: "pkg:github/aquasecurity/trivy@v0.75.0"}
+    hash: {alg: SHA-256, value: ced1c210b96d6c27142c6d08b2abcd5a818cc3248c9d98deb23e8f93ed39ac37}
+    identifiers: {purl: "pkg:github/aquasecurity/trivy@v0.77.0"}
     description: Vulnerability and license scanner; also generates the dependency inventory for this BOM.
     external_references:
       - {type: vcs, url: "https://github.com/aquasecurity/trivy"}
@@ -573,10 +573,10 @@ entries:
     origin: third-party
     hash: {alg: SHA-256, value: 68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7}
     identifiers: {purl: "pkg:docker/skyhook-io/radar@sha256%3A68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7?repository_url=ghcr.io"}
-    description: Kubernetes web UI with a built-in MCP server (github.com/skyhook-io/radar), deployed in the radar namespace as a ClusterIP service on port 9280 and reached through a port-forward. The MCP endpoint is /mcp (streamable HTTP, no authentication). It lists 37 tools, including write tools (apply_resource, delete_resource, patch_resource, manage_workload, manage_node, manage_helm); its service account is bound to a get/list/watch ClusterRole, so the cluster refuses them (checked 2026-11-30). Pod exec is disabled (--disable-exec). The hash is the image manifest digest of the running image.
+    description: Kubernetes web UI with a built-in MCP server (github.com/skyhook-io/radar), deployed in the radar namespace as a ClusterIP service on port 9280 and reached through a port-forward. Installed with Helm (chart radar-1.20.2) with --mcp-read-only and --disable-helm-write, which moves the MCP endpoint to /mcp-readonly (streamable HTTP, no authentication) and lists 28 read-only tools; the default build lists 37 including write tools (apply_resource, delete_resource, patch_resource, manage_*). Its service account is also bound to a get/list/watch ClusterRole, and pod exec is disabled (--disable-exec). Checked 2026-11-30. The hash is the image manifest digest of the running image.
     external_references: [{type: vcs, url: "https://github.com/skyhook-io/radar"}]
     depends_on: [infra/radar-image]
-    properties: {role: runtime, mcp-name: radar, transport: streamable-http, image: "ghcr.io/skyhook-io/radar@sha256:68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7", tools: "37", rbac: read-only, network-policy: "default-deny; ingress only from the host"}
+    properties: {role: runtime, mcp-name: radar, transport: streamable-http, image: "ghcr.io/skyhook-io/radar@sha256:68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7", tools: "28", endpoint: /mcp-readonly, rbac: read-only, network-policy: "default-deny; ingress only from the host"}
 
   - id: mcp-server/cve-now
     kind: mcp-server
@@ -630,10 +630,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: 1ae903228341870477cf1c909468c13406d291b27472704f05db4494eaaeca94}
-    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3A1ae903228341870477cf1c909468c13406d291b27472704f05db4494eaaeca94?repository_url=localhost%3A32000"}
-    description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed as tag v0.1.0-wal5 to the local registry only. Carries the WAL empty-entry fix, 7-day log retention, the build-time version, the Integrations and Alerts page fixes and the Radar card. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-ai@sha256:1ae903228341870477cf1c909468c13406d291b27472704f05db4494eaaeca94", role: log-store-and-api}
+    hash: {alg: SHA-256, value: d3bd34dca1549048b0fa98e5c56758c698fcdd1de34691927f14713f14a8aeea}
+    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3Ad3bd34dca1549048b0fa98e5c56758c698fcdd1de34691927f14713f14a8aeea?repository_url=localhost%3A32000"}
+    description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed to the local registry only. Carries the WAL empty-entry fix, 7-day log retention, the build-time version, the Integrations and Alerts page fixes, the Radar card and its read-only MCP URL, and Flux active-state reporting. The hash is the manifest digest. Not signed yet.
+    properties: {image: "localhost:32000/kubesearch-ai@sha256:d3bd34dca1549048b0fa98e5c56758c698fcdd1de34691927f14713f14a8aeea", role: log-store-and-api}
 
   - id: infra/kubesearch-services-image
     kind: infrastructure
@@ -642,10 +642,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: 0a0e1347aaa862d93ddaf46728798415518ec26870e58d646156c8f0e76295af}
-    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3A0a0e1347aaa862d93ddaf46728798415518ec26870e58d646156c8f0e76295af?repository_url=localhost%3A32000"}
-    description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed as tag v0.1.0-alertsum3 to the local registry only. Adds the alert summary agent and the Flux, Keep and Mattermost version detectors. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-services@sha256:0a0e1347aaa862d93ddaf46728798415518ec26870e58d646156c8f0e76295af", role: services}
+    hash: {alg: SHA-256, value: 908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d}
+    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3A908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d?repository_url=localhost%3A32000"}
+    description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed to the local registry only. Adds the alert summary agent, the Flux, Keep and Mattermost version detectors, a one-call cap on each log summary window, and periodic 60s agent keep-alive heartbeats. The hash is the manifest digest. Not signed yet.
+    properties: {image: "localhost:32000/kubesearch-services@sha256:908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d", role: services}
 
   - id: infra/kubesearch-postgres-alpine-image
     kind: infrastructure

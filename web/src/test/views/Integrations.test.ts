@@ -304,4 +304,14 @@ describe("Integrations", () => {
     expect(down).toContain("port-forward");
     f.mockRestore();
   });
+
+  it("marks Flux active when its installed version is detected, and available otherwise", async () => {
+    mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
+    mocks.tools.mockResolvedValue({ tools: [] });
+    let w = await mountIt();
+    expect(w.get('[data-cy="integration-flux"]').text()).toContain("Available");
+    mocks.tools.mockResolvedValue({ tools: [tool({ id: "flux", name: "Flux", group: "gitops", installed: "v2.10.1", installed_source: "detected", latest: "v2.10.1", status: "current" })] });
+    w = await mountIt();
+    expect(w.get('[data-cy="integration-flux"]').text()).toContain("Active");
+  });
 });

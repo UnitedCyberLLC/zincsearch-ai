@@ -292,22 +292,22 @@ ${ex("owasp-cve-lite", "owasp.json")}
 owasp-cve-lite heal .` },
         { id: "drift", icon: "difference", title: t("ks.integrations.driftTitle"), desc: t("ks.integrations.driftDesc"), state: scanState("drift"), note: scanNote("drift"), setup: `# compares the manifests in k8s/ with the live objects; reads only, changes nothing\nuv run --package kubesearch-services python scripts/drift_check.py --out drift.json\n${ex("drift", "drift.json")}` },
       ];
+      const byTool = new Map(toolsQ.data.value.tools.map((x) => [x.id, x]));
       const ollama = status.data.value?.ollama;
       const coreActive: CardState = ints.data.value || status.data.value ? "active" : "available";
       const serverActive: CardState = server.data.value || ints.data.value ? "active" : "available";
       const tooling: Card[] = [
         { id: "ollama", icon: "psychology", title: "Ollama", desc: t("ks.integrations.ollamaDesc"), state: ollama ? (ollama.reachable && !ollama.models_missing.length ? "active" : "attention") : "waiting",
           note: ollama?.models_missing.length ? ollama.models_missing.join(", ") : undefined },
-        { id: "flux", icon: "sync_alt", title: "Flux", desc: t("ks.integrations.fluxDesc"), state: "available", setup: "flux --version\nflux check --pre\n# bootstrap or upgrade a cluster to the version shown above:\nflux install" },
+        { id: "flux", icon: "sync_alt", title: "Flux", desc: t("ks.integrations.fluxDesc"), state: byTool.get("flux")?.installed ? "active" : "available", setup: "flux --version\nflux check --pre\n# bootstrap or upgrade a cluster to the version shown above:\nflux install" },
         { id: "mcp", icon: "extension", title: "MCP server", desc: t("ks.integrations.mcpDesc"), state: coreActive, setup: `kubesearch-mcp --transport http  # streamable HTTP on :8091, bearer-token auth\n# client: { "url": "http://HOST:8091/mcp", "headers": { "Authorization": "Bearer ksat_..." } }` },
         { id: "cve-now", icon: "rss_feed", title: "cve.now MCP", desc: t("ks.integrations.cveNowDesc"), state: "available", note: "https://mcp.cve.now/mcp · search, execute", setup: `claude mcp add --transport http cve-now https://mcp.cve.now/mcp\n# or in mcp_config.json / .cursor/mcp.json:\n# { "mcpServers": { "cve-now": { "url": "https://mcp.cve.now/mcp" } } }` },
         { id: "chainloop", icon: "verified_user", title: "Chainloop", desc: t("ks.integrations.chainloopDesc"), state: chainloopState.value, note: chainloopUp.value === null ? undefined : t(chainloopUp.value ? "ks.integrations.chainloopUp" : "ks.integrations.chainloopDown", { url: chainloopUrl }), href: chainloopUrl },
-        { id: "radar", icon: "hub", title: "Radar", desc: t("ks.integrations.radarDesc"), state: radarState.value, note: radarUp.value === null ? undefined : t(radarUp.value ? "ks.integrations.radarUp" : "ks.integrations.radarDown", { url: radarUrl }), setup: "# Radar runs inside the cluster (radar namespace, ClusterIP). Open it on this machine with:\nkubectl -n radar port-forward svc/radar 9280:9280\n# then browse to http://127.0.0.1:9280 (MCP endpoint: http://127.0.0.1:9280/mcp)", href: radarUrl },
+        { id: "radar", icon: "hub", title: "Radar", desc: t("ks.integrations.radarDesc"), state: radarState.value, note: radarUp.value === null ? undefined : t(radarUp.value ? "ks.integrations.radarUp" : "ks.integrations.radarDown", { url: radarUrl }), setup: "# Radar runs inside the cluster (radar namespace, ClusterIP). Open it on this machine with:\nkubectl -n radar port-forward svc/radar 9280:9280\n# then browse to http://127.0.0.1:9280 (read-only MCP endpoint: http://127.0.0.1:9280/mcp-readonly)", href: radarUrl },
         { id: "cli", icon: "terminal", title: "kubesearch CLI", desc: t("ks.integrations.cliDesc"), state: serverActive, link: "/cli" },
         { id: "sbom", icon: "fact_check", title: t("ks.integrations.sbomTitle"), desc: t("ks.integrations.sbomDesc"), state: serverActive, setup: `# these need a token with the read scope (API tokens page)\nAUTH="Authorization: Bearer $KUBESEARCH_TOKEN"\ncurl -s -H "$AUTH" ${origin}/api/sbom -o kubesearch-ai.cdx.json\ncurl -s -H "$AUTH" ${origin}/api/sbom/signature -o kubesearch-ai.cdx.json.sig\ncurl -s -H "$AUTH" ${origin}/api/sbom/key -o cosign.pub\ncosign verify-blob --key cosign.pub --signature kubesearch-ai.cdx.json.sig kubesearch-ai.cdx.json` },
       ];
       const toolId = (cardId: string) => (cardId === "fluentbit" ? "fluent-bit" : cardId);
-      const byTool = new Map(toolsQ.data.value.tools.map((x) => [x.id, x]));
       const withTool = (cards: Card[]): Card[] => cards.map((c) => ({ ...c, tool: byTool.get(toolId(c.id)) }));
       return [
         { id: "alerting", title: t("ks.integrations.groupAlerting"), cards: withTool(alerting) },

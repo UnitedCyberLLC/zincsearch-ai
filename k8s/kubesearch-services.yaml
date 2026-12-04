@@ -193,7 +193,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: core
-          image: localhost:32000/kubesearch-services@sha256:0a0e1347aaa862d93ddaf46728798415518ec26870e58d646156c8f0e76295af
+          image: localhost:32000/kubesearch-services@sha256:908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d
           imagePullPolicy: IfNotPresent
           args: []
           # Alert channels: the optional kubesearch-integrations Secret (see k8s/README.md). Absent means no channel is on.
@@ -246,7 +246,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: agent
-          image: localhost:32000/kubesearch-services@sha256:0a0e1347aaa862d93ddaf46728798415518ec26870e58d646156c8f0e76295af
+          image: localhost:32000/kubesearch-services@sha256:908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d
           imagePullPolicy: IfNotPresent
           command: ["kubesearch-agent"]
           args: ["run"]
@@ -255,6 +255,8 @@ spec:
             # k8sgpt writes its settings under $HOME; the root filesystem is read-only, so point it at the tmp volume.
             - {name: HOME, value: /tmp}
             - {name: XDG_CONFIG_HOME, value: /tmp}
+            # Stable name so pod rollouts update one row in the agents table instead of leaving stale pod names behind.
+            - {name: KUBESEARCH_AGENT_NAME, value: kubesearch-agent}
             - name: KUBESEARCH_DATABASE_URL
               valueFrom: {secretKeyRef: {name: kubesearch-core, key: database-url}}
             - name: KUBESEARCH_CORE_SHARED_SECRET
@@ -309,7 +311,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: mcp
-          image: localhost:32000/kubesearch-services@sha256:0a0e1347aaa862d93ddaf46728798415518ec26870e58d646156c8f0e76295af
+          image: localhost:32000/kubesearch-services@sha256:908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d
           imagePullPolicy: IfNotPresent
           command: ["kubesearch-mcp"]
           args: ["--transport", "http"]
