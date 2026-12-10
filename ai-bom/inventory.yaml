@@ -630,10 +630,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: d3bd34dca1549048b0fa98e5c56758c698fcdd1de34691927f14713f14a8aeea}
-    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3Ad3bd34dca1549048b0fa98e5c56758c698fcdd1de34691927f14713f14a8aeea?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: 121c920dc146cff3c77ecfe805579cc82aa46b467eee6ccdb318ae317e666649}
+    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3A121c920dc146cff3c77ecfe805579cc82aa46b467eee6ccdb318ae317e666649?repository_url=localhost%3A32000"}
     description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed to the local registry only. Carries the WAL empty-entry fix, 7-day log retention, the build-time version, the Integrations and Alerts page fixes, the Radar card and its read-only MCP URL, and Flux active-state reporting. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-ai@sha256:d3bd34dca1549048b0fa98e5c56758c698fcdd1de34691927f14713f14a8aeea", role: log-store-and-api}
+    properties: {image: "localhost:32000/kubesearch-ai@sha256:121c920dc146cff3c77ecfe805579cc82aa46b467eee6ccdb318ae317e666649", role: log-store-and-api}
 
   - id: infra/kubesearch-services-image
     kind: infrastructure
@@ -642,10 +642,22 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: 908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d}
-    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3A908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d?repository_url=localhost%3A32000"}
-    description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed to the local registry only. Adds the alert summary agent, the Flux, Keep and Mattermost version detectors, a one-call cap on each log summary window, and periodic 60s agent keep-alive heartbeats. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-services@sha256:908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d", role: services}
+    hash: {alg: SHA-256, value: 6dd9cb739faa9b8c8d9747a7f86d62cf827e33f51b85437f74e16707d2eeb91f}
+    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3A6dd9cb739faa9b8c8d9747a7f86d62cf827e33f51b85437f74e16707d2eeb91f?repository_url=localhost%3A32000"}
+    description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed to the local registry only. Adds the alert summary agent, the Flux, Keep and Mattermost version detectors, a one-call cap on each log summary window, periodic 60s agent keep-alive heartbeats, and negative-status errorish filtering in templates. The hash is the manifest digest. Not signed yet.
+    properties: {image: "localhost:32000/kubesearch-services@sha256:6dd9cb739faa9b8c8d9747a7f86d62cf827e33f51b85437f74e16707d2eeb91f", role: services}
+
+  - id: infra/image-signing-key
+    kind: infrastructure
+    name: kubesearch-image-signing-public-key
+    version: 1
+    producer: United Cyber LLC
+    license: Apache-2.0
+    origin: first-party
+    path: ai-bom/image-signing.pub
+    identifiers: {purl: "pkg:generic/kubesearch-image-signing-public-key@1"}
+    description: Public half of the cosign key that signs the first-party images in the local registry (scripts/sign-images.sh). The private key stays in ~/.config/unitedcyber and is not in the repository. This key is separate from the BOM signing key (ai-bom/cosign.pub); scripts/scan-cluster-images.sh verifies images against it and records the result.
+    properties: {role: image-signature-verification}
 
   - id: infra/kubesearch-postgres-alpine-image
     kind: infrastructure

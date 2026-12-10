@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "28b2b0325d0e9cc29c7e41e7446f4b1e03a8d6a842ba3fea0e426f8732b905b9"
+        "value": "009c9e9f49d6ed0fe6cfb6ac8797eed17018955fbbdcba0953b0bdf2af63400a"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-12-02T15:22:49Z"
+    "timestamp": "2026-12-10T00:27:52Z"
   },
   "components": [
     {
@@ -796,6 +796,52 @@
       ]
     },
     {
+      "bom-ref": "infra/image-signing-key",
+      "type": "container",
+      "name": "kubesearch-image-signing-public-key",
+      "description": "Public half of the cosign key that signs the first-party images in the local registry (scripts/sign-images.sh). The private key stays in ~/.config/unitedcyber and is not in the repository. This key is separate from the BOM signing key (ai-bom/cosign.pub); scripts/scan-cluster-images.sh verifies images against it and records the result.",
+      "version": "1",
+      "manufacturer": {
+        "name": "United Cyber LLC"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:generic/kubesearch-image-signing-public-key@1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d5e6e70d64d9c155005f801d5bf70d27a874516feb0714ef24c97bba637d3ac4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "aibom:kind",
+          "value": "infrastructure"
+        },
+        {
+          "name": "aibom:origin",
+          "value": "first-party"
+        },
+        {
+          "name": "aibom:path",
+          "value": "ai-bom/image-signing.pub"
+        },
+        {
+          "name": "aibom:hash-method",
+          "value": "file-sha256"
+        },
+        {
+          "name": "aibom:role",
+          "value": "image-signature-verification"
+        }
+      ]
+    },
+    {
       "bom-ref": "infra/kubesearch-curl-image",
       "type": "container",
       "name": "kubesearch-curl",
@@ -1240,11 +1286,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-ai@sha256%3Ad3bd34dca1549048b0fa98e5c56758c698fcdd1de34691927f14713f14a8aeea?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-ai@sha256%3A121c920dc146cff3c77ecfe805579cc82aa46b467eee6ccdb318ae317e666649?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "d3bd34dca1549048b0fa98e5c56758c698fcdd1de34691927f14713f14a8aeea"
+          "content": "121c920dc146cff3c77ecfe805579cc82aa46b467eee6ccdb318ae317e666649"
         }
       ],
       "properties": [
@@ -1258,7 +1304,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-ai@sha256:d3bd34dca1549048b0fa98e5c56758c698fcdd1de34691927f14713f14a8aeea"
+          "value": "localhost:32000/kubesearch-ai@sha256:121c920dc146cff3c77ecfe805579cc82aa46b467eee6ccdb318ae317e666649"
         },
         {
           "name": "aibom:role",
@@ -1270,7 +1316,7 @@
       "bom-ref": "infra/kubesearch-services-image",
       "type": "container",
       "name": "kubesearch-services",
-      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed to the local registry only. Adds the alert summary agent, the Flux, Keep and Mattermost version detectors, a one-call cap on each log summary window, and periodic 60s agent keep-alive heartbeats. The hash is the manifest digest. Not signed yet.",
+      "description": "The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed to the local registry only. Adds the alert summary agent, the Flux, Keep and Mattermost version detectors, a one-call cap on each log summary window, periodic 60s agent keep-alive heartbeats, and negative-status errorish filtering in templates. The hash is the manifest digest. Not signed yet.",
       "version": "0.1.0",
       "manufacturer": {
         "name": "United Cyber LLC"
@@ -1282,11 +1328,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-services@sha256%3A908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-services@sha256%3A6dd9cb739faa9b8c8d9747a7f86d62cf827e33f51b85437f74e16707d2eeb91f?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d"
+          "content": "6dd9cb739faa9b8c8d9747a7f86d62cf827e33f51b85437f74e16707d2eeb91f"
         }
       ],
       "properties": [
@@ -1300,7 +1346,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-services@sha256:908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d"
+          "value": "localhost:32000/kubesearch-services@sha256:6dd9cb739faa9b8c8d9747a7f86d62cf827e33f51b85437f74e16707d2eeb91f"
         },
         {
           "name": "aibom:role",
@@ -34631,6 +34677,10 @@
       "dependsOn": []
     },
     {
+      "ref": "infra/image-signing-key",
+      "dependsOn": []
+    },
+    {
       "ref": "infra/kubesearch-curl-image",
       "dependsOn": []
     },
@@ -34702,6 +34752,7 @@
         "agent/impeccable-finish-reviewer",
         "agent/impeccable-manual-edit-applier",
         "ai-system/kubesearch-triage",
+        "infra/image-signing-key",
         "infra/kubesearch-curl-image",
         "infra/kubesearch-device-plugin-image",
         "infra/kubesearch-gpu-operator-image",
@@ -40239,5 +40290,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 62
+  "version": 65
 }
