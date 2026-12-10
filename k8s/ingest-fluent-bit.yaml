@@ -53,6 +53,18 @@ data:
         Match   kube.var.log.containers.zincsearch-0_zincsearch_zincsearch-*
         Exclude log ^\{"level":"(info|error)",.*"message":"(/api/k8s-logs/_multi|failed to do search)"\}\s*$
 
+    # Radar's ServiceAccount intentionally lacks Secrets RBAC; drop that recurring topology warning while keeping all other Radar logs.
+    [FILTER]
+        Name    grep
+        Match   kube.var.log.containers.radar-*_radar_radar-*
+        Exclude log ^[0-9]{4}/[0-9]{2}/[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} WARNING \[topology\] Failed to list Secrets: secrets not available \(RBAC not granted\)\s*$
+
+    # calico-apiserver logs client-cancelled discovery requests with error="<nil>"; drop only those benign noise lines.
+    [FILTER]
+        Name    grep
+        Match   kube.var.log.containers.calico-apiserver-*_calico-system_calico-apiserver-*
+        Exclude log level=error msg="(Timeout or abort while handling|Post-timeout activity)".*error="<nil>" klog-logger=tigera-apiserver
+
     [FILTER]
         Name                kubernetes
         Match               kube.*
