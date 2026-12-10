@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "009c9e9f49d6ed0fe6cfb6ac8797eed17018955fbbdcba0953b0bdf2af63400a"
+        "value": "afe9682ff290f55cc515be9a3b71c89909729e8983a5c701b8f486b3ae27f62b"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-12-10T00:27:52Z"
+    "timestamp": "2026-12-10T02:43:35Z"
   },
   "components": [
     {
@@ -33324,7 +33324,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "ae0fb1b8cd11f28aba4f360ba663903594194c179c9436b491c0c535081a33ae"
+          "content": "4c9f2d3f31cd0e78314ba242e40cb3b41fa6623c17fa4e4a0550483e75578ab2"
         }
       ],
       "externalReferences": [
@@ -33392,7 +33392,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8b05fee4ae93a7eafc07cd9671ebcca1edf1444d01f0148f35ee290beac05f1d"
+          "content": "3fbe4b3cbc67ca581a9ffbe47abe04aede5b74e506577a3af2f5e6e232d2d611"
         }
       ],
       "externalReferences": [
@@ -33460,7 +33460,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2529ebaad6e9898fbf79c648c7fed40cb97b8f16f9ac0fdae0c45e6937c9055a"
+          "content": "066706813572a42145ab13041f6cbd0714dc57dd7c94a0dd452bc7308c075459"
         }
       ],
       "externalReferences": [
@@ -40290,5 +40290,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 65
+  "version": 66
 }
