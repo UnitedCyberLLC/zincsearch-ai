@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "229f9ebedfc6611c42edf2cdd8eeef109423bf69814646c0ffb26f05a3ef8249"
+        "value": "bdf64236914b63a602fbe376d1920ae88c4f64000452191c460c77f3853f5cbf"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-12-10T02:53:12Z"
+    "timestamp": "2026-12-10T05:41:38Z"
   },
   "components": [
     {
@@ -117,7 +117,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "32224cc7db4ed1501aa5658eeba80a00d4067a3df1aca220efe2564aca8aebb0"
+          "content": "af7ede14353ebf86008409dbef94cdd0cefc9092b3b2026718266abb3fce8363"
         }
       ],
       "properties": [
@@ -171,7 +171,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "9a03fe21f7e5a198f993da956dd434b77cfbdf625aeaf36fbc897ed3f046b11e"
+          "content": "42b042b0d237c24649f54ac0ac6a342ee86682e795fb4bde77dbb38adc5bda87"
         }
       ],
       "properties": [
@@ -425,7 +425,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a782e07c75f62c9eb661a9f312ddbc363af841bdc620cc605570a82a6295c62b"
+          "content": "f6a1a4f87499aa80b99965449c48a72f8b75b15ccced452768240ae4c4c2be8a"
         }
       ],
       "properties": [
@@ -1440,8 +1440,8 @@
       "bom-ref": "infra/radar-image",
       "type": "container",
       "name": "radar",
-      "description": "The Radar image (tag 1.20.2, published 2026-11-09), installed from the Helm chart radar-1.20.2 into the radar namespace. Runs as user 65532 with a read-only root filesystem. The hash is the manifest digest.",
-      "version": "1.20.2",
+      "description": "The Radar image (tag 1.22.2, published 2026-12-02), installed from the Helm chart radar-1.22.2 into the radar namespace. Runs as user 65532 with a read-only root filesystem. The hash is the manifest digest.",
+      "version": "1.22.2",
       "manufacturer": {
         "name": "skyhook-io"
       },
@@ -1452,11 +1452,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/skyhook-io/radar@sha256%3A68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7?repository_url=ghcr.io",
+      "purl": "pkg:docker/skyhook-io/radar@sha256%3A8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7?repository_url=ghcr.io",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7"
+          "content": "8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7"
         }
       ],
       "properties": [
@@ -1470,7 +1470,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "ghcr.io/skyhook-io/radar@sha256:68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7"
+          "value": "ghcr.io/skyhook-io/radar@sha256:8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7"
         },
         {
           "name": "aibom:role",
@@ -1593,8 +1593,8 @@
       "bom-ref": "mcp-server/radar",
       "type": "application",
       "name": "radar",
-      "description": "Kubernetes web UI with a built-in MCP server (github.com/skyhook-io/radar), deployed in the radar namespace as a ClusterIP service on port 9280 and reached through a port-forward. Installed with Helm (chart radar-1.20.2) with --mcp-read-only and --disable-helm-write, which moves the MCP endpoint to /mcp-readonly (streamable HTTP, no authentication) and lists 28 read-only tools; the default build lists 37 including write tools (apply_resource, delete_resource, patch_resource, manage_*). Its service account is also bound to a get/list/watch ClusterRole, and pod exec is disabled (--disable-exec). Checked 2026-11-30. The hash is the image manifest digest of the running image.",
-      "version": "1.20.2",
+      "description": "Kubernetes web UI with a built-in MCP server (github.com/skyhook-io/radar), deployed in the radar namespace as a ClusterIP service on port 9280 and reached through a port-forward. Installed with Helm (chart radar-1.22.2) with --mcp-read-only and --disable-helm-write, which moves the MCP endpoint to /mcp-readonly (streamable HTTP, no authentication) and lists 28 read-only tools; the default build lists 37 including write tools (apply_resource, delete_resource, patch_resource, manage_*). Its service account is also bound to a get/list/watch ClusterRole, and pod exec is disabled (--disable-exec). Checked 2026-11-30. The hash is the image manifest digest of the running image.",
+      "version": "1.22.2",
       "manufacturer": {
         "name": "skyhook-io"
       },
@@ -1605,11 +1605,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/skyhook-io/radar@sha256%3A68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7?repository_url=ghcr.io",
+      "purl": "pkg:docker/skyhook-io/radar@sha256%3A8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7?repository_url=ghcr.io",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7"
+          "content": "8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7"
         }
       ],
       "externalReferences": [
@@ -1633,7 +1633,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "ghcr.io/skyhook-io/radar@sha256:68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7"
+          "value": "ghcr.io/skyhook-io/radar@sha256:8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7"
         },
         {
           "name": "aibom:mcp-name",
@@ -8655,11 +8655,11 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40intlify/core-base@11.4.18",
+      "bom-ref": "pkg:npm/%40intlify/core-base@11.4.25",
       "type": "library",
       "group": "@intlify",
       "name": "core-base",
-      "version": "11.4.18",
+      "version": "11.4.25",
       "licenses": [
         {
           "license": {
@@ -8667,11 +8667,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40intlify/core-base@11.4.18",
+      "purl": "pkg:npm/%40intlify/core-base@11.4.25",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "@intlify/core-base@11.4.18"
+          "value": "@intlify/core-base@11.4.25"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -8685,16 +8685,16 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "babc94edc95138a209b022ccf08f09e86038a70f44548e410a9b67150b25a545c63e3fdd0ab96b8b139a57fea02f58cb5d97b71e5f18637c8d8b6e1b81f86f07"
+          "content": "b060240e3d884ffdaeaaf3c791a56c8c01d9851f4e797b7be8f3277415d77dc3402cef18b0e7bdeaba2ed15c50ab891824a8c1c159e78f0b9f95d64e0986d72d"
         }
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40intlify/devtools-types@11.4.18",
+      "bom-ref": "pkg:npm/%40intlify/devtools-types@11.4.25",
       "type": "library",
       "group": "@intlify",
       "name": "devtools-types",
-      "version": "11.4.18",
+      "version": "11.4.25",
       "licenses": [
         {
           "license": {
@@ -8702,11 +8702,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40intlify/devtools-types@11.4.18",
+      "purl": "pkg:npm/%40intlify/devtools-types@11.4.25",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "@intlify/devtools-types@11.4.18"
+          "value": "@intlify/devtools-types@11.4.25"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -8720,16 +8720,16 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "27bfcf5b8c124a28d5cd1f23e7bf2adbefc72023db034f5184220c66c2c710bf0f95191d5d755a761ba7af12ceadef1c05ef1d0cae78f76d9fae96b467552298"
+          "content": "f639081f0dbad4bdeff46a6a4bf01ca2ecd843cb52c35363721e9f8adc30039a9c9652231b1b86d7af5845f777a98557c401507f840dc3adaf8273b29aeacef0"
         }
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40intlify/message-compiler@11.4.18",
+      "bom-ref": "pkg:npm/%40intlify/message-compiler@11.4.25",
       "type": "library",
       "group": "@intlify",
       "name": "message-compiler",
-      "version": "11.4.18",
+      "version": "11.4.25",
       "licenses": [
         {
           "license": {
@@ -8737,11 +8737,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40intlify/message-compiler@11.4.18",
+      "purl": "pkg:npm/%40intlify/message-compiler@11.4.25",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "@intlify/message-compiler@11.4.18"
+          "value": "@intlify/message-compiler@11.4.25"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -8755,16 +8755,16 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "f6fdacd3e988b896853b25817d9047ad5fe0f552c51ffe28b31ff3690e760604fa150923bd35875b236b882311a96b373c4b812b2b26c1353098da60f623e327"
+          "content": "54abd0496e4071da1e532ee12464a6b56a94e60b525fc25d46378dbd68545569885ca5ab05c4182b27df9ad640a9d581b4b478c57352f195e452a94ddd7b4253"
         }
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40intlify/shared@11.4.18",
+      "bom-ref": "pkg:npm/%40intlify/shared@11.4.25",
       "type": "library",
       "group": "@intlify",
       "name": "shared",
-      "version": "11.4.18",
+      "version": "11.4.25",
       "licenses": [
         {
           "license": {
@@ -8772,11 +8772,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40intlify/shared@11.4.18",
+      "purl": "pkg:npm/%40intlify/shared@11.4.25",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "@intlify/shared@11.4.18"
+          "value": "@intlify/shared@11.4.25"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -8790,7 +8790,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "f2aed447f78014fd313999dd68294a61e87f95691c20f399916b14f3908c47d0582e34de68436900559f141bee508f1f173d010ed66f47f7e06f08a241aa9c0e"
+          "content": "43ad04a88739e05647c4c360b2e77d170432c0fc210b3701d363937c3f2ce29a29a199fa015db8b15f0c4240f305bd0b976eefdd8069e0a1b06db8e712c1446a"
         }
       ]
     },
@@ -13779,10 +13779,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/brace-expansion@5.0.13",
+      "bom-ref": "pkg:npm/brace-expansion@5.1.2",
       "type": "library",
       "name": "brace-expansion",
-      "version": "5.0.13",
+      "version": "5.1.2",
       "licenses": [
         {
           "license": {
@@ -13790,11 +13790,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/brace-expansion@5.0.13",
+      "purl": "pkg:npm/brace-expansion@5.1.2",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "brace-expansion@5.0.13"
+          "value": "brace-expansion@5.1.2"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -13808,7 +13808,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "561ddd9856dce3065ea31eccf48ff42fd19f15df374aee3ec82724fce17d1a2fcffdd0079f4453ed7e0af51ee030d3210dc9370ef851e905ec9d07638e0c0dbd"
+          "content": "10b858dc911eac805b8605beae1d3ff2096464068caa7d71dc102fa77c9350b4841a8ccc2bfe4f4fa59374182c76f26ac309afecc01034ec9d7d86ef2b55607f"
         }
       ]
     },
@@ -18275,10 +18275,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/glob@14.0.6",
+      "bom-ref": "pkg:npm/glob@14.0.7",
       "type": "library",
       "name": "glob",
-      "version": "14.0.6",
+      "version": "14.0.7",
       "licenses": [
         {
           "license": {
@@ -18286,11 +18286,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/glob@14.0.6",
+      "purl": "pkg:npm/glob@14.0.7",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "glob@14.0.6"
+          "value": "glob@14.0.7"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -18304,7 +18304,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3b05e354fdacbd8e44c8b63be557a4f7a0bca8ae3782aaede31b19faa4882dd9da12224f5e477ada671f512371fd3404ad045dbb9b8ce6417aeec7ce36b6a02b"
+          "content": "a1bf0fd156f212370b1b6c9c3589b3621663eb992470de5beedb799a81a14eadeb917b6e53c301fa2d062333ed2e7487545d8390ae0cfa7411a230efb0e19527"
         }
       ]
     },
@@ -22159,10 +22159,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/minimatch@11.0.8",
+      "bom-ref": "pkg:npm/minimatch@11.0.10",
       "type": "library",
       "name": "minimatch",
-      "version": "11.0.8",
+      "version": "11.0.10",
       "licenses": [
         {
           "license": {
@@ -22170,11 +22170,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/minimatch@11.0.8",
+      "purl": "pkg:npm/minimatch@11.0.10",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "minimatch@11.0.8"
+          "value": "minimatch@11.0.10"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -22188,7 +22188,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "9c542e6124d5ac6bf2b15069b39221fb405d9d814dfc28f70bcd7aafafa9ef22be147ad52c61383b837d005c3292b94d96f3361d8b7e45a775522ae8ea1f3c22"
+          "content": "2f7fdc8e143913a95fb74542a7fda63b721cef8467bad2b2debcfb886c29ffac3584a70edbada0dab6df69c172c3a7818a0e4e748d27bb93e9b80d3f590b3d4f"
         }
       ]
     },
@@ -28597,10 +28597,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/vue-i18n@11.4.18",
+      "bom-ref": "pkg:npm/vue-i18n@11.4.25",
       "type": "library",
       "name": "vue-i18n",
-      "version": "11.4.18",
+      "version": "11.4.25",
       "licenses": [
         {
           "license": {
@@ -28608,11 +28608,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/vue-i18n@11.4.18",
+      "purl": "pkg:npm/vue-i18n@11.4.25",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "vue-i18n@11.4.18"
+          "value": "vue-i18n@11.4.25"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -28626,7 +28626,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "34c3ce4eba925153c9c52ba2622d2e276ab46d9a2fa06b906f5de163d951fb2c1bfc53ad251a17ab13d170effae020de778b6493d959ea144f1bb1c13f59f1be"
+          "content": "24b317ba59de6d859a30ac5ac594dfe746b9c771104adca502a53c9f0de3037b3fc7701c349c256f24c448df906dbc5b8645c1c0c73cc58399bd1a08621b3dd3"
         }
       ]
     },
@@ -34836,7 +34836,7 @@
         "pkg:npm/typescript@5.9.3",
         "pkg:npm/vite@6.4.6",
         "pkg:npm/vitest@4.1.12",
-        "pkg:npm/vue-i18n@11.4.18",
+        "pkg:npm/vue-i18n@11.4.25",
         "pkg:npm/vue-router@4.6.4",
         "pkg:npm/vue-tsc@3.3.14",
         "pkg:npm/vue3-apexcharts@1.4.1",
@@ -35951,29 +35951,29 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40intlify/core-base@11.4.18",
+      "ref": "pkg:npm/%40intlify/core-base@11.4.25",
       "dependsOn": [
-        "pkg:npm/%40intlify/devtools-types@11.4.18",
-        "pkg:npm/%40intlify/message-compiler@11.4.18",
-        "pkg:npm/%40intlify/shared@11.4.18"
+        "pkg:npm/%40intlify/devtools-types@11.4.25",
+        "pkg:npm/%40intlify/message-compiler@11.4.25",
+        "pkg:npm/%40intlify/shared@11.4.25"
       ]
     },
     {
-      "ref": "pkg:npm/%40intlify/devtools-types@11.4.18",
+      "ref": "pkg:npm/%40intlify/devtools-types@11.4.25",
       "dependsOn": [
-        "pkg:npm/%40intlify/core-base@11.4.18",
-        "pkg:npm/%40intlify/shared@11.4.18"
+        "pkg:npm/%40intlify/core-base@11.4.25",
+        "pkg:npm/%40intlify/shared@11.4.25"
       ]
     },
     {
-      "ref": "pkg:npm/%40intlify/message-compiler@11.4.18",
+      "ref": "pkg:npm/%40intlify/message-compiler@11.4.25",
       "dependsOn": [
-        "pkg:npm/%40intlify/shared@11.4.18",
+        "pkg:npm/%40intlify/shared@11.4.25",
         "pkg:npm/source-map-js@1.2.2"
       ]
     },
     {
-      "ref": "pkg:npm/%40intlify/shared@11.4.18",
+      "ref": "pkg:npm/%40intlify/shared@11.4.25",
       "dependsOn": []
     },
     {
@@ -36788,7 +36788,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/brace-expansion@5.0.13",
+      "ref": "pkg:npm/brace-expansion@5.1.2",
       "dependsOn": [
         "pkg:npm/balanced-match@4.0.4"
       ]
@@ -37141,7 +37141,7 @@
       "dependsOn": [
         "pkg:npm/%40one-ini/wasm@0.1.1",
         "pkg:npm/commander@10.0.1",
-        "pkg:npm/minimatch@11.0.8",
+        "pkg:npm/minimatch@11.0.10",
         "pkg:npm/semver@7.8.6"
       ]
     },
@@ -37613,9 +37613,9 @@
       ]
     },
     {
-      "ref": "pkg:npm/glob@14.0.6",
+      "ref": "pkg:npm/glob@14.0.7",
       "dependsOn": [
-        "pkg:npm/minimatch@11.0.8",
+        "pkg:npm/minimatch@11.0.10",
         "pkg:npm/minipass@7.1.3",
         "pkg:npm/path-scurry@3.0.0"
       ]
@@ -37928,7 +37928,7 @@
       "dependsOn": [
         "pkg:npm/config-chain@1.1.13",
         "pkg:npm/editorconfig@1.0.7",
-        "pkg:npm/glob@14.0.6",
+        "pkg:npm/glob@14.0.7",
         "pkg:npm/js-cookie@3.0.7",
         "pkg:npm/nopt@7.2.1"
       ]
@@ -38207,10 +38207,10 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/minimatch@11.0.8",
+      "ref": "pkg:npm/minimatch@11.0.10",
       "dependsOn": [
         "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
-        "pkg:npm/brace-expansion@5.0.13"
+        "pkg:npm/brace-expansion@5.1.2"
       ]
     },
     {
@@ -39290,11 +39290,11 @@
       ]
     },
     {
-      "ref": "pkg:npm/vue-i18n@11.4.18",
+      "ref": "pkg:npm/vue-i18n@11.4.25",
       "dependsOn": [
-        "pkg:npm/%40intlify/core-base@11.4.18",
-        "pkg:npm/%40intlify/devtools-types@11.4.18",
-        "pkg:npm/%40intlify/shared@11.4.18",
+        "pkg:npm/%40intlify/core-base@11.4.25",
+        "pkg:npm/%40intlify/devtools-types@11.4.25",
+        "pkg:npm/%40intlify/shared@11.4.25",
         "pkg:npm/%40vue/devtools-api@6.6.4",
         "pkg:npm/vue@3.5.45"
       ]
@@ -40290,5 +40290,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 67
+  "version": 68
 }

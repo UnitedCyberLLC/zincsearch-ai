@@ -567,16 +567,16 @@ entries:
   - id: mcp-server/radar
     kind: mcp-server
     name: radar
-    version: 1.20.2
+    version: 1.22.2
     producer: skyhook-io
     license: Apache-2.0
     origin: third-party
-    hash: {alg: SHA-256, value: 68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7}
-    identifiers: {purl: "pkg:docker/skyhook-io/radar@sha256%3A68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7?repository_url=ghcr.io"}
-    description: Kubernetes web UI with a built-in MCP server (github.com/skyhook-io/radar), deployed in the radar namespace as a ClusterIP service on port 9280 and reached through a port-forward. Installed with Helm (chart radar-1.20.2) with --mcp-read-only and --disable-helm-write, which moves the MCP endpoint to /mcp-readonly (streamable HTTP, no authentication) and lists 28 read-only tools; the default build lists 37 including write tools (apply_resource, delete_resource, patch_resource, manage_*). Its service account is also bound to a get/list/watch ClusterRole, and pod exec is disabled (--disable-exec). Checked 2026-11-30. The hash is the image manifest digest of the running image.
+    hash: {alg: SHA-256, value: 8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7}
+    identifiers: {purl: "pkg:docker/skyhook-io/radar@sha256%3A8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7?repository_url=ghcr.io"}
+    description: Kubernetes web UI with a built-in MCP server (github.com/skyhook-io/radar), deployed in the radar namespace as a ClusterIP service on port 9280 and reached through a port-forward. Installed with Helm (chart radar-1.22.2) with --mcp-read-only and --disable-helm-write, which moves the MCP endpoint to /mcp-readonly (streamable HTTP, no authentication) and lists 28 read-only tools; the default build lists 37 including write tools (apply_resource, delete_resource, patch_resource, manage_*). Its service account is also bound to a get/list/watch ClusterRole, and pod exec is disabled (--disable-exec). Checked 2026-11-30. The hash is the image manifest digest of the running image.
     external_references: [{type: vcs, url: "https://github.com/skyhook-io/radar"}]
     depends_on: [infra/radar-image]
-    properties: {role: runtime, mcp-name: radar, transport: streamable-http, image: "ghcr.io/skyhook-io/radar@sha256:68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7", tools: "28", endpoint: /mcp-readonly, rbac: read-only, network-policy: "default-deny; ingress only from the host"}
+    properties: {role: runtime, mcp-name: radar, transport: streamable-http, image: "ghcr.io/skyhook-io/radar@sha256:8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7", tools: "28", endpoint: /mcp-readonly, rbac: read-only, network-policy: "default-deny; ingress only from the host"}
 
   - id: mcp-server/cve-now
     kind: mcp-server
@@ -686,14 +686,14 @@ entries:
   - id: infra/radar-image
     kind: infrastructure
     name: radar
-    version: 1.20.2
+    version: 1.22.2
     producer: skyhook-io
     license: Apache-2.0
     origin: third-party
-    hash: {alg: SHA-256, value: 68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7}
-    identifiers: {purl: "pkg:docker/skyhook-io/radar@sha256%3A68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7?repository_url=ghcr.io"}
-    description: The Radar image (tag 1.20.2, published 2026-11-09), installed from the Helm chart radar-1.20.2 into the radar namespace. Runs as user 65532 with a read-only root filesystem. The hash is the manifest digest.
-    properties: {image: "ghcr.io/skyhook-io/radar@sha256:68fe38aeb010a0a4b5110667a03a97b2e03f045559acdc31721a1f6c529f6cb7", role: kubernetes-ui}
+    hash: {alg: SHA-256, value: 8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7}
+    identifiers: {purl: "pkg:docker/skyhook-io/radar@sha256%3A8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7?repository_url=ghcr.io"}
+    description: The Radar image (tag 1.22.2, published 2026-12-02), installed from the Helm chart radar-1.22.2 into the radar namespace. Runs as user 65532 with a read-only root filesystem. The hash is the manifest digest.
+    properties: {image: "ghcr.io/skyhook-io/radar@sha256:8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7", role: kubernetes-ui}
 
   - id: infra/kubesearch-python-image
     kind: infrastructure
