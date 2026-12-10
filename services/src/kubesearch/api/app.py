@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 import asyncio
 import time
 from collections.abc import Callable
@@ -128,6 +130,8 @@ def _http(e: Exception) -> HTTPException:
         return HTTPException(409, str(e))
     return HTTPException(500, "internal error")
 
+
+log = logging.getLogger(__name__)
 
 def create_app(services: Services | None = None, migrate_on_start: bool = False) -> FastAPI:
     svc = services or Services(get_settings())
@@ -268,9 +272,14 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
 
     @app.get("/v1/inventory", tags=["inventory"])
     def inventory(_: Identity = Depends(current_identity)) -> dict[str, Any]:
-        """Container images known from scans, with open findings, signature and SBOM state."""
+        """Container images from scans and the running cluster: placement, open findings, signature, SBOM and update notes."""
+        try:
+            running = svc.kube.workload_images() if svc.kube is not None and hasattr(svc.kube, "workload_images") else []
+        except Exception:  # noqa: BLE001 - an unreachable cluster must not break the page
+            log.warning("inventory: could not list running pods", exc_info=True)
+            running = []
         with db.connection() as conn, conn.transaction():
-            return repo.inventory(conn)
+            return repo.inventory(conn, running)
 
     @app.post("/v1/inventory/retire", tags=["inventory"])
     def inventory_retire(body: RetireBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:

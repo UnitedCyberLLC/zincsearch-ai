@@ -19,7 +19,7 @@ from typing import Any
 import httpx
 
 from .config import Settings
-from .repo import Conn
+from .repo import Conn, split_image
 
 CACHE_TTL = timedelta(hours=24)
 RETRY_AFTER_ERROR = timedelta(minutes=15)
@@ -50,6 +50,8 @@ TOOLS: dict[str, dict[str, Any]] = {
              "how": "Update Keep to {to} on the cluster that runs it ({url}), then send a test alert from the console."},
     "mattermost": {"name": "Mattermost", "group": "alerting", "repo": "mattermost/mattermost", "needs": "mattermost",
                    "how": "Update Mattermost to {to} ({url}) following its own upgrade guide, then send a test message from the console."},
+    "radar": {"name": "Radar", "group": "tooling", "repo": "skyhook-io/radar",
+              "how": "Upgrade the radar Helm release in the radar namespace to {to} ({url}). Read the upgrade notes first, then open the UI."},
     "ollama": {"name": "Ollama", "group": "tooling", "repo": "ollama/ollama",
                "how": "Update Ollama to {to} on the node that runs it ({url}), then check the models are still loaded."},
 }
@@ -130,6 +132,19 @@ def _detect_flux(kube: Any) -> str | None:
     return v if v and parse_version(v) else None
 
 
+def _detect_radar(kube: Any) -> str | None:
+    """The tag of the running Radar image (the chart puts no version label on its pods)."""
+    try:
+        images = kube.workload_images() if kube is not None and hasattr(kube, "workload_images") else []
+    except Exception:  # noqa: BLE001 - an unreachable cluster must not break the page
+        return None
+    for w in images:
+        tag = split_image(w["image"])["tag"]
+        if w["namespace"] == "radar" and w["component"] == "radar" and parse_version(tag):
+            return tag
+    return None
+
+
 def _detect_mattermost(settings: Settings, client: httpx.Client) -> str | None:
     """Only the server's address is used (never the webhook path, which is the credential). The ping answers with X-Version-Id."""
     try:
@@ -154,7 +169,7 @@ def enabled_tools(settings: Settings) -> set[str]:
 def record_detected(conn: Conn, settings: Settings, client: httpx.Client, kube: Any = None) -> None:
     """Ask the tools the core can reach for their own version and remember the answer."""
     on = enabled_tools(settings)
-    found = [("ollama", _detect_ollama(settings, client)), ("k8sgpt", _detect_k8sgpt()), ("fluent-bit", _detect_fluent_bit(kube)), ("flux", _detect_flux(kube))]
+    found = [("ollama", _detect_ollama(settings, client)), ("k8sgpt", _detect_k8sgpt()), ("fluent-bit", _detect_fluent_bit(kube)), ("flux", _detect_flux(kube)), ("radar", _detect_radar(kube))]
     if "keep" in on:
         found.append(("keep", _detect_keep(settings, client)))
     if "mattermost" in on:

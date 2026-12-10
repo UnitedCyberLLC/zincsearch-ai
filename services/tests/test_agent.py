@@ -89,6 +89,17 @@ def test_clusters_collapse_repeats_and_rank_errors_first():
     assert "<*>" in cs[1].template or "NUM" in cs[1].template or "IP" in cs[1].template, "variable parts are masked"
 
 
+def test_benign_negative_status_fields_are_not_weighted_as_errors():
+    benign = LogDoc("k8s-logs", "ok1", "2026-10-14T11:00:00Z", "calico-system", "calico-node-1", "info",
+                    'Re-evaluated workload endpoint status failed=false error="<nil>"')
+    real_err = LogDoc("k8s-logs", "e1", "2026-10-14T11:00:01Z", "calico-system", "calico-node-1", "info",
+                      "Re-evaluated workload endpoint status failed=true")
+    cs = cluster([benign, real_err])
+    assert len(cs) == 2
+    assert "failed=true" in cs[0].template and cs[0].weight > cs[1].weight
+    assert cs[1].weight < 1500, "failed=false and error=<nil> must not trigger the +500 errorish boost"
+
+
 def test_clusters_ignore_empty_messages_and_cap_the_count():
     many = [LogDoc("i", f"d{i}", "", "n", "p", "info", f"unique event kind{i} alpha{i}{i} beta") for i in range(200)]
     many.append(LogDoc("i", "e", "", "n", "p", "info", "   "))

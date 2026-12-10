@@ -16,7 +16,11 @@ from drain3.template_miner_config import TemplateMinerConfig
 from ..zinc import LogDoc
 
 _LEVEL_WEIGHT = {"fatal": 5, "critical": 5, "panic": 5, "error": 4, "err": 4, "warn": 3, "warning": 3, "info": 1, "debug": 0}
-_ERRORISH = re.compile(r"\b(error|fail(ed|ure)?|exception|panic|fatal|denied|refused|timeout|oom|killed|crash|back-?off|unauthori[sz]ed|forbidden|invalid)\b", re.I)
+_ERRORISH = re.compile(
+    r"\b(?:(?:error|fail(?:ed|ure)?)(?!\s*[:=]\s*\"?(?:false|0|<nil>|nil|null|none)(?![\w-]))"
+    r"|exception|panic|fatal|denied|refused|timeout|oom|killed|crash|back-?off|unauthori[sz]ed|forbidden|invalid)\b",
+    re.I,
+)
 SAMPLES_PER_CLUSTER = 5
 
 

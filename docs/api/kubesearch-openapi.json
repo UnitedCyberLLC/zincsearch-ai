@@ -3687,7 +3687,7 @@
     },
     "/api/v1/inventory": {
       "get": {
-        "description": "Container images known from scans, with open findings, signature and SBOM state.",
+        "description": "Container images from scans and the running cluster: placement, open findings, signature, SBOM and update notes.",
         "operationId": "inventory_v1_inventory_get",
         "parameters": [
           {

@@ -11,6 +11,7 @@ from pydantic import TypeAdapter
 
 from . import actions, db, notify
 from .config import Settings, get_settings
+from .update_notes import note_for
 from .security import Identity
 from .kube import Kube
 from .models import SEVERITY_ORDER, Action, AlertIn, ParsedReport, ProposalIn
@@ -263,7 +264,16 @@ def vulnerability_trend(conn: Conn, days: int = 30, cluster: str | None = None) 
     return {"cluster": cl, "days": days, "points": points, "current": {k: last.get(k, 0) for k in ("critical", "high", "medium", "low", "total")}, "change": change}
 
 
-def inventory(conn: Conn) -> dict[str, Any]:
+def split_image(ref: str) -> dict[str, str | None]:
+    """repository and tag of an image reference; a reference pinned only by digest shows the short digest as its tag."""
+    name, _, digest = ref.partition("@")
+    head, _, last = name.rpartition("/")
+    last, _, tag = last.partition(":")
+    repository = f"{head}/{last}" if head else last
+    return {"repository": repository, "tag": tag or (digest[:19] if digest else None)}
+
+
+def inventory(conn: Conn, running: list[dict[str, str]] | None = None) -> dict[str, Any]:
     """Container images known from scan results: where they run, what is open on them, and whether a signature and an SBOM exist.
     An image no scan has reported on is not listed, and a clean image appears only once a scan of it has been ingested."""
     default = get_settings().cluster_name
@@ -283,7 +293,24 @@ def inventory(conn: Conn) -> dict[str, Any]:
         """, (default,)).fetchall()
     signed = {r["target"]: r["ok"] for r in conn.execute("SELECT target, bool_or(coalesce((data->>'verified')::boolean, false)) AS ok FROM findings WHERE scanner='cosign' GROUP BY 1").fetchall()}
     sboms = {r["target"] for r in conn.execute("SELECT DISTINCT target FROM findings WHERE scanner='cyclonedx'").fetchall()}
-    items = [{**r, "signed": signed.get(r["target"]), "sbom": r["target"] in sboms} for r in rows]
+    systems = {r["target"]: r["os"] for r in conn.execute(
+        "SELECT DISTINCT ON (target) target, data->>'os' AS os FROM findings WHERE scanner='trivy' AND data ? 'os' ORDER BY target, last_seen DESC").fetchall()}
+    # Where each image runs now. Only the configured cluster can be asked, so other clusters' rows carry no placement.
+    places: dict[str, list[dict[str, str]]] = {}
+    for w in running or []:
+        places.setdefault(w["image"], []).append(w)
+    rows = [dict(r) for r in rows]
+    seen = {r["target"] for r in rows if r["cluster"] == default}
+    # A running image with no scan findings is listed with empty counts: unknown, not zero.
+    empty = dict.fromkeys(("critical", "high", "medium", "low", "fixable", "accepted", "packages", "last_scan"))
+    rows += [{"target": image, "cluster": default, **empty} for image in sorted(places) if image not in seen]
+    items = []
+    for r in rows:
+        here = places.get(r["target"], []) if r["cluster"] == default else []
+        items.append({**r, "signed": signed.get(r["target"]), "sbom": r["target"] in sboms, **split_image(r["target"]),
+                      "os": systems.get(r["target"]), "note": note_for(r["target"]),
+                      **{plural: sorted({w[key] for w in here}) for plural, key in
+                         (("namespaces", "namespace"), ("resources", "resource"), ("components", "component"))}})
     return {"items": items, "totals": {"images": len(items), "clusters": len({i["cluster"] for i in items}),
                                        "signed": sum(1 for i in items if i["signed"]), "with_sbom": sum(1 for i in items if i["sbom"])}}
 

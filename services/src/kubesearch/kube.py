@@ -102,6 +102,19 @@ class RealKube:
             raise KubeError(f"reading {kind}: HTTP {e.status}") from e
         return (w.spec.template.metadata.labels or {}).get(label)
 
+    def workload_images(self) -> list[dict[str, str]]:
+        """Every container image running in the cluster, with its namespace, owning resource and container name."""
+        out = []
+        for p in self._core.list_pod_for_all_namespaces().items:
+            owner = next((o for o in (p.metadata.owner_references or []) if o.controller), None)
+            kind, name = (owner.kind, owner.name) if owner else ("Pod", p.metadata.name)
+            suffix = (p.metadata.labels or {}).get("pod-template-hash")
+            if kind == "ReplicaSet" and suffix and name.endswith("-" + suffix):
+                kind, name = "Deployment", name[: -len(suffix) - 1]
+            for c in [*(p.spec.init_containers or []), *p.spec.containers]:
+                out.append({"namespace": p.metadata.namespace, "resource": f"{kind}/{name}", "component": c.name, "image": c.image})
+        return out
+
     def events(self, namespace: str, limit: int = 50) -> list[dict[str, Any]]:
         evs = self._core.list_namespaced_event(namespace, limit=limit).items
         evs.sort(key=lambda e: e.last_timestamp or e.event_time or e.metadata.creation_timestamp, reverse=True)

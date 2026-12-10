@@ -23,18 +23,33 @@
           <q-input v-model="filter" dense outlined clearable :placeholder="t('ks.inventory.filter')" :aria-label="t('ks.inventory.filter')" data-test="filter" />
         </div>
         <q-table flat class="ks-table" :rows="data.items" :columns="columns" row-key="target" :filter="filter" :pagination="{ rowsPerPage: 25, sortBy: 'critical', descending: true }" :no-data-label="t('ks.inventory.empty')">
-          <template #body-cell-target="props">
+          <template #body-cell-repository="props">
             <q-td :props="props">
-              <router-link :to="{ path: '/findings', query: { q: props.value } }" class="ks-link ks-mono">{{ props.value }}</router-link>
+              <router-link :to="{ path: '/findings', query: { q: props.row.target } }" class="ks-link ks-mono" :title="props.row.target">{{ props.value }}</router-link>
+            </q-td>
+          </template>
+          <template #body-cell-note="props">
+            <q-td :props="props" class="ks-inv__note">
+              <template v-if="props.row.note">
+                <div><strong :class="`ks-sev--${props.row.note.risk}`">{{ t(`ks.severity.${props.row.note.risk}`) }}</strong> · {{ props.row.note.current }} → {{ props.row.note.latest }}</div>
+                <details>
+                  <summary>{{ t("ks.inventory.noteMore") }}</summary>
+                  <p><strong>{{ t("ks.inventory.releaseNotes") }}</strong> {{ props.row.note.summary }}</p>
+                  <p><strong>{{ t("ks.inventory.riskSummary") }}</strong> {{ props.row.note.risk_summary }}</p>
+                  <a class="ks-link" :href="props.row.note.url" target="_blank" rel="noopener noreferrer">{{ t("ks.inventory.source") }}</a>
+                  <span class="ks-muted"> · {{ t("ks.inventory.checked", { date: props.row.note.checked }) }}</span>
+                </details>
+              </template>
+              <span v-else class="ks-muted">—</span>
             </q-td>
           </template>
           <template v-for="s in sevs" :key="s" #[`body-cell-${s}`]="props">
-            <q-td :props="props" :class="props.value ? `ks-sev--${s}` : 'ks-muted'">{{ props.value.toLocaleString() }}</q-td>
+            <q-td :props="props" :class="props.value ? `ks-sev--${s}` : 'ks-muted'">{{ props.value?.toLocaleString() ?? "—" }}</q-td>
           </template>
           <template #body-cell-signed="props"><q-td :props="props">{{ props.value === true ? t("ks.inventory.yes") : props.value === false ? t("ks.inventory.no") : t("ks.inventory.unknown") }}</q-td></template>
           <template #body-cell-sbom="props"><q-td :props="props">{{ props.value ? t("ks.inventory.yes") : t("ks.inventory.no") }}</q-td></template>
           <template #body-cell-act="props">
-            <q-td :props="props" class="text-right"><q-btn flat dense no-caps color="primary" :label="t('ks.inventory.retire')" :data-test="`retire-${props.row.target}`" @click="openRetire(props.row)" /></q-td>
+            <q-td :props="props" class="text-right"><q-btn v-if="props.row.critical !== null" flat dense no-caps color="primary" :label="t('ks.inventory.retire')" :data-test="`retire-${props.row.target}`" @click="openRetire(props.row)" /></q-td>
           </template>
         </q-table>
       </section>
@@ -77,8 +92,16 @@ export default defineComponent({
     const filter = ref("");
     const sevs = ["critical", "high", "medium", "low"] as const;
     const col = (name: string, label: string, align: "left" | "right" = "left", sortable = true): QTableColumn => ({ name, label, field: name, align, sortable });
+    const dash = (name: string, label: string): QTableColumn => ({ ...col(name, label), format: (v: string | null) => v || "—" });
+    const list = (name: string, label: string): QTableColumn => ({ ...col(name, label), format: (v: string[]) => v?.join(", ") || "—" });
     const columns: QTableColumn[] = [
-      col("target", t("ks.inventory.col.image")),
+      list("namespaces", t("ks.inventory.col.namespace")),
+      col("repository", t("ks.inventory.col.repository")),
+      dash("tag", t("ks.inventory.col.tag")),
+      list("components", t("ks.inventory.col.component")),
+      dash("os", t("ks.inventory.col.os")),
+      list("resources", t("ks.inventory.col.resource")),
+      col("note", t("ks.inventory.col.note")),
       col("cluster", t("ks.inventory.col.cluster")),
       ...sevs.map((s) => col(s, t(`ks.severity.${s}`), "right")),
       col("fixable", t("ks.inventory.col.fixable"), "right"),
@@ -110,6 +133,15 @@ export default defineComponent({
 </script>
 
 <style lang="scss">
+.ks-inv__note {
+  min-width: 240px;
+  max-width: 420px;
+  white-space: normal;
+
+  summary { cursor: pointer; }
+  p { margin: 6px 0; }
+}
+
 .ks-inv__dialog {
   min-width: min(520px, 92vw);
 }

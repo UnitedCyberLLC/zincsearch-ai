@@ -8,7 +8,7 @@ from ..models import FindingIn, ParsedReport
 from .common import ReportError, as_dict, as_list, severity, text
 
 
-def _results(results: list[Any], base: str, out: list[FindingIn], counts: dict[str, int]) -> None:
+def _results(results: list[Any], base: str, out: list[FindingIn], counts: dict[str, int], os_name: str | None = None) -> None:
     for res in results:
         if not isinstance(res, dict):
             continue
@@ -22,7 +22,8 @@ def _results(results: list[Any], base: str, out: list[FindingIn], counts: dict[s
                     component=text(v.get("PkgName"), 200), version=text(v.get("InstalledVersion"), 100),
                     vuln_id=text(v.get("VulnerabilityID"), 100), severity=severity(v.get("Severity")),
                     fixed_version=text(v.get("FixedVersion"), 200), title=text(v.get("Title"), 300),
-                    data={"layer": target, "url": text(v.get("PrimaryURL"), 300), "class": text(res.get("Class"), 50)},
+                    data={"layer": target, "url": text(v.get("PrimaryURL"), 300), "class": text(res.get("Class"), 50),
+                          **({"os": os_name} if os_name else {})},
                 )
             )
             counts["vulnerabilities"] += 1
@@ -70,7 +71,10 @@ def parse(report: Any, target: str | None = None) -> ParsedReport:
         tgt = target or text(d.get("ArtifactName"), 300)
         if not tgt:
             raise ReportError("trivy: no ArtifactName; pass ?target=")
-        _results(as_list(d.get("Results")), tgt, findings, counts)
+        md = d.get("Metadata") if isinstance(d.get("Metadata"), dict) else {}
+        distro = md.get("OS") if isinstance(md.get("OS"), dict) else {}
+        os_name = " ".join(x for x in (text(distro.get("Family"), 50), text(distro.get("Name"), 50)) if x) or None
+        _results(as_list(d.get("Results")), tgt, findings, counts, os_name)
     else:
         raise ReportError("trivy: not a Trivy JSON report (no Results or Resources)")
     if target and "Resources" not in d:

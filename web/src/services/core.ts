@@ -209,9 +209,12 @@ export interface ApiVulnTrend {
   current: Record<"critical" | "high" | "medium" | "low" | "total", number>;
   change: Record<"critical" | "high" | "medium" | "low" | "total", number>;
 }
+export interface ApiUpdateNote { current: string; latest: string; risk: "high" | "medium" | "low"; summary: string; risk_summary: string; url: string; checked: string }
 export interface ApiInventoryImage {
-  target: string; cluster: string; critical: number; high: number; medium: number; low: number; fixable: number; accepted: number;
-  packages: number; last_scan: string | null; signed: boolean | null; sbom: boolean;
+  target: string; cluster: string; critical: number | null; high: number | null; medium: number | null; low: number | null;
+  fixable: number | null; accepted: number | null; packages: number | null; last_scan: string | null; signed: boolean | null; sbom: boolean;
+  repository: string; tag: string | null; os: string | null; namespaces: string[]; resources: string[]; components: string[];
+  note: ApiUpdateNote | null;
 }
 export interface ApiInventory { items: ApiInventoryImage[]; totals: { images: number; clusters: number; signed: number; with_sbom: number } }
 

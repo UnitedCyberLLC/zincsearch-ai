@@ -27,6 +27,7 @@ from .rag import store
 log = logging.getLogger("kubesearch.agent")
 
 K8SGPT_TIMEOUT_S = 180
+HEARTBEAT_INTERVAL_S = 60
 
 
 def run_k8sgpt(settings: Settings, binary: str | None = None, runner: Any = subprocess.run) -> dict[str, Any]:
@@ -71,12 +72,12 @@ async def summarize_recent(svc: Services, minutes: int) -> dict[str, Any]:
     return {"severity": r.summary.severity, "documents": r.documents, "alert_id": r.alert_id}
 
 
-def record_heartbeat(settings: Settings, summary_res: dict[str, Any]) -> None:
+def record_heartbeat(settings: Settings, summary_res: dict[str, Any] | None = None) -> None:
     import socket
 
     node = os.environ.get("KUBESEARCH_NODE") or socket.gethostname()
     name = (os.environ.get("KUBESEARCH_AGENT_NAME") or f"kubesearch-agent-{node}")[:63]
-    docs = int(summary_res.get("documents") or 0)
+    docs = int((summary_res or {}).get("documents") or 0)
     try:
         with db.connection() as conn, conn.transaction():
             conn.execute(
@@ -88,6 +89,13 @@ def record_heartbeat(settings: Settings, summary_res: dict[str, Any]) -> None:
             )
     except Exception:  # noqa: BLE001 - heartbeat recording must never fail a pass
         pass
+
+
+async def _heartbeat_loop(settings: Settings, interval_s: int = HEARTBEAT_INTERVAL_S) -> None:
+    """Keep last_seen fresh between long summarization passes so the console reflects liveness accurately."""
+    while True:
+        await asyncio.to_thread(record_heartbeat, settings)
+        await asyncio.sleep(interval_s)
 
 
 async def once(svc: Services, runbook_dir: Path, minutes: int = 15) -> dict[str, Any]:
@@ -103,13 +111,21 @@ async def once(svc: Services, runbook_dir: Path, minutes: int = 15) -> dict[str,
 
 
 async def run_forever(svc: Services, runbook_dir: Path, every_s: int = 900) -> None:  # pragma: no cover - long-running loop
-    while True:
+    hb = asyncio.create_task(_heartbeat_loop(svc.settings))
+    try:
+        while True:
+            try:
+                result = await once(svc, runbook_dir, max(1, every_s // 60))
+                log.info("pass complete: %s", json.dumps(result, default=str))
+            except Exception:  # noqa: BLE001
+                log.exception("pass failed; will retry")
+            await asyncio.sleep(every_s)
+    finally:
+        hb.cancel()
         try:
-            result = await once(svc, runbook_dir, max(1, every_s // 60))
-            log.info("pass complete: %s", json.dumps(result, default=str))
-        except Exception:  # noqa: BLE001
-            log.exception("pass failed; will retry")
-        await asyncio.sleep(every_s)
+            await hb
+        except asyncio.CancelledError:
+            pass
 
 
 def main() -> None:  # pragma: no cover - entry point `kubesearch-agent`

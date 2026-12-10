@@ -19,20 +19,22 @@ describe("Inventory", () => {
 
   it("lists scanned images with open counts, signature and SBOM state", async () => {
     inventory.mockResolvedValue({
-      items: [{ target: "registry/app:1", cluster: "microk8s", critical: 2, high: 5, medium: 7, low: 9, fixable: 3, accepted: 1, packages: 40, last_scan: "2026-11-14T12:00:00Z", signed: true, sbom: false }],
+      items: [{ target: "registry/app:1", cluster: "microk8s", critical: 2, high: 5, medium: 7, low: 9, fixable: 3, accepted: 1, packages: 40, last_scan: "2026-11-14T12:00:00Z", signed: true, sbom: false,
+        repository: "registry/app", tag: "1", os: "alpine 3.22", namespaces: ["shop"], resources: ["Deployment/web"], components: ["web"],
+        note: { current: "1", latest: "2", risk: "high", summary: "Fixes a flaw.", risk_summary: "Restart needed.", url: "https://example.test/r", checked: "2026-12-08" } }],
       totals: { images: 1, clusters: 1, signed: 1, with_sbom: 0 },
     });
     const w = mount(Inventory, { global: { plugins: [i18n], stubs: { "q-page": false, "router-link": RouterLinkStub } } });
     await flushPromises();
     expect(w.get('[data-test="total-images"]').text()).toBe("1");
     const row = w.text();
-    expect(row).toContain("registry/app:1");
+    for (const v of ["registry/app", "shop", "Deployment/web", "alpine 3.22", "1 → 2", "Fixes a flaw.", "Restart needed."]) expect(row).toContain(v);
     expect(row).toContain("microk8s");
     expect(row).toContain("2026-11-14 12:00");
   });
 
   it("retires an image with a reason and reloads the list", async () => {
-    const item = { target: "registry/old:1", cluster: "microk8s", critical: 1, high: 0, medium: 0, low: 0, fixable: 0, accepted: 0, packages: 1, last_scan: null, signed: null, sbom: false };
+    const item = { target: "registry/old:1", cluster: "microk8s", critical: 1, high: 0, medium: 0, low: 0, fixable: 0, accepted: 0, packages: 1, last_scan: null, signed: null, sbom: false, repository: "registry/old", tag: "1", os: null, namespaces: [], resources: [], components: [], note: null };
     inventory.mockResolvedValue({ items: [item], totals: { images: 1, clusters: 1, signed: 0, with_sbom: 0 } });
     retireImage.mockResolvedValue({ target: "registry/old:1", retired: 4 });
     const w = mount(Inventory, { attachTo: document.body, global: { plugins: [i18n], stubs: { "q-page": false, "router-link": RouterLinkStub } } });

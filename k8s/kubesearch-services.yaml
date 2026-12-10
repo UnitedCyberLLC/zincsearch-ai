@@ -14,6 +14,7 @@ data:
   # Where Ollama answers: the ollama-rag Service in rag-system. Its NetworkPolicy admits only namespaces labelled
   # dockprom-ai/rag-client=true, so this namespace carries that label (kubectl label ns zincsearch dockprom-ai/rag-client=true).
   KUBESEARCH_OLLAMA_URL: http://ollama-rag.rag-system.svc.cluster.local:11434
+  KUBESEARCH_FALLBACK_MODEL: gemma3:1b
   KUBESEARCH_CLUSTER_NAME: microk8s
   KUBESEARCH_AUTONOMY: L2
   KUBESEARCH_L3_EXECUTE: "false"
@@ -193,7 +194,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: core
-          image: localhost:32000/kubesearch-services@sha256:908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d
+          image: localhost:32000/kubesearch-services@sha256:6dd9cb739faa9b8c8d9747a7f86d62cf827e33f51b85437f74e16707d2eeb91f
           imagePullPolicy: IfNotPresent
           args: []
           # Alert channels: the optional kubesearch-integrations Secret (see k8s/README.md). Absent means no channel is on.
@@ -246,7 +247,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: agent
-          image: localhost:32000/kubesearch-services@sha256:908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d
+          image: localhost:32000/kubesearch-services@sha256:6dd9cb739faa9b8c8d9747a7f86d62cf827e33f51b85437f74e16707d2eeb91f
           imagePullPolicy: IfNotPresent
           command: ["kubesearch-agent"]
           args: ["run"]
@@ -311,7 +312,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: mcp
-          image: localhost:32000/kubesearch-services@sha256:908844ffd1160eeb1e77212c2540049435831946b75e03f5d48ec2e87ef6c93d
+          image: localhost:32000/kubesearch-services@sha256:6dd9cb739faa9b8c8d9747a7f86d62cf827e33f51b85437f74e16707d2eeb91f
           imagePullPolicy: IfNotPresent
           command: ["kubesearch-mcp"]
           args: ["--transport", "http"]

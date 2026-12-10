@@ -5,8 +5,11 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 import httpx
+from types import SimpleNamespace
+
 import pytest
 
+from kubesearch.update_notes import note_for
 from kubesearch import governance, repo, tools
 from kubesearch.config import Settings
 from kubesearch.ingest import ReportError, parse_report
@@ -407,6 +410,25 @@ def test_the_inventory_lists_scanned_images_with_open_counts_and_signature_state
     (img,) = inv["items"]
     assert (img["target"], img["critical"], img["low"], img["fixable"], img["signed"], img["sbom"]) == ("registry/app:1", 1, 1, 1, None, False)
     assert inv["totals"]["images"] == 1
+
+
+def test_the_inventory_places_running_images_and_lists_unscanned_ones_without_counts(db, monkeypatch) -> None:
+    monkeypatch.setattr(repo, "get_settings", lambda: SimpleNamespace(cluster_name="microk8s"))
+    report = _trivy([("CVE-1", "HIGH", None)], artifact="registry:5000/team/app:1.2")
+    report["Metadata"] = {"OS": {"Family": "alpine", "Name": "3.22"}}
+    _ingest(db, report)
+    running = [{"namespace": "shop", "resource": "Deployment/web", "component": "web", "image": "registry:5000/team/app:1.2"},
+               {"namespace": "radar", "resource": "Deployment/radar", "component": "radar", "image": "ghcr.io/skyhook-io/radar:1.20.2@sha256:abc"}]
+    by = {i["repository"]: i for i in repo.inventory(db, running)["items"]}
+    app, radar = by["registry:5000/team/app"], by["ghcr.io/skyhook-io/radar"]
+    assert (app["tag"], app["os"], app["namespaces"], app["resources"], app["components"], app["high"]) == ("1.2", "alpine 3.22", ["shop"], ["Deployment/web"], ["web"], 1)
+    assert (radar["tag"], radar["high"], radar["os"], radar["note"]["latest"]) == ("1.20.2", None, None, "1.23.1")
+
+
+@pytest.mark.parametrize("image,latest", [("ghcr.io/fluxcd/helm-controller:v1.7.1", "1.7.2"), ("ghcr.io/fluxcd/helm-controller:v1.7.10", None),
+                                          ("fluent/fluent-bit@sha256:8db4e4fc1009fd6d", "5.2.1"), ("fluent/fluent-bit@sha256:0000", None)])
+def test_an_update_note_matches_only_the_image_it_was_written_for(image: str, latest: str | None) -> None:
+    assert (note_for(image) or {}).get("latest") == latest
 
 
 # ---------------------------------------------------------------- retiring an image that no longer runs

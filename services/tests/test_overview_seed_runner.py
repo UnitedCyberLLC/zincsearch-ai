@@ -186,3 +186,12 @@ async def test_a_failing_summary_does_not_stop_the_pass(db, monkeypatch):
     svc = Services(Settings(core_shared_secret="x"), kube=None, zinc=FakeZinc(docs()), embedder=FakeEmbedder(), model_for=lambda n: FunctionModel(boom))
     out = await runner.once(svc, Path("/nonexistent"))
     assert "summarization failed" in out["summary"]["skipped"] and "no runbook directory" in out["runbooks"]["skipped"]
+
+
+def test_record_heartbeat_keeps_alive_without_double_counting(db, monkeypatch):
+    monkeypatch.setenv("KUBESEARCH_AGENT_NAME", "kubesearch-agent-test")
+    s = Settings(core_shared_secret="x")
+    runner.record_heartbeat(s, {"documents": 250})
+    runner.record_heartbeat(s)  # periodic keep-alive heartbeat adds 0 documents
+    row = db.execute("SELECT name, lines_total FROM agents WHERE name = %s", ("kubesearch-agent-test",)).fetchone()
+    assert row is not None and row["lines_total"] == 250
