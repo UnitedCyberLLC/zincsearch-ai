@@ -1,0 +1,8 @@
+# OSV-Scanner exceptions. Each one expires (ignoreUntil); OSV reports it again after the date. Add one only for a
+# finding with no fixed release, or whose fix is younger than the 7-day cooling-off rule, and say why it does not apply
+# here. Keep the four osv-scanner.toml files identical, and mirror .trivyignore.yaml and docs-site/scripts/audit-gate.mjs.
+
+[[IgnoredVulns]]
+id = "GHSA-mp7h-j8pr-w35w"
+ignoreUntil = 2027-01-10T00:00:00Z
+reason = "vue-i18n 11.4.25 in kubesearch-ai/web: the advisory lists an open-ended range (introduced 7.0.0, no fix) next to its own fixed range (9.0.0 to 11.4.14), so every version matches. The installed 11.4.25 is above the 11.4.14 fix. Review on 2027-01-10."

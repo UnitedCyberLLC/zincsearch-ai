@@ -8,8 +8,8 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
-    "lint": "eslint --ext .js,.vue,.ts ./src/ ./cypress/ && stylelint **/*.vue",
-    "lint-autofix": "eslint --ext .js,.vue,.ts ./src/ ./cypress/ --fix && stylelint **/*.vue --fix",
+    "lint": "eslint ./src/ ./cypress/ && stylelint **/*.vue",
+    "lint-autofix": "eslint ./src/ ./cypress/ --fix && stylelint **/*.vue --fix",
     "e2evite": "vite e2e",
     "e2e": "./node_modules/cypress/bin/cypress open",
     "e2e-ci": "./node_modules/cypress/bin/cypress run --headless",
@@ -30,7 +30,7 @@
     "lodash-es": "4.18.1",
     "quasar": "2.32.2",
     "vue": "3.5.45",
-    "vue-i18n": "11.4.18",
+    "vue-i18n": "11.4.25",
     "vue-router": "4.6.4",
     "vue3-apexcharts": "1.4.1",
     "vuex": "4.0.2",
@@ -40,36 +40,38 @@
     "@quasar/vite-plugin": "1.12.0",
     "@types/js-cookie": "3.0.2",
     "@types/lodash-es": "4.17.6",
-    "@typescript-eslint/eslint-plugin": "5.42.1",
-    "@typescript-eslint/parser": "5.42.1",
+    "@typescript-eslint/parser": "8.74.0",
     "@vitejs/plugin-vue": "5.2.4",
     "@vitest/coverage-v8": "4.1.12",
     "@vitest/ui": "4.1.12",
     "@vue/test-utils": "2.4.6",
-    "cypress": "15.15.0",
-    "eslint": "^8.20.0",
-    "eslint-config-prettier": "^8.5.0",
-    "eslint-plugin-prettier": "^4.0.0",
-    "eslint-plugin-vue": "^7.0.0",
+    "cypress": "16.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-prettier": "8.10.2",
+    "eslint-plugin-prettier": "4.2.5",
+    "eslint-plugin-vue": "10.13.0",
     "happy-dom": "21.0.4",
+    "postcss-html": "2.0.1",
     "prettier": "^2.8.3",
     "sass": "^1.32.0",
-    "stylelint": "^14.1.0",
-    "stylelint-config-recommended-vue": "^1.0.0",
+    "stylelint": "17.16.0",
+    "stylelint-config-recommended": "18.0.0",
+    "stylelint-config-recommended-vue": "1.6.1",
     "typescript": "5.9.3",
     "vite": "6.4.6",
     "vitest": "4.1.12",
+    "vue-eslint-parser": "10.5.1",
     "vue-tsc": "3.3.14"
   },
   "overrides": {
     "js-beautify": {
       "glob": {
-        ".": "14.0.2",
-        "minimatch": "11.0.1"
+        ".": "14.0.7",
+        "minimatch": "11.0.10"
       }
     },
     "editorconfig": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.10"
     }
   }
 }
