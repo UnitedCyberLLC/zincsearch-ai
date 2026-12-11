@@ -306,11 +306,14 @@ func (s *IndexShard) SetTimestamp(t int64) {
 	}
 }
 
+// docIDRequest builds the search for one document ID. Call it once per search: bluge writes to a query while
+// building its searcher, and a BooleanQuery shared between concurrent searches panics with a nil pointer.
+func docIDRequest(docID string) bluge.SearchRequest {
+	return bluge.NewTopNSearch(1, bluge.NewTermQuery(docID).SetField("_id")).WithStandardAggregations()
+}
+
 // FindShardByDocID finds docID in which shard and returns the shard id
 func (s *IndexShard) FindShardByDocID(docID string) (int64, error) {
-	query := bluge.NewBooleanQuery()
-	query.AddMust(bluge.NewTermQuery(docID).SetField("_id"))
-	request := bluge.NewTopNSearch(1, query).WithStandardAggregations()
 	ctx := context.Background()
 
 	// check id store by which shard
@@ -336,7 +339,7 @@ func (s *IndexShard) FindShardByDocID(docID string) (int64, error) {
 				return nil // not check err, if returns err with cancel all goroutines.
 			}
 			defer r.Close()
-			dmi, err := r.Search(ctx, request)
+			dmi, err := r.Search(ctx, docIDRequest(docID))
 			if err != nil {
 				log.Error().Err(err).
 					Str("index", s.GetIndexName()).
@@ -361,9 +364,6 @@ func (s *IndexShard) FindShardByDocID(docID string) (int64, error) {
 
 // FindDocumentByDocID finds docID and returns the document
 func (s *IndexShard) FindDocumentByDocID(docID string) (*meta.Hit, error) {
-	query := bluge.NewBooleanQuery()
-	query.AddMust(bluge.NewTermQuery(docID).SetField("_id"))
-	request := bluge.NewTopNSearch(1, query).WithStandardAggregations()
 	ctx := context.Background()
 
 	// check id store by which shard
@@ -389,7 +389,7 @@ func (s *IndexShard) FindDocumentByDocID(docID string) (*meta.Hit, error) {
 				return nil // not check err, if returns err with cancel all goroutines.
 			}
 			defer r.Close()
-			dmi, err := r.Search(ctx, request)
+			dmi, err := r.Search(ctx, docIDRequest(docID))
 			if err != nil {
 				log.Error().Err(err).
 					Str("index", s.GetIndexName()).

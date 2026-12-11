@@ -16,9 +16,11 @@
 package core
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
+	"github.com/blugelabs/bluge"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -90,4 +92,45 @@ func TestIndex_Shards(t *testing.T) {
 		err := DeleteIndex(indexName)
 		assert.NoError(t, err)
 	})
+}
+
+// Looking up a document ID searches every second shard concurrently. A query shared between those searches
+// crashed the server with a nil pointer dereference inside bluge.
+func TestIndex_FindByDocID_ManySecondShards(t *testing.T) {
+	const indexName, shardNum, docNum = "TestIndex_FindByDocID.index_1", 6, 200
+	index, err := NewIndex(indexName, "disk", 1)
+	assert.NoError(t, err)
+	assert.NoError(t, StoreIndex(index))
+	defer func() { assert.NoError(t, DeleteIndex(indexName)) }()
+
+	shard := index.GetShardByDocID("any")
+	assert.NoError(t, shard.OpenWAL())
+	for i := 0; i < shardNum; i++ {
+		if i > 0 {
+			assert.NoError(t, shard.NewShard())
+		}
+		w, err := shard.GetWriter()
+		assert.NoError(t, err)
+		for j := 0; j < docNum; j++ {
+			doc := bluge.NewDocument(fmt.Sprintf("doc-%d-%d", i, j))
+			assert.NoError(t, w.Update(doc.ID(), doc))
+		}
+	}
+
+	for n := 0; n < 100000; n++ {
+		want := int64(n % shardNum)
+		docID := fmt.Sprintf("doc-%d-%d", want, n%docNum)
+
+		got, err := shard.FindShardByDocID(docID)
+		if !assert.NoError(t, err) || !assert.Equal(t, want, got) {
+			return
+		}
+		hit, err := shard.FindDocumentByDocID(docID)
+		if !assert.NoError(t, err) || !assert.Equal(t, docID, hit.ID) {
+			return
+		}
+	}
+
+	_, err = shard.FindShardByDocID("missing")
+	assert.Error(t, err)
 }
