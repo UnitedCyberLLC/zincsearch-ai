@@ -12,6 +12,8 @@
 
     <ks-state :loading="loading" :loaded="loaded" :error="error" @retry="reload" />
 
+    <ks-alert-trends v-if="loaded" :alerts="alerts" :total="total" />
+
     <section v-if="loaded" class="ks-panel q-mb-md" data-cy="alert-summary">
       <header class="ks-panel__head">
         <h2 class="ks-panel__title">{{ t("ks.alerts.aiSummary.title") }}</h2>
@@ -322,6 +324,7 @@ import { useRoute } from "vue-router";
 import { useQuasar } from "quasar";
 import { useStore } from "vuex";
 import { useI18n } from "vue-i18n";
+import KsAlertTrends from "../components/ks/AlertTrends.vue";
 import KsState from "../components/ks/KsState.vue";
 import { useAsync } from "../composables/useAsync";
 import { coreStatus, loadCoreStatus } from "../composables/useCoreStatus";
@@ -334,16 +337,18 @@ const rank: Record<Severity, number> = { critical: 0, high: 1, medium: 2, low: 3
 
 export default defineComponent({
   name: "PageAlerts",
-  components: { KsState },
+  components: { KsAlertTrends, KsState },
   setup() {
     const route = useRoute();
     const $q = useQuasar();
     const store = useStore();
     const { t } = useI18n();
-    const { data: alerts, loading, loaded, error, reload } = useAsync(
-      async () => (await core.alerts()).items.map(toAlert),
-      [] as Alert[]
-    );
+    const total = ref(0);
+    const { data: alerts, loading, loaded, error, reload } = useAsync(async () => {
+      const reply = await core.alerts();
+      total.value = reply.total;
+      return reply.items.map(toAlert);
+    }, [] as Alert[]);
     loadCoreStatus();
 
     const sumReply = ref<AlertSummaryReply | null>(null);
@@ -491,6 +496,7 @@ export default defineComponent({
     });
 
     return {
+      total,
       sumReply,
       sumLoading,
       sumFailed,

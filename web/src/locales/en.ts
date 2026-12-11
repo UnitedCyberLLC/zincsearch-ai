@@ -184,6 +184,13 @@ export default {
     },
     alerts: {
       title: "Alerts",
+      trends: {
+        title: "Open alerts and new-alert trends",
+        fresh: "{n} new in 24h",
+        spark: "{severity}: new alerts per day over the last {days} days, oldest first: {values}",
+        note: "Large numbers are open alerts. Lines show alerts first seen on each of the last {days} days; repeats of an older alert are not counted. Each line has its own scale.",
+        partial: "Only {shown} of {total} alerts are loaded, so these figures are incomplete.",
+      },
       aiSummary: {
         title: "Alert summary",
         hint: "A short written summary of the open alerts, grounded in the runbooks. It reads the alerts and changes nothing.",
