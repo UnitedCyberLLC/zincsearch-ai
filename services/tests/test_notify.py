@@ -248,3 +248,10 @@ def test_a_refusal_says_why_without_leaking_the_url_or_key(monkeypatch):
     with pytest.raises(notify.NotifyError) as e:
         notify.deliver(settings, "keep", {"event": "test", "title": "t", "severity": "info", "fingerprint": "f"}, httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(502, text="<html>keepkey-123</html>"))))
     assert str(e.value) == "keep answered HTTP 502"
+
+
+def test_a_process_without_credentials_queues_only_for_named_channels(monkeypatch):
+    s = cfg(monkeypatch, KUBESEARCH_MATTERMOST_WEBHOOK_URL="", KUBESEARCH_KEEP_URL="", KUBESEARCH_KEEP_API_KEY="",
+            KUBESEARCH_NOTIFY_CHANNELS="keep, mattermost")
+    assert not any(notify.configured(s).values())
+    assert {c for c, on in notify.queueable(s).items() if on} == {"keep", "mattermost"}

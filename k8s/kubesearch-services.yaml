@@ -19,6 +19,8 @@ data:
   KUBESEARCH_AUTONOMY: L2
   KUBESEARCH_L3_EXECUTE: "false"
   KUBESEARCH_SUMMARIZE_EVERY_S: "900"
+  # Channels the agent may queue for. Not secret: the credentials stay in kubesearch-integrations, which only the core reads.
+  KUBESEARCH_NOTIFY_CHANNELS: keep,mattermost
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -251,9 +253,9 @@ spec:
           imagePullPolicy: IfNotPresent
           command: ["kubesearch-agent"]
           args: ["run"]
-          # The agent queues notifications for the alerts it raises (the core delivers them), and it only queues for
-          # channels it can see configured, so it needs the same optional Secret as the core.
-          envFrom: [{configMapRef: {name: kubesearch-config}}, {secretRef: {name: kubesearch-integrations, optional: true}}]
+          # The agent queues notifications for the alerts it raises and the core delivers them, so the agent gets the
+          # channel names (KUBESEARCH_NOTIFY_CHANNELS in kubesearch-config) and never the webhook URLs or API keys.
+          envFrom: [{configMapRef: {name: kubesearch-config}}]
           env:
             # k8sgpt writes its settings under $HOME; the root filesystem is read-only, so point it at the tmp volume.
             - {name: HOME, value: /tmp}

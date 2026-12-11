@@ -76,6 +76,9 @@ class Settings(BaseSettings):
     smtp_tls: str = "starttls"  # starttls | ssl | none (none only for a local relay)
     notify_rate_per_minute: int = 30  # most messages sent to one channel in a minute; the rest wait
     notify_min_severity: str = "high"  # alerts below this are not sent
+    # Channels a process may queue messages for without holding their credentials (comma-separated, not secret). The
+    # agent sets this so it holds no webhook URL or API key; the core still checks its own credentials before every send.
+    notify_channels: str = ""
     console_url: str = ""  # used to link back from a notification
     max_log_docs: int = 2000  # documents fetched per summarization window
     request_timeout_s: float = 600.0  # a CPU-only model can take minutes

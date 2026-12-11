@@ -198,6 +198,12 @@ def keep_event(p: dict[str, Any], settings: Settings) -> dict[str, Any]:
     return body
 
 
+def queueable(settings: Settings) -> dict[str, bool]:
+    """Channels to queue for: those configured here, plus those named in notify_channels (delivery checks again)."""
+    named = {c.strip() for c in settings.notify_channels.split(",") if c.strip()}
+    return {channel: on or channel in named for channel, on in configured(settings).items()}
+
+
 # ------------------------------------------------------------------ outbox
 def enqueue(conn: Conn, settings: Settings, alert: dict[str, Any], event: str) -> int:
     """Queue `event` for every configured channel. Returns how many rows were queued. Demo data never notifies."""
@@ -209,7 +215,7 @@ def enqueue(conn: Conn, settings: Settings, alert: dict[str, Any], event: str) -
     payload.update(event=event, alert_id=alert["id"], status=alert["status"], summary=(alert.get("summary") or "")[:1000])
     stamp = "" if event in ("firing", "escalated") else f":{datetime.now(timezone.utc).timestamp():.0f}"
     n = 0
-    for channel, on in configured(settings).items():
+    for channel, on in queueable(settings).items():
         if not on:
             continue
         cur = conn.execute(
