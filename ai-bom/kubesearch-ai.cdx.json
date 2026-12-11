@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "bdf64236914b63a602fbe376d1920ae88c4f64000452191c460c77f3853f5cbf"
+        "value": "8bd8f97560c4065a6434dbaa6e5b6c398f447204aa61bddeb465ff5fbedb1a49"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-12-10T05:41:38Z"
+    "timestamp": "2026-12-11T16:55:38Z"
   },
   "components": [
     {
@@ -1286,11 +1286,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-ai@sha256%3A121c920dc146cff3c77ecfe805579cc82aa46b467eee6ccdb318ae317e666649?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-ai@sha256%3A2cc56d11bd610f19aaea00c99c91498e86acf023fb8239edbd8716065044beb5?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "121c920dc146cff3c77ecfe805579cc82aa46b467eee6ccdb318ae317e666649"
+          "content": "2cc56d11bd610f19aaea00c99c91498e86acf023fb8239edbd8716065044beb5"
         }
       ],
       "properties": [
@@ -1304,7 +1304,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-ai@sha256:121c920dc146cff3c77ecfe805579cc82aa46b467eee6ccdb318ae317e666649"
+          "value": "localhost:32000/kubesearch-ai@sha256:2cc56d11bd610f19aaea00c99c91498e86acf023fb8239edbd8716065044beb5"
         },
         {
           "name": "aibom:role",
@@ -1328,11 +1328,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-services@sha256%3A6dd9cb739faa9b8c8d9747a7f86d62cf827e33f51b85437f74e16707d2eeb91f?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-services@sha256%3A246e9cf423cd05cd19651791120d976f91a7995e64299bb269347427373a97e4?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "6dd9cb739faa9b8c8d9747a7f86d62cf827e33f51b85437f74e16707d2eeb91f"
+          "content": "246e9cf423cd05cd19651791120d976f91a7995e64299bb269347427373a97e4"
         }
       ],
       "properties": [
@@ -1346,7 +1346,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-services@sha256:6dd9cb739faa9b8c8d9747a7f86d62cf827e33f51b85437f74e16707d2eeb91f"
+          "value": "localhost:32000/kubesearch-services@sha256:246e9cf423cd05cd19651791120d976f91a7995e64299bb269347427373a97e4"
         },
         {
           "name": "aibom:role",
@@ -1440,8 +1440,8 @@
       "bom-ref": "infra/radar-image",
       "type": "container",
       "name": "radar",
-      "description": "The Radar image (tag 1.22.2, published 2026-12-02), installed from the Helm chart radar-1.22.2 into the radar namespace. Runs as user 65532 with a read-only root filesystem. The hash is the manifest digest.",
-      "version": "1.22.2",
+      "description": "The Radar image (tag 1.23.0, published 2026-12-03), installed from the Helm chart radar-1.23.0 into the radar namespace. Runs as user 65532 with a read-only root filesystem. The hash is the manifest digest.",
+      "version": "1.23.0",
       "manufacturer": {
         "name": "skyhook-io"
       },
@@ -1452,11 +1452,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/skyhook-io/radar@sha256%3A8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7?repository_url=ghcr.io",
+      "purl": "pkg:docker/skyhook-io/radar@sha256%3Adc0274389334da9bc48791c65e8ce8aadee2c12b1ff176da1b1d92e22d95d4fc?repository_url=ghcr.io",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7"
+          "content": "dc0274389334da9bc48791c65e8ce8aadee2c12b1ff176da1b1d92e22d95d4fc"
         }
       ],
       "properties": [
@@ -1470,7 +1470,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "ghcr.io/skyhook-io/radar@sha256:8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7"
+          "value": "ghcr.io/skyhook-io/radar@sha256:dc0274389334da9bc48791c65e8ce8aadee2c12b1ff176da1b1d92e22d95d4fc"
         },
         {
           "name": "aibom:role",
@@ -1593,8 +1593,8 @@
       "bom-ref": "mcp-server/radar",
       "type": "application",
       "name": "radar",
-      "description": "Kubernetes web UI with a built-in MCP server (github.com/skyhook-io/radar), deployed in the radar namespace as a ClusterIP service on port 9280 and reached through a port-forward. Installed with Helm (chart radar-1.22.2) with --mcp-read-only and --disable-helm-write, which moves the MCP endpoint to /mcp-readonly (streamable HTTP, no authentication) and lists 28 read-only tools; the default build lists 37 including write tools (apply_resource, delete_resource, patch_resource, manage_*). Its service account is also bound to a get/list/watch ClusterRole, and pod exec is disabled (--disable-exec). Checked 2026-11-30. The hash is the image manifest digest of the running image.",
-      "version": "1.22.2",
+      "description": "Kubernetes web UI with a built-in MCP server (github.com/skyhook-io/radar), deployed in the radar namespace as a ClusterIP service on port 9280 and reached through a port-forward. Installed with Helm (chart radar-1.23.0) with --mcp-read-only and --disable-helm-write, which moves the MCP endpoint to /mcp-readonly (streamable HTTP, no authentication) and lists 28 read-only tools; the default build lists 37 including write tools (apply_resource, delete_resource, patch_resource, manage_*). Its service account is also bound to a get/list/watch ClusterRole, and pod exec is disabled (--disable-exec). Checked 2026-11-30. The hash is the image manifest digest of the running image.",
+      "version": "1.23.0",
       "manufacturer": {
         "name": "skyhook-io"
       },
@@ -1605,11 +1605,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/skyhook-io/radar@sha256%3A8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7?repository_url=ghcr.io",
+      "purl": "pkg:docker/skyhook-io/radar@sha256%3Adc0274389334da9bc48791c65e8ce8aadee2c12b1ff176da1b1d92e22d95d4fc?repository_url=ghcr.io",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7"
+          "content": "dc0274389334da9bc48791c65e8ce8aadee2c12b1ff176da1b1d92e22d95d4fc"
         }
       ],
       "externalReferences": [
@@ -1633,7 +1633,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "ghcr.io/skyhook-io/radar@sha256:8415e14c1ffc10882f10a520f1516081f9ba6b865911e82f6c692cdb4734f1e7"
+          "value": "ghcr.io/skyhook-io/radar@sha256:dc0274389334da9bc48791c65e8ce8aadee2c12b1ff176da1b1d92e22d95d4fc"
         },
         {
           "name": "aibom:mcp-name",
@@ -29992,6 +29992,37 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/databricks-sdk@0.175.0",
+      "type": "library",
+      "name": "databricks-sdk",
+      "version": "0.175.0",
+      "purl": "pkg:pypi/databricks-sdk@0.175.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "databricks-sdk@0.175.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3c2ca26cf32091c56a52c2ec23582bf198d2af916cb24ac2d7bfb112d7ebf2f0"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/dnspython@2.9.2",
       "type": "library",
       "name": "dnspython",
@@ -30329,6 +30360,37 @@
         {
           "alg": "SHA-256",
           "content": "89d98303c5b7a366a05136ba03884c5951ec9a9ceb28fef62c7fa719f2828182"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/google-auth@2.63.5",
+      "type": "library",
+      "name": "google-auth",
+      "version": "2.63.5",
+      "purl": "pkg:pypi/google-auth@2.63.5",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "google-auth@2.63.5"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f3f9ca7647419e331d8e3683f4347afc0ef55e7d1f7e7d350de3291fa8dfaf42"
         }
       ]
     },
@@ -31236,6 +31298,37 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/mlflow-tracing@3.18.1",
+      "type": "library",
+      "name": "mlflow-tracing",
+      "version": "3.18.1",
+      "purl": "pkg:pypi/mlflow-tracing@3.18.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "mlflow-tracing@3.18.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "57508ea57bda2bcfdffeb6c4597cd9d1109ecefea6746db6f9210e0fe8a39c5f"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/more-itertools@11.2.1",
       "type": "library",
       "name": "more-itertools",
@@ -31418,6 +31511,99 @@
         {
           "alg": "SHA-256",
           "content": "b31553efa588ae44bc306f863c785c5333a9ecc091248c6ee68b4b6c87fdedfb"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/opentelemetry-proto@1.46.1",
+      "type": "library",
+      "name": "opentelemetry-proto",
+      "version": "1.46.1",
+      "purl": "pkg:pypi/opentelemetry-proto@1.46.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "opentelemetry-proto@1.46.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "434cad6e36f5a009a35805abb0feb3fd7a061a9ab43fcf8b33312d2a550b9793"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/opentelemetry-sdk@1.45.1",
+      "type": "library",
+      "name": "opentelemetry-sdk",
+      "version": "1.45.1",
+      "purl": "pkg:pypi/opentelemetry-sdk@1.45.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "opentelemetry-sdk@1.45.1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c604c11dc429810812348989115fa44bd558772a3d7442afc43d024f2c250ca4"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/opentelemetry-semantic-conventions@0.66b1",
+      "type": "library",
+      "name": "opentelemetry-semantic-conventions",
+      "version": "0.66b1",
+      "purl": "pkg:pypi/opentelemetry-semantic-conventions@0.66b1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "opentelemetry-semantic-conventions@0.66b1"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d4cddeb4315490b35213f55e2bdc9ac54bb1e4d318927475bed62b35545e581b"
         }
       ]
     },
@@ -31608,6 +31794,37 @@
       ]
     },
     {
+      "bom-ref": "pkg:pypi/protobuf@7.37.0",
+      "type": "library",
+      "name": "protobuf",
+      "version": "7.37.0",
+      "purl": "pkg:pypi/protobuf@7.37.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "protobuf@7.37.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "707d3e47a92fa0756dba406fef964afd19b43983dbeb95fda408c9915b78cd18"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pypi/psycopg-binary@3.3.6",
       "type": "library",
       "name": "psycopg-binary",
@@ -31728,6 +31945,68 @@
         {
           "alg": "SHA-256",
           "content": "820b30c7959fc738ea3d00160cdb10cd258f51e38737b2add530defeea1ded77"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/pyasn1-modules@0.4.2",
+      "type": "library",
+      "name": "pyasn1-modules",
+      "version": "0.4.2",
+      "purl": "pkg:pypi/pyasn1-modules@0.4.2",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "pyasn1-modules@0.4.2"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "29253a9207ce32b64c3ac6600edc75368f98473906e8fd1043bd6b5b1de2c14a"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/pyasn1@0.6.5",
+      "type": "library",
+      "name": "pyasn1",
+      "version": "0.6.5",
+      "purl": "pkg:pypi/pyasn1@0.6.5",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "pyasn1@0.6.5"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "uv"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-producer"
+        },
+        {
+          "name": "minimum-elements:unknown",
+          "value": "component-license"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4017b0fce125096b8573b39c989fdb1a4b19cf761e683398184550fea0e66587"
         }
       ]
     },
@@ -39531,6 +39810,16 @@
       ]
     },
     {
+      "ref": "pkg:pypi/databricks-sdk@0.175.0",
+      "dependsOn": [
+        "pkg:pypi/certifi@2026.10.23",
+        "pkg:pypi/google-auth@2.63.5",
+        "pkg:pypi/protobuf@7.37.0",
+        "pkg:pypi/requests@2.34.2",
+        "pkg:pypi/urllib3@2.8.0"
+      ]
+    },
+    {
       "ref": "pkg:pypi/dnspython@2.9.2",
       "dependsOn": []
     },
@@ -39622,6 +39911,13 @@
       "dependsOn": [
         "pkg:pypi/httpx2@2.13.1",
         "pkg:pypi/pydantic@2.14.1"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/google-auth@2.63.5",
+      "dependsOn": [
+        "pkg:pypi/cryptography@50.0.2",
+        "pkg:pypi/pyasn1-modules@0.4.2"
       ]
     },
     {
@@ -39781,6 +40077,7 @@
         "pkg:pypi/fastmcp@4.1.0",
         "pkg:pypi/httpx@0.28.1",
         "pkg:pypi/kubernetes@37.0.1",
+        "pkg:pypi/mlflow-tracing@3.18.1",
         "pkg:pypi/pgvector@0.5.1",
         "pkg:pypi/psycopg@3.3.6",
         "pkg:pypi/pydantic-ai-slim@2.56.0",
@@ -39833,6 +40130,19 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:pypi/mlflow-tracing@3.18.1",
+      "dependsOn": [
+        "pkg:pypi/cachetools@7.2.1",
+        "pkg:pypi/databricks-sdk@0.175.0",
+        "pkg:pypi/opentelemetry-api@1.45.1",
+        "pkg:pypi/opentelemetry-proto@1.46.1",
+        "pkg:pypi/opentelemetry-sdk@1.45.1",
+        "pkg:pypi/packaging@26.3",
+        "pkg:pypi/protobuf@7.37.0",
+        "pkg:pypi/pydantic@2.14.1"
+      ]
+    },
+    {
       "ref": "pkg:pypi/more-itertools@11.2.1",
       "dependsOn": []
     },
@@ -39868,6 +40178,27 @@
       ]
     },
     {
+      "ref": "pkg:pypi/opentelemetry-proto@1.46.1",
+      "dependsOn": [
+        "pkg:pypi/protobuf@7.37.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/opentelemetry-sdk@1.45.1",
+      "dependsOn": [
+        "pkg:pypi/opentelemetry-api@1.45.1",
+        "pkg:pypi/opentelemetry-semantic-conventions@0.66b1",
+        "pkg:pypi/typing-extensions@4.16.0"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/opentelemetry-semantic-conventions@0.66b1",
+      "dependsOn": [
+        "pkg:pypi/opentelemetry-api@1.45.1",
+        "pkg:pypi/typing-extensions@4.16.0"
+      ]
+    },
+    {
       "ref": "pkg:pypi/packaging@26.3",
       "dependsOn": []
     },
@@ -39889,6 +40220,10 @@
     },
     {
       "ref": "pkg:pypi/propcache@0.5.4",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/protobuf@7.37.0",
       "dependsOn": []
     },
     {
@@ -39920,6 +40255,16 @@
         "pkg:pypi/keyring@25.7.0",
         "pkg:pypi/typing-extensions@4.16.0"
       ]
+    },
+    {
+      "ref": "pkg:pypi/pyasn1-modules@0.4.2",
+      "dependsOn": [
+        "pkg:pypi/pyasn1@0.6.5"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/pyasn1@0.6.5",
+      "dependsOn": []
     },
     {
       "ref": "pkg:pypi/pycparser@3.11",
@@ -40290,5 +40635,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 68
+  "version": 71
 }
