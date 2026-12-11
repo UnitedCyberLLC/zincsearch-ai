@@ -15,16 +15,28 @@
 
 package routes
 
-import "github.com/gin-gonic/gin"
+import (
+	"github.com/gin-gonic/gin"
+
+	"github.com/zincsearch/zincsearch/pkg/config"
+)
 
 func Setup(app *gin.Engine) {
 	// Recovery middleware recovers from any panics and writes a 500 if there was one.
 	app.Use(gin.Recovery())
+	setDebugRoutes(app)
+	SetPrometheus(app) // Set up Prometheus.
+	SetRoutes(app)     // Set up all API routes.
+}
+
+// setDebugRoutes adds the debug-mode access log and, only when asked for, the profiler.
+func setDebugRoutes(app *gin.Engine) {
 	// Debug for gin
 	if gin.Mode() == gin.DebugMode {
 		AccessLog(app)
+	}
+	// The profiler has no authentication and its heap dumps can hold tokens, so it is opt-in (ZINC_PROFILER).
+	if config.Global.ProfilerEnable {
 		SetPProf(app)
 	}
-	SetPrometheus(app) // Set up Prometheus.
-	SetRoutes(app)     // Set up all API routes.
 }
