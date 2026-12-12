@@ -92,3 +92,14 @@ def test_the_agent_has_no_tools_so_injected_text_cannot_act():
     names = {t for ts in agent.toolsets for t in getattr(ts, "tools", {})}
     assert names <= {"final_result"} or names == set()
     assert AlertSummary.model_config["extra"] == "forbid"
+
+
+def test_how_often_an_alert_was_raised_is_not_labelled_as_a_count_of_things():
+    """A model once read count=165 as 165 pods; the field is named for what it is."""
+    import datetime as dt
+
+    alert = {"id": 7, "title": "t", "severity": "high", "status": "open", "source": "agent", "namespace": "calico-system", "workload": None,
+             "summary": None, "count": 165, "last_seen": dt.datetime(2026, 12, 11, 12, 0), "threat": []}
+    stats = {"total": 1, "by_severity": {"high": 1}, "new_24h": 0, "namespaces": 1}
+    text = alert_summary.render([alert], stats, [])
+    assert "seen_times=165" in text and "count=165" not in text

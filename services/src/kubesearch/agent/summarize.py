@@ -22,7 +22,7 @@ from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.output import NativeOutput, ToolOutput
 from pydantic_ai.providers.ollama import OllamaProvider
 
-from .. import db, repo
+from .. import alert_hygiene, db, repo
 from ..config import Settings
 from ..models import AlertIn, SEVERITY_ORDER
 from ..rag import store
@@ -224,7 +224,8 @@ async def summarize_window(
             alert_id = None
             if SEVERITY_ORDER[summary.severity] >= SEVERITY_ORDER["medium"] and clusters:
                 top = clusters[0]
-                fp = "agent:" + hashlib.sha256(f"{','.join(sorted(top.namespaces))}|{top.template}".encode()).hexdigest()[:32]
+                ns = sorted(top.namespaces)[0] if top.namespaces else None
+                fp = alert_hygiene.issue_key(ns, summary.headline)
                 alert_id, _ = repo.upsert_alert(
                     conn,
                     AlertIn(

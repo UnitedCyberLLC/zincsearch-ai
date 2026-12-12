@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from . import db, repo
+from . import alert_hygiene, db, repo
 from .agent import mlflow_tracing, summarize
 from .api.app import Services
 from .config import Settings, get_settings
@@ -59,6 +59,15 @@ def load_runbooks(svc: Services, directory: Path) -> dict[str, Any]:
     except Exception as e:  # noqa: BLE001 - Ollama may be down; try again next pass
         return {"skipped": f"runbooks not loaded ({type(e).__name__})"}
     return {"runbooks": len(results), "changed": sum(1 for r in results if r["status"] != "unchanged")}
+
+
+def tidy_alerts() -> dict[str, Any]:
+    """Fold duplicate agent alerts and resolve the ones not seen for two days. A failure here never stops the pass."""
+    try:
+        with db.connection() as conn, conn.transaction():
+            return alert_hygiene.tidy(conn)
+    except Exception as e:  # noqa: BLE001 - housekeeping must not fail a pass
+        return {"skipped": f"alert housekeeping failed ({type(e).__name__})"}
 
 
 async def summarize_recent(svc: Services, minutes: int) -> dict[str, Any]:
@@ -103,10 +112,12 @@ async def once(svc: Services, runbook_dir: Path, minutes: int = 15) -> dict[str,
     k8sgpt = await asyncio.to_thread(run_k8sgpt, svc.settings)
     summary = await summarize_recent(svc, minutes)
     await asyncio.to_thread(record_heartbeat, svc.settings, summary)
+    hygiene = await asyncio.to_thread(tidy_alerts)
     return {
         "runbooks": runbooks,
         "k8sgpt": k8sgpt,
         "summary": summary,
+        "hygiene": hygiene,
     }
 
 

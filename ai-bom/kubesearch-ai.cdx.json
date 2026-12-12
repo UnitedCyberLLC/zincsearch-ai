@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "9a0a4d83ff3cf111d1db104e535514fee7aa8e8d77c114c1a788b9c2bec681d2"
+        "value": "82cacdef6fe5f09ec333eb8159819fe45f49784d5d6433d5e222b29e59efbf1e"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-12-11T22:01:02Z"
+    "timestamp": "2026-12-12T00:24:18Z"
   },
   "components": [
     {
@@ -117,7 +117,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "af7ede14353ebf86008409dbef94cdd0cefc9092b3b2026718266abb3fce8363"
+          "content": "c1a5726468d0f15f3c605da4a6167b7dda97de273a1d899f0b565bdda408cc43"
         }
       ],
       "properties": [
@@ -425,7 +425,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f6a1a4f87499aa80b99965449c48a72f8b75b15ccced452768240ae4c4c2be8a"
+          "content": "76a18cc07757eded41472085dd6ab2cf780bb12ab21be318981bdb1fc4c074bc"
         }
       ],
       "properties": [
@@ -1328,11 +1328,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-services@sha256%3A246e9cf423cd05cd19651791120d976f91a7995e64299bb269347427373a97e4?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-services@sha256%3Ad7eb76ee480a0719140b243e22962c8ffc7df3e290d2ae56d1d9aba10cc28eeb?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "246e9cf423cd05cd19651791120d976f91a7995e64299bb269347427373a97e4"
+          "content": "d7eb76ee480a0719140b243e22962c8ffc7df3e290d2ae56d1d9aba10cc28eeb"
         }
       ],
       "properties": [
@@ -1346,7 +1346,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-services@sha256:246e9cf423cd05cd19651791120d976f91a7995e64299bb269347427373a97e4"
+          "value": "localhost:32000/kubesearch-services@sha256:d7eb76ee480a0719140b243e22962c8ffc7df3e290d2ae56d1d9aba10cc28eeb"
         },
         {
           "name": "aibom:role",
@@ -38760,5 +38760,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 72
+  "version": 73
 }
