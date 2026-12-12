@@ -84,6 +84,10 @@ class Settings(BaseSettings):
     request_timeout_s: float = 600.0  # a CPU-only model can take minutes
     mlflow_tracking_uri: str = ""  # optional MLflow GenAI tracing destination (e.g. http://mlflow-service.mlflow.svc.cluster.local:5000)
     mlflow_experiment_id: str = "4"  # existing MLflow experiment ID (agents/kubesearch-4083)
+    # YAML list of accepted cosign risks ({repo, reason, expires}). Empty: config/cosign-accepted.yaml beside the package sources.
+    cosign_accepted_path: str = ""
+    # How long a k8sgpt "Service ... not ready endpoints" finding is held back (no notification) before it becomes an open alert.
+    k8sgpt_endpoint_grace_min: int = 10
 
     def ask_models_static(self) -> set[str]:
         """Configured models and those listed in ask_allowed_models; Ollama's installed models are added by the caller."""

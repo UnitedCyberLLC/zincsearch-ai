@@ -122,7 +122,7 @@ def test_cosign_failure_envelope_raises_an_alert():
     r = cosign.parse({"image": "registry.example/shop/cart:2", "verified": False, "error": "no matching signatures"})
     assert r.findings[0].severity == "high" and "FAILED" in r.findings[0].title
     assert len(r.alerts) == 1 and r.alerts[0].severity == "high" and r.alerts[0].source == "cosign"
-    assert r.alerts[0].fingerprint == "cosign:unsigned:registry.example/shop/cart:2"
+    assert r.alerts[0].fingerprint == "cosign:unsigned:registry.example/shop/cart|"
 
 
 def test_cosign_bad_input():
@@ -184,3 +184,150 @@ def test_untrusted_text_is_cleaned():
 def test_scanner_text_with_escape_sequences_is_cleaned_in_findings():
     r = grype.parse({"matches": [{"vulnerability": {"id": "CVE-9", "severity": "High", "description": "\x1b[2Jboom"}, "artifact": {"name": "a\x1b[31m", "version": "1"}}]}, target="t")
     assert r.findings[0].title == "boom" and r.findings[0].component == "a"
+
+
+# ------------------------------------------------------------------ cosign grouping and accepted risks
+import datetime as _dt
+
+from kubesearch import config as _config
+
+
+def _unsigned(image: str):
+    return cosign.parse({"image": image, "verified": False, "error": "no matching signatures"}).alerts[0]
+
+
+@pytest.fixture
+def accepted(tmp_path, monkeypatch):
+    """Point the allowlist at a temp file and pin 'today'."""
+    monkeypatch.setattr(cosign, "_today", lambda: _dt.date(2026, 12, 11))
+
+    def write(body: str) -> None:
+        p = tmp_path / "accepted.yaml"
+        p.write_text(body)
+        monkeypatch.setenv("KUBESEARCH_COSIGN_ACCEPTED_PATH", str(p))
+        _config.get_settings.cache_clear()
+
+    yield write
+    _config.get_settings.cache_clear()
+
+
+def test_cosign_fingerprint_ignores_tag_and_digest():
+    a = _unsigned("registry.example/shop/cart:2")
+    b = _unsigned("registry.example/shop/cart:3@sha256:" + "a" * 64)
+    c = _unsigned("registry.example/shop/cart@sha256:" + "b" * 64)
+    assert a.fingerprint == b.fingerprint == c.fingerprint == "cosign:unsigned:registry.example/shop/cart|"
+    assert b.evidence == [{"image": "registry.example/shop/cart:3@sha256:" + "a" * 64, "tag": "3", "digest": "sha256:" + "a" * 64}]
+    assert "cart:3" in b.summary and "cart:3" not in b.title
+
+
+def test_cosign_registry_port_is_not_a_tag():
+    assert _unsigned("localhost:5000/cart").fingerprint == "cosign:unsigned:localhost:5000/cart|"
+    assert _unsigned("localhost:5000/cart:1.2").fingerprint == "cosign:unsigned:localhost:5000/cart|"
+    assert cosign.image_repo("localhost:5000") == "localhost"  # a bare host:port with no path is read as name:tag
+
+
+def test_allowlisted_repo_is_info(accepted):
+    accepted("- {repo: registry.example/shop/*, reason: vendor images, expires: 2027-03-31}\n"
+             "- {repo: registry.example/web, reason: legacy, expires: 2027-01-01}\n")
+    a = _unsigned("registry.example/shop/cart:2")
+    assert a.severity == "info" and a.title.startswith("Accepted risk: ") and "vendor images" in a.summary
+    assert _unsigned("registry.example/web:1").severity == "info"
+    assert _unsigned("registry.example/webby:1").severity == "high"
+    assert _unsigned("registry.example/shopping/cart:1").severity == "high"
+
+
+def test_expired_exemption_returns_high_and_escalates(accepted, db):
+    from kubesearch import repo
+
+    accepted("- {repo: registry.example/shop/cart, reason: ok, expires: 2026-12-31}\n")
+    repo.upsert_alert(db, _unsigned("registry.example/shop/cart:2"), "t")
+    assert db.execute("SELECT severity FROM alerts").fetchone()["severity"] == "info"
+    accepted("- {repo: registry.example/shop/cart, reason: ok, expires: 2026-12-01}\n")  # lapsed
+    a = _unsigned("registry.example/shop/cart:2")
+    assert a.severity == "high" and not a.title.startswith("Accepted")
+    repo.upsert_alert(db, a, "t")
+    row = db.execute("SELECT severity, title FROM alerts").fetchone()
+    assert row["severity"] == "high" and not row["title"].startswith("Accepted")
+
+
+def test_allowlist_requires_reason_and_max_expiry(accepted):
+    accepted("- {repo: registry.example/a, expires: 2027-01-01}\n")
+    with pytest.raises(ReportError, match="reason"):
+        _unsigned("registry.example/a:1")
+    accepted("- {repo: registry.example/a, reason: x, expires: 2027-12-12}\n")  # 366 days
+    with pytest.raises(ReportError, match="365"):
+        _unsigned("registry.example/a:1")
+    accepted("- {repo: registry.example/a, reason: x, expires: 2027-12-11}\n")  # exactly 365 days
+    assert _unsigned("registry.example/a:1").severity == "info"
+
+
+def test_existing_high_alert_is_lowered_when_allowlisted(accepted, db):
+    from kubesearch import repo
+
+    accepted("[]\n")
+    repo.upsert_alert(db, _unsigned("registry.example/shop/cart:2"), "t")
+    assert db.execute("SELECT severity FROM alerts").fetchone()["severity"] == "high"
+    accepted("- {repo: registry.example/shop/cart, reason: ok, expires: 2027-01-01}\n")
+    repo.upsert_alert(db, _unsigned("registry.example/shop/cart:3"), "t")
+    row = db.execute("SELECT severity, title, count FROM alerts").fetchone()
+    assert row["severity"] == "info" and row["title"].startswith("Accepted risk: ") and row["count"] == 2
+
+
+# ------------------------------------------------------------------ k8sgpt stable fingerprints
+def _fp(kind, name, msg, parent=None):
+    ns, _, obj = name.partition("/")
+    return k8sgpt.fingerprint(kind, ns, obj, parent, msg)
+
+
+def test_k8sgpt_fingerprint_stable_across_rollout():
+    a = _fp("Pod", "shop/checkout-7d9f8b6c4-x2k9p", "Back-off pulling image for pod=checkout-7d9f8b6c4-x2k9p, 3 restarts")
+    b = _fp("Pod", "shop/checkout-5c7d6f9b8-q4w2k", "Back-off pulling image for pod=checkout-5c7d6f9b8-q4w2k, 12 restarts")
+    assert a == b and a.startswith("k8sgpt:v2:")
+    assert a != _fp("Pod", "shop/cart-5c7d6f9b8-q4w2k", "Back-off pulling image for pod=cart-5c7d6f9b8-q4w2k, 3 restarts")
+    assert a != _fp("Pod", "other/checkout-7d9f8b6c4-x2k9p", "Back-off pulling image for pod=checkout-7d9f8b6c4-x2k9p, 3 restarts")
+    # a pod and its ReplicaSet are the same workload
+    assert _fp("ReplicaSet", "shop/checkout-7d9f8b6c4", "x") == _fp("Pod", "shop/checkout-5c7d6f9b8-q4w2k", "x")
+
+
+def test_statefulset_ordinal_kept():
+    assert k8sgpt.workload_of("StatefulSet", "db-0") == "db-0"
+    assert k8sgpt.workload_of("Pod", "db-1") == "db-1"
+    assert _fp("Pod", "shop/db-0", "x") != _fp("Pod", "shop/db-1", "x")
+
+
+def test_cronjob_timestamp_stripped():
+    assert k8sgpt.workload_of("Job", "backup-28123456") == "backup"
+    assert k8sgpt.workload_of("Pod", "backup-28123456-x2k9p") == "backup"
+    assert _fp("Job", "ops/backup-28123456", "failed") == _fp("Pod", "ops/backup-28199999-x2k9p", "failed")
+
+
+def test_job_pod_suffix_stripped():
+    assert k8sgpt.workload_of("Pod", "migrate-x2k9p") == "migrate"
+    assert k8sgpt.workload_of("Job", "migrate-x2k9p") == "migrate"
+    assert k8sgpt.workload_of("Pod", "cache") == "cache"
+    assert k8sgpt.workload_of("ReplicationController", "web-7d9f8b6c4-x2k9p") == "web"
+    assert k8sgpt.workload_of("Pod", "web-bcdfghjk-x2k9p") == "web-bcdfghjk"  # no digit: not an RS hash, only the pod suffix goes
+
+
+def test_hash_like_deployment_name_with_parent_object():
+    # a Deployment really named "cache-7d9f8b6c4": k8sgpt's parentObject decides
+    assert k8sgpt.workload_of("Pod", "cache-7d9f8b6c4-x2k9p-6b5d8c7f9-q4w2k", parent="Deployment/cache-7d9f8b6c4-x2k9p") == "Deployment/cache-7d9f8b6c4-x2k9p"
+    assert k8sgpt.workload_of("Pod", "checkout-7d9f8b6c4-x2k9p", parent="Deployment/checkout") == "Deployment/checkout"
+
+
+def test_service_names_not_stripped():
+    for kind in ("Service", "PersistentVolumeClaim", "Node", "Ingress"):
+        assert k8sgpt.workload_of(kind, "web-7d9f8b6c4-x2k9p") == "web-7d9f8b6c4-x2k9p"
+        assert k8sgpt.workload_of(kind, "backup-28123456") == "backup-28123456"
+    assert k8sgpt.workload_of("ReplicaSet", "cache") == "cache"
+    assert k8sgpt.workload_of("Pod", "web-7d9f8b6c4") == "web-7d9f8b6c4"  # a bare RS hash is only stripped for a ReplicaSet
+
+
+def test_message_with_pod_name_is_normalized():
+    m = k8sgpt._normalize_message("container=checkout pod=checkout-7d9f8b6c4-x2k9p restarted 15 times", "checkout-7d9f8b6c4-x2k9p")
+    assert m == "container=checkout pod=<pod> restarted N times"
+    m2 = k8sgpt._normalize_message("sibling checkout-7d9f8b6c4-q4w2k also failed", "other")
+    assert m2 == "sibling <pod> also failed"
+    assert len(k8sgpt._normalize_message("x" * 500, "")) == 160
+    r = k8sgpt.parse(load("k8sgpt.json"))
+    assert all(a.fingerprint.startswith("k8sgpt:v2:") for a in r.alerts)

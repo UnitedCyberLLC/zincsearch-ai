@@ -79,3 +79,20 @@ def test_a_merge_never_hides_an_open_alert_behind_an_acknowledged_one_and_keeps_
     db.commit()
     r = db.execute("SELECT status, evidence, threat FROM alerts WHERE id=%s", (newer,)).fetchone()
     assert r["status"] == "open" and r["evidence"] == [{"key": "a"}, {"key": "b"}] and r["threat"] == [{"id": "T1"}]
+
+
+def test_v1_alerts_resolved_by_hygiene(db):
+    old_k = add(db, "k8sgpt:0123abcd", "Pod shop/x-1: OOMKilled", source="k8sgpt")
+    new_k = add(db, "k8sgpt:v2:0123abcd", "Pod shop/x-1: OOMKilled", source="k8sgpt")
+    old_c = add(db, "cosign:unsigned:registry.example/cart:2", "Unsigned", source="cosign")
+    new_c = add(db, "cosign:unsigned:registry.example/cart|", "Unsigned", source="cosign")
+    agent = add(db, "agent:keep", "Agent alert")
+    before = db.execute("SELECT count(*) AS n FROM notifications").fetchone()["n"]
+    out = h.tidy(db)
+    db.commit()
+    assert out["retired_v1"] == 2
+    assert (status(db, old_k), status(db, old_c)) == ("resolved", "resolved")
+    assert (status(db, new_k), status(db, new_c), status(db, agent)) == ("open", "open", "open")
+    assert db.execute("SELECT count(*) AS n FROM notifications").fetchone()["n"] == before
+    rows = db.execute("SELECT detail FROM audit_log WHERE action='alert.status'").fetchall()
+    assert len(rows) == 2 and all(r["detail"]["reason"] == "fingerprint scheme changed" for r in rows)

@@ -92,8 +92,24 @@ def merge_duplicates(conn: Conn, actor: str = AGENT_ACTOR) -> dict[str, int]:
     return {"merged": merged, "rekeyed": rekeyed}
 
 
+def retire_v1_alerts(conn: Conn, actor: str = AGENT_ACTOR) -> int:
+    """Quietly resolve alerts keyed by an old fingerprint scheme (k8sgpt without 'k8sgpt:v2:', cosign per image).
+
+    The new scheme gives the same finding a new key, so the old alert would otherwise stay open for ever beside it.
+    """
+    rows = conn.execute(
+        "UPDATE alerts SET status='resolved', updated_at=now() WHERE status IN ('open','acknowledged') AND "
+        "((source='k8sgpt' AND fingerprint NOT LIKE 'k8sgpt:v2:%') OR "
+        " (source='cosign' AND fingerprint LIKE 'cosign:unsigned:%' AND fingerprint NOT LIKE '%|%')) RETURNING id"
+    ).fetchall()
+    for r in rows:
+        db.audit(conn, actor, "alert.status", "alert", r["id"], {"status": "resolved", "reason": "fingerprint scheme changed"})
+    return len(rows)
+
+
 def tidy(conn: Conn) -> dict[str, int]:
-    """One pass: fold duplicates, then expire what is old."""
-    out = merge_duplicates(conn)
+    """One pass: retire old-scheme alerts, fold duplicates, then expire what is old."""
+    out = {"retired_v1": retire_v1_alerts(conn)}
+    out.update(merge_duplicates(conn))
     out["resolved_stale"] = resolve_stale(conn)
     return out

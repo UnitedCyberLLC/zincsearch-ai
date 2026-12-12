@@ -23,6 +23,57 @@ def _severity(kind: str, msg: str) -> str:
     return "low"
 
 
+_ALNUM = "bcdfghjklmnpqrstvwxz2456789"  # the alphabet Kubernetes uses for generated name suffixes
+_SUFFIX = f"[{_ALNUM}]{{5}}"
+_RS_HASH = f"[{_ALNUM}]{{8,10}}"
+_DEPLOY_POD = re.compile(rf"^(?P<w>.+)-(?P<rs>{_RS_HASH})-{_SUFFIX}$")
+_RS_ONLY = re.compile(rf"^(?P<w>.+)-(?P<rs>{_RS_HASH})$")
+_CRON_RUN = re.compile(rf"^(?P<w>.+)-\d{{8,11}}(?:-{_SUFFIX})?$")
+_POD_SUFFIX = re.compile(rf"^(?P<w>.+)-{_SUFFIX}$")
+_POD_IN_MSG = re.compile(rf"[a-z0-9][a-z0-9.-]*-{_RS_HASH}-{_SUFFIX}(?![a-z0-9])")
+_GENERATED = {"Pod", "ReplicaSet", "Job", "ReplicationController"}
+_HOLD_MSG = re.compile(r"not ready|no endpoints", re.IGNORECASE)
+
+
+def _is_hash(s: str) -> bool:
+    """A generated ReplicaSet hash has digits and letters; 'cache' or 'bcdfghjk' is a name, not a hash."""
+    return any(c.isdigit() for c in s) and any(c.isalpha() for c in s)
+
+
+def workload_of(kind: str, obj: str, parent: str | None = None) -> str:
+    """The stable owner of a finding's object: pods, replica sets and job runs lose their generated suffixes.
+
+    `parent` (k8sgpt's parentObject) is authoritative when set. StatefulSet names, and every kind that is not generated
+    (Service, PVC, Node, Ingress...), are returned unchanged.
+    """
+    if parent:
+        return parent
+    if kind not in _GENERATED:
+        return obj
+    if m := _CRON_RUN.match(obj):
+        return m["w"]
+    if (m := _DEPLOY_POD.match(obj)) and _is_hash(m["rs"]):
+        return m["w"]
+    if kind == "ReplicaSet" and (m := _RS_ONLY.match(obj)) and _is_hash(m["rs"]):
+        return m["w"]
+    if kind in ("Pod", "Job") and (m := _POD_SUFFIX.match(obj)):
+        return m["w"]
+    return obj
+
+
+def _normalize_message(msg: str, obj: str) -> str:
+    out = msg.replace(obj, "<pod>") if obj else msg
+    out = _POD_IN_MSG.sub(lambda m: "<pod>" if _is_hash(m[0].rsplit("-", 2)[1]) else m[0], out)
+    return re.sub(r"\d+", "N", out)[:160]
+
+
+def fingerprint(kind: str, ns: str, obj: str, parent: str | None, msg: str) -> str:
+    kind_norm = "Workload" if kind in ("Pod", "ReplicaSet", "Job") else kind
+    return "k8sgpt:v2:" + hashlib.sha256(
+        f"{kind_norm}|{ns}|{workload_of(kind, obj, parent)}|{_normalize_message(msg, obj)}".encode()
+    ).hexdigest()[:32]
+
+
 def parse(report: Any, target: str | None = None) -> ParsedReport:
     d = as_dict(report, "k8sgpt")
     if "results" not in d and "status" not in d:
@@ -48,11 +99,13 @@ def parse(report: Any, target: str | None = None) -> ParsedReport:
             )
             # Pod/workload problems and anything high become alerts; analyzer chatter stays a finding.
             if sev == "high" and not kind.startswith("Security/"):
-                fp = "k8sgpt:" + hashlib.sha256(f"{kind}|{name}|{msg}".encode()).hexdigest()[:32]
+                parent = text(r.get("parentObject"), 200)
+                fp = fingerprint(kind, ns, obj, parent, msg)
+                hold = kind == "Service" and bool(_HOLD_MSG.search(msg))
                 alerts.append(
                     AlertIn(
                         fingerprint=fp, title=f"{kind} {name}: {msg[:120]}", severity=sev, source="k8sgpt",
-                        namespace=ns or None, workload=text(r.get("parentObject"), 200) or obj, summary=msg,
+                        namespace=ns or None, workload=parent or obj, summary=msg, hold=hold,
                     )
                 )
     return ParsedReport(scanner="k8sgpt", target=tgt, findings=findings, alerts=alerts, meta={"problems": d.get("problems"), "status": text(d.get("status"), 50)})

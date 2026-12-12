@@ -1,0 +1,49 @@
+# Accepted cosign risks: images whose missing signature is known and tolerated for a limited time.
+#
+# Each entry:
+#   repo:    image repository without tag or digest, e.g. registry.example/shop/cart.
+#            A trailing "/*" matches every repository under that prefix (registry.example/shop/*).
+#   reason:  required; why the risk is accepted.
+#   expires: required; YYYY-MM-DD, at most 365 days from today. On that date the alert returns to "high"
+#            and notifies again.
+#
+# A valid entry lowers the alert to severity "info" and prefixes its title with "Accepted risk: ".
+# The path can be changed with KUBESEARCH_COSIGN_ACCEPTED_PATH. A missing file means no exemptions.
+#
+# Example:
+# - repo: registry.example/shop/*
+#   reason: Vendor images are signed upstream; mirroring strips the signatures (ticket SEC-123).
+#   expires: 2027-03-31
+- repo: busybox
+  reason: "Init image, no network or privileges. No signature from our key. Pinned by digest or low privilege; mirror-and-sign is planned. Approved by: owner, 2026-12-12 (CKS review)."
+  expires: 2027-01-11
+- repo: docker.io/library/caddy
+  reason: "Gateway for ollama-rag, in-cluster only. No signature from our key. Pinned by digest or low privilege; mirror-and-sign is planned. Approved by: owner, 2026-12-12 (CKS review)."
+  expires: 2027-01-11
+- repo: docker.io/ollama/ollama
+  reason: "Pinned by digest, no ingress. No signature from our key. Pinned by digest or low privilege; mirror-and-sign is planned. Approved by: owner, 2026-12-12 (CKS review)."
+  expires: 2027-01-11
+- repo: fluent/fluent-bit
+  reason: "Pinned by digest, read-only log tail. No signature from our key. Pinned by digest or low privilege; mirror-and-sign is planned. Approved by: owner, 2026-12-12 (CKS review)."
+  expires: 2027-01-11
+- repo: ghcr.io/k8sgpt-ai/k8sgpt
+  reason: "Pinned by digest, behind its NetworkPolicy. No signature from our key. Pinned by digest or low privilege; mirror-and-sign is planned. Approved by: owner, 2026-12-12 (CKS review)."
+  expires: 2027-01-11
+- repo: ghcr.io/mlflow/mlflow
+  reason: "Pinned by tag and digest, behind ingress with auth. No signature from our key. Pinned by digest or low privilege; mirror-and-sign is planned. Approved by: owner, 2026-12-12 (CKS review)."
+  expires: 2027-01-11
+- repo: ghcr.io/skyhook-io/radar
+  reason: "Pinned by tag and digest, read-only. No signature from our key. Pinned by digest or low privilege; mirror-and-sign is planned. Approved by: owner, 2026-12-12 (CKS review)."
+  expires: 2027-01-11
+- repo: mattermost/mattermost-team-edition
+  reason: "Pinned by digest, behind its NetworkPolicy. No signature from our key. Pinned by digest or low privilege; mirror-and-sign is planned. Approved by: owner, 2026-12-12 (CKS review)."
+  expires: 2027-01-11
+- repo: pgvector/pgvector
+  reason: "Pinned by digest, database not reachable from outside its namespace. No signature from our key. Pinned by digest or low privilege; mirror-and-sign is planned. Approved by: owner, 2026-12-12 (CKS review)."
+  expires: 2027-01-11
+- repo: coredns/coredns
+  reason: "MicroK8s addon, cluster DNS only. No signature from our key. Pinned by digest or low privilege; mirror-and-sign is planned. Approved by: owner, 2026-12-12 (CKS review)."
+  expires: 2027-01-11
+- repo: registry.k8s.io/metrics-server/metrics-server
+  reason: "Pinned release, read-only API access. No signature from our key. Pinned by digest or low privilege; mirror-and-sign is planned. Approved by: owner, 2026-12-12 (CKS review)."
+  expires: 2027-01-11

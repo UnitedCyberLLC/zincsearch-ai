@@ -59,6 +59,7 @@ class AlertIn(BaseModel):
     summary: str | None = None
     evidence: list[dict[str, Any]] = Field(default_factory=list)
     threat: list[dict[str, Any]] = Field(default_factory=list)
+    hold: bool = False  # a new alert starts 'suppressed' (no notification) until repo.upsert_report promotes it
 
 
 class ParsedReport(BaseModel):

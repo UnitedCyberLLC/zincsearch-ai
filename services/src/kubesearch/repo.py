@@ -42,28 +42,36 @@ def upsert_alert(conn: Conn, a: AlertIn, actor: str) -> tuple[int, bool]:
     before = conn.execute("SELECT severity, status FROM alerts WHERE fingerprint=%s FOR UPDATE", (a.fingerprint,)).fetchone()
     row = conn.execute(
         """
-        INSERT INTO alerts (fingerprint, title, severity, source, namespace, workload, summary, evidence, threat)
-        VALUES (%(fp)s, %(title)s, %(sev)s, %(src)s, %(ns)s, %(wl)s, %(summary)s, %(ev)s, %(threat)s)
+        INSERT INTO alerts (fingerprint, title, severity, source, namespace, workload, summary, evidence, threat, status)
+        VALUES (%(fp)s, %(title)s, %(sev)s, %(src)s, %(ns)s, %(wl)s, %(summary)s, %(ev)s, %(threat)s,
+                CASE WHEN %(hold)s THEN 'suppressed' ELSE 'open' END)
         ON CONFLICT (fingerprint) DO UPDATE SET
-            last_seen = now(), updated_at = now(), count = alerts.count + 1,
-            severity = CASE WHEN array_position(ARRAY['info','low','medium','high','critical'], EXCLUDED.severity)
+            last_seen = now(), updated_at = now(), count = alerts.count + 1, missed = 0,
+            -- A cosign alert's severity and title follow the latest check (an accepted risk lowers it, its expiry raises it).
+            title = CASE WHEN alerts.source = 'cosign' THEN EXCLUDED.title ELSE alerts.title END,
+            severity = CASE WHEN alerts.source = 'cosign' THEN EXCLUDED.severity
+                            WHEN array_position(ARRAY['info','low','medium','high','critical'], EXCLUDED.severity)
                                > array_position(ARRAY['info','low','medium','high','critical'], alerts.severity)
                             THEN EXCLUDED.severity ELSE alerts.severity END,
             summary = COALESCE(EXCLUDED.summary, alerts.summary),
             evidence = CASE WHEN jsonb_array_length(EXCLUDED.evidence) > 0 THEN EXCLUDED.evidence ELSE alerts.evidence END,
             threat = CASE WHEN jsonb_array_length(EXCLUDED.threat) > 0 THEN EXCLUDED.threat ELSE alerts.threat END,
-            status = CASE WHEN alerts.status = 'resolved' THEN 'open' ELSE alerts.status END
+            status = CASE WHEN alerts.status = 'resolved' THEN (CASE WHEN %(hold)s THEN 'suppressed' ELSE 'open' END) ELSE alerts.status END,
+            -- A held alert that comes back restarts its grace period.
+            first_seen = CASE WHEN alerts.status = 'resolved' AND %(hold)s THEN now() ELSE alerts.first_seen END
         RETURNING id, (xmax = 0) AS inserted
         """,
         {"fp": a.fingerprint, "title": a.title[:300], "sev": a.severity, "src": a.source, "ns": a.namespace, "wl": a.workload,
-         "summary": a.summary, "ev": Jsonb(a.evidence), "threat": Jsonb(a.threat)},
+         "summary": a.summary, "ev": Jsonb(a.evidence), "threat": Jsonb(a.threat), "hold": a.hold},
     ).fetchone()
     assert row is not None
     if row["inserted"]:
         db.audit(conn, actor, "alert.create", "alert", row["id"], {"source": a.source, "severity": a.severity})
     after = conn.execute("SELECT * FROM alerts WHERE id=%s", (row["id"],)).fetchone()
     assert after is not None
-    if before is None:
+    if a.hold and after["status"] == "suppressed":
+        pass  # held back: promote_held() notifies once it has outlived the grace period
+    elif before is None:
         notify.enqueue(conn, get_settings(), after, "firing")
     elif before["status"] == "resolved":
         notify.enqueue(conn, get_settings(), after, "reopened")
@@ -151,6 +159,8 @@ def upsert_report(conn: Conn, parsed: ParsedReport, actor: str, source: str = "i
     alert_ids = []
     for a in parsed.alerts:
         alert_ids.append(upsert_alert(conn, a, actor)[0])
+    if parsed.scanner == "k8sgpt":
+        _k8sgpt_housekeeping(conn, parsed, [a.fingerprint for a in parsed.alerts], actor)
     if parsed.tool_version:  # the report itself says which version produced it
         conn.execute(
             "INSERT INTO tool_versions (tool, version, source) VALUES (%s,%s,'report') "
@@ -159,6 +169,39 @@ def upsert_report(conn: Conn, parsed: ParsedReport, actor: str, source: str = "i
              {"inserted": inserted, "updated": updated, "resolved": resolved, "alerts": len(alert_ids),
               **({"repo_waivers": parsed.meta.get("mitigated")} if parsed.scanner == "owasp-cve-lite" else {})})
     return {"scanner": parsed.scanner, "target": parsed.target, "inserted": inserted, "updated": updated, "resolved": resolved, "alerts": len(alert_ids), "meta": parsed.meta}
+
+
+K8SGPT_MISSED_LIMIT = 2
+
+
+def _k8sgpt_housekeeping(conn: Conn, parsed: ParsedReport, fps: list[str], actor: str) -> None:
+    """Promote held alerts that outlived the grace period, then close alerts k8sgpt stopped reporting. Neither path sends
+    anything but the promotion's 'firing'.
+
+    A report with no findings at all is indistinguishable from a failed scan, so it resolves nothing.
+    """
+    settings = get_settings()
+    held = [a.fingerprint for a in parsed.alerts if a.hold]
+    if held:
+        for r in conn.execute(
+            "UPDATE alerts SET status='open', updated_at=now() WHERE source='k8sgpt' AND status='suppressed' AND fingerprint = ANY(%s) "
+            "AND first_seen < now() - make_interval(mins => %s) RETURNING *",
+            (held, settings.k8sgpt_endpoint_grace_min),
+        ).fetchall():
+            db.audit(conn, actor, "alert.status", "alert", r["id"], {"status": "open", "reason": "endpoint grace period over"})
+            notify.enqueue(conn, settings, r, "firing")
+    if not parsed.findings:
+        return
+    conn.execute(
+        "UPDATE alerts SET missed = missed + 1 WHERE source='k8sgpt' AND status IN ('open','acknowledged','suppressed') AND NOT (fingerprint = ANY(%s))",
+        (fps,),
+    )
+    for r in conn.execute(
+        "UPDATE alerts SET status='resolved', updated_at=now() WHERE source='k8sgpt' AND status IN ('open','acknowledged','suppressed') "
+        "AND missed >= %s RETURNING id",
+        (K8SGPT_MISSED_LIMIT,),
+    ).fetchall():
+        db.audit(conn, actor, "alert.status", "alert", r["id"], {"status": "resolved", "reason": "absent from 2 consecutive k8sgpt reports"})
 
 
 def list_findings(conn: Conn, scanner: str | None = None, severity: str | None = None, status: str | None = "open",

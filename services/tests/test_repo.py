@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from helpers import FakeKube
 from kubesearch import db as dbmod, repo
 from kubesearch.config import Settings
-from kubesearch.ingest import parse_report
+from kubesearch.ingest import ReportError, parse_report
 from kubesearch.models import AlertIn, ProposalIn, RestartPod, ScaleDeployment
 from kubesearch.security import Identity
 
@@ -313,3 +313,140 @@ def test_overview(db):
     o = repo.overview(db)
     assert o["alerts_open"]["critical"] == 1 and o["alerts_open"]["high"] == 1 and o["alerts_open_total"] == 2
     assert o["pending_approvals"] == 1 and o["demo_data"] is True and o["briefing"] is None
+
+
+# ------------------------------------------------------------------ k8sgpt auto-resolve and endpoint grace
+@pytest.fixture
+def notifying(monkeypatch):
+    from kubesearch import config
+
+    monkeypatch.setenv("KUBESEARCH_NOTIFY_CHANNELS", "webhook")
+    config.get_settings.cache_clear()
+    yield
+    config.get_settings.cache_clear()
+
+
+def _oom(pod: str) -> dict:
+    return {"kind": "Pod", "name": f"shop/{pod}", "parentObject": "",
+            "error": [{"Text": f"the last termination reason is OOMKilled container=app pod={pod}"}]}
+
+
+def _svc(name: str = "payments") -> dict:
+    return {"kind": "Service", "name": f"shop/{name}", "parentObject": "",
+            "error": [{"Text": "Service has not ready endpoints, expected label app=payments"}]}
+
+
+_CHATTER = {"kind": "ConfigMap", "name": "shop/cfg", "error": [{"Text": "ConfigMap shop/cfg is not used"}], "parentObject": ""}
+
+
+def ingest(db, *results: dict, status: str = "ProblemDetected"):
+    with db.transaction():
+        return repo.upsert_report(db, parse_report("k8sgpt", {"status": status, "results": list(results) or None}), "agent:k8sgpt")
+
+
+def states(db) -> dict[str, tuple[str, int]]:
+    return {r["title"].split(":")[0]: (r["status"], r["missed"]) for r in db.execute("SELECT title, status, missed FROM alerts").fetchall()}
+
+
+def n_notifications(db) -> int:
+    return db.execute("SELECT count(*) AS n FROM notifications").fetchone()["n"]
+
+
+def test_alert_resolves_after_two_missing_reports(db):
+    ingest(db, _oom("checkout-7d9f8b6c4-x2k9p"))
+    ingest(db, _CHATTER)
+    assert states(db)["Pod shop/checkout-7d9f8b6c4-x2k9p"] == ("open", 1)
+    ingest(db, _CHATTER)
+    assert states(db)["Pod shop/checkout-7d9f8b6c4-x2k9p"][0] == "resolved"
+
+
+def test_one_missing_report_keeps_alert_open(db):
+    ingest(db, _oom("checkout-7d9f8b6c4-x2k9p"))
+    ingest(db, _CHATTER)
+    assert states(db)["Pod shop/checkout-7d9f8b6c4-x2k9p"] == ("open", 1)
+
+
+def test_reappearing_finding_resets_miss_counter(db):
+    ingest(db, _oom("checkout-7d9f8b6c4-x2k9p"))
+    ingest(db, _CHATTER)
+    ingest(db, _oom("checkout-5c7d6f9b8-q4w2k"))  # a rollout renames the pod; same alert
+    assert db.execute("SELECT count(*) AS n FROM alerts").fetchone()["n"] == 1
+    assert next(iter(states(db).values())) == ("open", 0)
+    ingest(db, _CHATTER)
+    assert next(iter(states(db).values())) == ("open", 1)
+
+
+def test_auto_resolve_notifies_nobody_and_audits(db, notifying):
+    ingest(db, _oom("checkout-7d9f8b6c4-x2k9p"))
+    sent = n_notifications(db)
+    assert sent == 1
+    ingest(db, _CHATTER)
+    ingest(db, _CHATTER)
+    assert n_notifications(db) == sent
+    rows = db.execute("SELECT detail FROM audit_log WHERE action='alert.status'").fetchall()
+    assert [r["detail"]["reason"] for r in rows] == ["absent from 2 consecutive k8sgpt reports"]
+
+
+def test_empty_or_invalid_report_resolves_nothing(db):
+    ingest(db, _oom("checkout-7d9f8b6c4-x2k9p"))
+    for _ in range(3):
+        ingest(db, status="OK")  # results: null
+    with pytest.raises(ReportError):
+        parse_report("k8sgpt", {"hello": "world"})
+    assert next(iter(states(db).values())) == ("open", 0)
+
+
+def test_other_source_alerts_untouched(db):
+    for src, fp in (("agent", "agent:a"), ("cosign", "cosign:unsigned:r|"), ("trivy", "t1")):
+        repo.upsert_alert(db, alert(fingerprint=fp, source=src, severity="high", title=f"{src} alert"), "t")
+    db.commit()
+    for _ in range(3):
+        ingest(db, _CHATTER)
+    assert {r["source"]: (r["status"], r["missed"]) for r in db.execute("SELECT source, status, missed FROM alerts")} == {
+        "agent": ("open", 0), "cosign": ("open", 0), "trivy": ("open", 0)}
+
+
+def test_acknowledged_alert_also_resolves(db):
+    ingest(db, _oom("checkout-7d9f8b6c4-x2k9p"))
+    db.execute("UPDATE alerts SET status='acknowledged'")
+    db.commit()
+    ingest(db, _CHATTER)
+    ingest(db, _CHATTER)
+    assert next(iter(states(db).values()))[0] == "resolved"
+
+
+def test_not_ready_endpoints_held_for_n_minutes(db, notifying):
+    ingest(db, _svc())
+    assert states(db)["Service shop/payments"] == ("suppressed", 0)
+    assert n_notifications(db) == 0
+    ingest(db, _svc())  # still inside the grace period
+    assert states(db)["Service shop/payments"][0] == "suppressed" and n_notifications(db) == 0
+
+
+def test_held_alert_promoted_and_notified_after_n_minutes(db, notifying):
+    ingest(db, _svc())
+    db.execute("UPDATE alerts SET first_seen = now() - interval '11 minutes'")
+    db.commit()
+    ingest(db, _svc())
+    assert states(db)["Service shop/payments"][0] == "open"
+    assert n_notifications(db) == 1
+    assert db.execute("SELECT event FROM notifications").fetchone()["event"] == "firing"
+    ingest(db, _svc())  # already open: no second message
+    assert n_notifications(db) == 1
+
+
+def test_held_alert_resolves_quietly_when_rollout_finishes(db, notifying):
+    ingest(db, _svc())
+    ingest(db, _CHATTER)
+    assert states(db)["Service shop/payments"] == ("suppressed", 1)
+    ingest(db, _CHATTER)
+    assert states(db)["Service shop/payments"][0] == "resolved"
+    assert n_notifications(db) == 0
+
+
+def test_other_messages_not_held(db, notifying):
+    ingest(db, _oom("checkout-7d9f8b6c4-x2k9p"))
+    assert states(db)["Pod shop/checkout-7d9f8b6c4-x2k9p"][0] == "open" and n_notifications(db) == 1
+    pod_not_ready = {"kind": "Pod", "name": "shop/web-x", "parentObject": "", "error": [{"Text": "Pod is not ready"}]}
+    ingest(db, _oom("checkout-7d9f8b6c4-x2k9p"), pod_not_ready)
+    assert states(db)["Pod shop/web-x"][0] == "open"
