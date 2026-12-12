@@ -332,15 +332,17 @@ async def test_the_fallback_model_is_used_when_the_primary_fails(db):
 
 
 @pytest.mark.asyncio
-async def test_failure_with_both_models_is_recorded_and_raised(db):
+async def test_failure_with_both_models_is_recorded_and_falls_back(db):
     s = Settings(agent_output_mode="tool", assistant_mode="tools", core_shared_secret="x")
 
     def boom(messages, info):
         raise RuntimeError("down")
 
-    with pytest.raises(RuntimeError, match="summarization failed"):
-        await summarize.summarize_window(s, FakeZinc(docs()), None, START, END, model_for=lambda n: FunctionModel(boom))
-    assert db.execute("SELECT outcome FROM ai_calls").fetchone()["outcome"] in ("error", "invalid_output")
+    # Changed with the guardrails: both models failing no longer raises; a deterministic summary keeps the pipeline alive
+    # and the call is recorded as 'fallback' (no alert is raised from it).
+    r = await summarize.summarize_window(s, FakeZinc(docs()), None, START, END, model_for=lambda n: FunctionModel(boom))
+    assert r.outcome == "fallback" and r.summary.deterministic and r.alert_id is None
+    assert db.execute("SELECT outcome FROM ai_calls").fetchone()["outcome"] == "fallback"
 
 
 # ------------------------------------------------------------------ assistant (tools, evidence discipline, propose-only)

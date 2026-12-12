@@ -6,6 +6,7 @@ import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic.json_schema import SkipJsonSchema
 
 from ..models import Severity, RestartPod, ScaleDeployment
 from ..textutil import clean
@@ -47,6 +48,8 @@ class Finding(BaseModel):
     @classmethod
     def _keys(cls, v: list[str]) -> list[str]:
         for k in v:
+            if k.lower().startswith("evidence:") or "‹" in k or "›" in k:
+                raise ValueError(f"{k!r} is not an evidence key: copy the key only, without a label or placeholder")
             if not _KEY.match(k):
                 raise ValueError(f"{k!r} is not an evidence key (index/document-id)")
         return v
@@ -63,6 +66,8 @@ class Technique(BaseModel):
     @classmethod
     def _known(cls, v: str) -> str:
         if v not in TECHNIQUES:
+            if v.strip("‹›<> ") in {"NUM", "ID", "IP", "UUID", "HEX"}:
+                raise ValueError(f"{v!r} is a placeholder, not a technique id; leave techniques empty or use one of {', '.join(sorted(TECHNIQUES))}")
             raise ValueError(f"{v!r} is not an allowed technique id; use one of {', '.join(sorted(TECHNIQUES))}")
         return v
 
@@ -84,6 +89,10 @@ class LogSummary(BaseModel):
     namespaces: list[str] = Field(default_factory=list, max_length=10)
     techniques: list[Technique] = Field(default_factory=list, max_length=3)
     recommended_checks: list[str] = Field(default_factory=list, max_length=5, description="Read-only checks an operator can run next.")
+    # Set by the server after the run (guardrails.calibrate / deterministic fallback), never by the model: hidden from its schema.
+    severity_raw: SkipJsonSchema[str | None] = None
+    severity_capped: SkipJsonSchema[bool] = False
+    deterministic: SkipJsonSchema[bool] = False
 
     @field_validator("headline", "suspected_cause")
     @classmethod

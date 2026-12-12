@@ -185,7 +185,9 @@ async def test_a_failing_summary_does_not_stop_the_pass(db, monkeypatch):
 
     svc = Services(Settings(core_shared_secret="x"), kube=None, zinc=FakeZinc(docs()), embedder=FakeEmbedder(), model_for=lambda n: FunctionModel(boom))
     out = await runner.once(svc, Path("/nonexistent"))
-    assert "summarization failed" in out["summary"]["skipped"] and "no runbook directory" in out["runbooks"]["skipped"]
+    # Both models failing yields the deterministic fallback summary: the pass finishes, and no alert is raised from it.
+    assert out["summary"]["severity"] in ("info", "medium") and out["summary"]["alert_id"] is None
+    assert "no runbook directory" in out["runbooks"]["skipped"]
 
 
 def test_record_heartbeat_keeps_alive_without_double_counting(db, monkeypatch):

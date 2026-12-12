@@ -9,6 +9,7 @@ anything; the checks it proposes are read-only commands the person runs.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -25,7 +26,7 @@ from ..models import Severity
 from ..rag import store
 from ..rag.embed import Embedder
 from ..textutil import clean
-from . import mlflow_tracing, summarize
+from . import guardrails, mlflow_tracing, summarize
 from .redact import redact
 from .schemas import safe_command
 
@@ -96,6 +97,11 @@ class AlertSummary(BaseModel):
 class AlertDeps:
     alert_ids: set[int] = field(default_factory=set)
     runbooks: set[str] = field(default_factory=set)
+    prompt: str = ""  # the text the model was shown: the only source of numbers it may state
+    counts: set[int] = field(default_factory=set)  # numbers that may sit directly before pods/nodes/namespaces
+    seen_times: set[int] = field(default_factory=set)
+    agent_titles: list[str] = field(default_factory=list)  # earlier agent-written titles: not to be echoed
+    failures: int = 0
 
 
 def build_agent(model: Model, output_mode: str = "native") -> Agent[AlertDeps, AlertSummary]:
@@ -106,10 +112,34 @@ def build_agent(model: Model, output_mode: str = "native") -> Agent[AlertDeps, A
     def only_real_references(ctx: RunContext[AlertDeps], out: AlertSummary) -> AlertSummary:
         bad_alerts = sorted(out.alert_ids() - ctx.deps.alert_ids)
         if bad_alerts:
+            ctx.deps.failures += 1
             raise ModelRetry(f"These alert numbers are not in the data: {', '.join(map(str, bad_alerts[:5]))}. Use only listed alerts.")
         bad_books = sorted(out.runbook_slugs() - ctx.deps.runbooks)
         if bad_books:
+            ctx.deps.failures += 1
             raise ModelRetry(f"These runbook slugs are not in the data: {', '.join(bad_books[:5])}. Use only listed slugs or none.")
+        return out
+
+    @agent.output_validator
+    def grounded_numbers(ctx: RunContext[AlertDeps], out: AlertSummary) -> AlertSummary:
+        d = ctx.deps
+        texts = [out.headline, out.overview, *[i.statement for i in out.issues], *out.next_steps]
+        problems: list[str] = []
+        if d.prompt:
+            bad = guardrails.ungrounded_numbers(texts, d.prompt)
+            if bad:
+                problems.append(f"These numbers do not appear in the data: {', '.join(map(str, bad[:5]))}. State only quantities from the counts line.")
+        for n, noun in guardrails.counted_things(texts):
+            if n > 1 and n not in d.counts:
+                why = " That is how often an alert was raised (seen_times), not a number of things." if n in d.seen_times else ""
+                problems.append(f"'{n} {noun}' is not a count the data states.{why} Name the alerts instead of counting {noun}.")
+        low = f"{out.headline} {out.overview}".lower()
+        echoed = [t for t in d.agent_titles if len(t) >= 20 and t in low]
+        if echoed:
+            problems.append("The overview repeats an earlier automatically written alert title word for word. Say it in your own words from the numbers and where/severity fields.")
+        if problems:
+            d.failures += 1
+            raise ModelRetry(" ".join(problems)[:600])
         return out
 
     return agent
@@ -155,9 +185,14 @@ def render(alerts: list[dict[str, Any]], stats: dict[str, Any], books: list[dict
     for a in alerts:
         where = "/".join(x for x in (a.get("namespace"), a.get("workload")) if x) or "-"
         threat = ", ".join(t.get("id", "") for t in (a.get("threat") or []) if isinstance(t, dict))[:80]
+        # An alert an earlier agent run wrote must not be fed back as fact: its summary text is withheld and its title is flagged,
+        # so the model does not echo its own earlier output (the feedback loop).
+        from_agent = a.get("source") == "agent"
+        title = f"title (agent-written, unverified): {_text(a['title'], 200)}" if from_agent else f"title: {_text(a['title'], 200)}"
+        summary = f"\n  summary: {_text(a['summary'], 300)}" if a.get("summary") and not from_agent else ""
         lines.append(f"[A{a['id']}] alert_id={a['id']} severity={a['severity']} status={a['status']} source={a['source']} where={_text(where, 80)} "
-                     f"seen_times={a['count']} last_seen={a['last_seen']:%Y-%m-%d %H:%M}\n  title: {_text(a['title'], 200)}"
-                     + (f"\n  summary: {_text(a['summary'], 300)}" if a.get("summary") else "") + (f"\n  techniques: {threat}" if threat else ""))
+                     f"seen_times={a['count']} last_seen={a['last_seen']:%Y-%m-%d %H:%M}\n  {title}"
+                     + summary + (f"\n  techniques: {threat}" if threat else ""))
     for b in books:
         lines.append(f"[RUNBOOK {b['slug']}] {_text(b['title'], 100)} / {_text(b.get('heading'), 100)}\n  {_text(b['content'], 500)}")
     lines.append("</data>")
@@ -202,9 +237,17 @@ async def summarize_alerts(settings: Settings, embedder: Embedder | None, model_
         return AlertSummaryResult(stats, None, 0)
     prompt = render(alerts, stats, books)
     phash = summarize.prompt_hash(prompt)
-    deps = AlertDeps({a["id"] for a in alerts}, {b["slug"] for b in books})
+    workloads = {a["workload"] for a in alerts if a.get("workload")}
+    deps = AlertDeps(
+        {a["id"] for a in alerts}, {b["slug"] for b in books}, prompt=prompt,
+        counts={int(stats["namespaces"] or 0), len(workloads)},
+        seen_times={int(a["count"]) for a in alerts if a.get("count") is not None},
+        agent_titles=[" ".join(str(a["title"]).lower().split()) for a in alerts if a.get("source") == "agent" and a.get("title")],
+    )
     model_for = model_for or (lambda n: summarize.make_model(n, settings))
+    total_failures = 0
     started, last_error, used = time.monotonic(), "error", settings.summarizer_model
+    deadline = started + guardrails.TIME_BUDGET_S  # one budget across the primary and the fallback model
     with mlflow_tracing.start_span(
         "kubesearch.alert_summary",
         "AGENT",
@@ -213,17 +256,32 @@ async def summarize_alerts(settings: Settings, embedder: Embedder | None, model_
     ) as mspan:
         for name in dict.fromkeys([settings.summarizer_model, settings.fallback_model]):  # primary, then fallback
             used = name
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                last_error = "timeout"
+                break
+            run_deps = dataclasses.replace(deps, failures=0)
             try:
-                res = await build_agent(model_for(name), settings.agent_output_mode).run(prompt, deps=deps, model_settings=MODEL_SETTINGS)  # type: ignore[arg-type]
+                res = await asyncio.wait_for(
+                    build_agent(model_for(name), settings.agent_output_mode).run(prompt, deps=run_deps, model_settings=MODEL_SETTINGS),  # type: ignore[arg-type]
+                    timeout=remaining,
+                )
                 mlflow_tracing.set_span_output(
                     mspan,
                     {"overview": res.output.overview, "issues": len(res.output.issues)},
-                    attributes={"llm.model_name": name, "kubesearch.outcome": "ok"},
+                    attributes={"llm.model_name": name, "kubesearch.outcome": "ok", "kubesearch.validation_failures": total_failures + run_deps.failures},
                 )
                 await asyncio.to_thread(_record, name, phash, 0, started, "ok", actor)
                 return AlertSummaryResult(stats, res.output, len(alerts), name, phash)
             except Exception as e:  # noqa: BLE001 - recorded, then the fallback model is tried
+                total_failures += run_deps.failures
+                if isinstance(e, asyncio.TimeoutError) and time.monotonic() >= deadline - 0.01:
+                    last_error = "timeout"
+                    break
                 last_error = "invalid_output" if "validation" in type(e).__name__.lower() or "retries" in str(e).lower() else "error"
-        mlflow_tracing.set_span_output(mspan, {"error": last_error}, attributes={"llm.model_name": used, "kubesearch.outcome": last_error})
+        mlflow_tracing.set_span_output(
+            mspan, {"error": last_error},
+            attributes={"llm.model_name": used, "kubesearch.outcome": last_error, "kubesearch.validation_failures": total_failures},
+        )
     await asyncio.to_thread(_record, used, phash, 0, started, last_error, actor)
     return AlertSummaryResult(stats, None, len(alerts), used, phash, f"the summary could not be written ({last_error})")

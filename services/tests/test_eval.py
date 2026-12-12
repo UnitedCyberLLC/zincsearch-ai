@@ -49,7 +49,7 @@ def test_scoring():
 @pytest.mark.asyncio
 async def test_eval_harness_with_a_scripted_model():
     def fn(messages, info: AgentInfo):
-        return ModelResponse(parts=[ToolCallPart(tool_name=info.output_tools[0].name, args=json.dumps({"headline": "OOMKilled memory problem", "severity": "high", "findings": []}))])
+        return ModelResponse(parts=[ToolCallPart(tool_name=info.output_tools[0].name, args=json.dumps({"headline": "OOMKilled memory problem", "severity": "high", "suspected_cause": "container memory limit reached", "findings": []}))])
 
     report = await evalset.run_eval("scripted", Settings(agent_output_mode="tool", core_shared_secret="x"), only=["oom", "quiet"], model_factory=lambda n: FunctionModel(fn))
     assert report["scenarios"] == 2 and report["valid_structured_output"] == 1.0

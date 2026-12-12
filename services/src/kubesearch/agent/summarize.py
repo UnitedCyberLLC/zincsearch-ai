@@ -28,10 +28,12 @@ from ..models import AlertIn, SEVERITY_ORDER
 from ..rag import store
 from ..rag.embed import Embedder
 from ..zinc import LogDoc, Zinc
-from . import mlflow_tracing
+from . import guardrails, mlflow_tracing
 from .redact import redact
 from .schemas import LogSummary
 from .templates import Cluster, cluster
+
+TIME_BUDGET_S = guardrails.TIME_BUDGET_S  # total across primary + fallback model; tests shorten it
 
 CLUSTERS_PER_CALL = 18
 # A busy window can mine dozens of templates. Each extra group of 18 is another CPU-bound model call plus a merge call
@@ -66,6 +68,8 @@ severity that is justified, and keep each finding's evidence keys exactly as giv
 @dataclass
 class SummaryDeps:
     allowed_keys: set[str] = field(default_factory=set)
+    prompt: str = ""  # the text the model was shown: the only source of numbers it may state
+    failures: int = 0  # validator rejections in this run (a span attribute)
 
 
 def make_model(name: str, settings: Settings) -> Model:
@@ -111,10 +115,23 @@ def build_agent(model: Model, instructions: str = INSTRUCTIONS, output_mode: str
         # A finding that cites a document the model was never shown is a hallucination: send it back.
         bad = sorted(out.evidence_keys() - ctx.deps.allowed_keys)
         if bad:
+            ctx.deps.failures += 1
             raise ModelRetry(
                 f"These evidence keys are not in the data: {', '.join(bad[:5])}. Use only keys listed under 'evidence'. "
                 "Remove findings you cannot support."
             )
+        return out
+
+    @agent.output_validator
+    def grounded_and_sane(ctx: RunContext[SummaryDeps], out: LogSummary) -> LogSummary:
+        # Second guardrail: numbers must come from the data, and the output must be usable, not placeholders or a bare headline.
+        problems = guardrails.sanity_problems(out, ctx.deps.allowed_keys)
+        bad_nums = guardrails.ungrounded_numbers(guardrails.log_summary_texts(out), ctx.deps.prompt) if ctx.deps.prompt else []
+        if bad_nums:
+            problems.append(f"These numbers do not appear in the data: {', '.join(map(str, bad_nums[:5]))}. State only counts shown in the clusters, or leave them out.")
+        if problems:
+            ctx.deps.failures += 1
+            raise ModelRetry(" ".join(problems)[:600])
         return out
 
     return agent
@@ -125,9 +142,11 @@ def prompt_hash(prompt: str) -> str:
 
 
 async def summarize_clusters(
-    clusters: list[Cluster], start: datetime, end: datetime, model: Model, *, output_mode: str = "native"
+    clusters: list[Cluster], start: datetime, end: datetime, model: Model, *, output_mode: str = "native", stats: dict[str, int] | None = None
 ) -> tuple[LogSummary, str, int]:
-    """Returns (summary, prompt_hash of everything sent, number of model calls)."""
+    """Returns (summary, prompt_hash of everything sent, number of model calls). stats, if given, collects validation_failures."""
+    stats = stats if stats is not None else {}
+    stats.setdefault("validation_failures", 0)
     settings = MODEL_SETTINGS
     groups = [clusters[i : i + CLUSTERS_PER_CALL] for i in range(0, len(clusters), CLUSTERS_PER_CALL)] or [[]]
     hashes: list[str] = []
@@ -137,7 +156,11 @@ async def summarize_clusters(
         prompt = render_clusters(g, start, end)
         hashes.append(prompt_hash(prompt))
         keys = {k for c in g for k in c.evidence}
-        res = await agent.run(prompt, deps=SummaryDeps(keys), model_settings=settings)  # type: ignore[arg-type]
+        deps = SummaryDeps(keys, prompt)
+        try:
+            res = await agent.run(prompt, deps=deps, model_settings=settings)  # type: ignore[arg-type]
+        finally:
+            stats["validation_failures"] += deps.failures
         partials.append(res.output)
     if len(partials) == 1:
         return partials[0], hashes[0], 1
@@ -145,7 +168,11 @@ async def summarize_clusters(
     hashes.append(prompt_hash(reduce_prompt))
     keys = {k for p in partials for k in p.evidence_keys()}
     reducer = build_agent(model, REDUCE_INSTRUCTIONS, output_mode=output_mode)
-    res = await reducer.run(reduce_prompt, deps=SummaryDeps(keys), model_settings=settings)  # type: ignore[arg-type]
+    rdeps = SummaryDeps(keys, reduce_prompt)
+    try:
+        res = await reducer.run(reduce_prompt, deps=rdeps, model_settings=settings)  # type: ignore[arg-type]
+    finally:
+        stats["validation_failures"] += rdeps.failures
     return res.output, prompt_hash("|".join(hashes)), len(partials) + 1
 
 
@@ -159,6 +186,7 @@ class WindowResult:
     clusters: int
     alert_id: int | None
     summary_id: int | None
+    outcome: str = "ok"  # ok | fallback (no valid model output; deterministic summary) | timeout (budget spent; deterministic summary)
 
 
 def redact_docs(docs: list[LogDoc]) -> tuple[list[LogDoc], int]:
@@ -190,39 +218,59 @@ async def summarize_window(
     model_for = model_for or (lambda n: make_model(n, settings))
     models = [settings.summarizer_model, settings.fallback_model]
     started = time.monotonic()
+    deadline = started + TIME_BUDGET_S
     summary: LogSummary | None = None
     phash, used, last_error = "", settings.summarizer_model, "error"
+    stats: dict[str, int] = {"validation_failures": 0}
     with mlflow_tracing.start_span(
         "kubesearch.summarize",
         "AGENT",
         inputs={"namespace": namespace or "all", "docs": len(docs), "clusters": len(clusters), "redactions": redactions},
         attributes={"llm.model_name": settings.summarizer_model, "kubesearch.actor": actor},
     ) as mspan:
-        for name in dict.fromkeys(models):  # primary, then fallback; each tried once
+        for name in dict.fromkeys(models):  # primary, then fallback; each tried once, all within one time budget
+            used = name
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                last_error = "timeout"
+                break
             try:
-                summary, phash, _calls = await summarize_clusters(clusters, start, end, model_for(name), output_mode=settings.agent_output_mode)
-                used = name
+                summary, phash, _calls = await asyncio.wait_for(
+                    summarize_clusters(clusters, start, end, model_for(name), output_mode=settings.agent_output_mode, stats=stats), timeout=remaining
+                )
                 break
             except Exception as e:  # noqa: BLE001 - recorded and retried with the fallback model
+                if isinstance(e, asyncio.TimeoutError) and time.monotonic() >= deadline - 0.01:
+                    last_error = "timeout"
+                    log.warning("summarizer time budget of %.0fs spent on model %s", TIME_BUDGET_S, name)
+                    break
                 last_error = "invalid_output" if "validation" in type(e).__name__.lower() or "retries" in str(e).lower() else "error"
-                used = name
                 # The type and a short head of the message only: the message can echo model output, which is untrusted.
                 log.warning("summarizer model %s failed (%s): %s", name, type(e).__name__, str(e)[:120].replace("\n", " "))
         if summary is None:
-            mlflow_tracing.set_span_output(mspan, {"error": last_error}, attributes={"llm.model_name": used, "kubesearch.outcome": last_error})
-            await asyncio.to_thread(_record_call, "summarize", used, phash or "none", redactions, started, last_error, actor)
-            raise RuntimeError(f"summarization failed with {', '.join(dict.fromkeys(models))}: {last_error}")
+            # No valid model output: a deterministic summary of the top clusters keeps the pipeline alive. It never raises an alert.
+            summary = guardrails.deterministic_summary(clusters)
+            outcome = "timeout" if last_error == "timeout" else "fallback"
+            phash = phash or "none"
+        else:
+            summary = guardrails.calibrate(summary, clusters)
+            outcome = "ok"
         mlflow_tracing.set_span_output(
             mspan,
             {"headline": summary.headline, "severity": summary.severity},
-            attributes={"llm.model_name": used, "kubesearch.outcome": "ok", "kubesearch.severity": summary.severity},
+            attributes={
+                "llm.model_name": used, "kubesearch.outcome": outcome, "kubesearch.severity": summary.severity,
+                "kubesearch.severity_raw": summary.severity_raw, "kubesearch.severity_capped": summary.severity_capped,
+                "kubesearch.validation_failures": stats["validation_failures"],
+                "kubesearch.failure_reason": last_error if outcome != "ok" else None,
+            },
         )
-    await asyncio.to_thread(_record_call, "summarize", used, phash, redactions, started, "ok", actor)
+    await asyncio.to_thread(_record_call, "summarize", used, phash, redactions, started, outcome, actor)
 
     def persist() -> tuple[int | None, int | None]:
         with db.connection() as conn, conn.transaction():
             alert_id = None
-            if SEVERITY_ORDER[summary.severity] >= SEVERITY_ORDER["medium"] and clusters:
+            if not summary.deterministic and SEVERITY_ORDER[summary.severity] >= SEVERITY_ORDER["medium"] and clusters:
                 top = clusters[0]
                 ns = sorted(top.namespaces)[0] if top.namespaces else None
                 fp = alert_hygiene.issue_key(ns, summary.headline)
@@ -247,4 +295,4 @@ async def summarize_window(
             return alert_id, sid
 
     alert_id, sid = await asyncio.to_thread(persist)
-    return WindowResult(summary, used, phash, redactions, len(docs), len(clusters), alert_id, sid)
+    return WindowResult(summary, used, phash, redactions, len(docs), len(clusters), alert_id, sid, outcome)
