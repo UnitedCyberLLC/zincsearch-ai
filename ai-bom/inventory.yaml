@@ -642,10 +642,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: d7eb76ee480a0719140b243e22962c8ffc7df3e290d2ae56d1d9aba10cc28eeb}
-    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3Ad7eb76ee480a0719140b243e22962c8ffc7df3e290d2ae56d1d9aba10cc28eeb?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: c6ec8185c97e5fb65c16ac4ab95cb26fd1a389c64ebcd3c4e9c3dedec952ee0e}
+    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3Ac6ec8185c97e5fb65c16ac4ab95cb26fd1a389c64ebcd3c4e9c3dedec952ee0e?repository_url=localhost%3A32000"}
     description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed to the local registry only. Adds the alert summary agent, the Flux, Keep and Mattermost version detectors, a one-call cap on each log summary window, periodic 60s agent keep-alive heartbeats, and negative-status errorish filtering in templates. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-services@sha256:d7eb76ee480a0719140b243e22962c8ffc7df3e290d2ae56d1d9aba10cc28eeb", role: services}
+    properties: {image: "localhost:32000/kubesearch-services@sha256:c6ec8185c97e5fb65c16ac4ab95cb26fd1a389c64ebcd3c4e9c3dedec952ee0e", role: services}
 
   - id: infra/image-signing-key
     kind: infrastructure
@@ -702,10 +702,10 @@ entries:
     producer: United Cyber LLC
     license: unknown
     origin: first-party
-    hash: {alg: SHA-256, value: 66a3c044ccc9ce7d187972b08f37745bc967dbe7790f3d60dbbf6d1a66e50ecb}
-    identifiers: {purl: "pkg:docker/kubesearch-python@sha256%3A66a3c044ccc9ce7d187972b08f37745bc967dbe7790f3d60dbbf6d1a66e50ecb?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: 2b1f0540b2ddbf3b3f833db1f743b4bb1f06a90df8e94953f53562cf112f19a9}
+    identifiers: {purl: "pkg:docker/kubesearch-python@sha256%3A2b1f0540b2ddbf3b3f833db1f743b4bb1f06a90df8e94953f53562cf112f19a9?repository_url=localhost%3A32000"}
     description: python:3.12-alpine (base digest 1b668429...) with the Alpine packages upgraded (ADR-043). Runs the Mattermost approval bridge and the k8sgpt CronJobs. Built from images/image/Dockerfile, pushed to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-python@sha256:66a3c044ccc9ce7d187972b08f37745bc967dbe7790f3d60dbbf6d1a66e50ecb", role: runtime}
+    properties: {image: "localhost:32000/kubesearch-python@sha256:2b1f0540b2ddbf3b3f833db1f743b4bb1f06a90df8e94953f53562cf112f19a9", role: runtime}
 
   - id: infra/kubesearch-curl-image
     kind: infrastructure
@@ -726,10 +726,10 @@ entries:
     producer: United Cyber LLC
     license: unknown
     origin: first-party
-    hash: {alg: SHA-256, value: 7df681b00f5ea1de467bd4b99a61f3908d280008ddf10c0ff27cd8f94a25255a}
-    identifiers: {purl: "pkg:docker/kubesearch-uv@sha256%3A7df681b00f5ea1de467bd4b99a61f3908d280008ddf10c0ff27cd8f94a25255a?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: 15a1358958550676b5634dfb2f5c75cc0bc77ab95f53a5fb7882b4fdfc9e9302}
+    identifiers: {purl: "pkg:docker/kubesearch-uv@sha256%3A15a1358958550676b5634dfb2f5c75cc0bc77ab95f53a5fb7882b4fdfc9e9302?repository_url=localhost%3A32000"}
     description: ghcr.io/astral-sh/uv (base digest e5b65587..., Debian 12) with the Debian packages upgraded (ADR-043). Built from images/uv/Dockerfile, pushed to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-uv@sha256:7df681b00f5ea1de467bd4b99a61f3908d280008ddf10c0ff27cd8f94a25255a", role: runtime}
+    properties: {image: "localhost:32000/kubesearch-uv@sha256:15a1358958550676b5634dfb2f5c75cc0bc77ab95f53a5fb7882b4fdfc9e9302", role: runtime}
 
   - id: infra/kubesearch-keep-api-image
     kind: infrastructure
@@ -738,10 +738,10 @@ entries:
     producer: United Cyber LLC
     license: unknown
     origin: first-party
-    hash: {alg: SHA-256, value: f2e21fa85ad780af85a94013055a8d4a52e2bf4cb1ee72924638e30465ba7442}
-    identifiers: {purl: "pkg:docker/kubesearch-keep-api@sha256%3Af2e21fa85ad780af85a94013055a8d4a52e2bf4cb1ee72924638e30465ba7442?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: 16fe434a076f80ad303b8501b2095bd3eb6aab0b787ddb0e102bcb7f5d12175c}
+    identifiers: {purl: "pkg:docker/kubesearch-keep-api@sha256%3A16fe434a076f80ad303b8501b2095bd3eb6aab0b787ddb0e102bcb7f5d12175c?repository_url=localhost%3A32000"}
     description: keep-api 0.55.0 with the OS packages upgraded (ADR-044). The image is the unmodified upstream image plus one package-upgrade layer, pushed to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-keep-api@sha256:f2e21fa85ad780af85a94013055a8d4a52e2bf4cb1ee72924638e30465ba7442", role: runtime}
+    properties: {image: "localhost:32000/kubesearch-keep-api@sha256:16fe434a076f80ad303b8501b2095bd3eb6aab0b787ddb0e102bcb7f5d12175c", role: runtime}
 
   - id: infra/kubesearch-keep-ui-image
     kind: infrastructure

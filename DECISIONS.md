@@ -1081,6 +1081,41 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-055: Rebuild local images, layer fixes onto Keep, and accept the gosu and unsigned-image findings for a limited time
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-12-12 |
+| **Deciders** | The platform owner (the recommendations of the CKS, Kubernetes engineer, detection engineer, ML engineer and program manager analyses) |
+
+- Context: 234 distinct Critical and High CVEs (776 findings, 33 images) were open. 96 findings sat on two digests that no longer run. The local images already run `apk upgrade` or `apt-get upgrade` on a digest-pinned base, but their layers predated newer packages.
+- Decision:
+  1. Rebuild the local images with `--no-cache`. Measured with `trivy --ignore-unfixed` before any rollout: python 10 to 0, curl 7 to 0, uv 16 to 0, node-labeller 8 to 1, device-plugin 15 to 1, registry 12 to 5, postgres-alpine 30 to 23, pgvector 29 to 23.
+  2. keep-api gets a pinned layer (`images/keep-api/upgrades.txt`, 15 packages, lowest fixed version, none newer than 7 days, `pip check` in the build). 68 findings to 29 on a rescan of the built image. Not upgraded, with the cause: cryptography and pyOpenSSL (auth0-python caps cryptography below 44), starlette (fastapi 0.115 caps it below 0.42), urllib3 and python-multipart (keep 0.55.0 caps them below 2.7 and 0.19), snowflake-connector-python (3.18.1 has no musl wheel; the code path loads only with a Snowflake integration), aiohttp 3.14.4 (under 7 days). keep-ui needs a newer Keep release.
+  3. The Go standard library inside `gosu` (postgres-alpine, pgvector, 19 findings each) is accepted until 2026-12-26 (14 days). The Dockerfiles forbid binary swaps; the postgres process is C and does not run the vulnerable Go code. Re-decide on 2026-12-26: swap the helper or use an upstream image built on a fixed Go.
+  4. Third-party images that are digest-pinned or low privilege and carry no signature from our key are listed in `services/config/cosign-accepted.yaml` until 2027-01-11 (30 days). Tag-only images in privileged or cluster-wide workloads (calico, tigera, hostpath-provisioner, NFD, KMM, traefik, flux, cert-manager) are real gaps and stay at high until pinned and verified.
+  5. Traefik moves straight to v3.7.22 on 2026-12-17; GPU DaemonSets, the Postgres StatefulSets and the manifest registry roll out one at a time in the weekday evening window 2026-12-14 to 12-17, each after a backup.
+- Consequences: Positive: about 90 findings cleared by rebuilds alone and 39 more on keep-api. Negative: the local-image pins are set with `kubectl set image` and are not in the repo manifests, as before (ADR-046 and the 2026-11-24 addendum), so `kubectl apply -k deploy/microk8s` would revert them until the manifests carry the digests.
+- Rollback: `kubectl set image` back to the previous digests recorded in the change log tickets.
+
+---
+
+## ADR-056: Every first-party image is signed as UnitedCyberLLC, automatically
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-12-12 |
+| **Deciders** | The platform owner ("a global signage with all images going forward using UnitedCyberLLC"; "very tedious to keep signing each image") |
+
+- Context: first-party images (`localhost:32000/*`) were signed by hand with `scripts/sign-images.sh` after a rollout. New digests (services, python, uv, keep-api) were running unsigned, and the signature carried no builder identity.
+- Decision: every signature carries the annotation `signer=UnitedCyberLLC` and verification requires it, so a signature made with the key but without the identity does not count. Signing happens without a manual step in two places. `scripts/build-image.sh` builds, pushes, signs by digest and verifies, and prints the digest pin. A user timer (`scripts/systemd/`, installed with `scripts/systemd/install.sh`) runs `scripts/sign-images.sh` every ten minutes and signs any first-party image that is running and unsigned. The image-signing key has no passphrase (see `scripts/sign-images.sh`), so neither path prompts.
+- Scope: first-party images only. Third-party images are not signed by us; they follow the cosign accepted-risk list (ADR-055) until mirrored to `localhost:32000` and signed.
+- Consequences: Positive: a new digest is signed within ten minutes of running, or at build time. Negative: signing is after the fact for images deployed by `kubectl set image`, so an unsigned image can run for up to ten minutes; admission-time enforcement (a Kyverno `verifyImages` policy in audit mode first) is the next step and is not part of this decision. The key sits on the same host as the cluster, so the signature proves provenance from this host, not from a separate build system.
+- Rollback: `systemctl --user disable --now kubesearch-sign-images.timer`. Signatures stay valid and harmless.
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?
