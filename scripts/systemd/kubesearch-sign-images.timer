@@ -1,0 +1,10 @@
+[Unit]
+Description=Every ten minutes, sign any new first-party image as UnitedCyberLLC
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

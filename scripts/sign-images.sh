@@ -11,7 +11,9 @@
 #   COSIGN_PASSWORD= cosign generate-key-pair --output-key-prefix ~/.config/unitedcyber/image-signing
 #   chmod 600 ~/.config/unitedcyber/image-signing.key
 #   cp ~/.config/unitedcyber/image-signing.pub ai-bom/image-signing.pub
-# Environment: KUBESEARCH_IMAGE_KEY, KUBESEARCH_IMAGE_PUB, COSIGN_PASSWORD (empty by default; set it or use
+# Every signature carries the annotation signer=UnitedCyberLLC (override: KUBESEARCH_IMAGE_SIGNER) and verification
+# requires it, so a signature made with the same key but without the identity does not count.
+# Environment: KUBESEARCH_IMAGE_KEY, KUBESEARCH_IMAGE_PUB, KUBESEARCH_IMAGE_SIGNER, COSIGN_PASSWORD (empty by default; set it or use
 # --ask-passphrase if the key has a passphrase). Third-party images are never signed.
 set -euo pipefail
 
@@ -19,6 +21,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 KEY="${KUBESEARCH_IMAGE_KEY:-$HOME/.config/unitedcyber/image-signing.key}"
 PUB="${KUBESEARCH_IMAGE_PUB:-$ROOT/ai-bom/image-signing.pub}"
 REGISTRY_PREFIX="localhost:32000/"
+SIGNER="${KUBESEARCH_IMAGE_SIGNER:-UnitedCyberLLC}"
 CHECK_ONLY=0
 ASK=0
 images=()
@@ -48,7 +51,7 @@ if [ "${#images[@]}" -eq 0 ]; then
 fi
 [ "${#images[@]}" -gt 0 ] || { echo "no first-party images found" >&2; exit 1; }
 
-verify() { cosign verify --key "$PUB" --insecure-ignore-tlog=true --allow-insecure-registry "$1" >/dev/null 2>&1; }
+verify() { cosign verify --key "$PUB" -a "signer=$SIGNER" --insecure-ignore-tlog=true --allow-insecure-registry "$1" >/dev/null 2>&1; }
 
 signed=0; skipped=0; unsigned=0; failed=0
 for img in "${images[@]}"; do
@@ -58,7 +61,7 @@ for img in "${images[@]}"; do
   if [ "$CHECK_ONLY" -eq 1 ]; then echo "UNSIGNED         $img"; unsigned=$((unsigned + 1)); continue; fi
   # Signed by digest, no transparency log (private registry). Cosign 3 needs the two flags below for a key
   # signature in the classic format, which is what `cosign verify --key` and flux_publish.sh read.
-  if err="$(cosign sign --yes --key "$KEY" --tlog-upload=false --allow-insecure-registry \
+  if err="$(cosign sign --yes --key "$KEY" -a "signer=$SIGNER" --tlog-upload=false --allow-insecure-registry \
         --new-bundle-format=false --use-signing-config=false "$img" 2>&1)" && verify "$img"; then
     echo "signed+verified  $img"; signed=$((signed + 1))
   else
