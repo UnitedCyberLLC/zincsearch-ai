@@ -190,7 +190,8 @@ def _k8sgpt_housekeeping(conn: Conn, parsed: ParsedReport, fps: list[str], actor
         ).fetchall():
             db.audit(conn, actor, "alert.status", "alert", r["id"], {"status": "open", "reason": "endpoint grace period over"})
             notify.enqueue(conn, settings, r, "firing")
-    if not parsed.findings:
+    # Only the cluster-wide report is complete; a namespace-scoped or custom-target report sees a subset and must not close the rest.
+    if not parsed.findings or parsed.target != "k8s:cluster":
         return
     conn.execute(
         "UPDATE alerts SET missed = missed + 1 WHERE source='k8sgpt' AND status IN ('open','acknowledged','suppressed') AND NOT (fingerprint = ANY(%s))",

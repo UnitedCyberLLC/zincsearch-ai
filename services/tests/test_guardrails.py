@@ -385,3 +385,12 @@ def test_destructive_checks_are_detected_but_read_only_ones_pass():
     assert guardrails.destructive_checks(["kubectl delete pod x -n shop"]) == ["kubectl delete pod x -n shop"]
     assert guardrails.destructive_checks(["kubectl -n shop scale deploy a --replicas=0"])
     assert guardrails.destructive_checks(["kubectl -n shop describe pod delete-job-1", "kubectl get events -A", "check the memory limit"]) == []
+
+
+def test_destructive_checks_see_every_kubectl_and_chains():
+    from kubesearch.agent.guardrails import destructive_checks
+
+    assert destructive_checks(["kubectl get pods; kubectl delete pod x"])
+    assert destructive_checks(["kubectl get pods && kubectl delete pod x"])
+    assert destructive_checks(["kubectl get pods | xargs kubectl delete"])
+    assert not destructive_checks(["kubectl get pods -n zincsearch", "kubectl describe pod x"])

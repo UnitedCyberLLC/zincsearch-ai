@@ -95,15 +95,24 @@ _WRITE_VERBS = {"delete", "apply", "patch", "scale", "exec", "edit", "replace", 
                 "annotate", "label", "taint", "cp", "run", "set", "expose", "attach", "port-forward", "debug"}
 
 
+_CHAIN_RE = re.compile(r"[;&|`\n\r]|\$\(|\b(?:sh|bash|xargs|env|eval)\b")
+
+
 def destructive_checks(checks: Iterable[str]) -> list[str]:
+    """Checks that could change the cluster: a write verb after any kubectl, or kubectl chained with other commands."""
     bad = []
     for c in checks:
         toks = c.split()
-        for i, t in enumerate(toks):
-            if t == "kubectl" or t.endswith("/kubectl"):
-                verb = next((x for x in toks[i + 1 :] if x in _READ_VERBS | _WRITE_VERBS), None)
-                if verb in _WRITE_VERBS:
-                    bad.append(c[:80])
+        hits = [i for i, t in enumerate(toks) if t == "kubectl" or t.endswith("/kubectl")]
+        if not hits:
+            continue
+        if _CHAIN_RE.search(c):
+            bad.append(c[:80])
+            continue
+        for i in hits:
+            verb = next((x for x in toks[i + 1 :] if x in _READ_VERBS | _WRITE_VERBS), None)
+            if verb in _WRITE_VERBS:
+                bad.append(c[:80])
                 break
     return bad
 
