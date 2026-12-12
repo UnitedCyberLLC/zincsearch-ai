@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from pydantic_ai.models import Model
 
 from .. import db, governance, notify, repo, tools
-from ..agent import alert_summary, assistant, summarize
+from ..agent import alert_summary, assistant, mlflow_tracing, summarize
 from ..config import Settings, get_settings
 from ..ingest import ReportError, parse_report
 from ..kube import Kube
@@ -138,6 +138,7 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):  # type: ignore[no-untyped-def]
+        mlflow_tracing.configure_mlflow_tracing(svc.settings.mlflow_tracking_uri, svc.settings.mlflow_experiment_id)
         if migrate_on_start:
             with db.pool().connection() as conn:
                 db.migrate(conn)
@@ -145,6 +146,7 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
         yield
         if task:
             task.cancel()
+        mlflow_tracing.flush()
         db.close_pool()
 
     async def _deliver_loop() -> None:  # pragma: no cover - timing loop; run_due is tested directly

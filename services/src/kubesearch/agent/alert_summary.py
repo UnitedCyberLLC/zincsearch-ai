@@ -25,7 +25,7 @@ from ..models import Severity
 from ..rag import store
 from ..rag.embed import Embedder
 from ..textutil import clean
-from . import summarize
+from . import mlflow_tracing, summarize
 from .redact import redact
 from .schemas import safe_command
 
@@ -203,13 +203,25 @@ async def summarize_alerts(settings: Settings, embedder: Embedder | None, model_
     deps = AlertDeps({a["id"] for a in alerts}, {b["slug"] for b in books})
     model_for = model_for or (lambda n: summarize.make_model(n, settings))
     started, last_error, used = time.monotonic(), "error", settings.summarizer_model
-    for name in dict.fromkeys([settings.summarizer_model, settings.fallback_model]):  # primary, then fallback
-        used = name
-        try:
-            res = await build_agent(model_for(name), settings.agent_output_mode).run(prompt, deps=deps, model_settings=MODEL_SETTINGS)  # type: ignore[arg-type]
-            await asyncio.to_thread(_record, name, phash, 0, started, "ok", actor)
-            return AlertSummaryResult(stats, res.output, len(alerts), name, phash)
-        except Exception as e:  # noqa: BLE001 - recorded, then the fallback model is tried
-            last_error = "invalid_output" if "validation" in type(e).__name__.lower() or "retries" in str(e).lower() else "error"
+    with mlflow_tracing.start_span(
+        "kubesearch.alert_summary",
+        "AGENT",
+        inputs={"alert_count": len(alerts), "runbook_count": len(books)},
+        attributes={"llm.model_name": settings.summarizer_model, "kubesearch.actor": actor},
+    ) as mspan:
+        for name in dict.fromkeys([settings.summarizer_model, settings.fallback_model]):  # primary, then fallback
+            used = name
+            try:
+                res = await build_agent(model_for(name), settings.agent_output_mode).run(prompt, deps=deps, model_settings=MODEL_SETTINGS)  # type: ignore[arg-type]
+                mlflow_tracing.set_span_output(
+                    mspan,
+                    {"overview": res.output.overview, "issues": len(res.output.issues)},
+                    attributes={"llm.model_name": name, "kubesearch.outcome": "ok"},
+                )
+                await asyncio.to_thread(_record, name, phash, 0, started, "ok", actor)
+                return AlertSummaryResult(stats, res.output, len(alerts), name, phash)
+            except Exception as e:  # noqa: BLE001 - recorded, then the fallback model is tried
+                last_error = "invalid_output" if "validation" in type(e).__name__.lower() or "retries" in str(e).lower() else "error"
+        mlflow_tracing.set_span_output(mspan, {"error": last_error}, attributes={"llm.model_name": used, "kubesearch.outcome": last_error})
     await asyncio.to_thread(_record, used, phash, 0, started, last_error, actor)
     return AlertSummaryResult(stats, None, len(alerts), used, phash, f"the summary could not be written ({last_error})")

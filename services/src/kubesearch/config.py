@@ -82,6 +82,8 @@ class Settings(BaseSettings):
     console_url: str = ""  # used to link back from a notification
     max_log_docs: int = 2000  # documents fetched per summarization window
     request_timeout_s: float = 600.0  # a CPU-only model can take minutes
+    mlflow_tracking_uri: str = ""  # optional MLflow GenAI tracing destination (e.g. http://mlflow-service.mlflow.svc.cluster.local:5000)
+    mlflow_experiment_id: str = "4"  # existing MLflow experiment ID (agents/kubesearch-4083)
 
     def ask_models_static(self) -> set[str]:
         """Configured models and those listed in ask_allowed_models; Ollama's installed models are added by the caller."""

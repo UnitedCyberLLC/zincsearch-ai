@@ -21,6 +21,7 @@ from ..models import ProposalIn
 from ..rag import store
 from ..rag.embed import Embedder
 from ..zinc import Zinc
+from . import mlflow_tracing
 from .redact import redact
 from .schemas import Answer, RemediationProposal
 from .summarize import MODEL_SETTINGS, make_model, neutralize, prompt_hash
@@ -411,23 +412,34 @@ async def ask(settings: Settings, question: str, deps: AssistantDeps, model: Mod
     sources: list[dict[str, Any]] = []
     logs_used: list[dict[str, Any]] = []
     try:
-        if settings.assistant_mode == "tools":
-            res = await build_assistant(chosen, settings.assistant_output_mode).run(question, deps=deps, model_settings=MODEL_SETTINGS)  # type: ignore[arg-type]
-            answer = res.output
-        else:
-            answer, ctx = await ask_pipeline(settings, question, deps, chosen, history)
-            used = set(answer.runbooks)
-            sources = [x for x in ctx.sources if x["slug"] in used]
-            distro_used = ctx.distro
-            # The log lines the model was shown, redacted the same way, so the console can show what the answer rests on.
-            logs_used = [{"key": d.key, "ts": d.timestamp, "ns": d.namespace, "pod": d.pod, "level": d.level, "msg": redact(d.message).text[:300]} for d in ctx.logs[:30]]
-        notes: list[str] = []
-        if answer.proposal is not None:
-            result = await asyncio.to_thread(record_proposal, deps, answer.proposal)
-            if isinstance(result, str):
-                notes.append(f"proposal {result}")
-        meta = {"model": name, "mode": settings.assistant_mode, "proposals": list(deps.proposals), "notes": notes,
-                "distro": distro_used, "sources": sources, "logs": logs_used}
+        with mlflow_tracing.start_span(
+            "kubesearch.assistant",
+            "AGENT",
+            inputs={"question": question, "mode": settings.assistant_mode},
+            attributes={"llm.model_name": name, "kubesearch.mode": settings.assistant_mode, "kubesearch.actor": deps.actor},
+        ) as mspan:
+            if settings.assistant_mode == "tools":
+                res = await build_assistant(chosen, settings.assistant_output_mode).run(question, deps=deps, model_settings=MODEL_SETTINGS)  # type: ignore[arg-type]
+                answer = res.output
+            else:
+                answer, ctx = await ask_pipeline(settings, question, deps, chosen, history)
+                used = set(answer.runbooks)
+                sources = [x for x in ctx.sources if x["slug"] in used]
+                distro_used = ctx.distro
+                # The log lines the model was shown, redacted the same way, so the console can show what the answer rests on.
+                logs_used = [{"key": d.key, "ts": d.timestamp, "ns": d.namespace, "pod": d.pod, "level": d.level, "msg": redact(d.message).text[:300]} for d in ctx.logs[:30]]
+            notes: list[str] = []
+            if answer.proposal is not None:
+                result = await asyncio.to_thread(record_proposal, deps, answer.proposal)
+                if isinstance(result, str):
+                    notes.append(f"proposal {result}")
+            meta = {"model": name, "mode": settings.assistant_mode, "proposals": list(deps.proposals), "notes": notes,
+                    "distro": distro_used, "sources": sources, "logs": logs_used}
+            mlflow_tracing.set_span_output(
+                mspan,
+                {"answer": answer.text, "evidence": len(answer.evidence), "proposals": len(deps.proposals)},
+                attributes={"kubesearch.outcome": "ok", "kubesearch.tools_used": ",".join(sorted(set(deps.tools_used)))},
+            )
     except Exception:
         outcome = "error"
         raise

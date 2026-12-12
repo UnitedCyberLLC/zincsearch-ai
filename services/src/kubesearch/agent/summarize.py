@@ -28,6 +28,7 @@ from ..models import AlertIn, SEVERITY_ORDER
 from ..rag import store
 from ..rag.embed import Embedder
 from ..zinc import LogDoc, Zinc
+from . import mlflow_tracing
 from .redact import redact
 from .schemas import LogSummary
 from .templates import Cluster, cluster
@@ -191,19 +192,31 @@ async def summarize_window(
     started = time.monotonic()
     summary: LogSummary | None = None
     phash, used, last_error = "", settings.summarizer_model, "error"
-    for name in dict.fromkeys(models):  # primary, then fallback; each tried once
-        try:
-            summary, phash, _calls = await summarize_clusters(clusters, start, end, model_for(name), output_mode=settings.agent_output_mode)
-            used = name
-            break
-        except Exception as e:  # noqa: BLE001 - recorded and retried with the fallback model
-            last_error = "invalid_output" if "validation" in type(e).__name__.lower() or "retries" in str(e).lower() else "error"
-            used = name
-            # The type and a short head of the message only: the message can echo model output, which is untrusted.
-            log.warning("summarizer model %s failed (%s): %s", name, type(e).__name__, str(e)[:120].replace("\n", " "))
-    if summary is None:
-        await asyncio.to_thread(_record_call, "summarize", used, phash or "none", redactions, started, last_error, actor)
-        raise RuntimeError(f"summarization failed with {', '.join(dict.fromkeys(models))}: {last_error}")
+    with mlflow_tracing.start_span(
+        "kubesearch.summarize",
+        "AGENT",
+        inputs={"namespace": namespace or "all", "docs": len(docs), "clusters": len(clusters), "redactions": redactions},
+        attributes={"llm.model_name": settings.summarizer_model, "kubesearch.actor": actor},
+    ) as mspan:
+        for name in dict.fromkeys(models):  # primary, then fallback; each tried once
+            try:
+                summary, phash, _calls = await summarize_clusters(clusters, start, end, model_for(name), output_mode=settings.agent_output_mode)
+                used = name
+                break
+            except Exception as e:  # noqa: BLE001 - recorded and retried with the fallback model
+                last_error = "invalid_output" if "validation" in type(e).__name__.lower() or "retries" in str(e).lower() else "error"
+                used = name
+                # The type and a short head of the message only: the message can echo model output, which is untrusted.
+                log.warning("summarizer model %s failed (%s): %s", name, type(e).__name__, str(e)[:120].replace("\n", " "))
+        if summary is None:
+            mlflow_tracing.set_span_output(mspan, {"error": last_error}, attributes={"llm.model_name": used, "kubesearch.outcome": last_error})
+            await asyncio.to_thread(_record_call, "summarize", used, phash or "none", redactions, started, last_error, actor)
+            raise RuntimeError(f"summarization failed with {', '.join(dict.fromkeys(models))}: {last_error}")
+        mlflow_tracing.set_span_output(
+            mspan,
+            {"headline": summary.headline, "severity": summary.severity},
+            attributes={"llm.model_name": used, "kubesearch.outcome": "ok", "kubesearch.severity": summary.severity},
+        )
     await asyncio.to_thread(_record_call, "summarize", used, phash, redactions, started, "ok", actor)
 
     def persist() -> tuple[int | None, int | None]:

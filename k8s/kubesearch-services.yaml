@@ -19,6 +19,8 @@ data:
   KUBESEARCH_AUTONOMY: L2
   KUBESEARCH_L3_EXECUTE: "false"
   KUBESEARCH_SUMMARIZE_EVERY_S: "900"
+  KUBESEARCH_MLFLOW_TRACKING_URI: http://mlflow-service.mlflow.svc.cluster.local:5000
+  KUBESEARCH_MLFLOW_EXPERIMENT_ID: "4"
   # Channels the agent may queue for. Not secret: the credentials stay in kubesearch-integrations, which only the core reads.
   KUBESEARCH_NOTIFY_CHANNELS: keep,mattermost
 ---
@@ -390,6 +392,9 @@ spec:
     # Ollama in rag-system: the Service port is 11434 and the gateway container listens on 8080 (policy sees the pod port).
     - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: rag-system}}}]
       ports: [{protocol: TCP, port: 11434}, {protocol: TCP, port: 8080}]
+    # MLflow tracking server in mlflow namespace (GenAI traces for :4083/ui agents).
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: mlflow}}}]
+      ports: [{protocol: TCP, port: 5000}]
     # The Kubernetes API (MicroK8s serves it on 16443), to describe the target of a proposal.
     - ports: [{protocol: TCP, port: 443}, {protocol: TCP, port: 6443}, {protocol: TCP, port: 16443}]
     # Alert channels. HTTPS channels (Slack, PagerDuty, webhooks) use 443 above; these are the in-cluster Mattermost and
@@ -415,6 +420,8 @@ spec:
       ports: [{protocol: TCP, port: 4080}]
     - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: rag-system}}}]
       ports: [{protocol: TCP, port: 11434}, {protocol: TCP, port: 8080}]
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: mlflow}}}]
+      ports: [{protocol: TCP, port: 5000}]
     - ports: [{protocol: TCP, port: 443}, {protocol: TCP, port: 6443}, {protocol: TCP, port: 16443}]
 ---
 apiVersion: networking.k8s.io/v1
@@ -433,6 +440,8 @@ spec:
       ports: [{protocol: TCP, port: 4080}]
     - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: rag-system}}}]
       ports: [{protocol: TCP, port: 11434}, {protocol: TCP, port: 8080}]
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: mlflow}}}]
+      ports: [{protocol: TCP, port: 5000}]
     - ports: [{protocol: TCP, port: 443}, {protocol: TCP, port: 6443}, {protocol: TCP, port: 16443}]
 ---
 apiVersion: networking.k8s.io/v1

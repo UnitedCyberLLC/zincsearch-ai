@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from . import db, repo
-from .agent import summarize
+from .agent import mlflow_tracing, summarize
 from .api.app import Services
 from .config import Settings, get_settings
 from .ingest import ReportError, parse_report
@@ -137,10 +137,15 @@ def main() -> None:  # pragma: no cover - entry point `kubesearch-agent`
     ap.add_argument("--every", type=int, default=int(os.environ.get("KUBESEARCH_SUMMARIZE_EVERY_S", "900")), help="seconds between passes (run)")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
-    svc = Services(get_settings())
+    settings = get_settings()
+    mlflow_tracing.configure_mlflow_tracing(settings.mlflow_tracking_uri, settings.mlflow_experiment_id)
+    svc = Services(settings)
     with db.pool().connection() as conn:
         db.migrate(conn)
-    if args.mode == "once":
-        print(json.dumps(asyncio.run(once(svc, args.runbooks, max(1, args.every // 60))), indent=1, default=str))
-    else:
-        asyncio.run(run_forever(svc, args.runbooks, args.every))
+    try:
+        if args.mode == "once":
+            print(json.dumps(asyncio.run(once(svc, args.runbooks, max(1, args.every // 60))), indent=1, default=str))
+        else:
+            asyncio.run(run_forever(svc, args.runbooks, args.every))
+    finally:
+        mlflow_tracing.flush()
