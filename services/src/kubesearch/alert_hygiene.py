@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import hashlib
 import re
+import unicodedata
 from typing import Any
 
 from psycopg import Connection
+from psycopg.types.json import Jsonb
 
 from . import db
 
@@ -23,8 +25,19 @@ _SEV = "array_position(ARRAY['info','low','medium','high','critical'], severity)
 
 def issue_key(namespace: str | None, headline: str) -> str:
     """The same issue gets the same key however the model punctuates or capitalizes the headline."""
-    words = re.sub(r"[^a-z0-9]+", " ", headline.casefold()).strip()
+    words = re.sub(r"[\W_]+", " ", unicodedata.normalize("NFKC", headline).casefold()).strip()
+    words = words or headline  # a headline with no letters or digits keeps its own identity
     return "agent:" + hashlib.sha256(f"{namespace or ''}|{words}".encode()).hexdigest()[:32]
+
+
+def _union(lists: Any) -> list[Any]:
+    """Distinct entries of several JSON lists, first occurrence first."""
+    out: list[Any] = []
+    for items in lists:
+        for item in items or []:
+            if item not in out:
+                out.append(item)
+    return out
 
 
 def resolve_stale(conn: Conn, hours: int = STALE_AGENT_HOURS, actor: str = AGENT_ACTOR) -> int:
@@ -46,7 +59,7 @@ def merge_duplicates(conn: Conn, actor: str = AGENT_ACTOR) -> dict[str, int]:
     computes, so the next pass lands on it. The others are resolved, not deleted, with a pointer to the survivor.
     """
     alerts = conn.execute(
-        "SELECT id, title, namespace, severity, count, first_seen, last_seen FROM alerts "
+        "SELECT id, title, namespace, severity, status, count, first_seen, last_seen, evidence, threat FROM alerts "
         "WHERE source='agent' AND status IN ('open','acknowledged') ORDER BY last_seen DESC, id DESC"
     ).fetchall()
     groups: dict[str, list[dict[str, Any]]] = {}
@@ -64,9 +77,12 @@ def merge_duplicates(conn: Conn, actor: str = AGENT_ACTOR) -> dict[str, int]:
             )
             for r in rest:
                 db.audit(conn, actor, "alert.merge", "alert", r["id"], {"into": keep["id"]})
+            # The survivor stays open if any merged alert was open, and keeps every distinct evidence and technique entry.
+            status = "open" if any(r["status"] == "open" for r in rows) else keep["status"]
             conn.execute(
-                "UPDATE alerts SET count=%s, first_seen=%s, severity=%s, updated_at=now() WHERE id=%s",
-                (sum(r["count"] for r in rows), min(r["first_seen"] for r in rows), sev, keep["id"]),
+                "UPDATE alerts SET count=%s, first_seen=%s, severity=%s, status=%s, evidence=%s, threat=%s, updated_at=now() WHERE id=%s",
+                (sum(r["count"] for r in rows), min(r["first_seen"] for r in rows), sev, status,
+                 Jsonb(_union(r["evidence"] for r in rows)), Jsonb(_union(r["threat"] for r in rows)), keep["id"]),
             )
             merged += len(rest)
         # Free the key from any resolved alert that holds it, then take it.

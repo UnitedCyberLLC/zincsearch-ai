@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from kubesearch import alert_hygiene as h, repo
+from kubesearch import alert_hygiene as h
+from kubesearch import repo
 from kubesearch.models import AlertIn
 
 
@@ -59,3 +60,22 @@ def test_the_next_pass_lands_on_the_merged_alert(db):
     aid, inserted = repo.upsert_alert(db, AlertIn(fingerprint=h.issue_key("calico-system", "Critical Error in Calico System"), title="Critical Error in Calico System",
                                                   severity="high", source="agent", namespace="calico-system"), "test")
     assert aid == a and not inserted
+
+
+def test_headlines_in_other_scripts_do_not_collapse_into_one_issue():
+    assert h.issue_key("a", "Ошибка сети") != h.issue_key("a", "Сбой диска")
+    assert h.issue_key("a", "!!!") != h.issue_key("a", "???")
+    assert h.issue_key("a", "ＡＢＣ error") == h.issue_key("a", "abc error")
+
+
+def test_a_merge_never_hides_an_open_alert_behind_an_acknowledged_one_and_keeps_all_evidence(db):
+    newer = add(db, "m1", "Same issue", age_h=1)
+    older = add(db, "m2", "same issue", age_h=2)
+    repo.set_alert_status(db, newer, "acknowledged", "test")
+    db.execute("UPDATE alerts SET evidence='[{\"key\": \"a\"}]', threat='[{\"id\": \"T1\"}]' WHERE id=%s", (newer,))
+    db.execute("UPDATE alerts SET evidence='[{\"key\": \"a\"}, {\"key\": \"b\"}]' WHERE id=%s", (older,))
+    db.commit()
+    h.merge_duplicates(db)
+    db.commit()
+    r = db.execute("SELECT status, evidence, threat FROM alerts WHERE id=%s", (newer,)).fetchone()
+    assert r["status"] == "open" and r["evidence"] == [{"key": "a"}, {"key": "b"}] and r["threat"] == [{"id": "T1"}]
