@@ -394,3 +394,13 @@ def test_destructive_checks_see_every_kubectl_and_chains():
     assert destructive_checks(["kubectl get pods && kubectl delete pod x"])
     assert destructive_checks(["kubectl get pods | xargs kubectl delete"])
     assert not destructive_checks(["kubectl get pods -n zincsearch", "kubectl describe pod x"])
+
+
+def test_destructive_checks_fail_closed_on_wrapped_or_hidden_writes():
+    from kubesearch.agent.guardrails import destructive_checks
+
+    assert destructive_checks(["echo $(kubectl delete pod x)"])
+    assert destructive_checks(['sh -c "kubectl delete pod x"'])
+    assert destructive_checks(["kubectl -n get delete pod x"])
+    assert destructive_checks(["kubectl get pods\nkubectl delete pod x"])
+    assert not destructive_checks(["kubectl get pods -n zincsearch", "kubectl logs deploy/kubesearch-core --tail=50"])
