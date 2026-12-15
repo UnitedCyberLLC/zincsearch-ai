@@ -1,0 +1,10 @@
+[Unit]
+Description=Every 15 minutes, report manifest drift to KubeSearch
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

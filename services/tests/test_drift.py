@@ -87,3 +87,14 @@ def test_a_drift_report_becomes_findings_and_a_fixed_drift_is_resolved_by_the_ne
     assert res["resolved"] == 1 and repo.list_findings(db, scanner="drift", kind="drift")["total"] == 1
     # drift never counts as a vulnerability
     assert repo.findings_summary(db)["open_by_severity"]["high"] == 0
+
+
+def test_rbac_rule_lists_are_compared_as_sets():
+    from kubesearch.drift import compare
+
+    declared = {"rules": [{"resources": ["ingressclasses", "ingresses"], "verbs": ["get", "list"]}]}
+    live = {"rules": [{"resources": ["ingresses", "ingressclasses"], "verbs": ["list", "get"]}]}
+    assert compare(declared, live) == []
+    assert compare({"rules": [{"resources": ["a"]}]}, {"rules": [{"resources": ["b"]}]})
+    # container args keep their order
+    assert compare({"args": ["--a", "--b"]}, {"args": ["--b", "--a"]})

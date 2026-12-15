@@ -1,0 +1,9 @@
+[Unit]
+Description=Compare the repository manifests with the live cluster and report drift to KubeSearch
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=%h/ai-observability/kubesearch-ai
+ExecStart=/usr/bin/env bash -c 'for m in k8s %h/dockprom-ai/deploy/microk8s; do uv run --package kubesearch-services python scripts/drift_check.py --manifests "$m" --send; done'
+Nice=10

@@ -68,10 +68,13 @@ def main() -> int:
                 continue
             for d in compare(doc, live):
                 drift.append({"object": obj, "path": d.path, "declared": show(d.path, d.declared), "live": show(d.path, d.live), "change": d.change})
-    report = {"source": "k8s/ (repository manifests)", "checked": checked, "drift": drift}
+    report = {"source": f"{Path(args.manifests).resolve().name}/ (repository manifests)", "checked": checked, "drift": drift}
 
     if args.send:
         token = os.environ.get("KUBESEARCH_TOKEN")
+        if not token:  # same file scripts/scan-cluster-images.sh --setup-token writes (mode 600, ingest scope)
+            tf = Path(os.environ.get("KUBESEARCH_TOKEN_FILE", Path.home() / ".config/unitedcyber/kubesearch-ingest.token"))
+            token = tf.read_text().strip() if tf.is_file() else None
         if not token:
             print("set KUBESEARCH_TOKEN (ingest scope) to use --send", file=sys.stderr)
             return 2

@@ -1,0 +1,12 @@
+[Unit]
+Description=Port-forward the KubeSearch console to 127.0.0.1:4083
+
+[Service]
+# Not /snap/bin/microk8s: the snap wrapper moves kubectl out of this unit, so stop and restart would orphan it.
+ExecStart=/snap/microk8s/current/kubectl --kubeconfig=/var/snap/microk8s/current/credentials/client.config -n zincsearch port-forward --address 127.0.0.1 svc/z 4083:4080
+# The forward ends whenever the console pod is replaced (every rollout), so always start it again.
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

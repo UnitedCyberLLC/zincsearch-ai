@@ -35,6 +35,10 @@ _FACTOR = {None: 1, "m": Fraction(1, 1000), "k": 10**3, "M": 10**6, "G": 10**9, 
            "Ki": 2**10, "Mi": 2**20, "Gi": 2**30, "Ti": 2**40, "Pi": 2**50, "Ei": 2**60}
 
 
+# RBAC rule lists are sets: the API server may return them in another order than the manifest.
+_UNORDERED = {"resources", "verbs", "apiGroups", "resourceNames"}
+
+
 def _quantity(v: Any) -> Fraction | None:
     """A Kubernetes quantity ("2Gi", "500m", "2048Mi", 1) as an exact number, or None when it is not one."""
     m = _QUANTITY.match(str(v).strip())
@@ -79,6 +83,8 @@ def compare(declared: Any, live: Any, path: str = "") -> list[Drift]:
         if not isinstance(live, list):
             return [Drift(path, "(list)", live, "changed")]
         out = []
+        if path.rsplit(".", 1)[-1] in _UNORDERED and all(isinstance(x, str) for x in (*declared, *live)):
+            return [] if sorted(declared) == sorted(live) else [Drift(path, declared, live, "changed")]
         if _named(declared) and _named(live):
             by_name = {i["name"]: i for i in live}
             for item in declared:
