@@ -18,7 +18,7 @@ RUN npm run build
 ############################
 # FROM golang:alpine AS builder
 FROM public.ecr.aws/docker/library/golang:1.27 as builder
-ARG VERSION=0.1.0
+ARG VERSION=0.2.0
 ARG COMMIT_HASH
 ARG BUILD_DATE
 

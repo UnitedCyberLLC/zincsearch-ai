@@ -51,7 +51,7 @@
     "eslint-plugin-prettier": "4.2.5",
     "eslint-plugin-vue": "10.13.0",
     "happy-dom": "21.0.4",
-    "postcss-html": "2.0.1",
+    "postcss-html": "^1.8.1",
     "prettier": "^2.8.3",
     "sass": "^1.32.0",
     "stylelint": "17.16.0",

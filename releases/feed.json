@@ -3,6 +3,20 @@
   "minimum_supported": "0.1.0",
   "releases": [
     {
+      "version": "0.2.0",
+      "date": "2026-12-14",
+      "title": "Agent and MCP observability",
+      "notes": [
+        "New Agent & MCP Observability page in the Security menu: model calls per job and model (valid, invalid and failed answers, median and 95th percentile time), MCP tool calls per tool, what agents changed, and the latest activity, for a 1, 6, 24 or 168 hour window.",
+        "Every MCP tool call is now recorded with who called it, how long it took and how it ended (ok, rejected or error). Only argument names are kept, never values or results.",
+        "Alerts stay tidy: agent alerts that are not seen again resolve after 48 hours, duplicates merge into one alert, and a Service that is briefly not ready during a rollout is held for 10 minutes before it notifies.",
+        "Summaries are checked before they are shown: invented numbers, runaway severity and placeholder text are rejected, and a deterministic summary replaces a failed one.",
+        "Cosign alerts group by repository and an accepted-risk list with a reason and an expiry date lowers the accepted ones to info.",
+        "Repository manifests are compared with the live cluster and drift is reported as findings; first-party images are signed as UnitedCyberLLC.",
+        "Agent runs are traced to MLflow, and the vulnerability patch agent plans fixes for open, fixable vulnerabilities under the existing image policy."
+      ]
+    },
+    {
       "version": "0.1.0",
       "date": "2026-10-15",
       "title": "First KubeSearch AI release",
