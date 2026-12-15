@@ -404,3 +404,19 @@ def test_destructive_checks_fail_closed_on_wrapped_or_hidden_writes():
     assert destructive_checks(["kubectl -n get delete pod x"])
     assert destructive_checks(["kubectl get pods\nkubectl delete pod x"])
     assert not destructive_checks(["kubectl get pods -n zincsearch", "kubectl logs deploy/kubesearch-core --tail=50"])
+
+
+def test_tigera_apiserver_client_disconnects_are_benign():
+    from kubesearch.agent.guardrails import BENIGN
+
+    assert BENIGN.search('level=error msg="Unhandled Error" error="http: Handler timeout" klog-logger=tigera-apiserver')
+    assert BENIGN.search('error="http2: stream closed: http2: stream closed" klog-logger=tigera-apiserver')
+    assert not BENIGN.search("calico-node: BIRD is not ready: BGP not established")
+
+
+def test_time_budget_default_and_override():
+    assert guardrails.time_budget(None) == 420.0
+    assert guardrails.time_budget("") == 420.0
+    assert guardrails.time_budget("300") == 300.0
+    for bad in ("abc", "0", "-5", "nan"):
+        assert guardrails.time_budget(bad) == 420.0

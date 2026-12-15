@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from collections.abc import Iterable
 
@@ -20,7 +21,23 @@ SMALL_NUMBER_MAX = 10
 # Well-known codes a model may state from knowledge even when the template masked the number (Drain turns "exit code 137" into <NUM>).
 WELL_KNOWN = frozenset({125, 126, 127, 128, 130, 137, 139, 143, 255, 200, 201, 204, 301, 302, 304, 400, 401, 403, 404, 408, 409, 413, 429,
                         500, 501, 502, 503, 504, 53, 80, 443, 3306, 5432, 6379, 6443, 8080, 8443, 9090, 10250})
-TIME_BUDGET_S = 150.0  # total wall clock across the primary and the fallback model
+DEFAULT_TIME_BUDGET_S = 420.0
+
+
+def time_budget(raw: str | None) -> float:
+    """Seconds one summarizer run may take across the primary and the fallback model. A bad or non-positive value means the default.
+
+    Why 420: the 8B model runs on CPU, and before a 150 s cap existed 11% of runs (51 of 477, 6 to 11 Dec) took longer
+    than 150 s, the slowest 512 s, and still produced a valid summary. The 150 s cap turned them into timeouts. A pass
+    runs every 900 s and makes one summarizer call, so 420 s fits with room to spare."""
+    try:
+        v = float(raw) if raw else DEFAULT_TIME_BUDGET_S
+    except ValueError:
+        return DEFAULT_TIME_BUDGET_S
+    return v if v > 0 else DEFAULT_TIME_BUDGET_S
+
+
+TIME_BUDGET_S = time_budget(os.environ.get("KUBESEARCH_SUMMARIZER_BUDGET_S"))  # total wall clock across the primary and the fallback model
 
 # A number token: not part of an id, version, path or time; thousands separators allowed.
 _NUM = re.compile(r"(?<![A-Za-z0-9_.\-/:])\d[\d,]*(?![A-Za-z0-9_])")
@@ -33,7 +50,11 @@ POD_STATE = re.compile(
     r"crashloopbackoff|oomkill|evict|failedscheduling|notready|imagepullbackoff|errimagepull|back-?off", re.IGNORECASE
 )
 # Lines that are routine noise on a healthy cluster. A window whose only noteworthy clusters match these is at most low.
-BENIGN = re.compile(r"kube-root-ca\.crt|multiple data inserted|product-notices", re.IGNORECASE)
+BENIGN = re.compile(
+    r"kube-root-ca\.crt|multiple data inserted|product-notices"
+    r"|tigera-apiserver.{0,200}(?:Handler timeout|http2: stream closed)|(?:Handler timeout|http2: stream closed).{0,200}tigera-apiserver",
+    re.IGNORECASE,
+)
 _ERROR_LEVELS = {"error", "err", "fatal", "critical", "panic"}
 _NOTEWORTHY_LEVELS = _ERROR_LEVELS | {"warn", "warning"}
 ERROR_COUNT_FOR_HIGH = 5
