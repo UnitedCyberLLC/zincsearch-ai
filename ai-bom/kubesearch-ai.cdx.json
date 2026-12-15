@@ -47,7 +47,7 @@
           "value": "no built artifact exists at the pre-build phase"
         }
       ],
-      "version": "0.1.0",
+      "version": "0.2.0",
       "manufacturer": {
         "name": "United Cyber LLC"
       },
@@ -58,7 +58,7 @@
           }
         }
       ],
-      "purl": "pkg:generic/kubesearch-ai@0.1.0?vcs_url=git%2Bhttps://github.com/UnitedCyberLLC/zincsearch-ai.git",
+      "purl": "pkg:generic/kubesearch-ai@0.2.0?vcs_url=git%2Bhttps://github.com/UnitedCyberLLC/zincsearch-ai.git",
       "externalReferences": [
         {
           "type": "vcs",
@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "e572073422a996ae1fc3e430bb534a1829f02b5ad00fa7624e8007149464e6fd"
+        "value": "02d5d567ec6cde54d324e696f26f177f475627b20c4d2b8b6cc127a0abe41110"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-12-14T15:15:57Z"
+    "timestamp": "2026-12-15T16:09:28Z"
   },
   "components": [
     {
@@ -850,11 +850,11 @@
       "manufacturer": {
         "name": "United Cyber LLC"
       },
-      "purl": "pkg:docker/kubesearch-curl@sha256%3Aeb2e30fb02b33b4e1eda2833710a24115775ce4333a7286475db6ed7dd91238e?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-curl@sha256%3A52f6436697f8f24e8aea86d8dfefccb660f8ec22cedced121d035b759cedfcd8?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "eb2e30fb02b33b4e1eda2833710a24115775ce4333a7286475db6ed7dd91238e"
+          "content": "52f6436697f8f24e8aea86d8dfefccb660f8ec22cedced121d035b759cedfcd8"
         }
       ],
       "properties": [
@@ -868,7 +868,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-curl@sha256:eb2e30fb02b33b4e1eda2833710a24115775ce4333a7286475db6ed7dd91238e"
+          "value": "localhost:32000/kubesearch-curl@sha256:52f6436697f8f24e8aea86d8dfefccb660f8ec22cedced121d035b759cedfcd8"
         },
         {
           "name": "aibom:role",
@@ -889,11 +889,11 @@
       "manufacturer": {
         "name": "United Cyber LLC"
       },
-      "purl": "pkg:docker/kubesearch-device-plugin@sha256%3A8df369973adcba9a9a1a4c60b7a90c8f6559a68c78289d2b2a986b1c692ce6ea?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-device-plugin@sha256%3Aa0d67af53d1f8e25be9aadb8a055109bebbec42f67a88c7a055f63c5acc42973?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8df369973adcba9a9a1a4c60b7a90c8f6559a68c78289d2b2a986b1c692ce6ea"
+          "content": "a0d67af53d1f8e25be9aadb8a055109bebbec42f67a88c7a055f63c5acc42973"
         }
       ],
       "properties": [
@@ -907,7 +907,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-device-plugin@sha256:8df369973adcba9a9a1a4c60b7a90c8f6559a68c78289d2b2a986b1c692ce6ea"
+          "value": "localhost:32000/kubesearch-device-plugin@sha256:a0d67af53d1f8e25be9aadb8a055109bebbec42f67a88c7a055f63c5acc42973"
         },
         {
           "name": "aibom:role",
@@ -1006,11 +1006,11 @@
       "manufacturer": {
         "name": "United Cyber LLC"
       },
-      "purl": "pkg:docker/kubesearch-keep-ui@sha256%3Aaf7df4c2f4431b997e906041520788b4e1f20b52946496744401e4ecfb0078b4?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-keep-ui@sha256%3A13ce05b6300fa87b8aca72295554144cbde25cf59f3e30628f2eb01a00bc1ee9?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "af7df4c2f4431b997e906041520788b4e1f20b52946496744401e4ecfb0078b4"
+          "content": "13ce05b6300fa87b8aca72295554144cbde25cf59f3e30628f2eb01a00bc1ee9"
         }
       ],
       "properties": [
@@ -1024,7 +1024,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-keep-ui@sha256:af7df4c2f4431b997e906041520788b4e1f20b52946496744401e4ecfb0078b4"
+          "value": "localhost:32000/kubesearch-keep-ui@sha256:13ce05b6300fa87b8aca72295554144cbde25cf59f3e30628f2eb01a00bc1ee9"
         },
         {
           "name": "aibom:role",
@@ -1084,11 +1084,11 @@
       "manufacturer": {
         "name": "United Cyber LLC"
       },
-      "purl": "pkg:docker/kubesearch-node-labeller@sha256%3A15521be81d5e1964cf6acd12de02cec6d9756bd599794749068d7f939947811c?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-node-labeller@sha256%3A73f90795842b23050a780b71be5029f1f597ee025b1a4ccd1c54b2148addbbfe?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "15521be81d5e1964cf6acd12de02cec6d9756bd599794749068d7f939947811c"
+          "content": "73f90795842b23050a780b71be5029f1f597ee025b1a4ccd1c54b2148addbbfe"
         }
       ],
       "properties": [
@@ -1102,7 +1102,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-node-labeller@sha256:15521be81d5e1964cf6acd12de02cec6d9756bd599794749068d7f939947811c"
+          "value": "localhost:32000/kubesearch-node-labeller@sha256:73f90795842b23050a780b71be5029f1f597ee025b1a4ccd1c54b2148addbbfe"
         },
         {
           "name": "aibom:role",
@@ -1123,11 +1123,11 @@
       "manufacturer": {
         "name": "United Cyber LLC"
       },
-      "purl": "pkg:docker/kubesearch-pgvector@sha256%3Ad097a5bcea5cc7cf554423fb8af95cac6b20303792f46262c0b477697bf493be?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-pgvector@sha256%3A9982ff4f3ed278bdb8da5a203d0d53f62bee85265cc30e8cd949bc9988bb91e7?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "d097a5bcea5cc7cf554423fb8af95cac6b20303792f46262c0b477697bf493be"
+          "content": "9982ff4f3ed278bdb8da5a203d0d53f62bee85265cc30e8cd949bc9988bb91e7"
         }
       ],
       "properties": [
@@ -1141,7 +1141,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-pgvector@sha256:d097a5bcea5cc7cf554423fb8af95cac6b20303792f46262c0b477697bf493be"
+          "value": "localhost:32000/kubesearch-pgvector@sha256:9982ff4f3ed278bdb8da5a203d0d53f62bee85265cc30e8cd949bc9988bb91e7"
         },
         {
           "name": "aibom:role",
@@ -1162,11 +1162,11 @@
       "manufacturer": {
         "name": "United Cyber LLC"
       },
-      "purl": "pkg:docker/kubesearch-postgres-alpine@sha256%3A32824489cba1d0c0a8cea0563c0fcf5689d74a5607f80037d61fe44ae29f1fb0?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-postgres-alpine@sha256%3Aff32f3e1a2978e6880051745b12eadaa08c9a690612f46b49a80b92497dea41e?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "32824489cba1d0c0a8cea0563c0fcf5689d74a5607f80037d61fe44ae29f1fb0"
+          "content": "ff32f3e1a2978e6880051745b12eadaa08c9a690612f46b49a80b92497dea41e"
         }
       ],
       "properties": [
@@ -1180,7 +1180,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-postgres-alpine@sha256:32824489cba1d0c0a8cea0563c0fcf5689d74a5607f80037d61fe44ae29f1fb0"
+          "value": "localhost:32000/kubesearch-postgres-alpine@sha256:ff32f3e1a2978e6880051745b12eadaa08c9a690612f46b49a80b92497dea41e"
         },
         {
           "name": "aibom:role",
@@ -1240,11 +1240,11 @@
       "manufacturer": {
         "name": "United Cyber LLC"
       },
-      "purl": "pkg:docker/kubesearch-registry@sha256%3A8eda0db36f956349eaa4a60f77be0e158d71b17a77387b77cd13e197c9b3d932?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-registry@sha256%3A2b204f34776806f0fbedabd2ff291ee00bbc703303d9a3920bb97152111980ae?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8eda0db36f956349eaa4a60f77be0e158d71b17a77387b77cd13e197c9b3d932"
+          "content": "2b204f34776806f0fbedabd2ff291ee00bbc703303d9a3920bb97152111980ae"
         }
       ],
       "properties": [
@@ -1258,7 +1258,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-registry@sha256:8eda0db36f956349eaa4a60f77be0e158d71b17a77387b77cd13e197c9b3d932"
+          "value": "localhost:32000/kubesearch-registry@sha256:2b204f34776806f0fbedabd2ff291ee00bbc703303d9a3920bb97152111980ae"
         },
         {
           "name": "aibom:role",
@@ -1286,11 +1286,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-ai@sha256%3A2cc56d11bd610f19aaea00c99c91498e86acf023fb8239edbd8716065044beb5?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-ai@sha256%3A564703f4dd7b49c9d3d147cde0537b3e6906a7b8e6b8d1d1ac8dd959da90f788?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2cc56d11bd610f19aaea00c99c91498e86acf023fb8239edbd8716065044beb5"
+          "content": "564703f4dd7b49c9d3d147cde0537b3e6906a7b8e6b8d1d1ac8dd959da90f788"
         }
       ],
       "properties": [
@@ -1304,7 +1304,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-ai@sha256:2cc56d11bd610f19aaea00c99c91498e86acf023fb8239edbd8716065044beb5"
+          "value": "localhost:32000/kubesearch-ai@sha256:564703f4dd7b49c9d3d147cde0537b3e6906a7b8e6b8d1d1ac8dd959da90f788"
         },
         {
           "name": "aibom:role",
@@ -1328,11 +1328,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-services@sha256%3A7583beb6de5dd2087eef3e69046c89e2b1d7b88748639f5560e8500f4d43b10b?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-services@sha256%3Ab372adb5d3e2707d3afb692e59c34cb5e91bceb9eff8796c1f128e8f56bdaf95?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "7583beb6de5dd2087eef3e69046c89e2b1d7b88748639f5560e8500f4d43b10b"
+          "content": "b372adb5d3e2707d3afb692e59c34cb5e91bceb9eff8796c1f128e8f56bdaf95"
         }
       ],
       "properties": [
@@ -1346,7 +1346,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-services@sha256:7583beb6de5dd2087eef3e69046c89e2b1d7b88748639f5560e8500f4d43b10b"
+          "value": "localhost:32000/kubesearch-services@sha256:b372adb5d3e2707d3afb692e59c34cb5e91bceb9eff8796c1f128e8f56bdaf95"
         },
         {
           "name": "aibom:role",
@@ -1555,7 +1555,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "64f036d17a6ec6a625622ad1a7d25415413f8fde7645d13a590c887520da8367"
+          "content": "5dbfb1e8591a7a43f2611732fb4d61e11825f288a4842bea50164f235a5d2174"
         }
       ],
       "properties": [
@@ -19005,10 +19005,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/htmlparser2@9.1.0",
+      "bom-ref": "pkg:npm/htmlparser2@8.0.2",
       "type": "library",
       "name": "htmlparser2",
-      "version": "9.1.0",
+      "version": "8.0.2",
       "licenses": [
         {
           "license": {
@@ -19016,11 +19016,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/htmlparser2@9.1.0",
+      "purl": "pkg:npm/htmlparser2@8.0.2",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "htmlparser2@9.1.0"
+          "value": "htmlparser2@8.0.2"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -19034,7 +19034,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "e737e0ea61d4a1a7abffded3c671a9c666d1ef326d3f021814c67f1f9b9c4e53d984abedba6d39ca23cadcc81a8b76b40f2571bfba98aa8c1e6847769eb610cd"
+          "content": "19876358a0e46d12e467981eb87b39358d69b89f8f5f03fbf9f1cf473d3a122aec6fdba07fa77c9245dabfa00385c38384514f3085f2c64c52b8c7f70fa34214"
         }
       ]
     },
@@ -23152,10 +23152,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/postcss-html@2.0.1",
+      "bom-ref": "pkg:npm/postcss-html@1.8.1",
       "type": "library",
       "name": "postcss-html",
-      "version": "2.0.1",
+      "version": "1.8.1",
       "licenses": [
         {
           "license": {
@@ -23163,11 +23163,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/postcss-html@2.0.1",
+      "purl": "pkg:npm/postcss-html@1.8.1",
       "properties": [
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "postcss-html@2.0.1"
+          "value": "postcss-html@1.8.1"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -23181,7 +23181,44 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "16abad237bba0fb8f6f1982f8841631826c8775ef84c7695c4500c7bfc9de98ffe052422758621da7442c4593c6edc0457ae1fdd3bdf373eeeade1a7933aad98"
+          "content": "38b17a3fba9cb5f0166b23a12e97159d31aa55e273bb65b75a92187a57f3dbe255e681b17e4704bf078df54e17a5ea84d0ff7c75c0fdb2cbac1b0945d132b4b9"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/postcss-safe-parser@6.0.0",
+      "type": "library",
+      "name": "postcss-safe-parser",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/postcss-safe-parser@6.0.0",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "postcss-safe-parser@6.0.0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "npm"
+        },
+        {
+          "name": "aibom:producer-source",
+          "value": "npm-package-json-author"
+        }
+      ],
+      "manufacturer": {
+        "name": "Andrey Sitnik"
+      },
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "14044737ca701fe5a24b638f0b1248f05b912694d59e7e993458aa00cd9a796d8bc131d65a65a0232282e9c528d0bf1a78a885ff5e0c36f9e996ce91d8f05e31"
         }
       ]
     },
@@ -33470,7 +33507,7 @@
         "pkg:npm/js-cookie@3.0.7",
         "pkg:npm/jsoneditor@9.9.2",
         "pkg:npm/lodash-es@4.18.1",
-        "pkg:npm/postcss-html@2.0.1",
+        "pkg:npm/postcss-html@1.8.1",
         "pkg:npm/prettier@2.8.8",
         "pkg:npm/quasar@2.32.2",
         "pkg:npm/sass@1.108.2",
@@ -36392,7 +36429,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/htmlparser2@9.1.0",
+      "ref": "pkg:npm/htmlparser2@8.0.2",
       "dependsOn": [
         "pkg:npm/domelementtype@2.3.0",
         "pkg:npm/domhandler@5.0.3",
@@ -36991,11 +37028,17 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/postcss-html@2.0.1",
+      "ref": "pkg:npm/postcss-html@1.8.1",
       "dependsOn": [
-        "pkg:npm/htmlparser2@9.1.0",
+        "pkg:npm/htmlparser2@8.0.2",
         "pkg:npm/js-tokens@9.0.1",
-        "pkg:npm/postcss-safe-parser@7.1.0",
+        "pkg:npm/postcss-safe-parser@6.0.0",
+        "pkg:npm/postcss@8.5.32"
+      ]
+    },
+    {
+      "ref": "pkg:npm/postcss-safe-parser@6.0.0",
+      "dependsOn": [
         "pkg:npm/postcss@8.5.32"
       ]
     },
@@ -37346,14 +37389,14 @@
     {
       "ref": "pkg:npm/stylelint-config-html@2.0.0",
       "dependsOn": [
-        "pkg:npm/postcss-html@2.0.1",
+        "pkg:npm/postcss-html@1.8.1",
         "pkg:npm/stylelint@17.16.0"
       ]
     },
     {
       "ref": "pkg:npm/stylelint-config-recommended-vue@1.6.1",
       "dependsOn": [
-        "pkg:npm/postcss-html@2.0.1",
+        "pkg:npm/postcss-html@1.8.1",
         "pkg:npm/semver@7.8.6",
         "pkg:npm/stylelint-config-html@2.0.0",
         "pkg:npm/stylelint-config-recommended@18.0.0",
@@ -38760,5 +38803,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 76
+  "version": 81
 }

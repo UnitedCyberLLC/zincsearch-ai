@@ -135,8 +135,8 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: postgres
-          # PostgreSQL 18.7 on Debian 13 with pgvector 0.8.7: pgvector/pgvector:0.8.7-pg18-trixie, pinned by its manifest-list digest (rolled out 2026-11-15 after a pg_dump backup; the earlier manifest named the bookworm image while the cluster ran trixie).
-          image: pgvector/pgvector@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa
+          # PostgreSQL 18.7 on Debian 13 with pgvector 0.8.7: images/pgvector (pgvector/pgvector:0.8.7-pg18-trixie plus current package fixes), signed as UnitedCyberLLC and pinned by digest. A pg_dump was taken before each rollout.
+          image: localhost:32000/kubesearch-pgvector@sha256:9982ff4f3ed278bdb8da5a203d0d53f62bee85265cc30e8cd949bc9988bb91e7
           imagePullPolicy: IfNotPresent
           env:
             - {name: POSTGRES_DB, value: kubesearch}
@@ -198,7 +198,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: core
-          image: localhost:32000/kubesearch-services@sha256:7583beb6de5dd2087eef3e69046c89e2b1d7b88748639f5560e8500f4d43b10b
+          image: localhost:32000/kubesearch-services@sha256:b372adb5d3e2707d3afb692e59c34cb5e91bceb9eff8796c1f128e8f56bdaf95
           imagePullPolicy: IfNotPresent
           args: []
           # Alert channels: the optional kubesearch-integrations Secret (see k8s/README.md). Absent means no channel is on.
@@ -251,7 +251,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: agent
-          image: localhost:32000/kubesearch-services@sha256:7583beb6de5dd2087eef3e69046c89e2b1d7b88748639f5560e8500f4d43b10b
+          image: localhost:32000/kubesearch-services@sha256:b372adb5d3e2707d3afb692e59c34cb5e91bceb9eff8796c1f128e8f56bdaf95
           imagePullPolicy: IfNotPresent
           command: ["kubesearch-agent"]
           args: ["run"]
@@ -318,7 +318,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: mcp
-          image: localhost:32000/kubesearch-services@sha256:7583beb6de5dd2087eef3e69046c89e2b1d7b88748639f5560e8500f4d43b10b
+          image: localhost:32000/kubesearch-services@sha256:b372adb5d3e2707d3afb692e59c34cb5e91bceb9eff8796c1f128e8f56bdaf95
           imagePullPolicy: IfNotPresent
           command: ["kubesearch-mcp"]
           args: ["--transport", "http"]

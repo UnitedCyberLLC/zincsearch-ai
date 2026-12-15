@@ -31,10 +31,10 @@ sbom:
 target:
   bom-ref: kubesearch-ai
   name: kubesearch-ai
-  version: 0.1.0                    # bump by hand when cutting a release
+  version: 0.2.0                    # bump by hand when cutting a release
   producer: United Cyber LLC
   license: Apache-2.0
-  purl: "pkg:generic/kubesearch-ai@0.1.0?vcs_url=git%2Bhttps://github.com/UnitedCyberLLC/zincsearch-ai.git"
+  purl: "pkg:generic/kubesearch-ai@0.2.0?vcs_url=git%2Bhttps://github.com/UnitedCyberLLC/zincsearch-ai.git"
   vcs: https://github.com/UnitedCyberLLC/zincsearch-ai
   description: >
     Self-hosted Kubernetes log search with an AI triage console. A fork of ZincSearch
@@ -630,10 +630,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: 2cc56d11bd610f19aaea00c99c91498e86acf023fb8239edbd8716065044beb5}
-    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3A2cc56d11bd610f19aaea00c99c91498e86acf023fb8239edbd8716065044beb5?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: 564703f4dd7b49c9d3d147cde0537b3e6906a7b8e6b8d1d1ac8dd959da90f788}
+    identifiers: {purl: "pkg:docker/kubesearch-ai@sha256%3A564703f4dd7b49c9d3d147cde0537b3e6906a7b8e6b8d1d1ac8dd959da90f788?repository_url=localhost%3A32000"}
     description: The server image (Go binary with the embedded console), built locally from the repository Dockerfile on a Go 1.27 builder, pushed to the local registry only. Carries the WAL empty-entry fix, 7-day log retention, the build-time version, the Integrations and Alerts page fixes, the Radar card and its read-only MCP URL, and Flux active-state reporting. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-ai@sha256:2cc56d11bd610f19aaea00c99c91498e86acf023fb8239edbd8716065044beb5", role: log-store-and-api}
+    properties: {image: "localhost:32000/kubesearch-ai@sha256:564703f4dd7b49c9d3d147cde0537b3e6906a7b8e6b8d1d1ac8dd959da90f788", role: log-store-and-api}
 
   - id: infra/kubesearch-services-image
     kind: infrastructure
@@ -642,10 +642,10 @@ entries:
     producer: United Cyber LLC
     license: Apache-2.0
     origin: first-party
-    hash: {alg: SHA-256, value: 7583beb6de5dd2087eef3e69046c89e2b1d7b88748639f5560e8500f4d43b10b}
-    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3A7583beb6de5dd2087eef3e69046c89e2b1d7b88748639f5560e8500f4d43b10b?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: b372adb5d3e2707d3afb692e59c34cb5e91bceb9eff8796c1f128e8f56bdaf95}
+    identifiers: {purl: "pkg:docker/kubesearch-services@sha256%3Ab372adb5d3e2707d3afb692e59c34cb5e91bceb9eff8796c1f128e8f56bdaf95?repository_url=localhost%3A32000"}
     description: The Python services image (core API, agent, MCP server), built locally from Dockerfile.services on digest-pinned python, uv and k8sgpt v0.4.41 images, pushed to the local registry only. Adds the alert summary agent, the Flux, Keep and Mattermost version detectors, a one-call cap on each log summary window, periodic 60s agent keep-alive heartbeats, and negative-status errorish filtering in templates. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-services@sha256:7583beb6de5dd2087eef3e69046c89e2b1d7b88748639f5560e8500f4d43b10b", role: services}
+    properties: {image: "localhost:32000/kubesearch-services@sha256:b372adb5d3e2707d3afb692e59c34cb5e91bceb9eff8796c1f128e8f56bdaf95", role: services}
 
   - id: infra/image-signing-key
     kind: infrastructure
@@ -666,10 +666,10 @@ entries:
     producer: United Cyber LLC
     license: unknown
     origin: first-party
-    hash: {alg: SHA-256, value: 32824489cba1d0c0a8cea0563c0fcf5689d74a5607f80037d61fe44ae29f1fb0}
-    identifiers: {purl: "pkg:docker/kubesearch-postgres-alpine@sha256%3A32824489cba1d0c0a8cea0563c0fcf5689d74a5607f80037d61fe44ae29f1fb0?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: ff32f3e1a2978e6880051745b12eadaa08c9a690612f46b49a80b92497dea41e}
+    identifiers: {purl: "pkg:docker/kubesearch-postgres-alpine@sha256%3Aff32f3e1a2978e6880051745b12eadaa08c9a690612f46b49a80b92497dea41e?repository_url=localhost%3A32000"}
     description: postgres:17-alpine (PostgreSQL 17.12, base index digest f9cf3e1f...) with the Alpine packages upgraded, which fixes the libxml2 findings. The gosu binary is unchanged (owner decision), so its Go standard library findings remain. Built from images/postgres-alpine/Dockerfile, pushed to the local registry only. Runs the Keep, Mattermost and MLflow databases. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-postgres-alpine@sha256:32824489cba1d0c0a8cea0563c0fcf5689d74a5607f80037d61fe44ae29f1fb0", role: database}
+    properties: {image: "localhost:32000/kubesearch-postgres-alpine@sha256:ff32f3e1a2978e6880051745b12eadaa08c9a690612f46b49a80b92497dea41e", role: database}
 
   - id: infra/kubesearch-registry-image
     kind: infrastructure
@@ -678,10 +678,10 @@ entries:
     producer: United Cyber LLC
     license: unknown
     origin: first-party
-    hash: {alg: SHA-256, value: 8eda0db36f956349eaa4a60f77be0e158d71b17a77387b77cd13e197c9b3d932}
-    identifiers: {purl: "pkg:docker/kubesearch-registry@sha256%3A8eda0db36f956349eaa4a60f77be0e158d71b17a77387b77cd13e197c9b3d932?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: 2b204f34776806f0fbedabd2ff291ee00bbc703303d9a3920bb97152111980ae}
+    identifiers: {purl: "pkg:docker/kubesearch-registry@sha256%3A2b204f34776806f0fbedabd2ff291ee00bbc703303d9a3920bb97152111980ae?repository_url=localhost%3A32000"}
     description: registry 3.1.2 (base index digest 82f6ff4a..., the latest tag) with the Alpine packages upgraded (libssl3 and libcrypto3 3.5.9-r1). The registry binary and its Go findings are upstream's. Built from images/registry/Dockerfile, pushed to the local registry only. Serves the Flux manifest artifacts (manifest-registry in flux-system). The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-registry@sha256:8eda0db36f956349eaa4a60f77be0e158d71b17a77387b77cd13e197c9b3d932", role: manifest-registry}
+    properties: {image: "localhost:32000/kubesearch-registry@sha256:2b204f34776806f0fbedabd2ff291ee00bbc703303d9a3920bb97152111980ae", role: manifest-registry}
 
   - id: infra/radar-image
     kind: infrastructure
@@ -714,10 +714,10 @@ entries:
     producer: United Cyber LLC
     license: unknown
     origin: first-party
-    hash: {alg: SHA-256, value: eb2e30fb02b33b4e1eda2833710a24115775ce4333a7286475db6ed7dd91238e}
-    identifiers: {purl: "pkg:docker/kubesearch-curl@sha256%3Aeb2e30fb02b33b4e1eda2833710a24115775ce4333a7286475db6ed7dd91238e?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: 52f6436697f8f24e8aea86d8dfefccb660f8ec22cedced121d035b759cedfcd8}
+    identifiers: {purl: "pkg:docker/kubesearch-curl@sha256%3A52f6436697f8f24e8aea86d8dfefccb660f8ec22cedced121d035b759cedfcd8?repository_url=localhost%3A32000"}
     description: curlimages/curl 8.23.0 (base digest 3fb7e13e...) with the Alpine packages upgraded (ADR-043). Runs the model-policy init container of ollama-rag. Built from images/image/Dockerfile, pushed to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-curl@sha256:eb2e30fb02b33b4e1eda2833710a24115775ce4333a7286475db6ed7dd91238e", role: init-container}
+    properties: {image: "localhost:32000/kubesearch-curl@sha256:52f6436697f8f24e8aea86d8dfefccb660f8ec22cedced121d035b759cedfcd8", role: init-container}
 
   - id: infra/kubesearch-uv-image
     kind: infrastructure
@@ -750,10 +750,10 @@ entries:
     producer: United Cyber LLC
     license: unknown
     origin: first-party
-    hash: {alg: SHA-256, value: af7df4c2f4431b997e906041520788b4e1f20b52946496744401e4ecfb0078b4}
-    identifiers: {purl: "pkg:docker/kubesearch-keep-ui@sha256%3Aaf7df4c2f4431b997e906041520788b4e1f20b52946496744401e4ecfb0078b4?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: 13ce05b6300fa87b8aca72295554144cbde25cf59f3e30628f2eb01a00bc1ee9}
+    identifiers: {purl: "pkg:docker/kubesearch-keep-ui@sha256%3A13ce05b6300fa87b8aca72295554144cbde25cf59f3e30628f2eb01a00bc1ee9?repository_url=localhost%3A32000"}
     description: keep-ui 0.55.0 with the OS packages upgraded (ADR-044). The image is the unmodified upstream image plus one package-upgrade layer, pushed to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-keep-ui@sha256:af7df4c2f4431b997e906041520788b4e1f20b52946496744401e4ecfb0078b4", role: runtime}
+    properties: {image: "localhost:32000/kubesearch-keep-ui@sha256:13ce05b6300fa87b8aca72295554144cbde25cf59f3e30628f2eb01a00bc1ee9", role: runtime}
 
   - id: infra/kubesearch-gpu-operator-image
     kind: infrastructure
@@ -786,10 +786,10 @@ entries:
     producer: United Cyber LLC
     license: unknown
     origin: first-party
-    hash: {alg: SHA-256, value: 8df369973adcba9a9a1a4c60b7a90c8f6559a68c78289d2b2a986b1c692ce6ea}
-    identifiers: {purl: "pkg:docker/kubesearch-device-plugin@sha256%3A8df369973adcba9a9a1a4c60b7a90c8f6559a68c78289d2b2a986b1c692ce6ea?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: a0d67af53d1f8e25be9aadb8a055109bebbec42f67a88c7a055f63c5acc42973}
+    identifiers: {purl: "pkg:docker/kubesearch-device-plugin@sha256%3Aa0d67af53d1f8e25be9aadb8a055109bebbec42f67a88c7a055f63c5acc42973?repository_url=localhost%3A32000"}
     description: rocm/k8s-device-plugin 1.31.0.12 with the OS packages upgraded (ADR-044). The image is the unmodified upstream image plus one package-upgrade layer, pushed to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-device-plugin@sha256:8df369973adcba9a9a1a4c60b7a90c8f6559a68c78289d2b2a986b1c692ce6ea", role: runtime}
+    properties: {image: "localhost:32000/kubesearch-device-plugin@sha256:a0d67af53d1f8e25be9aadb8a055109bebbec42f67a88c7a055f63c5acc42973", role: runtime}
 
   - id: infra/kubesearch-node-labeller-image
     kind: infrastructure
@@ -798,10 +798,10 @@ entries:
     producer: United Cyber LLC
     license: unknown
     origin: first-party
-    hash: {alg: SHA-256, value: 15521be81d5e1964cf6acd12de02cec6d9756bd599794749068d7f939947811c}
-    identifiers: {purl: "pkg:docker/kubesearch-node-labeller@sha256%3A15521be81d5e1964cf6acd12de02cec6d9756bd599794749068d7f939947811c?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: 73f90795842b23050a780b71be5029f1f597ee025b1a4ccd1c54b2148addbbfe}
+    identifiers: {purl: "pkg:docker/kubesearch-node-labeller@sha256%3A73f90795842b23050a780b71be5029f1f597ee025b1a4ccd1c54b2148addbbfe?repository_url=localhost%3A32000"}
     description: rocm/k8s-device-plugin labeller-1.31.0.12 with the OS packages upgraded (ADR-044). The image is the unmodified upstream image plus one package-upgrade layer, pushed to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-node-labeller@sha256:15521be81d5e1964cf6acd12de02cec6d9756bd599794749068d7f939947811c", role: runtime}
+    properties: {image: "localhost:32000/kubesearch-node-labeller@sha256:73f90795842b23050a780b71be5029f1f597ee025b1a4ccd1c54b2148addbbfe", role: runtime}
 
   - id: infra/kubesearch-pgvector-image
     kind: infrastructure
@@ -810,10 +810,10 @@ entries:
     producer: United Cyber LLC
     license: unknown
     origin: first-party
-    hash: {alg: SHA-256, value: d097a5bcea5cc7cf554423fb8af95cac6b20303792f46262c0b477697bf493be}
-    identifiers: {purl: "pkg:docker/kubesearch-pgvector@sha256%3Ad097a5bcea5cc7cf554423fb8af95cac6b20303792f46262c0b477697bf493be?repository_url=localhost%3A32000"}
+    hash: {alg: SHA-256, value: 9982ff4f3ed278bdb8da5a203d0d53f62bee85265cc30e8cd949bc9988bb91e7}
+    identifiers: {purl: "pkg:docker/kubesearch-pgvector@sha256%3A9982ff4f3ed278bdb8da5a203d0d53f62bee85265cc30e8cd949bc9988bb91e7?repository_url=localhost%3A32000"}
     description: pgvector/pgvector 0.8.7-pg18-trixie (base digest ab49524d...) with the OS packages upgraded (ADR-044). The image is the unmodified upstream image plus one package-upgrade layer, pushed to the local registry only. The hash is the manifest digest. Not signed yet.
-    properties: {image: "localhost:32000/kubesearch-pgvector@sha256:d097a5bcea5cc7cf554423fb8af95cac6b20303792f46262c0b477697bf493be", role: runtime}
+    properties: {image: "localhost:32000/kubesearch-pgvector@sha256:9982ff4f3ed278bdb8da5a203d0d53f62bee85265cc30e8cd949bc9988bb91e7", role: runtime}
 
   - id: infra/fluent-bit
     kind: infrastructure
