@@ -263,6 +263,7 @@ export default {
           { title: t("menu.approvals"), icon: "fact_check", link: "/approvals", badge: pending.value },
           { title: t("menu.risk"), icon: "gpp_maybe", link: "/risk-acceptance" },
           { title: t("menu.ask"), icon: "forum", link: "/ask" },
+          { title: t("menu.observability"), icon: "monitor_heart", link: "/observability" },
         ],
       },
       {
@@ -302,6 +303,7 @@ export default {
       approvals: t("menu.approvals"),
       "risk-acceptance": t("menu.risk"),
       ask: t("menu.ask"),
+      observability: t("menu.observability"),
       tokens: t("menu.tokens"),
       integrations: t("menu.integrations"),
       cli: t("menu.cli"),

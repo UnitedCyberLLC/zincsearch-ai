@@ -361,3 +361,12 @@ def test_tool_versions_and_upgrade_requests_over_the_api(client):
     assert r.status_code == 201 and r.json()["payload"]["major"] is True and r.json()["status"] == "pending"
     assert client.post("/v1/tools/cosign/upgrade-request", json={"reason": "again"}, headers=alice).status_code == 409
     assert client.post(f"/v1/governance/{r.json()['id']}/approve", json={"reason": "schedule it"}, headers=headers(user="bob")).status_code == 200
+
+
+def test_agent_observability_needs_an_identity_and_bounds_the_window(client, db):
+    assert client.get("/v1/observability/agents").status_code == 401
+    r = client.get("/v1/observability/agents?hours=6", headers=headers())
+    assert r.status_code == 200
+    body = r.json()
+    assert body["hours"] == 6 and body["summary"]["mcp_calls"] == 0 and body["tools"] == [] and "recent" in body
+    assert client.get("/v1/observability/agents?hours=999", headers=headers()).status_code == 422

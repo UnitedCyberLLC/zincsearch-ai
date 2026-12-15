@@ -24,6 +24,7 @@ export const MENU_ITEMS: MenuItem[] = [
   { id: "findings", path: "/findings", group: "security" },
   { id: "approvals", path: "/approvals", group: "security" },
   { id: "ask", path: "/ask", group: "security" },
+  { id: "observability", path: "/observability", group: "security" },
   { id: "search", path: "/search", group: "analytics" },
   { id: "index", path: "/index", group: "management" },
   { id: "template", path: "/template", group: "management" },

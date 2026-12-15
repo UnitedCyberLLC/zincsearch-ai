@@ -450,3 +450,22 @@ def test_other_messages_not_held(db, notifying):
     pod_not_ready = {"kind": "Pod", "name": "shop/web-x", "parentObject": "", "error": [{"Text": "Pod is not ready"}]}
     ingest(db, _oom("checkout-7d9f8b6c4-x2k9p"), pod_not_ready)
     assert states(db)["Pod shop/web-x"][0] == "open"
+
+
+def test_agent_observability_summarises_models_mcp_calls_and_agent_writes(db):
+    db.execute("INSERT INTO ai_calls (kind, model, prompt_hash, latency_ms, outcome) VALUES ('summarize','m1','h',1000,'ok'),('summarize','m1','h',3000,'invalid_output'),('ask','m2','h',500,'error')")
+    repo.record_mcp_call(db, "list_alerts", "token:claude", ["status", "limit"], 12, "ok")
+    repo.record_mcp_call(db, "list_alerts", "token:claude", ["status"], 8, "ok")
+    repo.record_mcp_call(db, "propose_remediation", "token:claude", ["action"], 5, "rejected")
+    dbmod.audit(db, "agent:detection-triage", "alert.status", "alert", 7, {"status": "resolved"})
+    db.execute("INSERT INTO agents (name, registered_by) VALUES ('node-1', 'x')")
+    out = repo.agent_observability(db, 24)
+    assert out["summary"] == {"model_calls": 3, "model_ok": 1, "mcp_calls": 3, "mcp_ok": 2, "mcp_tools_used": 2, "agents_online": 1}
+    m1 = next(m for m in out["models"] if m["model"] == "m1")
+    assert (m1["calls"], m1["ok"], m1["invalid"], m1["errors"]) == (2, 1, 1, 0)
+    la = next(t for t in out["tools"] if t["tool"] == "list_alerts")
+    assert (la["calls"], la["ok"], la["callers"]) == (2, 2, 1)
+    assert any(w["actor"] == "agent:detection-triage" for w in out["writes"])
+    assert {e["source"] for e in out["recent"]} == {"model", "mcp", "audit"}
+    row = db.execute("SELECT arg_names FROM mcp_calls WHERE tool='list_alerts' ORDER BY id LIMIT 1").fetchone()
+    assert row["arg_names"] == ["limit", "status"]  # names only, never values

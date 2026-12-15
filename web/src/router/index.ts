@@ -72,6 +72,11 @@ const routes = [
         component: Ask,
       },
       {
+        path: "observability",
+        name: "observability",
+        component: () => import("../views/AgentObservability.vue"),
+      },
+      {
         path: "integrations",
         name: "integrations",
         component: Integrations,

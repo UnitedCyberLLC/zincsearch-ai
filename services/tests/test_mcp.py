@@ -167,3 +167,17 @@ async def test_verifier_never_calls_out_for_non_tokens_and_fails_closed_when_the
         raise httpx.ConnectError("refused")
 
     assert await KubeSearchTokenVerifier("http://zinc.test", go_server(boom)).verify_token("ksat_0123456789abcdef.x" * 2) is None
+
+
+@pytest.mark.asyncio
+async def test_every_tool_call_is_recorded_with_names_only_and_failures_do_not_break_the_tool(db):
+    mcp = server("read")
+    await call(mcp, "list_alerts", status="open", limit=5)
+    with pytest.raises(ToolError):
+        await call(mcp, "list_alerts", status="bogus")
+    with pytest.raises(ToolError, match="scope"):
+        await call(mcp, "propose_remediation", action={"type": "restart_pod", "namespace": "shop", "pod": "p"}, rationale="x")
+    rows = db.execute("SELECT tool, actor, arg_names, outcome FROM mcp_calls ORDER BY id").fetchall()
+    assert [(r["tool"], r["outcome"]) for r in rows] == [("list_alerts", "ok"), ("list_alerts", "rejected"), ("propose_remediation", "rejected")]
+    assert rows[0]["actor"] == "stdio:local" and rows[0]["arg_names"] == ["limit", "status"]
+    assert "open" not in str(rows)  # argument values are never stored

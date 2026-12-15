@@ -8,6 +8,9 @@ Callers present the same API token the Go server issues; its scope decides which
 from __future__ import annotations
 
 import asyncio
+import functools
+import logging
+import time
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -29,6 +32,7 @@ from ..security import Identity
 
 READ_SCOPES = {"read", "approve"}
 PROPOSE_SCOPES = {"approve"}
+log = logging.getLogger("kubesearch.mcp")
 
 
 class KubeSearchTokenVerifier(TokenVerifier):
@@ -86,7 +90,40 @@ def build_server(svc: Services, auth: TokenVerifier | None = None, default_scope
 
     ro = {"readOnlyHint": True, "openWorldHint": False}
 
+    def recorded(fn: Callable[..., Any]) -> Callable[..., Any]:
+        """Record who called the tool, how long it took and how it ended (argument names only, never values). Fail-open."""
+
+        @functools.wraps(fn)
+        async def wrapper(*args: Any, **kwargs: Any) -> Any:
+            started, outcome, actor = time.perf_counter(), "ok", "unknown"
+            try:
+                actor = caller()[0].actor
+            except Exception:  # noqa: BLE001 - the tool itself reports the authentication error
+                pass
+            try:
+                return await fn(*args, **kwargs)
+            except ToolError:
+                outcome = "rejected"
+                raise
+            except Exception:
+                outcome = "error"
+                raise
+            finally:
+                ms = int((time.perf_counter() - started) * 1000)
+
+                def write() -> None:
+                    with db.connection() as conn, conn.transaction():
+                        repo.record_mcp_call(conn, fn.__name__, actor, [k for k, v in kwargs.items() if v is not None], ms, outcome)
+
+                try:
+                    await asyncio.to_thread(write)
+                except Exception as exc:  # noqa: BLE001 - observability must never break a tool
+                    log.warning("mcp call not recorded: %s", exc)
+
+        return wrapper
+
     @mcp.tool(annotations=ro)
+    @recorded
     async def search_logs(query: str, minutes: int = 60, namespace: str | None = None, limit: int = 25) -> list[dict[str, Any]]:
         """Search recent Kubernetes logs (Lucene syntax, e.g. 'error OR OOMKilled'). Secrets are redacted. Each hit has an evidence key."""
         need(READ_SCOPES)
@@ -97,6 +134,7 @@ def build_server(svc: Services, auth: TokenVerifier | None = None, default_scope
                  "message": neutralize(redact(d.message).text)[:500]} for d in docs]
 
     @mcp.tool(annotations=ro)
+    @recorded
     async def list_alerts(status: str = "open", severity: str | None = None, limit: int = 20) -> list[dict[str, Any]]:
         """List alerts, most severe first. status: open, acknowledged, resolved or suppressed."""
         need(READ_SCOPES)
@@ -111,6 +149,7 @@ def build_server(svc: Services, auth: TokenVerifier | None = None, default_scope
         return [{k: (neutralize(str(v)) if isinstance(v, str) else v) for k, v in r.items() if k in ("id", "title", "severity", "status", "namespace", "workload", "source", "count", "last_seen", "summary")} for r in rows]
 
     @mcp.tool(annotations=ro)
+    @recorded
     async def get_incident(alert_id: int) -> dict[str, Any]:
         """One alert with its evidence keys, framework tags, related approvals and latest summaries."""
         need(READ_SCOPES)
@@ -128,6 +167,7 @@ def build_server(svc: Services, auth: TokenVerifier | None = None, default_scope
         return a
 
     @mcp.tool(annotations=ro)
+    @recorded
     async def list_findings(severity: str | None = None, scanner: str | None = None, target: str | None = None, limit: int = 25) -> list[dict[str, Any]]:
         """Open scanner findings (Trivy, Grype, CycloneDX, cosign, k8sgpt), most severe first."""
         need(READ_SCOPES)
@@ -140,6 +180,7 @@ def build_server(svc: Services, auth: TokenVerifier | None = None, default_scope
         return [{k: (neutralize(str(v)) if isinstance(v, str) else v) for k, v in r.items() if k in ("id", "scanner", "kind", "target", "component", "version", "vuln_id", "severity", "fixed_version", "title")} for r in rows]
 
     @mcp.tool(annotations=ro)
+    @recorded
     async def retrieve_runbooks(query: str, k: int = 3) -> list[dict[str, Any]]:
         """Find runbook guidance for a symptom. Returns the runbook, heading, text and where it came from."""
         need(READ_SCOPES)
@@ -152,6 +193,7 @@ def build_server(svc: Services, auth: TokenVerifier | None = None, default_scope
         return [{"slug": h["slug"], "title": h["title"], "heading": h["heading"], "text": neutralize(h["content"]), "score": h["score"], "source": h["source_path"]} for h in hits]
 
     @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False})
+    @recorded
     async def propose_remediation(action: dict[str, Any], rationale: str, alert_id: int | None = None) -> dict[str, Any]:
         """Ask a human to approve ONE action: {"type":"restart_pod","namespace","pod"} or {"type":"scale_deployment","namespace","deployment","replicas"}.
         This only records a pending request. It changes nothing in the cluster, and you cannot approve it."""

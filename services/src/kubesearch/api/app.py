@@ -531,6 +531,11 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
         with db.connection() as conn:
             return notify.list_recent(conn, limit)
 
+    @app.get("/v1/observability/agents", tags=["agents"])
+    def agent_observability(hours: int = Query(24, ge=1, le=168), _: Identity = Depends(current_identity)) -> dict[str, Any]:
+        with db.connection() as conn:
+            return repo.agent_observability(conn, hours)
+
     @app.get("/v1/agents", tags=["agents"])
     def agents(_: Identity = Depends(current_identity)) -> list[dict[str, Any]]:
         with db.connection() as conn:

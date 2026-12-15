@@ -241,6 +241,20 @@ export interface ApiNotification {
   sent_at: string | null;
 }
 
+export interface ApiModelUse { kind: string; model: string; calls: number; ok: number; invalid: number; errors: number; p50_ms: number; p95_ms: number; redactions: number; last_at: string }
+export interface ApiMcpTool { server: string; tool: string; calls: number; ok: number; rejected: number; errors: number; p50_ms: number; callers: number; last_at: string }
+export interface ApiAgentWrite { actor: string; action: string; n: number; last_at: string }
+export interface ApiRecentEvent { at: string; source: "model" | "mcp" | "audit"; what: string; actor: string; outcome: string; latency_ms: number | null }
+export interface ApiAgentObservability {
+  hours: number;
+  summary: { model_calls: number; model_ok: number; mcp_calls: number; mcp_ok: number; mcp_tools_used: number; agents_online: number };
+  models: ApiModelUse[];
+  tools: ApiMcpTool[];
+  writes: ApiAgentWrite[];
+  agents: { name: string; kind: string; version: string | null; node: string | null; pods: number; lines_total: number; errors_total: number; last_seen: string }[];
+  recent: ApiRecentEvent[];
+}
+
 export interface ApiAgent {
   name: string;
   kind: string;
@@ -359,6 +373,7 @@ export const core = {
   testIntegration: (kind: ChannelKind) => post<{ sent: boolean }>(`/api/v1/integrations/${kind}/test`),
   notifications: () => get<ApiNotification[]>("/api/v1/notifications", { limit: 20 }),
   agents: () => get<ApiAgent[]>("/api/v1/agents"),
+  agentObservability: (hours: number) => get<ApiAgentObservability>("/api/v1/observability/agents", { hours }),
   tokens: () => get<ApiToken[]>("/api/tokens"),
   createToken: (name: string, scope: string, ttlHours: number) =>
     post<{ token: string; info: ApiToken }>("/api/tokens", { name, scope, ttl_hours: ttlHours }),

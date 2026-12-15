@@ -534,3 +534,67 @@ def overview(conn: Conn, hours: int = 6) -> dict[str, Any]:
 
 def list_audit(conn: Conn, limit: int = 100) -> list[dict[str, Any]]:
     return conn.execute("SELECT id, at, actor, action, subject_type, subject_id, detail, hash FROM audit_log ORDER BY id DESC LIMIT %s", (min(limit, 500),)).fetchall()
+
+
+# ------------------------------------------------------------------ agent and MCP observability
+def record_mcp_call(conn: Conn, tool: str, actor: str, arg_names: list[str], latency_ms: int, outcome: str, server: str = "kubesearch-mcp") -> None:
+    conn.execute(
+        "INSERT INTO mcp_calls (server, tool, actor, arg_names, latency_ms, outcome) VALUES (%s,%s,%s,%s,%s,%s)",
+        (server, tool[:80], actor[:120], sorted(arg_names)[:20], max(0, int(latency_ms)), outcome),
+    )
+
+
+def agent_observability(conn: Conn, hours: int = 24) -> dict[str, Any]:
+    """What the agents and MCP servers ran in the last `hours`: model calls, MCP tool calls, agent writes and the newest events."""
+    hours = max(1, min(int(hours), 168))
+    since = f"now() - make_interval(hours => {hours})"
+    models = conn.execute(
+        f"""SELECT kind, model, count(*) AS calls,
+                   count(*) FILTER (WHERE outcome = 'ok') AS ok,
+                   count(*) FILTER (WHERE outcome = 'invalid_output') AS invalid,
+                   count(*) FILTER (WHERE outcome NOT IN ('ok','invalid_output')) AS errors,
+                   coalesce(percentile_cont(0.5) WITHIN GROUP (ORDER BY latency_ms), 0)::int AS p50_ms,
+                   coalesce(percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms), 0)::int AS p95_ms,
+                   coalesce(sum(redactions), 0)::int AS redactions, max(at) AS last_at
+            FROM ai_calls WHERE at > {since} GROUP BY kind, model ORDER BY calls DESC"""
+    ).fetchall()
+    tools = conn.execute(
+        f"""SELECT server, tool, count(*) AS calls,
+                   count(*) FILTER (WHERE outcome = 'ok') AS ok,
+                   count(*) FILTER (WHERE outcome = 'rejected') AS rejected,
+                   count(*) FILTER (WHERE outcome = 'error') AS errors,
+                   coalesce(percentile_cont(0.5) WITHIN GROUP (ORDER BY latency_ms), 0)::int AS p50_ms,
+                   count(DISTINCT actor) AS callers, max(at) AS last_at
+            FROM mcp_calls WHERE at > {since} GROUP BY server, tool ORDER BY calls DESC"""
+    ).fetchall()
+    writes = conn.execute(
+        f"""SELECT actor, action, count(*) AS n, max(at) AS last_at FROM audit_log
+            WHERE at > {since} AND (actor LIKE 'agent%%' OR actor LIKE 'system%%' OR actor LIKE 'mcp%%' OR actor LIKE 'token:%%')
+            GROUP BY actor, action ORDER BY n DESC LIMIT 30"""
+    ).fetchall()
+    heartbeats = conn.execute(
+        "SELECT name, kind, version, node, pods, lines_total, errors_total, last_seen FROM agents ORDER BY last_seen DESC LIMIT 50"
+    ).fetchall()
+    recent = conn.execute(
+        f"""(SELECT at, 'model' AS source, kind || ' via ' || model AS what, actor, outcome, latency_ms FROM ai_calls WHERE at > {since})
+            UNION ALL
+            (SELECT at, 'mcp', server || ' / ' || tool, actor, outcome, latency_ms FROM mcp_calls WHERE at > {since})
+            UNION ALL
+            (SELECT at, 'audit', action || ' ' || subject_type || ' ' || subject_id, actor, 'ok', NULL FROM audit_log
+               WHERE at > {since} AND (actor LIKE 'agent%%' OR actor LIKE 'mcp%%'))
+            ORDER BY at DESC LIMIT 40"""
+    ).fetchall()
+    total_model = sum(m["calls"] for m in models)
+    total_mcp = sum(t["calls"] for t in tools)
+    return {
+        "hours": hours,
+        "summary": {
+            "model_calls": total_model,
+            "model_ok": sum(m["ok"] for m in models),
+            "mcp_calls": total_mcp,
+            "mcp_ok": sum(t["ok"] for t in tools),
+            "mcp_tools_used": len(tools),
+            "agents_online": sum(1 for h in heartbeats if (datetime.now(timezone.utc) - h["last_seen"]).total_seconds() < 300),
+        },
+        "models": models, "tools": tools, "writes": writes, "agents": heartbeats, "recent": recent,
+    }
