@@ -131,6 +131,7 @@ def build_agent(model: Model, instructions: str = INSTRUCTIONS, output_mode: str
             problems.append(f"These numbers do not appear in the data: {', '.join(map(str, bad_nums[:5]))}. State only counts shown in the clusters, or leave them out.")
         if problems:
             ctx.deps.failures += 1
+            log.warning("summarizer output rejected: %s", ",".join(guardrails.problem_codes(problems)))
             raise ModelRetry(" ".join(problems)[:600])
         return out
 
@@ -249,7 +250,8 @@ async def summarize_window(
                 log.warning("summarizer model %s failed (%s): %s", name, type(e).__name__, str(e)[:120].replace("\n", " "))
         if summary is None:
             # No valid model output: a deterministic summary of the top clusters keeps the pipeline alive. It never raises an alert.
-            summary = guardrails.deterministic_summary(clusters)
+            reason = {"timeout": "model timed out", "invalid_output": "model output rejected by checks"}.get(last_error or "", "model unavailable")
+            summary = guardrails.deterministic_summary(clusters, reason=reason)
             outcome = "timeout" if last_error == "timeout" else "fallback"
             phash = phash or "none"
         else:

@@ -420,3 +420,11 @@ def test_time_budget_default_and_override():
     assert guardrails.time_budget("300") == 300.0
     for bad in ("abc", "0", "-5", "nan"):
         assert guardrails.time_budget(bad) == 420.0
+
+
+def test_fallback_headline_names_the_reason_and_codes_hide_model_text():
+    cs = cluster(docs())
+    assert "model timed out" in guardrails.deterministic_summary(cs, reason="model timed out").headline
+    assert "model unavailable" in guardrails.deterministic_summary(cs).headline
+    codes = guardrails.problem_codes(["The answer is only a headline. Add findings", "'evidence:secret-token' is not an evidence key."])
+    assert codes == ["bad_evidence_key", "headline_only"]

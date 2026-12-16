@@ -155,6 +155,21 @@ def sanity_problems(out: LogSummary, allowed_keys: set[str]) -> list[str]:
     return problems
 
 
+_PROBLEM_CODES = (
+    ("The answer is only a headline", "headline_only"),
+    ("Technique id", "placeholder_technique"),
+    ("Checks must be read-only", "destructive_check"),
+    ("The text contains", "secret_like_text"),
+    ("These numbers do not appear", "ungrounded_numbers"),
+    ("These evidence keys", "unknown_evidence_key"),
+)
+
+
+def problem_codes(problems: list[str]) -> list[str]:
+    """Fixed codes for validation problems, safe to log: the problem text can echo model output, the codes cannot."""
+    return sorted({next((c for p, c in _PROBLEM_CODES if s.startswith(p)), "bad_evidence_key") for s in problems})
+
+
 # ------------------------------------------------------------------ calibration
 def _error_count(clusters: list[Cluster]) -> int:
     return sum(n for c in clusters for lvl, n in c.levels.items() if lvl.lower() in _ERROR_LEVELS)
@@ -190,7 +205,7 @@ def calibrate(summary: LogSummary, clusters: list[Cluster]) -> LogSummary:
 _MASK = re.compile(r"[<‹](?:NUM|ID|IP|UUID|HEX)[>›]")
 
 
-def deterministic_summary(clusters: list[Cluster], top: int = 3) -> LogSummary:
+def deterministic_summary(clusters: list[Cluster], top: int = 3, reason: str = "model unavailable") -> LogSummary:
     """No model: the top clusters as findings. Severity info unless the calibration evidence is present (then medium at most)."""
     if not clusters:
         return calibrate(LogSummary(headline="No log lines in this window; no model summary was produced.", severity="info"), [])
@@ -202,7 +217,7 @@ def deterministic_summary(clusters: list[Cluster], top: int = 3) -> LogSummary:
     ]
     namespaces = sorted({n for c in chosen for n in c.namespaces})[:10]
     lines = sum(c.count for c in chosen)
-    headline = f"Automatic summary (model unavailable): {len(chosen)} top log patterns, {lines} lines"
+    headline = f"Automatic summary ({reason}): {len(chosen)} top log patterns, {lines} lines"
     raw = "medium" if (has_pod_state(chosen) or _error_count(chosen) >= ERROR_COUNT_FOR_HIGH) else "info"
     s = LogSummary(headline=headline, severity=raw, findings=findings, namespaces=namespaces)
     return calibrate(s, chosen).model_copy(update={"deterministic": True})
