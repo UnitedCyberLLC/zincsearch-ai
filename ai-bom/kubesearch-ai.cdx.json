@@ -86,7 +86,7 @@
       },
       {
         "name": "aibom:content-sha256",
-        "value": "02d5d567ec6cde54d324e696f26f177f475627b20c4d2b8b6cc127a0abe41110"
+        "value": "0ef8b38352263b001b0a010c280a914d174632d84b834f4840ffa54e9407f4db"
       }
     ],
     "authors": [
@@ -94,7 +94,7 @@
         "name": "United Cyber LLC"
       }
     ],
-    "timestamp": "2026-12-15T16:09:28Z"
+    "timestamp": "2026-12-15T17:38:35Z"
   },
   "components": [
     {
@@ -425,7 +425,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3d133812b828a0cdba415cd31582d6c0a512a8369a7ff1d28fed6834fadcdf6d"
+          "content": "738c23260055db2dc21b9d92025fc8aad7f2b48cddcf72091870f47701902391"
         }
       ],
       "properties": [
@@ -1286,11 +1286,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-ai@sha256%3A564703f4dd7b49c9d3d147cde0537b3e6906a7b8e6b8d1d1ac8dd959da90f788?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-ai@sha256%3Aa83b08aa6ea8df8305fabce341b444f5d588aeca3f1339ba851dd477039af4ac?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "564703f4dd7b49c9d3d147cde0537b3e6906a7b8e6b8d1d1ac8dd959da90f788"
+          "content": "a83b08aa6ea8df8305fabce341b444f5d588aeca3f1339ba851dd477039af4ac"
         }
       ],
       "properties": [
@@ -1304,7 +1304,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-ai@sha256:564703f4dd7b49c9d3d147cde0537b3e6906a7b8e6b8d1d1ac8dd959da90f788"
+          "value": "localhost:32000/kubesearch-ai@sha256:a83b08aa6ea8df8305fabce341b444f5d588aeca3f1339ba851dd477039af4ac"
         },
         {
           "name": "aibom:role",
@@ -1328,11 +1328,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/kubesearch-services@sha256%3Ab372adb5d3e2707d3afb692e59c34cb5e91bceb9eff8796c1f128e8f56bdaf95?repository_url=localhost%3A32000",
+      "purl": "pkg:docker/kubesearch-services@sha256%3A92a8734da519b67ccd5a894b198749be693dc7047a4f0adce37ef71716d8df5c?repository_url=localhost%3A32000",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b372adb5d3e2707d3afb692e59c34cb5e91bceb9eff8796c1f128e8f56bdaf95"
+          "content": "92a8734da519b67ccd5a894b198749be693dc7047a4f0adce37ef71716d8df5c"
         }
       ],
       "properties": [
@@ -1346,7 +1346,7 @@
         },
         {
           "name": "aibom:image",
-          "value": "localhost:32000/kubesearch-services@sha256:b372adb5d3e2707d3afb692e59c34cb5e91bceb9eff8796c1f128e8f56bdaf95"
+          "value": "localhost:32000/kubesearch-services@sha256:92a8734da519b67ccd5a894b198749be693dc7047a4f0adce37ef71716d8df5c"
         },
         {
           "name": "aibom:role",
@@ -38803,5 +38803,5 @@
     }
   ],
   "serialNumber": "urn:uuid:45251ad8-76b0-4e15-9d9c-80d9d10de555",
-  "version": 81
+  "version": 83
 }

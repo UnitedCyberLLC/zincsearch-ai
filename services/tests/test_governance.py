@@ -69,7 +69,8 @@ def test_trivy_counts_are_split_by_cluster_and_severity(db) -> None:
     s = repo.trivy_by_cluster(db)
     by = {c["cluster"]: c for c in s["clusters"]}
     assert (by["microk8s"]["critical"], by["microk8s"]["high"], by["microk8s"]["medium"], by["microk8s"]["low"]) == (1, 1, 1, 1)
-    assert by["microk8s"]["fixable"] == 1  # of the critical and high ones, only CVE-1 has a fix
+    # of the critical and high ones, only CVE-1 has a fix, and its image is third-party: the fix waits on an upstream release
+    assert (by["microk8s"]["fixable"], by["microk8s"]["deferred"]) == (0, 1)
     assert by["edge"]["critical"] == 1
     assert s["totals"]["critical"] == 2
 
@@ -80,9 +81,9 @@ def test_distinct_cves_and_images_are_counted_apart_from_findings(db) -> None:
     _ingest(db, _trivy([("CVE-1", "CRITICAL", "3.0.2")], artifact="img-b:1"), cluster="microk8s")
     t = repo.trivy_by_cluster(db)["totals"]
     assert (t["critical"], t["high"]) == (2, 1)  # findings
-    assert (t["cves"], t["fixable_cves"], t["images"]) == (2, 1, 2)
+    assert (t["cves"], t["fixable_cves"], t["deferred_cves"], t["images"]) == (2, 0, 1, 2)  # third-party images: the one fix is deferred
     c = repo.trivy_by_cluster(db)["clusters"][0]
-    assert (c["cves"], c["fixable_cves"], c["images"]) == (2, 1, 2) and c["last_scan"] is not None
+    assert (c["cves"], c["fixable_cves"], c["deferred_cves"], c["images"]) == (2, 0, 1, 2) and c["last_scan"] is not None
 
 
 def test_a_cve_open_in_two_clusters_is_one_cve_in_the_totals(db) -> None:
@@ -106,7 +107,8 @@ def test_rows_stored_before_clusters_existed_are_reported_under_the_configured_c
 def test_the_non_patchable_filter_returns_only_findings_without_a_fix(db) -> None:
     _ingest(db, _trivy([("CVE-1", "HIGH", "1.2"), ("CVE-2", "HIGH", None)]))
     assert [f["vuln_id"] for f in repo.list_findings(db, fixable=False)["items"]] == ["CVE-2"]
-    assert [f["vuln_id"] for f in repo.list_findings(db, fixable=True)["items"]] == ["CVE-1"]
+    assert [f["vuln_id"] for f in repo.list_findings(db, fixable=True)["items"]] == []  # third-party image: deferred, not fixable now
+    assert [f["vuln_id"] for f in repo.list_findings(db, deferred=True)["items"]] == ["CVE-1"]
 
 
 # ---------------------------------------------------------------- risk acceptance
@@ -408,7 +410,8 @@ def test_the_inventory_lists_scanned_images_with_open_counts_and_signature_state
     _ingest(db, _trivy([("CVE-1", "CRITICAL", "9.9"), ("CVE-2", "LOW", None)], artifact="registry/app:1"))
     inv = repo.inventory(db)
     (img,) = inv["items"]
-    assert (img["target"], img["critical"], img["low"], img["fixable"], img["signed"], img["sbom"]) == ("registry/app:1", 1, 1, 1, None, False)
+    assert (img["target"], img["critical"], img["low"], img["fixable"], img["signed"], img["sbom"]) == ("registry/app:1", 1, 1, 0, None, False)
+    assert img["deferred"] == 1
     assert inv["totals"]["images"] == 1
 
 

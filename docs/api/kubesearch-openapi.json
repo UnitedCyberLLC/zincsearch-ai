@@ -2756,6 +2756,22 @@
             }
           },
           {
+            "in": "query",
+            "name": "deferred",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Deferred"
+            }
+          },
+          {
             "in": "header",
             "name": "X-KS-Identity",
             "required": false,

@@ -100,6 +100,9 @@ export interface ApiTrivyCluster {
   /** Distinct critical and high CVEs (the same CVE in 30 images is 30 findings but one CVE), how many of them have a fix, and the images they affect. */
   cves?: number;
   fixable_cves?: number;
+  /** Findings (critical and high) with a fix that waits on an upstream release or on application packages; checked again after 30 days. */
+  deferred?: number;
+  deferred_cves?: number;
   images?: number;
   /** When this cluster's newest Trivy report arrived. */
   last_scan?: string | null;

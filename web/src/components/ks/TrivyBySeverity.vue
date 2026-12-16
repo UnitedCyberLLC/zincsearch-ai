@@ -34,6 +34,11 @@
           <dd class="ks-num" data-test="total-fixable">{{ summary.totals.fixable.toLocaleString() }}</dd>
           <dd class="ks-trivy__hint">{{ t("ks.trivy.fixableHint") }}</dd>
         </div>
+        <div v-if="(summary.totals.deferred ?? 0) > 0">
+          <dt>{{ t("ks.trivy.deferred") }}</dt>
+          <dd class="ks-num" data-test="total-deferred">{{ (summary.totals.deferred ?? 0).toLocaleString() }}</dd>
+          <dd class="ks-trivy__hint">{{ t("ks.trivy.deferredHint", { cves: (summary.totals.deferred_cves ?? 0).toLocaleString() }) }}</dd>
+        </div>
         <div>
           <dt>{{ t("ks.trivy.accepted") }}</dt>
           <dd class="ks-num" data-test="total-accepted">{{ summary.totals.accepted.toLocaleString() }}</dd>

@@ -1116,6 +1116,22 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-057: Fixes that wait on an upstream release are deferred for 30 days, and a newer version the owner names may be used
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-12-15 |
+| **Deciders** | The platform owner ("vulnerabilities are not counted due to an upstream release; vulnerabilities are only checked every 30 days; an explicit newer release version should be allowed as long as testing is implemented") |
+
+- Context: 340 fixable critical and high findings were reported on images the project cannot fix itself: 144 on third-party images (a newer upstream release is needed, and ADR-046 holds new releases for 7 days) and about 195 on application packages in first-party derived images (ADR-044 forbids raising single packages). They kept the Fixable count and the alerts high although no action was possible.
+- Decision: a finding with a fixed version is **deferred** when its image is third-party (reason `upstream-release`) or when it is an application package in a first-party image (`application-package`). Only OS packages in first-party images stay **fixable**. Deferred findings leave the Fixable counts and are shown as a separate Deferred count, with the window in `data.deferred` (`since`, `until`). The window is 30 days from the first deferral; a rescan does not restart it. After `until` the finding counts as fixable again, which is the re-check: `scripts/vulnerability_patch_agent.py --recheck` starts a new window for images the plan still cannot fix. The rule is in `services/src/kubesearch/deferral.py`.
+- Explicit version: `scripts/vulnerability_patch_agent.py --use OLD=NEW` rolls a running image to a newer image the owner names. The 7-day cooldown and the policy skip do not apply to a version the owner chose; the gates do: one digest each, same first-party repository, NEW verifies as signed by UnitedCyberLLC, Trivy shows fewer fixable findings on NEW than on OLD, a rollout that completes, a 60 s smoke check (every pod Ready, no restart), and rollback when any step fails. Without `--apply` only the scan gate runs. Stateful, operator- and Flux-managed workloads are never changed automatically.
+- Consequences: Positive: the Fixable count shows work this project can do; nothing is hidden, because deferred findings stay listed and filterable (`deferred=true`). Negative: a CVE with a published fix can stay open for up to 30 days without anyone looking at it, and the risk acceptance rule (a finding with a fix cannot be accepted) is unchanged, so deferral is not acceptance. A third-party image must first be mirrored to `localhost:32000` and signed before `--use` can name it.
+- Rollback: revert `deferral.py` and migration 010's effect with `UPDATE findings SET data = data - 'deferred'`.
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?

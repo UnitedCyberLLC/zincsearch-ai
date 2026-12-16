@@ -134,7 +134,44 @@ def test_findings_summary(db):
     s = repo.findings_summary(db)
     assert s["open_by_severity"]["critical"] == 5 and s["open_by_scanner"]["trivy"] == 11
     assert s["signatures"] == {"verified": 1, "total": 1}
-    assert s["fixable"] >= 1
+    assert s["fixable"] == 0 and s["trivy"]["totals"]["deferred"] >= 1  # a third-party target: its fixes wait on an upstream release
+
+
+def _first_party_report(os_class: str):
+    doc = load("trivy-fs.json")
+    doc["ArtifactName"] = "localhost:32000/kubesearch-keep-api@sha256:" + "a" * 64
+    for i, r in enumerate(doc["Results"]):
+        r["Class"] = os_class if i == 0 else "lang-pkgs"
+    return parse_report("trivy", doc)
+
+
+def test_deferred_findings_leave_the_fixable_counts_but_stay_listed(db):
+    with db.transaction():
+        repo.upsert_report(db, _first_party_report("os-pkgs"), "x")
+    n_fixed = repo.list_findings(db, kind="vulnerability", fixable=True)["total"]
+    n_deferred = repo.list_findings(db, kind="vulnerability", deferred=True)["total"]
+    assert n_fixed >= 1 and n_deferred >= 1  # first-party OS packages stay fixable; application packages are deferred
+    row = repo.list_findings(db, kind="vulnerability", deferred=True)["items"][0]
+    assert row["data"]["deferred"]["reason"] == "application-package"
+    totals = repo.trivy_by_cluster(db)["totals"]
+    assert totals["deferred"] >= 1 and totals["fixable"] >= 1
+
+
+def test_a_rescan_keeps_the_first_deferral_date(db):
+    with db.transaction():
+        repo.upsert_report(db, _first_party_report("lang-pkgs"), "x")
+        db.execute("UPDATE findings SET data = jsonb_set(data, '{deferred,since}', to_jsonb('2026-11-20T00:00:00+00:00'::text))")
+        repo.upsert_report(db, _first_party_report("lang-pkgs"), "x")
+    d = repo.list_findings(db, kind="vulnerability", deferred=True)["items"][0]["data"]["deferred"]
+    assert d["since"].startswith("2026-11-20") and d["until"].startswith("2026-12-20")
+
+
+def test_an_expired_deferral_counts_as_fixable_again(db):
+    with db.transaction():
+        repo.upsert_report(db, _first_party_report("lang-pkgs"), "x")
+        db.execute("UPDATE findings SET data = jsonb_set(data, '{deferred,until}', to_jsonb('2026-01-01T00:00:00+00:00'::text))")
+    assert repo.list_findings(db, kind="vulnerability", deferred=True)["total"] == 0
+    assert repo.list_findings(db, kind="vulnerability", fixable=True)["total"] >= 1
 
 
 # ------------------------------------------------------------------ approvals
