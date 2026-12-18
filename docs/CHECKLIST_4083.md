@@ -82,5 +82,10 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
     each needs its RBAC reviewed first (see item 13). Steps: `k8sgpt integration list` in the `k8sgpt-system` pod to see what is active;
     check which of the four have their target installed in the cluster; activate only those; re-run an analysis and see the new
     analyzers appear in `list-filters`. The manifest is in the dockprom-ai repo, so the change lands there.
-17. **Open.** Reported 2026-12-18 at 00:57. The pipeline code is in the ai-observability repo (`circleci-cli-observability/`), not here. Diagnosis starts
-    with the exporter (`exporter/circleci_exporter.py`), the Prometheus scrape of it, and the latest `ai-obs-pipeline*.log` for the failures.
+17. **Partly diagnosed.** Reported 2026-12-18 at 00:57. The pipeline code is in the ai-observability repo (`circleci-cli-observability/`), not here.
+    The exporter on :9127 is up and every source reports `up`, and Prometheus scrapes it (job `circleci-exporter`, healthy), so the metrics
+    do reach Prometheus. What they say is that the last local run finished 2026-12-17 21:56 and failed, and no run has been recorded
+    since. The last three runs (commits `2ac0cc6`, `0225dd9`, `0806fb8`) each failed in two jobs: `docs-site` at "Sync generated pages"
+    (0.1 s, so it stopped before doing any work) and `agent-and-exporter-tests` at "Agent backend tests". Run by hand now, both steps pass
+    (184 agent tests; the sync prints its normal summary), so they were failing for a reason that has since changed, or only inside the
+    runner. A fresh pipeline run will show which. Not yet found: why the Grafana panels show nothing; I have not looked at the panel queries.
