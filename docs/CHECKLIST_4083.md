@@ -19,6 +19,7 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
 | 12 | k8sgpt reports 39 open problems (2 high, 18 medium, 19 low); the two high ones are "Service has not ready endpoints" on kubesearch-core and kubesearch-mcp | partly |
 | 13 | Set up the k8sgpt MCP server (per the k8sgpt MCP reference) and connect KubeSearch to it | partly |
 | 14 | Enable auto-remediation for k8sgpt findings | open |
+| 15 | Check k8sgpt observability in Grafana against the k8sgpt observability tutorial; decide whether the k8sgpt-mcp server should expose observability | open |
 
 ## Notes
 
@@ -57,3 +58,14 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
     no authentication of its own. Source for the tool list: the repository's MCP.md; the k8sgpt.ai page returned no content.
 14. **Open.** k8sgpt has no remediation of its own (it reads and explains). This item is a remediation loop around its findings:
     which findings may be fixed, by what narrow action, how it is verified and rolled back. Design below once the reference is read.
+15. **Open.** The tutorial page (k8sgpt.ai/docs/tutorials/observability) returned only its site title to my fetch tool, because it is
+    rendered by JavaScript, so I have not read it. What I hold instead is the k8sgpt skill's notes on that tutorial, which I have not
+    re-verified against the page: the operator chart values `serviceMonitor.enabled=true` and `grafanaDashboard.enabled=true` (they
+    need the Prometheus Operator CRDs and the Grafana sidecar), and one k8sgpt-specific metric, `analyzer_errors{analyzer_name,
+    namespace,object_name}`, which exists only after an analysis has run. Standalone `serve` never schedules one, so empty panels mean
+    nobody asked. Steps: (a) read the page in a browser or from the k8sgpt-ai/k8sgpt docs source and paste the requirements here;
+    (b) check the `k8sgpt` Prometheus job and the `k8sgpt-overview` dashboard against them; (c) decide on MCP observability.
+    Initial view on (c), from the tool list: the MCP server has no metrics or health tool (its 12 tools read cluster state and change
+    its own filters), so it does not need to serve observability data itself. Observe it from outside: its metrics port 8081 into
+    Grafana, and KubeSearch's own record of each call it makes (the Agent & MCP Observability page). A read-only `get-metrics` tool
+    would add a way to read cluster detail through port 8089 for little gain. Confirm after (a).
