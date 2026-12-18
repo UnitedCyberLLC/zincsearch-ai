@@ -73,3 +73,9 @@ def test_accepted_with_a_fix_goes_back_to_open_and_no_fix_stays_accepted(db):
     assert out == {"reopened": 1}
     st = {r["fingerprint"]: r["status"] for r in db.execute("SELECT fingerprint, status FROM findings")}
     assert st == {"fixable": "open", "nofix": "accepted"}
+
+
+def test_the_inventory_lists_images_only(db):
+    from kubesearch import repo
+    put(db, "img", IMG_NEW); put(db, "cis", "cis:cluster"); put(db, "src", "source:web")
+    assert [i["target"] for i in repo.inventory(db)["items"]] == [IMG_NEW]

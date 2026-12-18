@@ -11,9 +11,9 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
 | 4 | Fix the drift configuration checks | open |
 | 5 | Policy: approvals are not required; patch and upgrade reporting replaces them | done in code, not deployed |
 | 6 | Findings page: only the current Trivy report; Accepted only for vulnerabilities with no patch | done in code, not deployed |
-| 7 | Ask chat answers the owner's questions (ML engineering fix) | open |
+| 7 | Ask chat answers the owner's questions (ML engineering fix) | done in code, not deployed |
 | 8 | k8sgpt in MCP servers and tools, and in the CKS Summary | partly |
-| 9 | Inventory counts each image once | partly |
+| 9 | Inventory counts each image once | done in code, not deployed |
 | 10 | Integrations on their latest versions, with update status reported and no approval | partly |
 | 11 | kubesearch-mcp fixed, every tool reachable through it, MCP protocol 2.0 evaluated, tools added (ML engineering fix) | open |
 | 12 | k8sgpt reports 39 open problems (2 high, 18 medium, 19 low); the two high ones are "Service has not ready endpoints" on kubesearch-core and kubesearch-mcp | partly |
@@ -36,12 +36,16 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
 6. **Done in code.** The agent now retires findings of images that no longer run and takes accepted-with-a-fix back to open, with an
    audit entry each (`stewardship.py`). Live data before the change: 2,173 accepted, of which 104 had a fix; 37 scanned images, of
    which two old Keep digests no longer run. The rule applies at the next agent pass after the rollout.
-7. **Open.** Cause found: Ask looks only at alerts, the last hour of logs and runbooks. It never reads findings, k8sgpt results or
-   the inventory, so a question about those has no data and gets "I found no matching alerts, log lines or runbooks".
+7. **Done in code.** Ask now reads the same data as the console: the CKS counts, k8sgpt, open misconfigurations and drift, and any
+   finding or CVE the question names, as lines it can cite (`fact/security`, `fact/k8sgpt`, `finding/<id>`). Before, it looked only at
+   alerts, the last hour of logs and runbooks, so any question about vulnerabilities returned "no matching data". I never received your
+   exact questions, so I tested with the kinds you would ask (counts, a named CVE, k8sgpt status). Send the ones that failed and I
+   will run them against the live console after the rollout.
 8. **Partly.** The CKS Summary already includes k8sgpt (commit 3972fae). k8sgpt is not an MCP tool yet.
-9. **Partly.** The duplicates were old digests of images that still run (Keep UI and API, scanned under two digests each) plus two
-   scan targets that are not images (`cis:cluster`, `source:web`). The steward retires the old digests. Still to do: leave
-   non-image targets out of the image inventory query.
+9. **Done in code.** The duplicates were old digests of images that still run (Keep UI and API, each scanned under two digests) plus two
+   scan targets that are not images (`cis:cluster`, `source:web`). The agent retires old digests of digest-pinned images, and the
+   inventory now lists images only. A tag-form pod keeps every scan of its repository, because a digest from the pod's imageID may
+   not match the one a scan reports.
 10. **Partly.** Upgrade status and steps are reported with no approval. Surveying every integration against its latest release and
     upgrading them is not done.
 11. **Open.** The server has 6 tools. The MCP SDK is already v2 (`mcp` 2.3.0, `fastmcp` 4.1.0); the evaluation is whether the

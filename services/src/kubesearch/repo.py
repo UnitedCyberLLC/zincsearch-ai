@@ -365,7 +365,8 @@ def inventory(conn: Conn, running: list[dict[str, str]] | None = None) -> dict[s
                count(DISTINCT k) FILTER (WHERE status='accepted') AS accepted,
                count(DISTINCT component) FILTER (WHERE status='open') AS packages, max(last_seen) AS last_scan
         FROM (SELECT *, concat_ws('|', vuln_id, target, component, version) AS k, coalesce(fixed_version,'') <> '' AS fixed, {deferral.ACTIVE_SQL} AS deferred
-              FROM findings WHERE scanner='trivy' AND kind='vulnerability' AND status IN ('open','accepted')) t
+              FROM findings WHERE scanner='trivy' AND kind='vulnerability' AND status IN ('open','accepted')
+                    AND target !~* '^(cis|source|k8s|repo|fs|config|sbom):') t  -- images only: a benchmark or source scan is not an image
         GROUP BY 1, 2 ORDER BY 3 DESC, 4 DESC, 1
         """, (default,)).fetchall()
     signed = {r["target"]: r["ok"] for r in conn.execute("SELECT target, bool_or(coalesce((data->>'verified')::boolean, false)) AS ok FROM findings WHERE scanner='cosign' GROUP BY 1").fetchall()}

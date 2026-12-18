@@ -692,3 +692,16 @@ def test_citations_named_only_in_the_prose_are_picked_up_when_they_exist():
     out = assistant.canonical_citations(Answer(text="OOMKilled, see k8s-logs/a1 and runbook crashloopbackoff, not k8s-logs/a10 or crashloopbackoff2."),
                                         {"k8s-logs/a1", "k8s-logs/a10x"}, {"crashloopbackoff"})
     assert out.evidence == ["k8s-logs/a1"] and out.runbooks == ["crashloopbackoff"]
+
+
+@pytest.mark.asyncio
+async def test_a_question_about_vulnerabilities_is_answered_from_the_findings_not_refused(db):
+    db.execute("INSERT INTO findings (fingerprint, scanner, kind, target, component, version, vuln_id, severity, fixed_version, title, status, source) "
+               "VALUES ('f1','trivy','vulnerability','shop:1','openssl','3.0','CVE-2026-1111','critical','3.0.1','t','open','ingest')")
+    db.commit()
+    seen = []
+    model = answering({"text": "There is 1 critical vulnerability and it has a fix.", "evidence": ["fact/security"]}, seen)
+    deps = pdeps(FakeZinc([]))
+    answer, _ = await assistant.ask(deps.settings, "how many critical vulnerabilities do we have?", deps, model)
+    assert answer.text != assistant.NOTHING and answer.evidence == ["fact/security"]
+    assert "[fact fact/security]" in seen[0] and "1 critical" in seen[0]
