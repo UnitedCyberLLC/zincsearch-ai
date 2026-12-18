@@ -21,6 +21,7 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
 | 14 | Enable auto-remediation for k8sgpt findings | open |
 | 15 | Check k8sgpt observability in Grafana against the k8sgpt observability tutorial; decide whether the k8sgpt-mcp server should expose observability | open |
 | 16 | Enable k8sgpt integrations (per the k8sgpt integrations tutorial) | open |
+| 17 | circleci-cli local pipelines: metrics are not reaching Grafana, and some pipeline runs fail | open |
 
 ## Notes
 
@@ -81,3 +82,5 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
     each needs its RBAC reviewed first (see item 13). Steps: `k8sgpt integration list` in the `k8sgpt-system` pod to see what is active;
     check which of the four have their target installed in the cluster; activate only those; re-run an analysis and see the new
     analyzers appear in `list-filters`. The manifest is in the dockprom-ai repo, so the change lands there.
+17. **Open.** Reported 2026-12-18 at 00:57. The pipeline code is in the ai-observability repo (`circleci-cli-observability/`), not here. Diagnosis starts
+    with the exporter (`exporter/circleci_exporter.py`), the Prometheus scrape of it, and the latest `ai-obs-pipeline*.log` for the failures.
