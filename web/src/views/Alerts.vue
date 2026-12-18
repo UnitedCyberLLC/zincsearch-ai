@@ -4,7 +4,7 @@
       <div>
         <h1 class="ks-page-title">{{ t("ks.alerts.title") }}</h1>
         <p class="ks-pagehead__sub">
-          {{ t("ks.alerts.count", { shown: filtered.length, total: alerts.length, range: rangeLabel }) }}
+          {{ t("ks.alerts.count", { shown: filtered.length, active: activeInRange, range: rangeLabel }) }}
           <template v-if="coreStatus.demo"> · <span class="ks-synthetic">{{ t("ks.synthetic") }}</span></template>
         </p>
       </div>
@@ -331,7 +331,7 @@ import { coreStatus, loadCoreStatus } from "../composables/useCoreStatus";
 import { statusToApi, toAlert } from "../services/adapt";
 import { core, type AlertSummaryReply } from "../services/core";
 import { Alert, Severity, SEVERITIES } from "../types/ks";
-import { relativeFor } from "../utils/timeRange";
+import { relativeFor, rangeMs } from "../utils/timeRange";
 
 const rank: Record<Severity, number> = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
 
@@ -392,6 +392,13 @@ export default defineComponent({
           !q ||
           [a.rule, a.namespace, a.workload, a.id, ...techniques(a)].join(" ").toLowerCase().includes(q)
         );
+    });
+
+    // The list shows every open alert, so the badge in the menu and the table agree. The range only says how many of them
+    // had activity (were seen again) inside it: the rest are quiet, such as image-signature alerts that stay open until fixed.
+    const activeInRange = computed(() => {
+      const since = Date.now() - rangeMs(store.state.timeRange);
+      return filtered.value.filter((a) => new Date(a.lastSeen).getTime() >= since).length;
     });
 
     const countBy = (s: Severity) => alerts.value.filter((a) => a.severity === s && statusMatch(a)).length;
@@ -502,7 +509,7 @@ export default defineComponent({
       sumFailed,
       writeSummary,
       t, coreStatus, rangeLabel, loading, loaded, error, reload, alerts, query, sevFilter, statusFilter, statusOptions, SEVERITIES,
-      filtered, columns, countBy, toggleSev, reset, techniques, fmt,
+      filtered, activeInRange, columns, countBy, toggleSev, reset, techniques, fmt,
       detailOpen, selected, open, setStatus,
       groupBy, groupOptions, groups, groupColumns, drill,
     };

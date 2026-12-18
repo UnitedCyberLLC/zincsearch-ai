@@ -1132,6 +1132,22 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-058: The SBOM and AI-BOM gate is held until the open vulnerabilities are fixed
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-12-17 |
+| **Deciders** | The platform owner ("disable the SBOM for now ... SBOM is not required until all vulnerabilities have been fixed") |
+
+- Context: every image rollout changes the digests in `k8s/`, and the commit hook then refused the commit until the BOM was rebuilt and signed with a passphrase only the owner can enter. While the open critical and high vulnerabilities are being fixed, that step slows each fix and adds no security.
+- Decision: the pre-commit hook skips `scripts/bom.sh check` while `ai-bom/CHECKS_HELD` exists. The file is tracked, so the hold is visible in review and in history. SBOM and AI-BOM are not required for a commit until the Fixable critical and high count is back to zero and the owner deletes the file.
+- What stays: `ai-bom/inventory.yaml` is still kept accurate in the commit that changes an image or model, and `scripts/bom.sh build`, `check`, `verify` and `sign` still work by hand. Nothing here changes the standard in `docs/SBOM_STANDARD.md`, and no compliance is claimed either way.
+- Consequences: Positive: image fixes commit without a signing step. Negative: until the hold ends, the signed BOM can be older than the registry and the running images, so it must not be used as evidence of what runs. The first commit after the hold needs `scripts/bom.sh build` and an owner signature.
+- Rollback: `git rm ai-bom/CHECKS_HELD`, then `scripts/bom.sh build` and, in your own terminal, `scripts/bom.sh sign`.
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?

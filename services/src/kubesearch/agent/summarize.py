@@ -57,7 +57,10 @@ Rules:
   degrade a service; low = isolated warnings; info = nothing notable.
 - Give a suspected_cause only when the clusters support it; otherwise leave it out.
 - Use only the allowed technique ids when a log clearly indicates that behavior; otherwise leave techniques empty.
-- recommended_checks are read-only checks (kubectl get/describe/logs). Never recommend deleting or changing anything.
+- recommended_checks are read-only checks (kubectl get/describe/logs), one command per entry, with no pipes, chaining or
+  redirects. Never recommend deleting or changing anything.
+- Write for a busy engineer: short plain sentences, no jargon or log codes. Say what is wrong, how bad it is and what to
+  look at first. Do not repeat the headline as a finding.
 """
 
 REDUCE_INSTRUCTIONS = INSTRUCTIONS + """
@@ -125,6 +128,9 @@ def build_agent(model: Model, instructions: str = INSTRUCTIONS, output_mode: str
     @agent.output_validator
     def grounded_and_sane(ctx: RunContext[SummaryDeps], out: LogSummary) -> LogSummary:
         # Second guardrail: numbers must come from the data, and the output must be usable, not placeholders or a bare headline.
+        out, dropped = guardrails.without_chained_checks(out)
+        if dropped:
+            log.warning("summarizer: dropped %d chained check(s) from the answer", dropped)
         problems = guardrails.sanity_problems(out, ctx.deps.allowed_keys)
         bad_nums = guardrails.ungrounded_numbers(guardrails.log_summary_texts(out), ctx.deps.prompt) if ctx.deps.prompt else []
         if bad_nums:

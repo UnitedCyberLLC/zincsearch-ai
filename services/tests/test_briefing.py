@@ -1,0 +1,104 @@
+"""The plain-language CKS Summary lines and the summarizer guardrail that drops unsafe checks."""
+
+from datetime import datetime, timedelta, timezone
+
+from kubesearch import briefing
+from kubesearch.agent import guardrails
+from kubesearch.agent.schemas import Finding, LogSummary
+
+NOW = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+
+
+def test_security_sentences_explain_the_counts_in_plain_words():
+    v = {"cves": 196, "critical": 12, "cves_with_fix": 10, "fixable": 24, "deferred": 5, "images": 31}
+    out = briefing.security_sentences(v, [("kubesearch-keep-ui", 73)])
+    text = " ".join(out)
+    assert "196 critical or high-severity vulnerabilities (CVEs) are open across 31 images; 12 of them are critical." in text
+    assert "10 of those have a fix you can apply today" in text and "24 fixes to roll out" in text
+    assert "the same CVE in two images counts twice" in text
+    assert "The other 186 have no fix you can apply today." in text
+    assert "5 findings are deferred because the fix depends on an upstream release" in text
+    assert "kubesearch-keep-ui has the most, with 73" in text
+
+
+def test_security_sentences_when_nothing_is_open_or_nothing_is_fixable():
+    assert briefing.security_sentences({"cves": 0}, []) == ["No critical or high-severity vulnerabilities are open right now."]
+    out = briefing.security_sentences({"cves": 1, "critical": 1, "cves_with_fix": 0, "fixable": 0, "deferred": 0, "images": 1}, [])
+    assert out[0] == "1 critical or high-severity vulnerability (CVE) is open in 1 image; it is critical."
+    assert "None of them has a fix you can apply today." in out
+
+
+def test_k8sgpt_sentence_counts_severities_kinds_and_says_when_it_is_stale():
+    fresh = {"severity": {"high": 1, "medium": 17, "low": 19}, "kinds": [("Pod", 20), ("Service", 10)], "last_seen": NOW - timedelta(minutes=10)}
+    line = briefing.k8sgpt_sentences(fresh, NOW)[0]
+    assert "37 open problems: 1 high, 17 medium, 19 low." in line and "Most are pod (20) and service (10) checks." in line
+    assert "Nothing is high or critical" not in line, "a high problem is counted, so the sentence must not say there is none"
+    calm = dict(fresh, severity={"medium": 3}, kinds=[("Pod", 3)])
+    assert "Nothing is high or critical. Most are pod (3) checks." in briefing.k8sgpt_sentences(calm, NOW)[0]
+    worse = dict(fresh, top=[("Service/shop/web", "Service has no endpoints")])
+    assert "The most serious is: Service/shop/web: Service has no endpoints." in briefing.k8sgpt_sentences(worse, NOW)[0]
+    assert "10 minutes ago" in line and "out of date" not in line
+    stale = dict(fresh, last_seen=NOW - timedelta(hours=30))
+    assert "older than usual" in briefing.k8sgpt_sentences(stale, NOW)[0]
+
+
+def test_k8sgpt_sentence_when_it_never_reported_or_found_nothing():
+    assert "has not reported" in briefing.k8sgpt_sentences({"last_seen": None}, NOW)[0]
+    assert "found no open problems" in briefing.k8sgpt_sentences({"severity": {}, "kinds": [], "last_seen": NOW}, NOW)[0]
+
+
+def test_plain_cleans_model_text_and_short_image_drops_registry_and_digest():
+    assert briefing.plain("`payment-svc` is **failing** k8s-logs/abc123def ") == "payment-svc is failing."
+    assert briefing.plain("the pods keep restarting") == "The pods keep restarting."
+    assert briefing.plain("   ") == ""
+    assert briefing.short_image("localhost:32000/kubesearch-keep-ui@sha256:" + "a" * 64) == "kubesearch-keep-ui"
+    assert briefing.short_image("docker.io/library/caddy:2") == "caddy"
+
+
+def _summary(checks):
+    return LogSummary(headline="Checkout is failing", severity="high", findings=[Finding(statement="Pods restart", evidence=["k8s-logs/abc123"])],
+                      recommended_checks=checks)
+
+
+def test_placeholders_are_read_only_but_chaining_and_write_verbs_are_still_unsafe():
+    assert guardrails.destructive_checks(["kubectl logs <pod-name> -n <namespace>"]) == []
+    assert guardrails.destructive_checks(["kubectl get pods | xargs kubectl delete pod"])
+    assert guardrails.destructive_checks(["kubectl delete pod web-1"])
+    assert guardrails.destructive_checks(["kubectl get pods > /tmp/x"])
+
+
+def test_chained_read_only_checks_are_dropped_and_the_rest_of_the_answer_is_kept():
+    out = _summary(["kubectl get pods -n shop", "kubectl get pods | grep web", "kubectl describe pod <pod>"])
+    kept, dropped = guardrails.without_chained_checks(out)
+    assert dropped == 1 and kept.recommended_checks == ["kubectl get pods -n shop", "kubectl describe pod <pod>"]
+    assert kept.headline == out.headline and kept.findings == out.findings
+    same, none = guardrails.without_chained_checks(_summary(["kubectl get pods"]))
+    assert none == 0 and same.recommended_checks == ["kubectl get pods"]
+
+
+def test_a_write_verb_is_never_dropped_so_the_answer_is_still_sent_back():
+    out = _summary(["kubectl get pods", "kubectl delete namespace shop"])
+    kept, dropped = guardrails.without_chained_checks(out)
+    assert dropped == 0 and "kubectl delete namespace shop" in kept.recommended_checks
+    assert guardrails.destructive_checks(kept.recommended_checks) == ["kubectl delete namespace shop"]
+    chained_write = _summary(["kubectl get pods | xargs kubectl delete pod"])
+    assert guardrails.without_chained_checks(chained_write)[1] == 0
+
+
+def test_has_data_is_false_on_a_console_that_has_seen_nothing():
+    assert not briefing.has_data({"vuln": {}, "k8sgpt": {"last_seen": None}})
+    assert briefing.has_data({"vuln": {"cves": 2}, "k8sgpt": {"last_seen": None}})
+    assert briefing.has_data({"vuln": {}, "k8sgpt": {"last_seen": NOW}})
+
+
+def test_a_sentence_made_of_redaction_placeholders_is_dropped():
+    assert briefing.plain("GET ‹› HTTP/‹NUM›.") == ""
+    assert briefing.plain("Checkout restarts after an OOM kill.") == "Checkout restarts after an OOM kill."
+
+
+def test_k8sgpt_titles_lose_their_pod_lists():
+    raw = "Service has not ready endpoints, pods: [Pod/kubesearch-core-68cd644668-vfzfh], expected 1"
+    assert briefing.tidy_detail(raw) == "Service has not ready endpoints"
+    sev = {"severity": {"high": 1}, "kinds": [], "last_seen": NOW, "top": [("Service/zincsearch/core", raw)]}
+    line = briefing.k8sgpt_sentences(sev, NOW)[0]
+    assert "[Pod/" not in line and "expected 1" not in line and "Service has not ready endpoints" in line

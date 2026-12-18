@@ -83,7 +83,7 @@ export interface ApiOverview {
     window_start: string;
     window_end: string;
     severity?: string;
-    sentences: { text: string; alert_id: number | null; key: string }[];
+    sentences: { text: string; alert_id: number | null; key: string; kind?: "security" | "k8sgpt" | "logs" }[];
   };
   demo_data: boolean;
 }
@@ -244,18 +244,19 @@ export interface ApiNotification {
   sent_at: string | null;
 }
 
-export interface ApiModelUse { kind: string; model: string; calls: number; ok: number; invalid: number; errors: number; p50_ms: number; p95_ms: number; redactions: number; last_at: string }
+export interface ApiModelUse { kind: string; model: string; calls: number; ok: number; invalid: number; errors: number; timeouts?: number; fallbacks?: number; p50_ms: number; p95_ms: number; redactions: number; last_at: string }
 export interface ApiMcpTool { server: string; tool: string; calls: number; ok: number; rejected: number; errors: number; p50_ms: number; callers: number; last_at: string }
 export interface ApiAgentWrite { actor: string; action: string; n: number; last_at: string }
 export interface ApiRecentEvent { at: string; source: "model" | "mcp" | "audit"; what: string; actor: string; outcome: string; latency_ms: number | null }
 export interface ApiAgentObservability {
   hours: number;
-  summary: { model_calls: number; model_ok: number; mcp_calls: number; mcp_ok: number; mcp_tools_used: number; agents_online: number };
+  summary: { model_calls: number; model_ok: number; mcp_calls: number; mcp_ok: number; mcp_tools_used: number; agents_online: number; agents_stale?: number; k8sgpt_open?: number; k8sgpt_skips?: number };
   models: ApiModelUse[];
   tools: ApiMcpTool[];
   writes: ApiAgentWrite[];
   agents: { name: string; kind: string; version: string | null; node: string | null; pods: number; lines_total: number; errors_total: number; last_seen: string }[];
   recent: ApiRecentEvent[];
+  k8sgpt?: { open_by_severity: Record<string, number>; last_seen: string | null; skipped_runs: { at: string; reason: string | null }[] };
 }
 
 export interface ApiAgent {

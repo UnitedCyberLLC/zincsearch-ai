@@ -26,12 +26,29 @@ from .rag import store
 
 log = logging.getLogger("kubesearch.agent")
 
-K8SGPT_TIMEOUT_S = 180
+# k8sgpt walks every default analyzer over the whole cluster. On this node (1 CPU limit) it ran past 180 s, so the pass
+# reported "k8sgpt did not run (TimeoutExpired)" and its findings went stale. Raise it with KUBESEARCH_K8SGPT_TIMEOUT_S.
+K8SGPT_TIMEOUT_S = int(os.getenv("KUBESEARCH_K8SGPT_TIMEOUT_S", "300"))
 HEARTBEAT_INTERVAL_S = 60
+
+
+def _note_skip(result: dict[str, Any]) -> dict[str, Any]:
+    """Keep a record of a k8sgpt run that produced nothing, so Agent & MCP Observability can show it. Never raises."""
+    try:
+        with db.connection() as conn, conn.transaction():
+            db.audit(conn, "agent:k8sgpt", "k8sgpt.skipped", "cluster", "k8s", {"reason": str(result.get("skipped", ""))[:200]})
+    except Exception:  # noqa: BLE001 - bookkeeping must not break the pass
+        log.warning("could not record the k8sgpt skip")
+    return result
 
 
 def run_k8sgpt(settings: Settings, binary: str | None = None, runner: Any = subprocess.run) -> dict[str, Any]:
     """Run `k8sgpt analyze` (no AI backend, nothing explained) and store what it finds."""
+    result = _run_k8sgpt(settings, binary, runner)
+    return _note_skip(result) if "skipped" in result and "not installed" not in str(result["skipped"]) else result
+
+
+def _run_k8sgpt(settings: Settings, binary: str | None, runner: Any) -> dict[str, Any]:
     exe = binary or shutil.which("k8sgpt")
     if not exe:
         return {"skipped": "k8sgpt is not installed"}

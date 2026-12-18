@@ -1,0 +1,9 @@
+The SBOM and AI-BOM checks are held (not run) while this file exists.
+
+Held since: 2026-12-17, at the owner's request, until the open vulnerabilities are fixed (ADR-058).
+What it skips: the pre-commit hook's `scripts/bom.sh check`.
+What still runs: `scripts/bom.sh build`, `check`, `verify` and `sign` when you run them by hand.
+While held, ai-bom/inventory.yaml is kept accurate but the BOM is not rebuilt or re-signed on each commit.
+The BOM and its signature were last signed before this hold, so they can be older than inventory.yaml.
+To turn the gate back on: delete this file (git rm ai-bom/CHECKS_HELD), then run `scripts/bom.sh build` and, in your own
+terminal, `scripts/bom.sh sign`.

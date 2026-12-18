@@ -58,7 +58,7 @@ def test_overview_namespaces_supply_and_briefing(db):
     assert o["namespaces"][0]["name"] == "shop", "most alerts first"
     assert o["supply"]["signed"] == 1 and o["supply"]["signed_total"] == 1 and o["supply"]["sbom_components"] == 4 and o["supply"]["last_scan"]
     b = o["briefing"]
-    assert b["model"] == "granite4.2:3b" and b["sentences"][0]["text"] == "OOM in shop" and b["sentences"][1]["text"] == "exit 137"
+    assert b["model"] == "granite4.2:3b" and b["sentences"][0]["text"] == "OOM in shop." and b["sentences"][1]["text"] == "Exit 137."
 
 
 def test_overview_endpoint_takes_hours(db):

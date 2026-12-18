@@ -9,7 +9,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 from pydantic import TypeAdapter
 
-from . import actions, db, deferral, notify
+from . import actions, briefing as briefing_lines, db, deferral, notify
 from .config import Settings, get_settings
 from .update_notes import note_for
 from .security import Identity
@@ -534,6 +534,15 @@ def overview(conn: Conn, hours: int = 6) -> dict[str, Any]:
         briefing = {"generated_at": latest["created_at"], "model": latest["model"], "window_start": latest["window_start"], "window_end": latest["window_end"],
                     "severity": st.get("severity"), "sentences": [x for x in sentences if x["text"]]}
 
+    # The CKS Summary: the model's log summary first (the live incident), cleaned up, then plain-language counts of critical and
+    # high vulnerabilities and what k8sgpt reports. The counts come from the database, never from the model.
+    facts = briefing_lines.load_facts(conn)
+    if briefing is not None or briefing_lines.has_data(facts):
+        if briefing is None:
+            briefing = {"generated_at": now, "model": "database counts", "window_start": start, "window_end": now, "severity": None, "sentences": []}
+        logs = [dict(x, text=briefing_lines.plain(x["text"]), kind="logs") for x in briefing["sentences"]]
+        briefing["sentences"] = [x for x in logs if x["text"]] + briefing_lines.compose(facts)
+
     return {
         "window": {"hours": hours, "start": start, "end": now},
         "alerts_open": {s: sev.get(s, 0) for s in SEVERITY_ORDER},
@@ -569,7 +578,9 @@ def agent_observability(conn: Conn, hours: int = 24) -> dict[str, Any]:
         f"""SELECT kind, model, count(*) AS calls,
                    count(*) FILTER (WHERE outcome = 'ok') AS ok,
                    count(*) FILTER (WHERE outcome = 'invalid_output') AS invalid,
-                   count(*) FILTER (WHERE outcome NOT IN ('ok','invalid_output')) AS errors,
+                   count(*) FILTER (WHERE outcome = 'timeout') AS timeouts,
+                   count(*) FILTER (WHERE outcome = 'fallback') AS fallbacks,
+                   count(*) FILTER (WHERE outcome NOT IN ('ok','invalid_output','timeout','fallback')) AS errors,
                    coalesce(percentile_cont(0.5) WITHIN GROUP (ORDER BY latency_ms), 0)::int AS p50_ms,
                    coalesce(percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms), 0)::int AS p95_ms,
                    coalesce(sum(redactions), 0)::int AS redactions, max(at) AS last_at
@@ -590,7 +601,15 @@ def agent_observability(conn: Conn, hours: int = 24) -> dict[str, Any]:
             GROUP BY actor, action ORDER BY n DESC LIMIT 30"""
     ).fetchall()
     heartbeats = conn.execute(
-        "SELECT name, kind, version, node, pods, lines_total, errors_total, last_seen FROM agents ORDER BY last_seen DESC LIMIT 50"
+        "SELECT name, kind, version, node, pods, lines_total, errors_total, last_seen FROM agents "
+        "WHERE last_seen > now() - interval '24 hours' ORDER BY last_seen DESC LIMIT 50"
+    ).fetchall()
+    stale_agents = conn.execute("SELECT count(*) AS n FROM agents WHERE last_seen <= now() - interval '24 hours'").fetchone()["n"]  # type: ignore[index]
+    gpt_open = {r["severity"]: r["n"] for r in conn.execute(
+        "SELECT severity, count(*) AS n FROM findings WHERE scanner = 'k8sgpt' AND status = 'open' GROUP BY 1")}
+    gpt_last = conn.execute("SELECT max(last_seen) AS t FROM findings WHERE scanner = 'k8sgpt'").fetchone()["t"]  # type: ignore[index]
+    gpt_skips = conn.execute(
+        f"SELECT at, detail->>'reason' AS reason FROM audit_log WHERE action = 'k8sgpt.skipped' AND at > {since} ORDER BY at DESC LIMIT 10"
     ).fetchall()
     recent = conn.execute(
         f"""(SELECT at, 'model' AS source, kind || ' via ' || model AS what, actor, outcome, latency_ms FROM ai_calls WHERE at > {since})
@@ -612,6 +631,11 @@ def agent_observability(conn: Conn, hours: int = 24) -> dict[str, Any]:
             "mcp_ok": sum(t["ok"] for t in tools),
             "mcp_tools_used": len(tools),
             "agents_online": sum(1 for h in heartbeats if (datetime.now(timezone.utc) - h["last_seen"]).total_seconds() < 300),
+            "agents_stale": stale_agents,
+            "k8sgpt_open": sum(gpt_open.values()),
+            "k8sgpt_skips": len(gpt_skips),
         },
+        "k8sgpt": {"open_by_severity": {s: gpt_open.get(s, 0) for s in ("critical", "high", "medium", "low")}, "last_seen": gpt_last,
+                   "skipped_runs": gpt_skips},
         "models": models, "tools": tools, "writes": writes, "agents": heartbeats, "recent": recent,
     }

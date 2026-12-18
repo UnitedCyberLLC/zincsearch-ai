@@ -7,6 +7,11 @@ if ! command -v uv >/dev/null 2>&1; then
   echo "pre-commit: uv is not installed; cannot run aibom check" >&2
   exit 1
 fi
+# The owner paused the BOM gate until the open vulnerabilities are fixed (ADR-058). Delete ai-bom/CHECKS_HELD to turn it back on.
+if [ -f ai-bom/CHECKS_HELD ]; then
+  echo "pre-commit: BOM check HELD (ai-bom/CHECKS_HELD exists); not run. Delete that file to re-enable it." >&2
+  exit 0
+fi
 scripts/bom.sh check || {
   echo "pre-commit: the BOM check failed. Run 'scripts/bom.sh build', and 'scripts/bom.sh sign' in your own terminal, then re-stage ai-bom/." >&2
   exit 1

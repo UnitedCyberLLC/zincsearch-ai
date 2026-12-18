@@ -140,3 +140,30 @@ describe("Agent & MCP Observability", () => {
     expect(ago(new Date(Date.now() - 600_000).toISOString())).toBe("10m");
   });
 });
+
+describe("k8sgpt panel and model columns", () => {
+  it("shows k8sgpt severity counts, skipped runs and stale-agent note", async () => {
+    m.agentObservability.mockResolvedValue(
+      report({
+        summary: { model_calls: 1, model_ok: 1, mcp_calls: 0, mcp_ok: 0, mcp_tools_used: 0, agents_online: 1, agents_stale: 3, k8sgpt_open: 37, k8sgpt_skips: 1 },
+        k8sgpt: {
+          open_by_severity: { critical: 0, high: 1, medium: 17, low: 19 },
+          last_seen: now,
+          skipped_runs: [{ at: now, reason: "k8sgpt did not run (TimeoutExpired)" }],
+        },
+      })
+    );
+    const w = mount(AgentObservability, { global: { plugins: [i18n] } });
+    await flushPromises();
+    expect(w.find("[data-cy=k8sgpt-severity]").text()).toContain("medium: 17");
+    expect(w.find("[data-cy=k8sgpt-skips]").text()).toContain("TimeoutExpired");
+    expect(w.find("[data-cy=stale-agents]").text()).toContain("3");
+  });
+
+  it("says k8sgpt has not reported when the API omits it", async () => {
+    m.agentObservability.mockResolvedValue(report());
+    const w = mount(AgentObservability, { global: { plugins: [i18n] } });
+    await flushPromises();
+    expect(w.find("[data-cy=k8sgpt]").text()).toContain("has not reported");
+  });
+});

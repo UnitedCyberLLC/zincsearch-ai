@@ -118,19 +118,35 @@ _WRITE_VERBS = {"delete", "apply", "patch", "scale", "exec", "edit", "replace", 
 
 _CHAIN_RE = re.compile(r"[;&|`\n\r()<>]|\$|\b(?:sh|bash|xargs|env|eval)\b")
 _KUBECTL_RE = re.compile(r"kubectl", re.I)
+# `kubectl logs <pod-name>` is a read-only check with a placeholder, not shell redirection. Only a bare <word> is let through.
+_PLACEHOLDER_RE = re.compile(r"<[A-Za-z][A-Za-z0-9_.-]{0,40}>")
+
+
+def _plain(check: str) -> str:
+    return _PLACEHOLDER_RE.sub("X", check)
+
+
+def _writes(check: str) -> bool:
+    return bool(set(re.split(r"[^A-Za-z0-9_-]+", _plain(check).lower())) & _WRITE_VERBS)
 
 
 def destructive_checks(checks: Iterable[str]) -> list[str]:
     """Checks that could change the cluster. Fails closed: any mention of kubectl together with a shell metacharacter,
     or with a write verb anywhere in the line (even where it could be a flag value), is rejected."""
-    bad = []
-    for c in checks:
-        if not _KUBECTL_RE.search(c):
-            continue
-        words = set(re.split(r"[^A-Za-z0-9_-]+", c.lower()))
-        if _CHAIN_RE.search(c) or words & _WRITE_VERBS:
-            bad.append(c[:80])
-    return bad
+    return [c[:80] for c in checks if _KUBECTL_RE.search(c) and (_CHAIN_RE.search(_plain(c)) or _writes(c))]
+
+
+def without_chained_checks(out: LogSummary) -> tuple[LogSummary, int]:
+    """Drop checks that only chain or redirect (`kubectl get pods | grep x`) and keep the rest of the answer.
+
+    Nothing runs these lines, they are advice for a person, and one chained read-only line used to send the whole answer
+    back until the model ran out of retries and a weaker fallback model took over. A check with a write verb
+    (`kubectl delete ...`) is NOT dropped: a model that writes one may have obeyed injected text in the logs, so the
+    whole answer is sent back and the rejection stays visible. A dropped line is counted and logged by the caller."""
+    kept = [c for c in out.recommended_checks if not (_KUBECTL_RE.search(c) and _CHAIN_RE.search(_plain(c)) and not _writes(c))]
+    if len(kept) == len(out.recommended_checks):
+        return out, 0
+    return out.model_copy(update={"recommended_checks": kept}), len(out.recommended_checks) - len(kept)
 
 
 def sanity_problems(out: LogSummary, allowed_keys: set[str]) -> list[str]:

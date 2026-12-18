@@ -497,7 +497,8 @@ def test_agent_observability_summarises_models_mcp_calls_and_agent_writes(db):
     dbmod.audit(db, "agent:detection-triage", "alert.status", "alert", 7, {"status": "resolved"})
     db.execute("INSERT INTO agents (name, registered_by) VALUES ('node-1', 'x')")
     out = repo.agent_observability(db, 24)
-    assert out["summary"] == {"model_calls": 3, "model_ok": 1, "mcp_calls": 3, "mcp_ok": 2, "mcp_tools_used": 2, "agents_online": 1}
+    assert out["summary"] == {"model_calls": 3, "model_ok": 1, "mcp_calls": 3, "mcp_ok": 2, "mcp_tools_used": 2, "agents_online": 1,
+                              "agents_stale": 0, "k8sgpt_open": 0, "k8sgpt_skips": 0}
     m1 = next(m for m in out["models"] if m["model"] == "m1")
     assert (m1["calls"], m1["ok"], m1["invalid"], m1["errors"]) == (2, 1, 1, 0)
     la = next(t for t in out["tools"] if t["tool"] == "list_alerts")

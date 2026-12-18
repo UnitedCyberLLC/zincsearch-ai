@@ -12,6 +12,10 @@ and AI system the project uses. It is built to meet:
 
 Neither document is a compliance regime and this project has not been audited against either.
 
+> **Status: the commit gate is held (ADR-058).** While `ai-bom/CHECKS_HELD` exists, the pre-commit hook does not run
+> `scripts/bom.sh check`, and an SBOM is not required for a commit. Keep `ai-bom/inventory.yaml` accurate anyway. Delete the
+> file to turn the gate back on once the open vulnerabilities are fixed.
+
 ## The rule for every AI tool, skill and agent
 
 1. **Register it in the same commit that adds it**, in `ai-bom/inventory.yaml`. That covers
