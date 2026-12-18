@@ -255,7 +255,7 @@ def test_latest_versions_are_cached_and_a_failed_lookup_is_recorded(db) -> None:
     assert calls == []
 
 
-def test_an_upgrade_request_is_built_by_the_server_and_needs_someone_else_to_decide(db) -> None:
+def test_an_upgrade_is_built_by_the_server_and_reported_without_an_approval(db) -> None:
     tools.set_reported_version(db, "cosign", "2.6.5")
     with _github({"sigstore/cosign": "v3.1.4"}) as c:
         tools.check_latest(db, c)
@@ -263,12 +263,14 @@ def test_an_upgrade_request_is_built_by_the_server_and_needs_someone_else_to_dec
     payload = tools.upgrade_payload(row)
     assert payload["major"] is True and payload["from"] == "2.6.5" and payload["to"] == "v3.1.4" and "aibom sign" in payload["instructions"]
     req = governance.request_tool_upgrade(db, "cosign", payload, "security fixes", ALICE, SETTINGS)
-    assert next(t for t in tools.list_tools(db) if t["id"] == "cosign")["upgrade_request"] == req["id"]
-    with pytest.raises(repo.Conflict, match="already pending"):
+    # ADR-059: the record is decided by policy when it is made. Nobody approves it, and it is not left pending.
+    assert req["status"] == "approved" and req["decided_by"] == "policy:no-approval" and req["decision_reason"].startswith("ADR-059")
+    assert next(t for t in tools.list_tools(db) if t["id"] == "cosign")["upgrade_request"] is None
+    with pytest.raises(repo.Conflict, match="already reported"):
         governance.request_tool_upgrade(db, "cosign", payload, "again", ALICE, SETTINGS)
-    with pytest.raises(repo.Forbidden):
-        governance.decide(db, req["id"], True, ALICE, "self")
-    assert governance.decide(db, req["id"], True, BOB, "schedule it")["status"] == "approved"
+    with pytest.raises(repo.Conflict, match="already approved"):
+        governance.decide(db, req["id"], True, BOB, "schedule it")
+    assert db.execute("SELECT count(*) AS n FROM audit_log WHERE action='tool_upgrade.report'").fetchone()["n"] == 1
 
 
 def test_a_repository_waiver_follows_the_waiver_file_and_does_not_stick(db) -> None:

@@ -17,12 +17,29 @@ def test_is_image_ignores_scan_targets_that_are_not_images():
     assert not any(stewardship.is_image(t) for t in ("cis:cluster", "source:web", "k8s:cluster", "repo:x"))
 
 
-def test_still_running_matches_reference_digest_or_repo_and_tag_of_a_pinned_image():
+def test_canonical_spells_out_the_registry_tag_and_digest():
+    assert stewardship.canonical("busybox") == ("docker.io/library/busybox", "latest", None)
+    assert stewardship.canonical("docker.io/library/busybox:1.37") == ("docker.io/library/busybox", "1.37", None)
+    assert stewardship.canonical("quay.io/calico/whisker:v3.33.1") == ("quay.io/calico/whisker", "v3.33.1", None)
+    assert stewardship.canonical(IMG_NEW) == ("localhost:32000/kubesearch-keep-ui", None, "sha256:" + "b" * 64)
+
+
+def test_still_running_says_false_only_when_it_is_certain():
     running = {IMG_NEW, "busybox:1.37"}
     assert stewardship.still_running(IMG_NEW, running) and stewardship.still_running("busybox:1.37", running)
-    assert not stewardship.still_running(IMG_OLD, running)
-    assert stewardship.still_running("localhost:32000/kubesearch-keep-ui", running), "a report sent under the repository name matches its pinned image"
+    assert stewardship.still_running("docker.io/library/busybox:1.37", running), "another spelling of a running image"
+    assert not stewardship.still_running(IMG_OLD, running), "an old digest of a repository whose running copy has a known digest"
+    assert stewardship.still_running("localhost:32000/kubesearch-keep-ui:20261218", running), "a tag-form scan of a digest-pinned image is kept"
     assert not stewardship.still_running("busybox:1.36", running)
+    assert not stewardship.still_running("quay.io/other/thing:1", running)
+
+
+def test_a_digest_that_differs_is_kept_when_a_running_copy_has_no_known_digest():
+    running = {"localhost:32000/kubesearch-keep-ui:20261218"}  # a tag-form pod whose imageID was not read
+    assert stewardship.still_running(IMG_OLD, running), "cannot tell, so it is not retired"
+    with_id = {"localhost:32000/kubesearch-keep-ui:20261218@sha256:" + "b" * 64}  # the same pod, with the digest it really runs
+    assert not stewardship.still_running(IMG_OLD, with_id), "its real digest differs from the old one: certainly stale"
+    assert stewardship.still_running(IMG_NEW, with_id) and stewardship.still_running("localhost:32000/kubesearch-keep-ui:20261218", with_id)
 
 
 def test_stale_images_are_retired_with_an_audit_entry_and_running_ones_are_kept(db):

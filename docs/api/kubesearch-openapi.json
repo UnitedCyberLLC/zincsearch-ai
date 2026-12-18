@@ -286,6 +286,18 @@
         "title": "HeartbeatBody",
         "type": "object"
       },
+      "OptionalReasonBody": {
+        "properties": {
+          "reason": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "title": "OptionalReasonBody",
+        "type": "object"
+      },
       "ProposalIn": {
         "additionalProperties": false,
         "description": "A remediation proposal. Diff and blast radius are NOT accepted from the caller: the server computes\nthem, and a request that tries to supply them is refused rather than quietly ignored.",
@@ -4122,6 +4134,93 @@
         "x-ks-scope": "read"
       }
     },
+    "/api/v1/patch-report": {
+      "get": {
+        "description": "What was fixed, what can be fixed and which integrations need an upgrade. Replaces the approval queue (ADR-059).",
+        "operationId": "patch_report_v1_patch_report_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-KS-Identity",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ks-Identity"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-KS-Signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ks-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Patch Report V1 Patch Report Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not allowed for this role or token scope"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Report",
+        "tags": [
+          "tools"
+        ],
+        "x-ks-scope": "read"
+      }
+    },
     "/api/v1/risk-acceptances": {
       "post": {
         "description": "A person asks to accept the risk of one open finding for a limited time. Someone else decides.",
@@ -4702,7 +4801,7 @@
     },
     "/api/v1/tools/{tool}/upgrade-request": {
       "post": {
-        "description": "Ask for an upgrade. The request records the decision and the steps; nothing is run.",
+        "description": "Report an upgrade (ADR-059): the record holds the steps and is already decided by policy, so nobody approves it. Nothing is run.",
         "operationId": "tool_upgrade_request_v1_tools__tool__upgrade_request_post",
         "parameters": [
           {
@@ -4751,11 +4850,18 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReasonBody"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/OptionalReasonBody"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "201": {

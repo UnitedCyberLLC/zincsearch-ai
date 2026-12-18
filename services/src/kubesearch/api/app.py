@@ -17,7 +17,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from pydantic_ai.models import Model
 
-from .. import db, governance, notify, repo, tools
+from .. import db, governance, notify, patch_report as patch_report_mod, repo, tools
 from ..agent import alert_summary, assistant, mlflow_tracing, summarize
 from ..config import Settings, get_settings
 from ..ingest import ReportError, parse_report
@@ -95,6 +95,10 @@ class VersionBody(BaseModel):
 
 class ReasonBody(BaseModel):
     reason: str = Field(min_length=1, max_length=1000)
+
+
+class OptionalReasonBody(BaseModel):
+    reason: str = Field("", max_length=1000)
 
 
 class AskBody(BaseModel):
@@ -402,16 +406,22 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
         return {"tool": tool, "version": body.version}
 
     @app.post("/v1/tools/{tool}/upgrade-request", status_code=201, tags=["tools"])
-    def tool_upgrade_request(tool: str, body: ReasonBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
-        """Ask for an upgrade. The request records the decision and the steps; nothing is run."""
+    def tool_upgrade_request(tool: str, body: OptionalReasonBody | None = None, who: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """Report an upgrade (ADR-059): the record holds the steps and is already decided by policy, so nobody approves it. Nothing is run."""
         def make(conn: Any) -> dict[str, Any]:
             row = next((t for t in tools.list_tools(conn) if t["id"] == tool), None)
             if row is None:
                 raise repo.NotFound(f"tool {tool}")
             if row["status"] not in ("update", "major_upgrade"):
                 raise repo.Conflict(f"{tool} does not need an upgrade (status: {row['status']})")
-            return governance.request_tool_upgrade(conn, tool, tools.upgrade_payload(row), body.reason, who, svc.settings)
+            return governance.request_tool_upgrade(conn, tool, tools.upgrade_payload(row), body.reason if body else "", who, svc.settings)
         return _gov(make)
+
+    @app.get("/v1/patch-report", tags=["tools"])
+    def patch_report(days: int = Query(7, ge=1, le=90), _: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """What was fixed, what can be fixed and which integrations need an upgrade. Replaces the approval queue (ADR-059)."""
+        with db.connection() as conn, conn.transaction():
+            return patch_report_mod.build(conn, days)
 
     @app.post("/v1/ask", tags=["agent"])
     async def ask(body: AskBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:

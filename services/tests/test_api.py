@@ -358,9 +358,16 @@ def test_tool_versions_and_upgrade_requests_over_the_api(client):
     assert by["trivy"]["status"] == "current" and by["cosign"]["status"] == "major_upgrade"
     assert client.post("/v1/tools/trivy/upgrade-request", json={"reason": "not needed"}, headers=alice).status_code == 409, "already current"
     r = client.post("/v1/tools/cosign/upgrade-request", json={"reason": "security fixes"}, headers=alice)
-    assert r.status_code == 201 and r.json()["payload"]["major"] is True and r.json()["status"] == "pending"
-    assert client.post("/v1/tools/cosign/upgrade-request", json={"reason": "again"}, headers=alice).status_code == 409
-    assert client.post(f"/v1/governance/{r.json()['id']}/approve", json={"reason": "schedule it"}, headers=headers(user="bob")).status_code == 200
+    # ADR-059: an upgrade is reported, not approved. The record is decided by policy at once and nobody approves it.
+    assert r.status_code == 201 and r.json()["payload"]["major"] is True and r.json()["status"] == "approved"
+    assert r.json()["decided_by"] == "policy:no-approval"
+    assert client.post("/v1/tools/cosign/upgrade-request", json={"reason": "again"}, headers=alice).status_code == 409, "the same upgrade is reported once"
+    assert client.post("/v1/tools/cosign/upgrade-request", headers=alice).status_code == 409, "the reason is optional"
+    report = client.get("/v1/patch-report", headers=alice).json()
+    cosign = next(i for i in report["integrations"] if i["tool"] == "cosign")
+    assert cosign["needs_upgrade"] is True and cosign["steps_reported"]["to_version"] and report["integrations_needing_upgrade"] >= 1
+    assert "ADR-059" in report["policy"] and set(report["vulnerabilities"]) >= {"cves", "fixable", "deferred"}
+    assert client.get("/v1/patch-report").status_code == 401
 
 
 def test_agent_observability_needs_an_identity_and_bounds_the_window(client, db):

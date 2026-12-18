@@ -27,23 +27,40 @@ def _digest(ref: str) -> str | None:
     return ref.partition("@")[2] or None
 
 
-def _repo_tag(ref: str) -> tuple[str, str | None]:
-    name = ref.partition("@")[0]
+def canonical(ref: str) -> tuple[str, str | None, str | None]:
+    """(repository, tag, digest) with the registry spelled out, so `busybox`, `library/busybox:latest` and
+    `docker.io/library/busybox:latest` are one image. A reference with neither tag nor digest means :latest."""
+    name, _, digest = ref.strip().partition("@")
     head, _, last = name.rpartition("/")
     last, _, tag = last.partition(":")
-    return (f"{head}/{last}" if head else last), (tag or None)
+    if not head:
+        head = "docker.io/library"
+    elif "/" not in head and "." not in head and ":" not in head and head != "localhost":
+        head = "docker.io/" + head  # `user/image` lives on Docker Hub
+    elif head.count("/") == 0 and ("." in head or ":" in head or head == "localhost"):
+        pass  # a registry host with the image directly under it
+    repo = f"{head}/{last}".lower()
+    return repo, (tag or ("latest" if not digest else None)), digest or None
 
 
 def still_running(target: str, running: set[str]) -> bool:
-    """True when the scanned reference is an image that runs: the same reference, the same digest, or the same repository and
-    tag as a running image that is pinned by digest (a report sent under the tag name)."""
-    if target in running:
+    """False only when the image certainly does not run. Whenever the comparison is uncertain it says True, because retiring an
+    image that runs would hide its vulnerabilities. `running` holds the pods' image references and, as `repo@sha256:...`, the
+    digests the pods actually run (their imageID)."""
+    t_repo, t_tag, t_digest = canonical(target)
+    entries = [canonical(r) for r in running]
+    same_repo = [e for e in entries if e[0] == t_repo]
+    if not same_repo:
+        return False  # no running image has this repository
+    if t_digest:
+        if any(e[2] == t_digest for e in same_repo):
+            return True
+        # A digest differs. That is certain only when every running copy of this repository has a known digest.
+        return any(e[2] is None for e in same_repo)
+    if any(e[1] == t_tag for e in same_repo):
         return True
-    digest = _digest(target)
-    if digest:
-        return any(_digest(r) == digest for r in running)
-    repo, tag = _repo_tag(target)
-    return any(_digest(r) and _repo_tag(r)[0] == repo and (tag is None or tag == _repo_tag(r)[1] or _repo_tag(r)[1] is None) for r in running)
+    # A tag-form scan of a repository that runs only digest-pinned: the report may have been sent under the tag name. Keep it.
+    return any(e[1] is None for e in same_repo)
 
 
 def retire_stale_images(conn: Conn, running: set[str], default_cluster: str) -> dict[str, Any]:

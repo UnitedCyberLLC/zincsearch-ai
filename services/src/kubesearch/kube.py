@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -111,8 +113,14 @@ class RealKube:
             suffix = (p.metadata.labels or {}).get("pod-template-hash")
             if kind == "ReplicaSet" and suffix and name.endswith("-" + suffix):
                 kind, name = "Deployment", name[: -len(suffix) - 1]
+            ids = {}
+            for st in [*(p.status.init_container_statuses or []), *(p.status.container_statuses or [])]:
+                m = re.search(r"sha256:[0-9a-f]{64}", st.image_id or "")
+                if m:
+                    ids[st.name] = m.group(0)
             for c in [*(p.spec.init_containers or []), *p.spec.containers]:
-                out.append({"namespace": p.metadata.namespace, "resource": f"{kind}/{name}", "component": c.name, "image": c.image})
+                out.append({"namespace": p.metadata.namespace, "resource": f"{kind}/{name}", "component": c.name, "image": c.image,
+                            "digest": ids.get(c.name, "")})
         return out
 
     def events(self, namespace: str, limit: int = 50) -> list[dict[str, Any]]:

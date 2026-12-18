@@ -97,7 +97,10 @@ def steward(svc: Services) -> dict[str, Any]:
     """Retire findings of images that no longer run, and reopen accepted vulnerabilities that have a fix (ADR-059). A failure here
     never stops the pass, and a cluster that cannot be read retires nothing."""
     try:
-        running = {w["image"] for w in svc.kube.workload_images()} if svc.kube is not None and hasattr(svc.kube, "workload_images") else set()
+        pods = svc.kube.workload_images() if svc.kube is not None and hasattr(svc.kube, "workload_images") else []
+        # One entry per container: the spec's reference with the digest the pod really runs (imageID) added, as repo:tag@sha256:...,
+        # so a tag-form pod is matched by its digest too and its tag is not lost. No digest known: the bare reference.
+        running = {w["image"] if (not w.get("digest") or "@" in w["image"]) else f"{w['image']}@{w['digest']}" for w in pods}
     except Exception as e:  # noqa: BLE001 - no permission to list pods: retire nothing
         log.warning("steward: could not list running pods (%s)", type(e).__name__)
         running = set()

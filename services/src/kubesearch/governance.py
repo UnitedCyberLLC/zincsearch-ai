@@ -141,19 +141,22 @@ def request_bulk_risk_acceptance(conn: Conn, reason: str, days: int, who: Identi
 
 
 def request_tool_upgrade(conn: Conn, tool: str, payload: dict[str, Any], reason: str, who: Identity, settings: Settings) -> dict[str, Any]:
-    """`payload` (from, to, instructions) is built by the server from the tool registry, never taken from the caller."""
-    reason = reason.strip()
-    if len(reason) < 3:
-        raise Conflict("an upgrade request needs a reason")
-    if conn.execute("SELECT 1 FROM governance_requests WHERE kind='tool_upgrade' AND subject=%s AND status='pending'", (tool,)).fetchone():
-        raise Conflict(f"an upgrade request for {tool} is already pending")
+    """`payload` (from, to, instructions) is built by the server from the tool registry, never taken from the caller.
+
+    ADR-059: an upgrade is reported, not approved. The record is created already decided by `policy:no-approval`, so it appears in
+    the patch report with its steps and nobody has to approve it. Nothing is run."""
+    reason = reason.strip() or "Upgrade steps reported (no approval needed, ADR-059)"
+    if conn.execute("SELECT 1 FROM governance_requests WHERE kind='tool_upgrade' AND subject=%s AND payload->>'to'=%s AND status='approved'",
+                    (tool, str(payload.get("to")))).fetchone():
+        raise Conflict(f"the upgrade of {tool} to {payload.get('to')} is already reported")
     row = conn.execute(
-        "INSERT INTO governance_requests (kind, subject, payload, reason, requested_by, requested_by_user, request_expires_at) "
-        "VALUES ('tool_upgrade',%s,%s,%s,%s,%s,%s) RETURNING *",
-        (tool, Jsonb(payload), reason, who.actor, who.user, datetime.now(timezone.utc) + timedelta(hours=settings.approval_ttl_hours)),
+        "INSERT INTO governance_requests (kind, subject, payload, reason, requested_by, requested_by_user, request_expires_at, status, decided_by, decided_at, decision_reason) "
+        "VALUES ('tool_upgrade',%s,%s,%s,%s,%s,%s,'approved','policy:no-approval',now(),%s) RETURNING *",
+        (tool, Jsonb(payload), reason[:1000], who.actor, who.user, datetime.now(timezone.utc) + timedelta(hours=settings.approval_ttl_hours),
+         "ADR-059: patch and upgrade steps are reported, not approved"),
     ).fetchone()
     assert row is not None
-    db.audit(conn, who.actor, "tool_upgrade.request", "governance", row["id"], {"tool": tool, "from": payload.get("from"), "to": payload.get("to")})
+    db.audit(conn, who.actor, "tool_upgrade.report", "governance", row["id"], {"tool": tool, "from": payload.get("from"), "to": payload.get("to"), "policy": "no-approval"})
     return row
 
 

@@ -1148,6 +1148,23 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-059: Patches and upgrades are reported, not approved
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-12-18 |
+| **Deciders** | The platform owner ("approvals will not be required ... replace with patch upgrade reporting") |
+
+- Context: an integration upgrade needed a request and a different person to approve it, but an approved upgrade only recorded steps for a person to follow, and nothing ran. Retiring a replaced image needed an approve-scope token. Accepted held 104 vulnerabilities that have a fix. In a one-operator setup these steps added delay and hid work.
+- Decision: (1) An upgrade request is recorded already decided by `policy:no-approval`, with its steps, so it shows in the report and nobody approves it. (2) The agent retires the findings of images that no longer run, and takes an accepted vulnerability back to open when a fix exists, each with an audit entry (`agent:steward`). Accepted is for vulnerabilities with nothing to upgrade to. (3) `GET /v1/patch-report` (and the `get_patch_report` MCP tool) reports fixable and deferred counts, retired images, reopened findings and each integration's installed and latest version.
+- Safety: the steward retires only when it is certain. It never acts on an empty or unreadable running-image list, a non-image target, or another cluster, and it matches images by normalized reference and by the digest the pod really runs. Anything uncertain is kept.
+- Not changed: actions that change a workload (restart, scale) proposed by the Ask assistant still wait for a person. This decision covers patching and upgrading only. Risk acceptance by a person still works, but a fixable vulnerability goes back to open.
+- Consequences: Positive: no queue to clear; the report shows what happened. Negative: nobody reviews an upgrade before it is reported, so the report must be read, and a wrong "image no longer runs" would hide findings until the next scan reopens them.
+- Rollback: revert `stewardship.py` and the `request_tool_upgrade` change; restore pending requests with `UPDATE governance_requests SET status='pending' WHERE decided_by='policy:no-approval'`.
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?
