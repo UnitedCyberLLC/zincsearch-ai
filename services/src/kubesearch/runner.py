@@ -64,7 +64,9 @@ def _run_k8sgpt(settings: Settings, binary: str | None, runner: Any) -> dict[str
     except (ValueError, ReportError) as e:
         return {"skipped": f"unusable k8sgpt output: {str(e)[:120]}"}
     with db.connection() as conn, conn.transaction():
-        return {**repo.upsert_report(conn, parsed, "agent:k8sgpt"), "problems": parsed.meta.get("problems")}
+        stored = repo.upsert_report(conn, parsed, "agent:k8sgpt")
+        # A k8sgpt run is a snapshot of the whole cluster: what it no longer reports is fixed, whatever target it was filed under.
+        return {**stored, "closed": repo.close_unseen(conn, "k8sgpt", "agent:k8sgpt"), "problems": parsed.meta.get("problems")}
 
 
 def load_runbooks(svc: Services, directory: Path) -> dict[str, Any]:

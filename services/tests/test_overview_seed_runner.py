@@ -146,6 +146,20 @@ def test_k8sgpt_run_ingests_findings_and_alerts(db):
     assert any(a["actor"] == "agent:k8sgpt" for a in repo.list_audit(db))
 
 
+def test_a_k8sgpt_run_closes_open_findings_it_no_longer_reports_even_under_an_old_target(db):
+    stale = "INSERT INTO findings (fingerprint, scanner, kind, target, component, severity, title, status, source, last_seen, first_seen) " \
+            "VALUES (%s,'k8sgpt','analysis',%s,'Service/shop/web','high','Service has not ready endpoints','open','ingest', now() - interval '54 days', now() - interval '54 days')"
+    db.execute(stale, ("old-1", "k8s:microk8s"))
+    db.execute(stale.replace("'k8sgpt','analysis'", "'trivy','vulnerability'"), ("not-k8sgpt", "img"))  # another scanner is never touched
+    db.commit()  # the runner opens its own connection
+    r = runner.run_k8sgpt(Settings(core_shared_secret="x"), binary="/usr/bin/k8sgpt", runner=lambda c, **k: Proc(0, (FIX / "k8sgpt.json").read_text()))
+    assert r["closed"] == 1
+    states = {x["fingerprint"]: x["status"] for x in db.execute("SELECT fingerprint, status FROM findings WHERE fingerprint IN ('old-1','not-k8sgpt')")}
+    assert states == {"old-1": "resolved", "not-k8sgpt": "open"}
+    db.commit()
+    assert db.execute("SELECT count(*) AS n FROM findings WHERE scanner='k8sgpt' AND status='open'").fetchone()["n"] == r["inserted"]
+
+
 @pytest.mark.parametrize("proc,why", [(Proc(1, "", "boom"), "exited 1"), (Proc(0, "not json"), "unusable"), (Proc(0, '{"x":1}'), "unusable")])
 def test_k8sgpt_failures_are_reported_not_raised(db, proc, why):
     r = runner.run_k8sgpt(Settings(core_shared_secret="x"), binary="/x/k8sgpt", runner=lambda *a, **k: proc)

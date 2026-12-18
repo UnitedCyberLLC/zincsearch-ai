@@ -213,6 +213,19 @@ def _k8sgpt_housekeeping(conn: Conn, parsed: ParsedReport, fps: list[str], actor
         db.audit(conn, actor, "alert.status", "alert", r["id"], {"status": "resolved", "reason": "absent from 2 consecutive k8sgpt reports"})
 
 
+def close_unseen(conn: Conn, scanner: str, actor: str) -> int:
+    """Close the open findings of a whole-cluster scanner that its latest report did not mention.
+
+    Call it in the transaction that stored the report: every finding that report named has last_seen = now() (the transaction's
+    start), so anything older was not seen. This is not scoped to one target on purpose: findings filed under an older target name
+    (k8sgpt once reported as k8s:microk8s) would otherwise stay open forever, because a report only closes its own target."""
+    rows = conn.execute(
+        "UPDATE findings SET status='resolved', resolved_at=now() WHERE scanner=%s AND status='open' AND last_seen < now() RETURNING id", (scanner,)).fetchall()
+    if rows:
+        db.audit(conn, actor, f"{scanner}.close_unseen", "findings", scanner, {"closed": len(rows)})
+    return len(rows)
+
+
 def list_findings(conn: Conn, scanner: str | None = None, severity: str | None = None, status: str | None = "open",
                   target: str | None = None, q: str | None = None, limit: int = 50, offset: int = 0,
                   cluster: str | None = None, fixable: bool | None = None, kind: str | None = None,
