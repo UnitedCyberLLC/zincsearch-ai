@@ -20,6 +20,7 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
 | 13 | Set up the k8sgpt MCP server (per the k8sgpt MCP reference) and connect KubeSearch to it | partly |
 | 14 | Enable auto-remediation for k8sgpt findings | open |
 | 15 | Check k8sgpt observability in Grafana against the k8sgpt observability tutorial; decide whether the k8sgpt-mcp server should expose observability | open |
+| 16 | Enable k8sgpt integrations (per the k8sgpt integrations tutorial) | open |
 
 ## Notes
 
@@ -69,3 +70,10 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
     its own filters), so it does not need to serve observability data itself. Observe it from outside: its metrics port 8081 into
     Grafana, and KubeSearch's own record of each call it makes (the Agent & MCP Observability page). A read-only `get-metrics` tool
     would add a way to read cluster detail through port 8089 for little gain. Confirm after (a).
+16. **Open.** I have not read the tutorial (k8sgpt.ai/docs/tutorials/integrations): the k8sgpt.ai pages return only their title to my fetch
+    tool, as with item 15. From the k8sgpt skill, not re-verified: the binary can activate four integrations, `prometheus`, `aws`, `keda`
+    and `kyverno`; the longer list in INTEGRATIONS.md is mostly ecosystem compatibility, not code. Here only `prometheus` and `kyverno`
+    could apply (no AWS, and KEDA only if installed). Each activated integration adds analyzers that read more cluster objects, so
+    each needs its RBAC reviewed first (see item 13). Steps: `k8sgpt integration list` in the `k8sgpt-system` pod to see what is active;
+    check which of the four have their target installed in the cluster; activate only those; re-run an analysis and see the new
+    analyzers appear in `list-filters`. The manifest is in the dockprom-ai repo, so the change lands there.
