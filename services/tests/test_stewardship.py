@@ -37,9 +37,13 @@ def test_still_running_says_false_only_when_it_is_certain():
 def test_a_digest_that_differs_is_kept_when_a_running_copy_has_no_known_digest():
     running = {"localhost:32000/kubesearch-keep-ui:20261218"}  # a tag-form pod whose imageID was not read
     assert stewardship.still_running(IMG_OLD, running), "cannot tell, so it is not retired"
-    with_id = {"localhost:32000/kubesearch-keep-ui:20261218@sha256:" + "b" * 64}  # the same pod, with the digest it really runs
-    assert not stewardship.still_running(IMG_OLD, with_id), "its real digest differs from the old one: certainly stale"
-    assert stewardship.still_running(IMG_NEW, with_id) and stewardship.still_running("localhost:32000/kubesearch-keep-ui:20261218", with_id)
+
+
+def test_every_docker_hub_spelling_is_one_repository():
+    names = ["busybox:1", "library/busybox:1", "docker.io/busybox:1", "docker.io/library/busybox:1", "index.docker.io/library/busybox:1", "registry-1.docker.io/busybox:1", "DOCKER.IO/library/BusyBox:1"]
+    assert {stewardship.canonical(n) for n in names} == {("docker.io/library/busybox", "1", None)}
+    assert stewardship.canonical("bitnami/redis:7")[0] == "docker.io/bitnami/redis" == stewardship.canonical("docker.io/bitnami/redis:7")[0]
+    assert stewardship.still_running("index.docker.io/library/busybox:1", {"busybox:1"})
 
 
 def test_stale_images_are_retired_with_an_audit_entry_and_running_ones_are_kept(db):

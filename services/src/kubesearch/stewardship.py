@@ -27,18 +27,24 @@ def _digest(ref: str) -> str | None:
     return ref.partition("@")[2] or None
 
 
+_HUB = {"docker.io", "index.docker.io", "registry-1.docker.io", "registry.hub.docker.com"}
+
+
 def canonical(ref: str) -> tuple[str, str | None, str | None]:
     """(repository, tag, digest) with the registry spelled out, so `busybox`, `library/busybox:latest` and
     `docker.io/library/busybox:latest` are one image. A reference with neither tag nor digest means :latest."""
-    name, _, digest = ref.strip().partition("@")
+    name, _, digest = ref.strip().lower().partition("@")
     head, _, last = name.rpartition("/")
     last, _, tag = last.partition(":")
-    if not head:
-        head = "docker.io/library"
-    elif "/" not in head and "." not in head and ":" not in head and head != "localhost":
-        head = "docker.io/" + head  # `user/image` lives on Docker Hub
-    elif head.count("/") == 0 and ("." in head or ":" in head or head == "localhost"):
-        pass  # a registry host with the image directly under it
+    first = head.partition("/")[0]
+    has_registry = bool(head) and ("." in first or ":" in first or first == "localhost")
+    if not has_registry:
+        head = f"{head}/" if head else "library/"
+        head = "docker.io/" + head.rstrip("/")  # `busybox` is docker.io/library/busybox, `user/image` is docker.io/user/image
+    elif first in _HUB:
+        head = "docker.io" + head[len(first):]
+        if head == "docker.io":
+            head = "docker.io/library"  # docker.io/busybox
     repo = f"{head}/{last}".lower()
     return repo, (tag or ("latest" if not digest else None)), digest or None
 

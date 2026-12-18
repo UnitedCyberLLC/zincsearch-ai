@@ -98,9 +98,10 @@ def steward(svc: Services) -> dict[str, Any]:
     never stops the pass, and a cluster that cannot be read retires nothing."""
     try:
         pods = svc.kube.workload_images() if svc.kube is not None and hasattr(svc.kube, "workload_images") else []
-        # One entry per container: the spec's reference with the digest the pod really runs (imageID) added, as repo:tag@sha256:...,
-        # so a tag-form pod is matched by its digest too and its tag is not lost. No digest known: the bare reference.
-        running = {w["image"] if (not w.get("digest") or "@" in w["image"]) else f"{w['image']}@{w['digest']}" for w in pods}
+        # The spec's references only. A digest read from a pod's imageID is not used: it can be an index digest where a scan reports
+        # a platform digest, and treating that mismatch as "stale" would hide a running image's findings. A tag-form pod therefore
+        # keeps every scan of its repository, and only a digest-pinned pod can prove an old digest is gone.
+        running = {w["image"] for w in pods}
     except Exception as e:  # noqa: BLE001 - no permission to list pods: retire nothing
         log.warning("steward: could not list running pods (%s)", type(e).__name__)
         running = set()
