@@ -60,17 +60,26 @@ def _summary(checks):
                       recommended_checks=checks)
 
 
-def test_placeholders_are_read_only_but_chaining_and_write_verbs_are_still_unsafe():
-    assert guardrails.destructive_checks(["kubectl logs <pod-name> -n <namespace>"]) == []
-    assert guardrails.destructive_checks(["kubectl get pods | xargs kubectl delete pod"])
-    assert guardrails.destructive_checks(["kubectl delete pod web-1"])
-    assert guardrails.destructive_checks(["kubectl get pods > /tmp/x"])
+def test_placeholders_become_plain_words_so_no_angle_bracket_reaches_a_shell():
+    kept, dropped = guardrails.without_chained_checks(_summary(["kubectl logs <pod-name> -n <namespace>"]))
+    assert dropped == 0 and kept.recommended_checks == ["kubectl logs POD_NAME -n NAMESPACE"]
+    assert guardrails.destructive_checks(kept.recommended_checks) == []
+    # `<in> out` is a shell redirect (< in > out) that would overwrite the file "out": it must not survive as a redirect.
+    redirect, _ = guardrails.without_chained_checks(_summary(["kubectl get pods <in> out"]))
+    assert redirect.recommended_checks == ["kubectl get pods IN out"] and "<" not in redirect.recommended_checks[0]
+    # the raw check, before rewriting, is still treated as unsafe
+    assert guardrails.destructive_checks(["kubectl get pods <in> out", "kubectl get pods | xargs kubectl delete pod", "kubectl delete pod web-1",
+                                          "kubectl get pods > /tmp/x"]) != []
+    assert len(guardrails.destructive_checks(["kubectl get pods <in> out", "kubectl get pods > /tmp/x", "kubectl delete pod web-1"])) == 3
+    # a stray bracket that is not a placeholder survives rewriting and the check is dropped
+    stray, n = guardrails.without_chained_checks(_summary(["kubectl get pods <a>b>c", "kubectl get pods"]))
+    assert n == 1 and stray.recommended_checks == ["kubectl get pods"]
 
 
 def test_chained_read_only_checks_are_dropped_and_the_rest_of_the_answer_is_kept():
     out = _summary(["kubectl get pods -n shop", "kubectl get pods | grep web", "kubectl describe pod <pod>"])
     kept, dropped = guardrails.without_chained_checks(out)
-    assert dropped == 1 and kept.recommended_checks == ["kubectl get pods -n shop", "kubectl describe pod <pod>"]
+    assert dropped == 1 and kept.recommended_checks == ["kubectl get pods -n shop", "kubectl describe pod POD"]
     assert kept.headline == out.headline and kept.findings == out.findings
     same, none = guardrails.without_chained_checks(_summary(["kubectl get pods"]))
     assert none == 0 and same.recommended_checks == ["kubectl get pods"]
@@ -102,3 +111,9 @@ def test_k8sgpt_titles_lose_their_pod_lists():
     sev = {"severity": {"high": 1}, "kinds": [], "last_seen": NOW, "top": [("Service/zincsearch/core", raw)]}
     line = briefing.k8sgpt_sentences(sev, NOW)[0]
     assert "[Pod/" not in line and "expected 1" not in line and "Service has not ready endpoints" in line
+
+
+def test_repeated_model_sentences_are_shown_once_whatever_their_capitals():
+    rows = [{"text": "Multiple Errors and Warnings in Kubernetes Logs."}, {"text": "Multiple errors and warnings in Kubernetes logs."},
+            {"text": "Calico restarts."}]
+    assert [x["text"] for x in briefing.dedupe(rows)] == ["Multiple Errors and Warnings in Kubernetes Logs.", "Calico restarts."]

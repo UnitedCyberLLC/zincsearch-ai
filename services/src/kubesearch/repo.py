@@ -541,7 +541,7 @@ def overview(conn: Conn, hours: int = 6) -> dict[str, Any]:
         if briefing is None:
             briefing = {"generated_at": now, "model": "database counts", "window_start": start, "window_end": now, "severity": None, "sentences": []}
         logs = [dict(x, text=briefing_lines.plain(x["text"]), kind="logs") for x in briefing["sentences"]]
-        briefing["sentences"] = [x for x in logs if x["text"]] + briefing_lines.compose(facts)
+        briefing["sentences"] = briefing_lines.dedupe([x for x in logs if x["text"]]) + briefing_lines.compose(facts)
 
     return {
         "window": {"hours": hours, "start": start, "end": now},

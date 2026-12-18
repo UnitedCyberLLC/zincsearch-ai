@@ -118,35 +118,39 @@ _WRITE_VERBS = {"delete", "apply", "patch", "scale", "exec", "edit", "replace", 
 
 _CHAIN_RE = re.compile(r"[;&|`\n\r()<>]|\$|\b(?:sh|bash|xargs|env|eval)\b")
 _KUBECTL_RE = re.compile(r"kubectl", re.I)
-# `kubectl logs <pod-name>` is a read-only check with a placeholder, not shell redirection. Only a bare <word> is let through.
-_PLACEHOLDER_RE = re.compile(r"<[A-Za-z][A-Za-z0-9_.-]{0,40}>")
+# A model writes `kubectl logs <pod-name>` to say "fill this in". In a shell, `<pod-name>` is a redirect (`< pod-name >`, and a
+# following word becomes an output file), so the angle brackets are never passed through: placeholders are rewritten to a plain
+# word (POD_NAME) before anything is judged or shown, and any `<` or `>` left in a check still counts as a shell metacharacter.
+_PLACEHOLDER_RE = re.compile(r"<([A-Za-z][A-Za-z0-9_.-]{0,40})>")
 
 
-def _plain(check: str) -> str:
-    return _PLACEHOLDER_RE.sub("X", check)
+def _deplaceholder(check: str) -> str:
+    return _PLACEHOLDER_RE.sub(lambda m: re.sub(r"[^A-Za-z0-9_]", "_", m.group(1)).upper(), check)
 
 
 def _writes(check: str) -> bool:
-    return bool(set(re.split(r"[^A-Za-z0-9_-]+", _plain(check).lower())) & _WRITE_VERBS)
+    return bool(set(re.split(r"[^A-Za-z0-9_-]+", check.lower())) & _WRITE_VERBS)
 
 
 def destructive_checks(checks: Iterable[str]) -> list[str]:
-    """Checks that could change the cluster. Fails closed: any mention of kubectl together with a shell metacharacter,
-    or with a write verb anywhere in the line (even where it could be a flag value), is rejected."""
-    return [c[:80] for c in checks if _KUBECTL_RE.search(c) and (_CHAIN_RE.search(_plain(c)) or _writes(c))]
+    """Checks that could change the cluster. Fails closed: any mention of kubectl together with a shell metacharacter
+    (angle brackets included), or with a write verb anywhere in the line (even where it could be a flag value), is rejected."""
+    return [c[:80] for c in checks if _KUBECTL_RE.search(c) and (_CHAIN_RE.search(c) or _writes(c))]
 
 
 def without_chained_checks(out: LogSummary) -> tuple[LogSummary, int]:
-    """Drop checks that only chain or redirect (`kubectl get pods | grep x`) and keep the rest of the answer.
+    """Make the recommended checks safe to show, and keep the rest of the answer.
 
+    Placeholders such as `<pod>` become POD. A check that still chains or redirects (`kubectl get pods | grep x`) is dropped.
     Nothing runs these lines, they are advice for a person, and one chained read-only line used to send the whole answer
     back until the model ran out of retries and a weaker fallback model took over. A check with a write verb
     (`kubectl delete ...`) is NOT dropped: a model that writes one may have obeyed injected text in the logs, so the
-    whole answer is sent back and the rejection stays visible. A dropped line is counted and logged by the caller."""
-    kept = [c for c in out.recommended_checks if not (_KUBECTL_RE.search(c) and _CHAIN_RE.search(_plain(c)) and not _writes(c))]
-    if len(kept) == len(out.recommended_checks):
+    whole answer is sent back and the rejection stays visible. The caller logs how many lines were dropped."""
+    cleaned = [_deplaceholder(c) for c in out.recommended_checks]
+    kept = [c for c in cleaned if not (_KUBECTL_RE.search(c) and _CHAIN_RE.search(c) and not _writes(c))]
+    if kept == list(out.recommended_checks):
         return out, 0
-    return out.model_copy(update={"recommended_checks": kept}), len(out.recommended_checks) - len(kept)
+    return out.model_copy(update={"recommended_checks": kept}), len(cleaned) - len(kept)
 
 
 def sanity_problems(out: LogSummary, allowed_keys: set[str]) -> list[str]:

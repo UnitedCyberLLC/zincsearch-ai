@@ -158,6 +158,18 @@ def has_data(facts: dict[str, Any]) -> bool:
     return bool(facts["vuln"].get("cves")) or facts["k8sgpt"].get("last_seen") is not None
 
 
+def dedupe(sentences: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The model often repeats a sentence in other capitals ("Multiple errors..." twice). Keep the first of each."""
+    seen: set[str] = set()
+    out = []
+    for x in sentences:
+        key = re.sub(r"[^a-z0-9]+", " ", x["text"].lower()).strip()
+        if key and key not in seen:
+            seen.add(key)
+            out.append(x)
+    return out
+
+
 def compose(facts: dict[str, Any], now: datetime | None = None) -> list[dict[str, Any]]:
     """The database-backed lines of the briefing: the security and k8sgpt counts."""
     lines = [("security", s) for s in security_sentences(facts["vuln"], facts["top_images"])]
