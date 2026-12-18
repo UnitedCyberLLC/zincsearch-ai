@@ -87,7 +87,7 @@ spec:
     spec:
       containers:
       - name: mock-sinks
-        image: localhost:32000/kubesearch-services@sha256:ec3c7549310b4430362b9c543cfea435a6ead9540fe4188697f0629232fc1d3f
+        image: localhost:32000/kubesearch-services@sha256:326cc077331e54bef9474e0d61049371adea448bfcb0f913822e953bd774e61b
         command: ["python3", "-u", "/app/server.py"]
         volumeMounts:
         - name: script
