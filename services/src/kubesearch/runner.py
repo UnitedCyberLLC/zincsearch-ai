@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from . import alert_hygiene, db, repo
+from . import alert_hygiene, db, repo, stewardship
 from .agent import mlflow_tracing, summarize
 from .api.app import Services
 from .config import Settings, get_settings
@@ -66,7 +66,11 @@ def _run_k8sgpt(settings: Settings, binary: str | None, runner: Any) -> dict[str
     with db.connection() as conn, conn.transaction():
         stored = repo.upsert_report(conn, parsed, "agent:k8sgpt")
         # A k8sgpt run is a snapshot of the whole cluster: what it no longer reports is fixed, whatever target it was filed under.
-        return {**stored, "closed": repo.close_unseen(conn, "k8sgpt", "agent:k8sgpt"), "problems": parsed.meta.get("problems")}
+        # An empty report counts only when k8sgpt says so itself ("problems": 0); a report with no results and no count could be a
+        # partial or failed run, and must not close everything.
+        said_clean = parsed.meta.get("problems") == 0
+        closed = repo.close_unseen(conn, "k8sgpt", "agent:k8sgpt", "ingest", parsed.cluster or settings.cluster_name) if (parsed.findings or said_clean) else 0
+        return {**stored, "closed": closed, "problems": parsed.meta.get("problems")}
 
 
 def load_runbooks(svc: Services, directory: Path) -> dict[str, Any]:
@@ -87,6 +91,21 @@ def tidy_alerts() -> dict[str, Any]:
             return alert_hygiene.tidy(conn)
     except Exception as e:  # noqa: BLE001 - housekeeping must not fail a pass
         return {"skipped": f"alert housekeeping failed ({type(e).__name__})"}
+
+
+def steward(svc: Services) -> dict[str, Any]:
+    """Retire findings of images that no longer run, and reopen accepted vulnerabilities that have a fix (ADR-059). A failure here
+    never stops the pass, and a cluster that cannot be read retires nothing."""
+    try:
+        running = {w["image"] for w in svc.kube.workload_images()} if svc.kube is not None and hasattr(svc.kube, "workload_images") else set()
+    except Exception as e:  # noqa: BLE001 - no permission to list pods: retire nothing
+        log.warning("steward: could not list running pods (%s)", type(e).__name__)
+        running = set()
+    try:
+        with db.connection() as conn, conn.transaction():
+            return stewardship.run(conn, running, svc.settings.cluster_name)
+    except Exception as e:  # noqa: BLE001 - housekeeping must not fail a pass
+        return {"skipped": f"steward failed ({type(e).__name__})"}
 
 
 async def summarize_recent(svc: Services, minutes: int) -> dict[str, Any]:
@@ -132,11 +151,13 @@ async def once(svc: Services, runbook_dir: Path, minutes: int = 15) -> dict[str,
     summary = await summarize_recent(svc, minutes)
     await asyncio.to_thread(record_heartbeat, svc.settings, summary)
     hygiene = await asyncio.to_thread(tidy_alerts)
+    stewardship_result = await asyncio.to_thread(steward, svc)
     return {
         "runbooks": runbooks,
         "k8sgpt": k8sgpt,
         "summary": summary,
         "hygiene": hygiene,
+        "steward": stewardship_result,
     }
 
 

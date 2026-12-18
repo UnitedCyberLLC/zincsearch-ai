@@ -160,6 +160,30 @@ def test_a_k8sgpt_run_closes_open_findings_it_no_longer_reports_even_under_an_ol
     assert db.execute("SELECT count(*) AS n FROM findings WHERE scanner='k8sgpt' AND status='open'").fetchone()["n"] == r["inserted"]
 
 
+def _old_k8sgpt_row(db, fp, cluster=None, source="ingest"):
+    db.execute("INSERT INTO findings (fingerprint, scanner, kind, target, component, severity, title, status, source, cluster, last_seen, first_seen) "
+               "VALUES (%s,'k8sgpt','analysis','k8s:microk8s','Service/shop/web','high','x','open',%s,%s, now() - interval '54 days', now() - interval '54 days')",
+               (fp, source, cluster))
+    db.commit()
+
+
+def test_a_k8sgpt_run_never_closes_another_clusters_or_sources_findings(db):
+    _old_k8sgpt_row(db, "elsewhere", cluster="prod-east"); _old_k8sgpt_row(db, "other-source", source="seed-demo"); _old_k8sgpt_row(db, "mine")
+    runner.run_k8sgpt(Settings(core_shared_secret="x"), binary="/usr/bin/k8sgpt", runner=lambda c, **k: Proc(0, (FIX / "k8sgpt.json").read_text()))
+    st = {x["fingerprint"]: x["status"] for x in db.execute("SELECT fingerprint, status FROM findings WHERE fingerprint IN ('elsewhere','other-source','mine')")}
+    db.commit()
+    assert st == {"elsewhere": "open", "other-source": "open", "mine": "resolved"}
+
+
+def test_an_empty_k8sgpt_report_closes_findings_only_when_k8sgpt_says_there_are_no_problems(db):
+    _old_k8sgpt_row(db, "a")
+    run = lambda body: runner.run_k8sgpt(Settings(core_shared_secret="x"), binary="/x", runner=lambda c, **k: Proc(0, body))  # noqa: E731
+    assert run('{"results": []}')["closed"] == 0, "no results and no count could be a partial run"
+    assert db.execute("SELECT status FROM findings WHERE fingerprint='a'").fetchone()["status"] == "open"; db.commit()
+    assert run('{"status": "OK", "problems": 0, "results": null}')["closed"] == 1
+    assert db.execute("SELECT status FROM findings WHERE fingerprint='a'").fetchone()["status"] == "resolved"; db.commit()
+
+
 @pytest.mark.parametrize("proc,why", [(Proc(1, "", "boom"), "exited 1"), (Proc(0, "not json"), "unusable"), (Proc(0, '{"x":1}'), "unusable")])
 def test_k8sgpt_failures_are_reported_not_raised(db, proc, why):
     r = runner.run_k8sgpt(Settings(core_shared_secret="x"), binary="/x/k8sgpt", runner=lambda *a, **k: proc)

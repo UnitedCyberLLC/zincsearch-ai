@@ -213,16 +213,19 @@ def _k8sgpt_housekeeping(conn: Conn, parsed: ParsedReport, fps: list[str], actor
         db.audit(conn, actor, "alert.status", "alert", r["id"], {"status": "resolved", "reason": "absent from 2 consecutive k8sgpt reports"})
 
 
-def close_unseen(conn: Conn, scanner: str, actor: str) -> int:
+def close_unseen(conn: Conn, scanner: str, actor: str, source: str, cluster: str) -> int:
     """Close the open findings of a whole-cluster scanner that its latest report did not mention.
 
     Call it in the transaction that stored the report: every finding that report named has last_seen = now() (the transaction's
-    start), so anything older was not seen. This is not scoped to one target on purpose: findings filed under an older target name
-    (k8sgpt once reported as k8s:microk8s) would otherwise stay open forever, because a report only closes its own target."""
+    start), so anything older was not seen. It is scoped like the report itself: the same source, and the same cluster or none.
+    It is not scoped to one target on purpose: findings filed under an older target name (k8sgpt once reported as k8s:microk8s)
+    would otherwise stay open forever, because a report only closes its own target. A finding that comes back is reopened by
+    the next ingest, so closing one wrongly costs a run, not the record."""
     rows = conn.execute(
-        "UPDATE findings SET status='resolved', resolved_at=now() WHERE scanner=%s AND status='open' AND last_seen < now() RETURNING id", (scanner,)).fetchall()
+        "UPDATE findings SET status='resolved', resolved_at=now() WHERE scanner=%s AND status='open' AND last_seen < now() "
+        "AND source=%s AND (cluster IS NULL OR cluster = %s) RETURNING id", (scanner, source, cluster)).fetchall()
     if rows:
-        db.audit(conn, actor, f"{scanner}.close_unseen", "findings", scanner, {"closed": len(rows)})
+        db.audit(conn, actor, f"{scanner}.close_unseen", "findings", scanner, {"closed": len(rows), "source": source, "cluster": cluster})
     return len(rows)
 
 

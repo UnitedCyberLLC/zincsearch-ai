@@ -1,0 +1,86 @@
+"""Housekeeping the agent does on its own, with a record, instead of waiting for an approval (ADR-059).
+
+- Retire the findings of images that no longer run, so a replaced image stops counting and appears once in the inventory.
+- Take an accepted vulnerability back to open when a fix exists, so Accepted holds only vulnerabilities with nothing to upgrade to.
+
+Each action writes an audit entry (actor `agent:steward`) that the patch report reads. Nothing here touches a cluster workload.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from . import db
+from .repo import Conn
+
+ACTOR = "agent:steward"
+# Scan targets that are not container images (cluster benchmark, source tree, repository): never retired.
+_NOT_IMAGES = re.compile(r"^(cis|source|k8s|repo|fs|config|sbom):", re.I)
+
+
+def is_image(target: str) -> bool:
+    return bool(target) and not _NOT_IMAGES.match(target)
+
+
+def _digest(ref: str) -> str | None:
+    return ref.partition("@")[2] or None
+
+
+def _repo_tag(ref: str) -> tuple[str, str | None]:
+    name = ref.partition("@")[0]
+    head, _, last = name.rpartition("/")
+    last, _, tag = last.partition(":")
+    return (f"{head}/{last}" if head else last), (tag or None)
+
+
+def still_running(target: str, running: set[str]) -> bool:
+    """True when the scanned reference is an image that runs: the same reference, the same digest, or the same repository and
+    tag as a running image that is pinned by digest (a report sent under the tag name)."""
+    if target in running:
+        return True
+    digest = _digest(target)
+    if digest:
+        return any(_digest(r) == digest for r in running)
+    repo, tag = _repo_tag(target)
+    return any(_digest(r) and _repo_tag(r)[0] == repo and (tag is None or tag == _repo_tag(r)[1] or _repo_tag(r)[1] is None) for r in running)
+
+
+def retire_stale_images(conn: Conn, running: set[str], default_cluster: str) -> dict[str, Any]:
+    """Close the open and auto-accepted Trivy findings of images that no longer run on the configured cluster.
+
+    An empty `running` set means the cluster could not be read, not that nothing runs: nothing is retired then."""
+    if not running:
+        return {"skipped": "the running images could not be listed", "retired": []}
+    targets = [r["target"] for r in conn.execute(
+        "SELECT DISTINCT target FROM findings WHERE scanner='trivy' AND kind='vulnerability' AND status IN ('open','accepted') "
+        "AND coalesce(cluster, %s) = %s", (default_cluster, default_cluster)).fetchall()]
+    stale = [t for t in targets if is_image(t) and not still_running(t, running)]
+    retired = []
+    for t in stale:
+        rows = conn.execute(
+            "UPDATE findings SET status='resolved', resolved_at=now() WHERE scanner='trivy' AND kind='vulnerability' AND target=%s "
+            "AND status IN ('open','accepted') AND coalesce(cluster, %s) = %s RETURNING fingerprint", (t, default_cluster, default_cluster)).fetchall()
+        conn.execute("UPDATE governance_requests SET status='expired' WHERE kind='risk_acceptance' AND status IN ('pending','approved') AND subject = ANY(%s)",
+                     ([r["fingerprint"] for r in rows],))
+        db.audit(conn, ACTOR, "inventory.retire_stale", "image", t[:200], {"findings": len(rows), "cluster": default_cluster, "why": "image no longer runs"})
+        retired.append({"image": t, "findings": len(rows)})
+    return {"retired": retired}
+
+
+def reopen_fixable_accepted(conn: Conn) -> dict[str, Any]:
+    """Accepted is for vulnerabilities that cannot be patched. One that has a fixed version goes back to open, and any approved
+    risk acceptance for it is expired, so the fix is counted and reported instead of hidden."""
+    rows = conn.execute(
+        "UPDATE findings SET status='open', data = data || jsonb_build_object('reopened_by_policy', to_jsonb(now()::text)) "
+        "WHERE scanner IN ('trivy','grype') AND kind='vulnerability' AND status='accepted' AND coalesce(fixed_version,'') <> '' "
+        "RETURNING fingerprint").fetchall()
+    if rows:
+        conn.execute("UPDATE governance_requests SET status='expired' WHERE kind='risk_acceptance' AND status IN ('pending','approved') AND subject = ANY(%s)",
+                     ([r["fingerprint"] for r in rows],))
+        db.audit(conn, ACTOR, "findings.reopen_fixable", "findings", "accepted-with-fix", {"findings": len(rows), "why": "a fix exists; Accepted is for no-fix only"})
+    return {"reopened": len(rows)}
+
+
+def run(conn: Conn, running: set[str], default_cluster: str) -> dict[str, Any]:
+    return {**retire_stale_images(conn, running, default_cluster), **reopen_fixable_accepted(conn)}
