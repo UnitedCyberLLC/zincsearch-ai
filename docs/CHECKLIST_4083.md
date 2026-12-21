@@ -22,6 +22,7 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
 | 15 | Check k8sgpt observability in Grafana against the k8sgpt observability tutorial; decide whether the k8sgpt-mcp server should expose observability | open |
 | 16 | Enable k8sgpt integrations (per the k8sgpt integrations tutorial) | open |
 | 17 | circleci-cli local pipelines: metrics are not reaching Grafana, and some pipeline runs fail | open |
+| 18 | Agents on localhost:8000/ui that may not be working: circleci-agent, k8s-log-summarizer, CVE-Lite self-healing agent | open |
 
 ## Notes
 
@@ -89,3 +90,9 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
     (0.1 s, so it stopped before doing any work) and `agent-and-exporter-tests` at "Agent backend tests". Run by hand now, both steps pass
     (184 agent tests; the sync prints its normal summary), so they were failing for a reason that has since changed, or only inside the
     runner. A fresh pipeline run will show which. Not yet found: why the Grafana panels show nothing; I have not looked at the panel queries.
+18. **Open.** Reported 2026-12-21. The status page shows all three `up`, from shallow checks. Found so far: (a) CVE-Lite only reads an
+    existing OSV report; run where there is none it prints `PASSED` with zero findings, and from the repository root it prints `PASSED`
+    with 4 unmitigated medium findings (orjson 3.13.0). Its `heal` command lists upgrades and changes nothing. Its status check only
+    confirms the program exists. (b) The circleci-agent chat answers (34 s under load), but the answer mixed keyword arguments into
+    OpenUI Lang, which the page likely cannot render. (c) The log analytics agent has no timer that I found, reads a bundled sample
+    unless `LOG_AGENT_SOURCE=loki`, and its page check accepts a 7-day-old run.
