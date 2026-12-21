@@ -99,3 +99,8 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
     Fixed the same day (ai-observability repo): CVE-Lite reports NO_DATA or STALE instead of passing; a chat answer that would be cut
     short gets a rebuilt card (live once the :8000 server is restarted); the log agent has a daily 07:00 timer against Loki and is
     stale after 26 h. Left: restart :8000, and confirm a live Loki run.
+    Cause of the pipeline failures (2026-12-21): the Zensical docs migration is half committed. The runner and the code that read the
+    new layout are uncommitted, while jobs run against a clean checkout of HEAD. With the migration files added in a scratch checkout,
+    docs-site sync, strict build and link check pass and 175 agent tests pass, after keeping the one KubeSearch screenshot as a
+    committed image (its source is a separate repository). Needs the owner: commit the migration. `llm-eval` is skipped only because a
+    required job failed. Also seen: the log agent's live run labels Loki `level=info` lines as CRITICAL, and its judge agreed with 1 of 4.
