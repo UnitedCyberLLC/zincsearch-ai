@@ -104,3 +104,7 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
     docs-site sync, strict build and link check pass and 175 agent tests pass, after keeping the one KubeSearch screenshot as a
     committed image (its source is a separate repository). Needs the owner: commit the migration. `llm-eval` is skipped only because a
     required job failed. Also seen: the log agent's live run labels Loki `level=info` lines as CRITICAL, and its judge agreed with 1 of 4.
+    **Item 10, 2026-12-21:** upgraded and checked healthy: Chainloop CLI 1.141.2, Promptfoo 0.128.0, Grafana 13.4.0, Prometheus 3.17.0,
+    Tempo 3.1.2, OpenTelemetry Collector 0.167.0, Phoenix 23.0.0, MLflow 3.18.1, Radar 1.23.1; frontend lucide-react 1.91.0, jsdom
+    31.3.0, vite 8.4.3. Phoenix, Grafana and MLflow were backed up first to ~/backups/upgrade-20261221. The dockprom-ai manifest
+    changes are uncommitted there, alongside the owner's own edits. Not surveyed: the integrations listed on :4083 itself.
