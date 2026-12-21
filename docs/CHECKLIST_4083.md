@@ -108,3 +108,6 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
     Tempo 3.1.2, OpenTelemetry Collector 0.167.0, Phoenix 23.0.0, MLflow 3.18.1, Radar 1.23.1; frontend lucide-react 1.91.0, jsdom
     31.3.0, vite 8.4.3. Phoenix, Grafana and MLflow were backed up first to ~/backups/upgrade-20261221. The dockprom-ai manifest
     changes are uncommitted there, alongside the owner's own edits. Not surveyed: the integrations listed on :4083 itself.
+    **Items 17 and 18, 2026-12-21 06:37:** the local pipeline passed all 10 jobs on `4b33440`, and DORA reports values (1 deploy a day,
+    lead time 9.5 min, change failure 50% over 2 counted runs, MTTR 9.8 min). Still open: restart the :8000 server for the chat fix;
+    the log agent labels `level=info` lines as CRITICAL.
