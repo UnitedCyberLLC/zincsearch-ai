@@ -22,7 +22,7 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
 | 15 | Check k8sgpt observability in Grafana against the k8sgpt observability tutorial; decide whether the k8sgpt-mcp server should expose observability | open |
 | 16 | Enable k8sgpt integrations (per the k8sgpt integrations tutorial) | open |
 | 17 | circleci-cli local pipelines: metrics are not reaching Grafana, and some pipeline runs fail | open |
-| 18 | Agents on localhost:8000/ui that may not be working: circleci-agent, k8s-log-summarizer, CVE-Lite self-healing agent | open |
+| 18 | Agents on localhost:8000/ui that may not be working: circleci-agent, k8s-log-summarizer, CVE-Lite self-healing agent | partly |
 
 ## Notes
 
@@ -96,3 +96,6 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
     confirms the program exists. (b) The circleci-agent chat answers (34 s under load), but the answer mixed keyword arguments into
     OpenUI Lang, which the page likely cannot render. (c) The log analytics agent has no timer that I found, reads a bundled sample
     unless `LOG_AGENT_SOURCE=loki`, and its page check accepts a 7-day-old run.
+    Fixed the same day (ai-observability repo): CVE-Lite reports NO_DATA or STALE instead of passing; a chat answer that would be cut
+    short gets a rebuilt card (live once the :8000 server is restarted); the log agent has a daily 07:00 timer against Loki and is
+    stale after 26 h. Left: restart :8000, and confirm a live Loki run.
