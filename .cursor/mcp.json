@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "cve-now": {
+      "url": "https://mcp.cve.now/mcp"
+    },
+    "radar": {
+      "url": "http://127.0.0.1:9280/mcp-readonly"
+    }
+  }
+}
