@@ -1165,6 +1165,22 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-062: Four secret-scan matches in the Keep UI image are ignored by rule and path
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-12-30 |
+| **Deciders** | The platform owner (asked for the ignore entry and this record after the matches were checked) |
+
+- Context: `trivy image --scanners secret` reports six lines (four matches, two counted twice) in `kubesearch-keep-ui`: two critical `stripe-secret-token` rows in the settings page source maps and two medium `jwt-token` rows in the copilotkit route files. They are identical in the upstream Keep 0.55.0 image. Checked with masked output: the Stripe rows are the `mockApiKeys` demo row in Keep's `settings.client.tsx` (AdminKey, john@example.com, a 40-character sample string starting `sk_t`); the JWT rows are `graphql-scalars` `mocks.js` `JWT()`, the public jwt.io example token.
+- Decision: `.trivyignore.yaml` ignores those two rules for those paths only. Use it with `--ignorefile .trivyignore.yaml`; the tested result is 0 remaining secret findings on the image. The plain `.trivyignore` is unchanged because it can only ignore a rule everywhere.
+- Not changed: the cluster scan runs `--scanners vuln`, so these rows never reached the Overview counts. A secret match on any other path, or from a different rule, still reports. The image keeps its source maps.
+- Consequences: Positive: ad-hoc and CI secret scans of the Keep UI image are clean without hiding real matches. Negative: a Keep release that changes those file names or paths needs the entries updated; the file paths contain a build hash that the glob covers only for the page chunk.
+- Rollback: delete `.trivyignore.yaml`.
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?

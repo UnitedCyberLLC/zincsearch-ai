@@ -1,0 +1,14 @@
+# Secret-scan false positives in the Keep UI image (ADR-062). Scoped by rule and path, so a real match elsewhere still reports.
+# Use with: trivy image --scanners secret --ignorefile .trivyignore.yaml <image>
+# The cluster scan (scripts/scan-cluster-images.sh) runs --scanners vuln only, so it never reports these.
+secrets:
+  - id: stripe-secret-token
+    paths:
+      - "/app/.next/server/app/(keep)/settings/page.js.map"
+      - "/app/.next/static/chunks/app/(keep)/settings/page-*.js.map"
+    statement: "Keep's settings.client.tsx mockApiKeys demo row (AdminKey, john@example.com); a sample string, not a credential."
+  - id: jwt-token
+    paths:
+      - "/app/.next/server/app/api/copilotkit/route.js"
+      - "/app/.next/server/app/api/copilotkit/route.js.map"
+    statement: "graphql-scalars mocks.js JWT(): the public jwt.io example token (sub 1234567890, project graphql-scalars)."
