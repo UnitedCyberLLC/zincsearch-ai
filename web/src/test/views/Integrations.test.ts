@@ -305,6 +305,18 @@ describe("Integrations", () => {
     f.mockRestore();
   });
 
+  it("lists the Radar MCP card with the read-only endpoint, never the write-capable /mcp one", async () => {
+    mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
+    const f = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null));
+    const w = await mountIt();
+    const text = w.get('[data-cy="integration-radar-mcp"]').text();
+    expect(text).toContain("Radar MCP");
+    expect(text).toContain("Active");
+    expect(text).toContain("http://127.0.0.1:9280/mcp-readonly");
+    expect(text).not.toMatch(/mcp add [^\n]*9280\/mcp(\s|$)/);
+    f.mockRestore();
+  });
+
   it("marks Flux active when its installed version is detected, and available otherwise", async () => {
     mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
     mocks.tools.mockResolvedValue({ tools: [] });

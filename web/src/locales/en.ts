@@ -675,6 +675,7 @@ export default {
       chainloopUp: "Chainloop OSS UI answers at {url}",
       chainloopDown: "The Chainloop OSS UI did not answer at {url} from this browser",
       radarDesc: "A Kubernetes web UI with a built-in MCP server (Radar, Apache-2.0, pod exec disabled): what is broken, the topology, an event timeline, Helm and GitOps state. It runs in the radar namespace and is opened through a port-forward on this machine.",
+      radarMcpDesc: "Radar's MCP server for coding agents: ranked live problems, diagnosis, change history and logs. Use the read-only endpoint, which has no write tools. It shares Radar's port-forward, so it is active when Radar answers.",
       radarUp: "Radar answers at {url}",
       radarDown: "Radar did not answer at {url} from this browser. Start the port-forward shown under Set up.",
       copy: "Copy",
