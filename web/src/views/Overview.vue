@@ -290,7 +290,7 @@ export default defineComponent({
         { id: "ingest", value: (ing?.accepted_since_start ?? 0).toLocaleString(), delta: ingestDelta, trend: ingestSeries, tone: ing?.state === "stale" ? "critical" : "info" },
         { id: "approvals", value: String(o.pending_approvals), delta: o.pending_approvals ? t("ks.overview.delta.approvalsOldest", { age: oldest }) : t("ks.overview.delta.approvalsNone"), trend: null, tone: "action" },
         { id: "signed", value: sig.signed_total ? `${sig.signed} / ${sig.signed_total}` : "—", delta: !sig.signed_total ? t("ks.overview.delta.signedNone") : unverified ? t("ks.overview.delta.signedSome", { n: unverified }) : t("ks.overview.delta.signedAll"), trend: null, tone: unverified ? "high" : "info" },
-        { id: "vulns", value: `${o.findings.trivy.totals.critical} · ${o.findings.trivy.totals.high}`, delta: t("ks.overview.delta.vulns", { cves: (o.findings.trivy.totals.cves ?? 0).toLocaleString(), fixable: o.findings.trivy.totals.fixable.toLocaleString() }), trend: vulnSeries.value, tone: o.findings.trivy.totals.critical ? "critical" : o.findings.trivy.totals.high ? "high" : "info" },
+        { id: "vulns", value: `${o.findings.trivy.totals.critical} · ${o.findings.trivy.totals.high}`, delta: t("ks.overview.delta.vulns", { cves: (o.findings.trivy.totals.cves ?? 0).toLocaleString(), fixable: o.findings.trivy.totals.fixable.toLocaleString() }) + (o.findings.trivy.totals.unscanned ? ` · ${t("ks.overview.delta.unscanned", { n: o.findings.trivy.totals.unscanned })}` : ""), trend: vulnSeries.value, tone: o.findings.trivy.totals.critical ? "critical" : o.findings.trivy.totals.high ? "high" : "info" },
       ];
     });
 

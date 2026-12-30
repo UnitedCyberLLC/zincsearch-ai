@@ -93,10 +93,16 @@ def retire_stale_images(conn: Conn, running: set[str], default_cluster: str) -> 
 
 def reopen_fixable_accepted(conn: Conn) -> dict[str, Any]:
     """Accepted is for vulnerabilities that cannot be patched. One that has a fixed version goes back to open, and any approved
-    risk acceptance for it is expired, so the fix is counted and reported instead of hidden."""
+    risk acceptance for it is expired, so the fix is counted and reported instead of hidden. The exception is a finding covered by
+    an approved, unexpired acceptance that states why the fix cannot be used here (ADR-061): it stays accepted until that ends."""
     rows = conn.execute(
         "UPDATE findings SET status='open', data = data || jsonb_build_object('reopened_by_policy', to_jsonb(now()::text)) "
         "WHERE scanner IN ('trivy','grype') AND kind='vulnerability' AND status='accepted' AND coalesce(fixed_version,'') <> '' "
+        # An owner-approved acceptance that explains in writing why the fix cannot be used (ADR-061) holds until it expires.
+        "AND NOT EXISTS (SELECT 1 FROM governance_requests g WHERE g.kind='risk_acceptance' AND g.status='approved' "
+        "AND (g.valid_until IS NULL OR g.valid_until > now()) AND g.payload->>'has_fix' = 'true' "
+        "AND coalesce(g.payload->>'fix_unusable_reason','') <> '' "
+        "AND (g.subject = findings.fingerprint OR g.payload->'fingerprints' ? findings.fingerprint)) "
         "RETURNING fingerprint").fetchall()
     if rows:
         conn.execute("UPDATE governance_requests SET status='expired' WHERE kind='risk_acceptance' AND status IN ('pending','approved') AND subject = ANY(%s)",
@@ -106,4 +112,7 @@ def reopen_fixable_accepted(conn: Conn) -> dict[str, Any]:
 
 
 def run(conn: Conn, running: set[str], default_cluster: str) -> dict[str, Any]:
-    return {**retire_stale_images(conn, running, default_cluster), **reopen_fixable_accepted(conn)}
+    out = {**retire_stale_images(conn, running, default_cluster), **reopen_fixable_accepted(conn)}
+    from . import governance  # local import: governance imports repo, as this module does
+    out["no_fix_acceptances"] = governance.sync_no_fix_acceptances(conn)
+    return out

@@ -1181,6 +1181,22 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-061: A written, approved reason keeps an accepted vulnerability that has a fix
+
+| | |
+|---|---|
+| **Status** | Accepted; narrows ADR-059 |
+| **Date** | 2026-12-30 |
+| **Deciders** | The platform owner ("cant update as it will break application functionality") |
+
+- Context: ADR-059 has the steward reopen any accepted vulnerability that has a fixed version. Keep 0.55.0, the newest release, pins starlette, python-multipart, urllib3, cryptography and pyOpenSSL below their fixed versions, and the owner has decided the upgrade would break Keep. Fourteen high findings in `kubesearch-keep-api` have a fix that cannot be used.
+- Decision: the steward does not reopen a finding covered by an approved, unexpired risk acceptance whose `fix_unusable_reason` is filled in. The acceptance is requested with that reason (`scripts/request-keep-api-risk-acceptance.sh`), lasts 30 days (the maximum is 90), and is approved by a person other than the requester. When it ends the finding reopens. Every other accepted finding with a fix still reopens.
+- Not changed: findings with no fix are still accepted automatically (ADR-060 and the no-fix policy); nothing is accepted without a request and an approval.
+- Consequences: Positive: a documented, time-limited exception instead of a finding that keeps reopening. Negative: fourteen findings with fixes stay out of the open count for up to 30 days; the claim that upgrading breaks Keep is the owner's and was not tested.
+- Rollback: revoke the acceptances in the console (the findings reopen); revert the `NOT EXISTS` clause in `stewardship.reopen_fixable_accepted`.
+
+---
+
 ## ADR-062: Four secret-scan matches in the Keep UI image are ignored by rule and path
 
 | | |

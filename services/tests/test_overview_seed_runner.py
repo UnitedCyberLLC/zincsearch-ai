@@ -235,3 +235,94 @@ def test_record_heartbeat_keeps_alive_without_double_counting(db, monkeypatch):
     runner.record_heartbeat(s)  # periodic keep-alive heartbeat adds 0 documents
     row = db.execute("SELECT name, lines_total FROM agents WHERE name = %s", ("kubesearch-agent-test",)).fetchone()
     assert row is not None and row["lines_total"] == 250
+
+
+def test_overview_counts_only_running_images(db):
+    with db.transaction():
+        for i, target in enumerate(["app@sha256:new", "app@sha256:old"]):
+            db.execute("INSERT INTO findings (fingerprint, scanner, kind, target, component, version, vuln_id, severity) "
+                       "VALUES (%s,'trivy','vulnerability',%s,'libc','1',%s,'critical')", (f"live{i}", target, f"CVE-{i}"))
+    everything = repo.overview(db)["findings"]["trivy"]["totals"]
+    assert everything["critical"] == 2 and "unscanned" not in everything
+    live = repo.overview(db, running={"app@sha256:new", "other@sha256:unscanned"})["findings"]["trivy"]["totals"]
+    assert live["critical"] == 1 and live["cves"] == 1 and live["images"] == 1
+    assert live["unscanned"] == 1
+
+
+def test_unfixed_vulnerabilities_are_accepted_until_a_fix_exists(db):
+    from kubesearch.ingest import parse_report
+
+    def report(fixed):
+        v = {"VulnerabilityID": "CVE-1", "PkgName": "zlib", "InstalledVersion": "1", "Severity": "CRITICAL", **({"FixedVersion": fixed} if fixed else {})}
+        return parse_report("trivy", {"SchemaVersion": 2, "ArtifactName": "app", "Results": [{"Target": "app", "Vulnerabilities": [v]}]}, "app")
+
+    def state():
+        return [r["status"] for r in db.execute("SELECT status FROM findings WHERE vuln_id='CVE-1'").fetchall()]
+
+    with db.transaction():
+        repo.upsert_report(db, report(None), "t")
+        assert state() == ["accepted"]
+        repo.upsert_report(db, report("2"), "t")
+        assert state() == ["open"], "a fix appeared"
+        repo.upsert_report(db, report(None), "t")
+        assert state() == ["accepted"]
+        repo.upsert_report(db, parse_report("trivy", {"SchemaVersion": 2, "ArtifactName": "app", "Results": []}, "app"), "t")
+        assert state() == ["resolved"], "a vulnerability that disappeared does not stay accepted"
+
+
+def test_no_fix_acceptance_has_a_risk_accepted_record(db):
+    from kubesearch import governance
+    from kubesearch.ingest import parse_report
+
+    def report(fixed):
+        vs = [{"VulnerabilityID": f"CVE-{i}", "PkgName": "zlib", "InstalledVersion": "1", "Severity": sev, **({"FixedVersion": fixed} if fixed else {})}
+              for i, sev in ((1, "CRITICAL"), (2, "HIGH"))]
+        return parse_report("trivy", {"SchemaVersion": 2, "ArtifactName": "app", "Results": [{"Target": "app", "Vulnerabilities": vs}]}, "app")
+
+    def records(status="approved"):
+        return db.execute("SELECT * FROM governance_requests WHERE kind='risk_acceptance' AND subject LIKE 'auto:no-fix:%%' AND status=%s", (status,)).fetchall()
+
+    with db.transaction():
+        repo.upsert_report(db, report(None), "t")
+        assert governance.sync_no_fix_acceptances(db)["created"] == 1
+        (rec,) = records()
+        assert rec["decided_by"] == "policy:no-fix" and rec["valid_until"] is None
+        assert rec["payload"]["group"]["count"] == 2 and rec["payload"]["finding"]["severity"] == "critical"
+        assert governance.sync_no_fix_acceptances(db) == {"created": 0, "updated": 0, "expired": 0}, "idempotent"
+        repo.upsert_report(db, report("2"), "t")  # a fix appears: findings reopen, the record ends
+        assert governance.sync_no_fix_acceptances(db)["expired"] == 1
+        assert records() == [] and len(records("expired")) == 1
+        repo.upsert_report(db, report(None), "t")  # no fix again: a new record
+        assert governance.sync_no_fix_acceptances(db)["created"] == 1
+
+
+def test_an_acceptance_with_a_written_reason_survives_the_steward(db):
+    from kubesearch import governance, stewardship
+    from kubesearch.config import Settings
+    from kubesearch.ingest import parse_report
+    from kubesearch.security import Identity
+
+    def report(pkg):
+        v = {"VulnerabilityID": f"CVE-{pkg}", "PkgName": pkg, "InstalledVersion": "1", "FixedVersion": "2", "Severity": "HIGH"}
+        return parse_report("trivy", {"SchemaVersion": 2, "ArtifactName": "app", "Results": [{"Target": "app", "Vulnerabilities": [v]}]}, "app")
+
+    def status(pkg):
+        return db.execute("SELECT status FROM findings WHERE component=%s", (pkg,)).fetchone()["status"]
+
+    with db.transaction():
+        # two findings in one image, each with a fix; only "held" has an approved acceptance with a written reason
+        for pkg in ("held", "plain"):
+            repo.upsert_report(db, report(pkg), "t", source=pkg)
+        fps = {r["component"]: r["fingerprint"] for r in db.execute("SELECT component, fingerprint FROM findings").fetchall()}
+        who, boss = Identity("alice", "admin", "-", "session"), Identity("bob", "admin", "-", "session")
+        req = governance.request_risk_acceptance(db, fps["held"], "owner decision", 30,
+                                                 "Keep 0.55.0 pins this package; upgrading breaks the application.", who, Settings())
+        governance.decide(db, req["id"], True, boss, "approved: pinned by the vendor")
+        db.execute("UPDATE findings SET status='accepted' WHERE component='plain'")  # accepted without a written reason
+        stewardship.reopen_fixable_accepted(db)
+        assert status("held") == "accepted", "a written fix-unusable reason keeps it accepted"
+        assert status("plain") == "open", "any other accepted finding with a fix reopens (ADR-059)"
+        db.execute("UPDATE governance_requests SET valid_until = now() - interval '1 day' WHERE id=%s", (req["id"],))
+        db.execute("UPDATE findings SET status='accepted' WHERE component='held'")
+        stewardship.reopen_fixable_accepted(db)
+        assert status("held") == "open", "once the acceptance has ended the finding reopens"

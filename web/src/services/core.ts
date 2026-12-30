@@ -109,6 +109,8 @@ export interface ApiTrivyCluster {
   /** Findings covered by an approved risk acceptance (or waived in the repo). Not in the severity counts. */
   accepted: number;
   total: number;
+  /** Totals only: running images with no Trivy findings on record. */
+  unscanned?: number;
 }
 
 export interface ApiTrivySummary {

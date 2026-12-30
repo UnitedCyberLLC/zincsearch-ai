@@ -132,6 +132,10 @@ def upsert_report(conn: Conn, parsed: ParsedReport, actor: str, source: str = "i
         data = dict(f.data)
         if f.scanner == "trivy" and f.kind == "vulnerability" and (why := deferral.reason(f.target, data.get("class"), f.fixed_version)):
             data["deferred"] = {"reason": why, **deferral.window()}
+        status = f.status
+        if f.scanner in ("trivy", "grype") and f.kind == "vulnerability" and not f.fixed_version:
+            # Nothing to upgrade to: accepted automatically, and marked so a later fix (or disappearance) undoes it.
+            status, data["auto_accepted"] = "accepted", "no_fix"
         row = conn.execute(
             """
             INSERT INTO findings (fingerprint, scanner, kind, target, component, version, vuln_id, severity, fixed_version, title, status, data, source, cluster)
@@ -143,16 +147,21 @@ def upsert_report(conn: Conn, parsed: ParsedReport, actor: str, source: str = "i
                               to_jsonb(coalesce(findings.data->'deferred'->>'since', EXCLUDED.data->'deferred'->>'since'))), '{deferred,until}',
                               to_jsonb(((coalesce(findings.data->'deferred'->>'since', EXCLUDED.data->'deferred'->>'since'))::timestamptz
                                         + make_interval(days => %(defer_days)s))::text))
-                            ELSE EXCLUDED.data END, source = EXCLUDED.source,
+                            ELSE EXCLUDED.data END
+                       -- An acceptance a person approved must not turn into an automatic one, or a new fix would override it.
+                       - CASE WHEN findings.status = 'accepted' AND NOT findings.data ? 'auto_accepted' THEN 'auto_accepted' ELSE '' END,
+                source = EXCLUDED.source,
                 -- OWASP CVE Lite entries mirror the repository's waiver file on every ingest, so removing a waiver there
-                -- reopens the finding. Nothing else can be set to 'accepted' by an ingest: that takes an approved request.
+                -- reopens the finding. Otherwise an ingest accepts only vulnerabilities with no fix (and reopens them once one
+                -- exists); accepting anything else takes an approved request.
                 status = CASE WHEN findings.scanner = 'owasp-cve-lite' THEN EXCLUDED.status
-                              WHEN findings.status = 'resolved' THEN 'open' ELSE findings.status END,
+                              WHEN EXCLUDED.data ? 'auto_accepted' THEN 'accepted'
+                              WHEN findings.status = 'resolved' OR findings.data ? 'auto_accepted' THEN 'open' ELSE findings.status END,
                 resolved_at = CASE WHEN findings.status = 'resolved' THEN NULL ELSE findings.resolved_at END
             RETURNING (xmax = 0) AS inserted
             """,
             {"fp": fp, "scanner": f.scanner, "kind": f.kind, "target": f.target, "component": f.component, "version": f.version,
-             "vuln": f.vuln_id, "sev": f.severity, "fixed": f.fixed_version, "title": f.title, "status": f.status,
+             "vuln": f.vuln_id, "sev": f.severity, "fixed": f.fixed_version, "title": f.title, "status": status,
              "data": Jsonb(data), "source": source, "cluster": f.cluster, "defer_days": deferral.DEFER_DAYS},
         ).fetchone()
         inserted += 1 if row and row["inserted"] else 0
@@ -160,7 +169,7 @@ def upsert_report(conn: Conn, parsed: ParsedReport, actor: str, source: str = "i
     resolved = conn.execute(
         # Scoped to this report's cluster, so one cluster's report never closes another's findings. Rows stored before
         # clusters existed (NULL) are replaced by the first report that names a cluster.
-        "UPDATE findings SET status='resolved', resolved_at=now() WHERE scanner=%s AND target=%s AND (status='open' OR (scanner='owasp-cve-lite' AND status='accepted')) AND source=%s "
+        "UPDATE findings SET status='resolved', resolved_at=now() WHERE scanner=%s AND target=%s AND (status='open' OR (status='accepted' AND (scanner='owasp-cve-lite' OR data ? 'auto_accepted'))) AND source=%s "
         "AND (cluster IS NULL OR cluster = %s) AND NOT (fingerprint = ANY(%s))",
         (parsed.scanner, parsed.target, source, parsed.cluster, fps),
     ).rowcount
@@ -234,6 +243,9 @@ def list_findings(conn: Conn, scanner: str | None = None, severity: str | None =
                   cluster: str | None = None, fixable: bool | None = None, kind: str | None = None,
                   deferred: bool | None = None) -> dict[str, Any]:
     where, args = ["TRUE"], {}
+    if fixable is False and status == "open":  # most unfixed findings are auto-accepted; "non-patchable" must still list them
+        where.append("(status = 'open' OR (status = 'accepted' AND data ? 'auto_accepted'))")
+        status = None
     for col, val in (("scanner", scanner), ("severity", severity), ("status", status), ("target", target), ("kind", kind)):
         if val:
             where.append(f"{col} = %({col})s"); args[col] = val
@@ -258,18 +270,25 @@ def list_findings(conn: Conn, scanner: str | None = None, severity: str | None =
     return {"total": total, "items": rows}
 
 
-def trivy_by_cluster(conn: Conn, only: str | None = None) -> dict[str, Any]:
-    """Trivy vulnerabilities per cluster and severity. A vulnerability is one (id, target, component, version)."""
+def trivy_by_cluster(conn: Conn, only: str | None = None, running: set[str] | None = None) -> dict[str, Any]:
+    """Trivy vulnerabilities per cluster and severity. A vulnerability is one (id, target, component, version).
+
+    With `running`, the configured cluster counts only images that run now, so a replaced image drops out, and
+    `totals.unscanned` says how many running images have no Trivy findings on record (unknown, not zero).
+    Other clusters cannot be asked what they run, so they are counted as they are."""
     default = get_settings().cluster_name
+    live, args = "", ()
+    if running:
+        live, args = "AND (coalesce(cluster, %s) <> %s OR target = ANY(%s))", (default, default, sorted(running))
     rows = conn.execute(
         f"""
         SELECT coalesce(cluster, %s) AS cluster, severity, status,
                count(DISTINCT concat_ws('|', vuln_id, target, component, version)) AS n,
                count(DISTINCT concat_ws('|', vuln_id, target, component, version)) FILTER (WHERE coalesce(fixed_version, '') <> '' AND NOT {deferral.ACTIVE_SQL}) AS fixable,
                count(DISTINCT concat_ws('|', vuln_id, target, component, version)) FILTER (WHERE {deferral.ACTIVE_SQL}) AS deferred
-        FROM findings WHERE scanner='trivy' AND kind='vulnerability' AND status IN ('open','accepted')
+        FROM findings WHERE scanner='trivy' AND kind='vulnerability' AND status IN ('open','accepted') {live}
         GROUP BY 1, 2, 3
-        """, (default,)).fetchall()
+        """, (default, *args)).fetchall()
     sevs = ("critical", "high", "medium", "low")
     clusters: dict[str, dict[str, Any]] = {}
     for r in rows:
@@ -288,9 +307,9 @@ def trivy_by_cluster(conn: Conn, only: str | None = None) -> dict[str, Any]:
         SELECT coalesce(cluster, %s) AS cluster, count(DISTINCT vuln_id) AS cves,
                count(DISTINCT vuln_id) FILTER (WHERE coalesce(fixed_version, '') <> '' AND NOT {deferral.ACTIVE_SQL}) AS fixable_cves,
                count(DISTINCT vuln_id) FILTER (WHERE {deferral.ACTIVE_SQL}) AS deferred_cves, count(DISTINCT target) AS images
-        FROM findings WHERE scanner='trivy' AND kind='vulnerability' AND status='open' AND severity IN ('critical','high')
+        FROM findings WHERE scanner='trivy' AND kind='vulnerability' AND status='open' AND severity IN ('critical','high') {live}
         GROUP BY ROLLUP (1)
-        """, (default,)).fetchall()
+        """, (default, *args)).fetchall()
     scans = {r["cluster"]: r["t"] for r in conn.execute(
         "SELECT coalesce(cluster, %s) AS cluster, max(last_seen) AS t FROM findings WHERE scanner='trivy' GROUP BY 1", (default,))}
     zero = {"cves": 0, "fixable_cves": 0, "deferred_cves": 0, "images": 0}
@@ -309,6 +328,10 @@ def trivy_by_cluster(conn: Conn, only: str | None = None) -> dict[str, Any]:
         whole = by_cluster.get(only, zero)
     totals.update(cves=whole["cves"], fixable_cves=whole["fixable_cves"], deferred_cves=whole["deferred_cves"], images=whole["images"])
     last = conn.execute("SELECT max(last_seen) AS t FROM findings WHERE scanner='trivy'").fetchone()["t"]  # type: ignore[index]
+    if running:
+        scanned = {r["target"] for r in conn.execute(
+            "SELECT DISTINCT target FROM findings WHERE scanner='trivy' AND coalesce(cluster, %s) = %s", (default, default))}
+        totals["unscanned"] = len(running - scanned)
     return {"clusters": ordered, "totals": totals, "last_scan": last}
 
 
@@ -393,7 +416,7 @@ def inventory(conn: Conn, running: list[dict[str, str]] | None = None) -> dict[s
                                        "signed": sum(1 for i in items if i["signed"]), "with_sbom": sum(1 for i in items if i["sbom"])}}
 
 
-def findings_summary(conn: Conn) -> dict[str, Any]:
+def findings_summary(conn: Conn, running: set[str] | None = None) -> dict[str, Any]:
     # One vulnerability reported by two scanners is one vulnerability: count distinct (id, target, component, version).
     by_sev = {r["severity"]: r["n"] for r in conn.execute(
         "SELECT severity, count(DISTINCT concat_ws('|', coalesce(vuln_id, title), target, component, version)) AS n FROM findings "
@@ -406,7 +429,7 @@ def findings_summary(conn: Conn) -> dict[str, Any]:
         "SELECT count(DISTINCT concat_ws('|', vuln_id, target, component, version)) AS n FROM findings "
         f"WHERE status='open' AND kind='vulnerability' AND coalesce(fixed_version, '') <> '' AND NOT {deferral.ACTIVE_SQL}").fetchone()["n"]  # type: ignore[index]
     return {"open_by_severity": {s: by_sev.get(s, 0) for s in SEVERITY_ORDER}, "open_by_scanner": by_scanner,
-            "signatures": {"verified": sig["verified"], "total": sig["total"]}, "fixable": fixable, "trivy": trivy_by_cluster(conn)}
+            "signatures": {"verified": sig["verified"], "total": sig["total"]}, "fixable": fixable, "trivy": trivy_by_cluster(conn, running=running)}
 
 
 # ------------------------------------------------------------------ approvals
@@ -503,7 +526,7 @@ DEMO_SQL = ("SELECT (SELECT count(*) FROM alerts WHERE fingerprint LIKE 'seed-de
             "(SELECT count(*) FROM findings WHERE source='seed-demo') AS n")
 
 
-def overview(conn: Conn, hours: int = 6) -> dict[str, Any]:
+def overview(conn: Conn, hours: int = 6, running: set[str] | None = None) -> dict[str, Any]:
     """Everything the Overview screen shows. `hours` is the window; the timeline always has 12 buckets."""
     hours = min(max(hours, 1), 24 * 30)
     _expire(conn)
@@ -566,7 +589,7 @@ def overview(conn: Conn, hours: int = 6) -> dict[str, Any]:
         "alerts_open_total": sum(sev.values()),
         "pending_approvals": pending["n"],
         "oldest_pending": pending["oldest"],
-        "findings": findings_summary(conn),
+        "findings": findings_summary(conn, running),
         "supply": {"signed": sig["verified"], "signed_total": sig["total"], "sbom_components": int(sbom), "last_scan": last_scan},
         "timeline": {"buckets": buckets, "series": series},
         "namespaces": namespaces,

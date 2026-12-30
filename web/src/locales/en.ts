@@ -177,6 +177,7 @@ export default {
         signedSome: "{n} not verified",
         signedNone: "no checks yet",
         vulns: "{cves} CVEs · {fixable} findings fixable",
+        unscanned: "{n} running images not scanned",
         ingestOk: "last event {age} ago",
         ingestStale: "stopped: last event {age} ago",
         ingestNever: "nothing received yet",

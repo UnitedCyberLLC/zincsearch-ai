@@ -29,6 +29,12 @@ def _ingest(db, report: dict, cluster: str | None = "microk8s", kind: str = "tri
     parsed = parse_report(kind, report)
     parsed.cluster = cluster
     repo.upsert_report(db, parsed, "test")
+
+
+def _ingest_open(db, report: dict, cluster: str | None = "microk8s") -> None:
+    """Ingest, then reopen what was auto-accepted: the approval workflow needs open findings without a fix."""
+    _ingest(db, report, cluster)
+    db.execute("UPDATE findings SET status='open', data = data - 'auto_accepted' WHERE data ? 'auto_accepted'")
     db.commit()
 
 
@@ -68,7 +74,8 @@ def test_trivy_counts_are_split_by_cluster_and_severity(db) -> None:
     _ingest(db, _trivy([("CVE-1", "CRITICAL", "3.0.2")]), cluster="edge")  # same image, other cluster: separate rows
     s = repo.trivy_by_cluster(db)
     by = {c["cluster"]: c for c in s["clusters"]}
-    assert (by["microk8s"]["critical"], by["microk8s"]["high"], by["microk8s"]["medium"], by["microk8s"]["low"]) == (1, 1, 1, 1)
+    assert (by["microk8s"]["critical"], by["microk8s"]["high"], by["microk8s"]["medium"], by["microk8s"]["low"]) == (1, 0, 1, 0)
+    assert by["microk8s"]["accepted"] == 2, "the two with no fix are accepted automatically"
     # of the critical and high ones, only CVE-1 has a fix, and its image is third-party: the fix waits on an upstream release
     assert (by["microk8s"]["fixable"], by["microk8s"]["deferred"]) == (0, 1)
     assert by["edge"]["critical"] == 1
@@ -80,10 +87,10 @@ def test_distinct_cves_and_images_are_counted_apart_from_findings(db) -> None:
     _ingest(db, _trivy([("CVE-1", "CRITICAL", "3.0.2"), ("CVE-2", "HIGH", None)], artifact="img-a:1"), cluster="microk8s")
     _ingest(db, _trivy([("CVE-1", "CRITICAL", "3.0.2")], artifact="img-b:1"), cluster="microk8s")
     t = repo.trivy_by_cluster(db)["totals"]
-    assert (t["critical"], t["high"]) == (2, 1)  # findings
-    assert (t["cves"], t["fixable_cves"], t["deferred_cves"], t["images"]) == (2, 0, 1, 2)  # third-party images: the one fix is deferred
+    assert (t["critical"], t["high"], t["accepted"]) == (2, 0, 1)  # findings; the unfixed one is accepted
+    assert (t["cves"], t["fixable_cves"], t["deferred_cves"], t["images"]) == (1, 0, 1, 2)  # third-party images: the one fix is deferred
     c = repo.trivy_by_cluster(db)["clusters"][0]
-    assert (c["cves"], c["fixable_cves"], c["deferred_cves"], c["images"]) == (2, 0, 1, 2) and c["last_scan"] is not None
+    assert (c["cves"], c["fixable_cves"], c["deferred_cves"], c["images"]) == (1, 0, 1, 2) and c["last_scan"] is not None
 
 
 def test_a_cve_open_in_two_clusters_is_one_cve_in_the_totals(db) -> None:
@@ -98,7 +105,7 @@ def test_rows_stored_before_clusters_existed_are_reported_under_the_configured_c
     monkeypatch.setenv("KUBESEARCH_CLUSTER_NAME", "microk8s")
     from kubesearch import config
     config.get_settings.cache_clear()
-    _ingest(db, _trivy([("CVE-1", "HIGH", None)]), cluster=None)
+    _ingest(db, _trivy([("CVE-1", "HIGH", "9.9")]), cluster=None)
     assert db.execute("SELECT cluster FROM findings").fetchone()["cluster"] is None
     assert [c["cluster"] for c in repo.trivy_by_cluster(db)["clusters"]] == ["microk8s"]
     assert repo.list_findings(db, cluster="microk8s")["total"] == 1
@@ -117,7 +124,7 @@ def _request(db, vuln="CVE-2", days=30, reason="No fixed release; not reachable"
 
 
 def test_a_finding_without_a_fix_can_be_accepted_by_someone_else_and_counts_move(db) -> None:
-    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    _ingest_open(db, _trivy([("CVE-2", "HIGH", None)]))
     req = _request(db)
     assert req["status"] == "pending" and req["payload"]["finding"]["vuln_id"] == "CVE-2"
     done = governance.decide(db, req["id"], True, BOB, "reviewed with the owner")
@@ -128,7 +135,7 @@ def test_a_finding_without_a_fix_can_be_accepted_by_someone_else_and_counts_move
 
 
 def test_the_requester_cannot_decide_their_own_request(db) -> None:
-    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    _ingest_open(db, _trivy([("CVE-2", "HIGH", None)]))
     req = _request(db)
     with pytest.raises(repo.Forbidden):
         governance.decide(db, req["id"], True, ALICE, "self approval")
@@ -139,7 +146,7 @@ def test_the_requester_cannot_decide_their_own_request(db) -> None:
 
 
 def test_self_approval_is_off_unless_enabled_and_then_needs_a_long_reason_and_is_audited(db) -> None:
-    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    _ingest_open(db, _trivy([("CVE-2", "HIGH", None)]))
     req = _request(db)
     with pytest.raises(repo.Forbidden):
         governance.decide(db, req["id"], True, ALICE, "a long enough reason for self approval", allow_self=False)
@@ -153,7 +160,7 @@ def test_self_approval_is_off_unless_enabled_and_then_needs_a_long_reason_and_is
 
 
 def test_the_waiver_length_is_capped(db) -> None:
-    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    _ingest_open(db, _trivy([("CVE-2", "HIGH", None)]))
     for days in (0, 91):
         with pytest.raises(repo.Conflict):
             _request(db, days=days)
@@ -161,7 +168,7 @@ def test_the_waiver_length_is_capped(db) -> None:
 
 
 def test_a_finding_that_has_a_fix_needs_an_explanation(db) -> None:
-    _ingest(db, _trivy([("CVE-1", "HIGH", "3.0.2")]))
+    _ingest_open(db, _trivy([("CVE-1", "HIGH", "3.0.2")]))
     with pytest.raises(repo.Conflict, match="fix exists"):
         _request(db, vuln="CVE-1")
     with pytest.raises(repo.Conflict, match="fix exists"):
@@ -171,7 +178,7 @@ def test_a_finding_that_has_a_fix_needs_an_explanation(db) -> None:
 
 
 def test_a_short_reason_and_a_second_request_are_refused(db) -> None:
-    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    _ingest_open(db, _trivy([("CVE-2", "HIGH", None)]))
     with pytest.raises(repo.Conflict):
         _request(db, reason="no")
     _request(db)
@@ -180,7 +187,7 @@ def test_a_short_reason_and_a_second_request_are_refused(db) -> None:
 
 
 def test_an_accepted_finding_reopens_when_the_waiver_ends(db) -> None:
-    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    _ingest_open(db, _trivy([("CVE-2", "HIGH", None)]))
     req = governance.decide(db, _request(db)["id"], True, BOB, "reviewed ok for now")
     db.execute("UPDATE governance_requests SET valid_until = now() - interval '1 minute' WHERE id=%s", (req["id"],))
     governance._expire(db)
@@ -190,7 +197,7 @@ def test_an_accepted_finding_reopens_when_the_waiver_ends(db) -> None:
 
 
 def test_revoking_reopens_the_finding_and_needs_a_reason(db) -> None:
-    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    _ingest_open(db, _trivy([("CVE-2", "HIGH", None)]))
     req = governance.decide(db, _request(db)["id"], True, BOB, "reviewed ok for now")
     with pytest.raises(repo.Conflict):
         governance.revoke(db, req["id"], BOB, "")
@@ -199,22 +206,22 @@ def test_revoking_reopens_the_finding_and_needs_a_reason(db) -> None:
 
 
 def test_approving_after_the_finding_was_fixed_is_refused(db) -> None:
-    _ingest(db, _trivy([("CVE-2", "HIGH", None), ("CVE-9", "LOW", None)]))
+    _ingest_open(db, _trivy([("CVE-2", "HIGH", None), ("CVE-9", "LOW", None)]))
     req = _request(db)
-    _ingest(db, _trivy([("CVE-9", "LOW", None)]))  # CVE-2 disappeared from the next report: resolved
+    _ingest_open(db, _trivy([("CVE-9", "LOW", None)]))  # CVE-2 disappeared from the next report: resolved
     with pytest.raises(repo.Conflict, match="no longer open"):
         governance.decide(db, req["id"], True, BOB, "reviewed ok")
 
 
 def test_a_reingest_keeps_an_accepted_finding_accepted(db) -> None:
-    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    _ingest_open(db, _trivy([("CVE-2", "HIGH", None)]))
     governance.decide(db, _request(db)["id"], True, BOB, "reviewed ok")
-    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    _ingest_open(db, _trivy([("CVE-2", "HIGH", None)]))
     assert db.execute("SELECT status FROM findings").fetchone()["status"] == "accepted"
 
 
 def test_every_decision_is_audited(db) -> None:
-    _ingest(db, _trivy([("CVE-2", "HIGH", None)]))
+    _ingest_open(db, _trivy([("CVE-2", "HIGH", None)]))
     governance.decide(db, _request(db)["id"], True, BOB, "reviewed ok")
     actions = [r["action"] for r in db.execute("SELECT action FROM audit_log WHERE subject_type='governance' ORDER BY id")]
     assert actions == ["risk_acceptance.request", "risk_acceptance.approve"]
@@ -307,7 +314,7 @@ def test_a_rate_limited_or_failed_lookup_keeps_the_last_known_release(db) -> Non
 def _two_packages(db) -> None:
     rep = _trivy([("CVE-10", "HIGH", None), ("CVE-11", "LOW", None), ("CVE-12", "HIGH", "3.0.9")])
     rep["Results"][0]["Vulnerabilities"].append({"VulnerabilityID": "CVE-20", "PkgName": "zlib", "InstalledVersion": "1.2", "Severity": "MEDIUM", "Title": "z"})
-    _ingest(db, rep)
+    _ingest_open(db, rep)
 
 
 def test_a_bulk_request_groups_unpatchable_findings_and_leaves_fixable_ones(db) -> None:
@@ -375,8 +382,8 @@ def test_fluent_bit_version_is_read_from_its_label_and_a_failure_is_unknown() ->
 
 
 def test_the_scanner_count_for_a_cluster_ignores_resolved_findings_and_other_clusters(db) -> None:
-    _ingest(db, _trivy([("CVE-1", "HIGH", None), ("CVE-2", "LOW", "1.2")]))
-    _ingest(db, _trivy([("CVE-9", "HIGH", None)], artifact="registry/other:1"), cluster="elsewhere")
+    _ingest_open(db, _trivy([("CVE-1", "HIGH", None), ("CVE-2", "LOW", "1.2")]))
+    _ingest_open(db, _trivy([("CVE-9", "HIGH", None)], artifact="registry/other:1"), cluster="elsewhere")
     assert repo.trivy_by_cluster(db, only="microk8s")["totals"]["total"] == 2
     assert repo.trivy_by_cluster(db)["totals"]["total"] == 3
 
@@ -395,7 +402,7 @@ def test_cve_lite_cli_json_is_parsed_one_finding_per_advisory() -> None:
 
 # ---------------------------------------------------------------- vulnerability trend and inventory
 def test_the_trend_counts_each_vulnerability_from_first_seen_until_it_resolves(db) -> None:
-    _ingest(db, _trivy([("CVE-1", "HIGH", None), ("CVE-2", "LOW", "1.2")]))
+    _ingest_open(db, _trivy([("CVE-1", "HIGH", None), ("CVE-2", "LOW", "1.2")]))
     db.execute("UPDATE findings SET first_seen = now() - interval '5 days'")
     db.execute("UPDATE findings SET status='resolved', resolved_at = now() - interval '2 days' WHERE vuln_id='CVE-2'")
     t = repo.vulnerability_trend(db, days=7, cluster="microk8s")
@@ -409,7 +416,7 @@ def test_the_trend_counts_each_vulnerability_from_first_seen_until_it_resolves(d
 
 
 def test_the_inventory_lists_scanned_images_with_open_counts_and_signature_state(db) -> None:
-    _ingest(db, _trivy([("CVE-1", "CRITICAL", "9.9"), ("CVE-2", "LOW", None)], artifact="registry/app:1"))
+    _ingest_open(db, _trivy([("CVE-1", "CRITICAL", "9.9"), ("CVE-2", "LOW", None)], artifact="registry/app:1"))
     inv = repo.inventory(db)
     (img,) = inv["items"]
     assert (img["target"], img["critical"], img["low"], img["fixable"], img["signed"], img["sbom"]) == ("registry/app:1", 1, 1, 0, None, False)
@@ -419,7 +426,7 @@ def test_the_inventory_lists_scanned_images_with_open_counts_and_signature_state
 
 def test_the_inventory_places_running_images_and_lists_unscanned_ones_without_counts(db, monkeypatch) -> None:
     monkeypatch.setattr(repo, "get_settings", lambda: SimpleNamespace(cluster_name="microk8s"))
-    report = _trivy([("CVE-1", "HIGH", None)], artifact="registry:5000/team/app:1.2")
+    report = _trivy([("CVE-1", "HIGH", "9.9")], artifact="registry:5000/team/app:1.2")
     report["Metadata"] = {"OS": {"Family": "alpine", "Name": "3.22"}}
     _ingest(db, report)
     running = [{"namespace": "shop", "resource": "Deployment/web", "component": "web", "image": "registry:5000/team/app:1.2"},
@@ -438,8 +445,8 @@ def test_an_update_note_matches_only_the_image_it_was_written_for(image: str, la
 
 # ---------------------------------------------------------------- retiring an image that no longer runs
 def test_retiring_an_image_closes_its_findings_and_is_audited(db) -> None:
-    _ingest(db, _trivy([("CVE-1", "HIGH", None)], artifact="registry/old:1"))
-    _ingest(db, _trivy([("CVE-2", "HIGH", None)], artifact="registry/new:2"))
+    _ingest_open(db, _trivy([("CVE-1", "HIGH", None)], artifact="registry/old:1"))
+    _ingest_open(db, _trivy([("CVE-2", "HIGH", None)], artifact="registry/new:2"))
     out = governance.retire_target(db, "registry/old:1", "Replaced by registry/new:2 on 2026-11-15", ALICE, default_cluster="microk8s")
     assert out == {"target": "registry/old:1", "retired": 1}
     st = {r["vuln_id"]: r["status"] for r in db.execute("SELECT vuln_id, status FROM findings").fetchall()}
@@ -449,8 +456,8 @@ def test_retiring_an_image_closes_its_findings_and_is_audited(db) -> None:
 
 
 def test_retiring_without_a_cluster_leaves_the_same_image_on_other_clusters_open(db) -> None:
-    _ingest(db, _trivy([("CVE-1", "HIGH", None)], artifact="registry/shared:1"), cluster="microk8s")
-    _ingest(db, _trivy([("CVE-1", "HIGH", None)], artifact="registry/shared:1"), cluster="other")
+    _ingest_open(db, _trivy([("CVE-1", "HIGH", None)], artifact="registry/shared:1"), cluster="microk8s")
+    _ingest_open(db, _trivy([("CVE-1", "HIGH", None)], artifact="registry/shared:1"), cluster="other")
     out = governance.retire_target(db, "registry/shared:1", "Replaced on the default cluster only", ALICE, default_cluster="microk8s")
     assert out["retired"] == 1
     st = {r["cluster"]: r["status"] for r in db.execute("SELECT cluster, status FROM findings").fetchall()}
@@ -458,7 +465,7 @@ def test_retiring_without_a_cluster_leaves_the_same_image_on_other_clusters_open
 
 
 def test_retiring_needs_a_reason_an_approving_credential_and_something_open(db) -> None:
-    _ingest(db, _trivy([("CVE-1", "HIGH", None)], artifact="registry/old:1"))
+    _ingest_open(db, _trivy([("CVE-1", "HIGH", None)], artifact="registry/old:1"))
     with pytest.raises(governance.Conflict):
         governance.retire_target(db, "registry/old:1", "short", ALICE)
     with pytest.raises(governance.Forbidden):  # a read-scope API token may not retire an image

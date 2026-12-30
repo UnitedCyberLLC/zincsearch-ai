@@ -222,8 +222,13 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
 
     @app.get("/v1/overview", tags=["status"])
     def overview(hours: int = Query(6, ge=1, le=720), _: Identity = Depends(current_identity)) -> dict[str, Any]:
+        try:
+            running = {w["image"] for w in svc.kube.workload_images()} if svc.kube is not None and hasattr(svc.kube, "workload_images") else set()
+        except Exception:  # noqa: BLE001 - the Overview still loads; without the list every image on record is counted
+            log.warning("overview: could not list running pods", exc_info=True)
+            running = set()
         with db.connection() as conn, conn.transaction():
-            return repo.overview(conn, hours)
+            return repo.overview(conn, hours, running)
 
     @app.get("/v1/alerts", tags=["alerts"])
     def alerts(status: str | None = Query(None, pattern="^(open|acknowledged|resolved|suppressed)$"), severity: str | None = Query(None, pattern="^(critical|high|medium|low|info)$"),
@@ -470,7 +475,9 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
 
         def store_it() -> dict[str, Any]:
             with db.connection() as conn, conn.transaction():
-                return repo.upsert_report(conn, parsed, who.actor)
+                stored = repo.upsert_report(conn, parsed, who.actor)
+                governance.sync_no_fix_acceptances(conn)
+                return stored
 
         result = await asyncio.to_thread(store_it)
         result["zinc_indexed"], result["zinc_error"] = None, None

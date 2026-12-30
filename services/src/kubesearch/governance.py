@@ -47,6 +47,55 @@ def _expire(conn: Conn) -> None:
         db.audit(conn, "system", "risk_acceptance.expired", "governance", r["id"], {"finding": r["subject"]})
 
 
+AUTO_ACTOR = "policy:no-fix"
+AUTO_PREFIX = "auto:no-fix:"
+AUTO_REASON = "No fixed version exists, so the vulnerability is accepted automatically (no-fix policy). It reopens when a fix is published."
+
+
+def sync_no_fix_acceptances(conn: Conn) -> dict[str, int]:
+    """Keep one approved risk-acceptance record per (cluster, package) for the findings accepted because they have no fix.
+
+    The findings are accepted at ingest (repo.upsert_report, marker `auto_accepted`). This gives them a record in the same
+    table and shape as a person's bulk acceptance, decided by `policy:no-fix`, with no end date: it ends when the fix
+    appears (the finding reopens and drops out of the group) or the finding disappears from the scan. A group with no
+    findings left is expired. Safe to run repeatedly."""
+    rows = conn.execute(
+        "SELECT * FROM findings WHERE scanner IN ('trivy','grype') AND kind='vulnerability' AND status='accepted' AND data ? 'auto_accepted' "
+        "AND coalesce(fixed_version,'') = ''").fetchall()
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for f in rows:
+        groups.setdefault((f["cluster"] or "-", f["component"] or "-"), []).append(f)
+    existing = {r["subject"]: r for r in conn.execute(
+        "SELECT * FROM governance_requests WHERE kind='risk_acceptance' AND status='approved' AND subject LIKE %s", (AUTO_PREFIX + "%",)).fetchall()}
+    created = updated = 0
+    for (cl, comp), fs in sorted(groups.items()):
+        subject = f"{AUTO_PREFIX}{cl}:{comp}"[:200]
+        top = min(fs, key=lambda f: (_SEV_RANK.get(f["severity"], 9), f["vuln_id"] or ""))
+        by_sev: dict[str, int] = {}
+        for f in fs:
+            by_sev[f["severity"]] = by_sev.get(f["severity"], 0) + 1
+        payload = {"finding": {k: top[k] for k in _SNAPSHOT}, "days": 0, "has_fix": False, "fix_unusable_reason": None, "auto": "no_fix",
+                   "fingerprints": sorted(f["fingerprint"] for f in fs),
+                   "group": {"cluster": None if cl == "-" else cl, "component": comp, "count": len(fs), "by_severity": by_sev,
+                             "images": sorted({f["target"] for f in fs})[:20]}}
+        cur = existing.pop(subject, None)
+        if cur is None:
+            row = conn.execute(
+                "INSERT INTO governance_requests (kind, subject, payload, reason, requested_by, status, decided_by, decided_at, decision_reason, request_expires_at) "
+                "VALUES ('risk_acceptance',%s,%s,%s,%s,'approved',%s,now(),%s,now()) RETURNING id",
+                (subject, Jsonb(payload), AUTO_REASON, AUTO_ACTOR, AUTO_ACTOR, AUTO_REASON)).fetchone()
+            assert row is not None
+            db.audit(conn, AUTO_ACTOR, "risk_acceptance.auto", "governance", row["id"], {"group": subject, "findings": len(fs)})
+            created += 1
+        elif cur["payload"] != payload:
+            conn.execute("UPDATE governance_requests SET payload=%s WHERE id=%s", (Jsonb(payload), cur["id"]))
+            updated += 1
+    for cur in existing.values():  # no accepted no-fix findings left in this group
+        conn.execute("UPDATE governance_requests SET status='expired' WHERE id=%s", (cur["id"],))
+        db.audit(conn, AUTO_ACTOR, "risk_acceptance.expired", "governance", cur["id"], {"group": cur["subject"], "why": "no no-fix findings left"})
+    return {"created": created, "updated": updated, "expired": len(existing)}
+
+
 def request_risk_acceptance(conn: Conn, fingerprint: str, reason: str, days: int, fix_unusable_reason: str | None,
                             who: Identity, settings: Settings) -> dict[str, Any]:
     reason = reason.strip()
