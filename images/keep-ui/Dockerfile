@@ -10,7 +10,12 @@ RUN apk upgrade --no-cache \
  && cd /tmp && npm pack next@15.5.29 --silent >/dev/null && tar xzf next-15.5.29.tgz \
  && rm -rf /app/node_modules/next && mv package /app/node_modules/next && rm -rf /tmp/next-15.5.29.tgz \
  && for spec in browserslist@4.28.7 fast-uri@3.1.7 immutable@5.1.8 nanoid@3.3.18 serialize-javascript@7.0.3 source-map-js@1.2.2; do \
-      n=${spec%@*}; rm -rf /tmp/package; npm pack "$spec" --silent >/dev/null && tar xzf "$n"-*.tgz && rm -rf "/app/node_modules/$n" && mv package "/app/node_modules/$n" && rm -f /tmp/*.tgz; \
+      n=${spec%@*}; v=${spec##*@}; rm -rf /tmp/package; \
+      npm pack "$spec" --silent >/dev/null || exit 1; \
+      tar xzf "$n"-*.tgz || exit 1; \
+      rm -rf "/app/node_modules/$n" && mv package "/app/node_modules/$n" || exit 1; \
+      rm -f /tmp/*.tgz; \
+      [ "$(node -p "require('/app/node_modules/$n/package.json').version")" = "$v" ] || { echo "$n is not $v" >&2; exit 1; }; \
     done \
  && rm -rf /root/.npm \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
