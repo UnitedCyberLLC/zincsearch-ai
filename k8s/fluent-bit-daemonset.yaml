@@ -53,8 +53,9 @@ spec:
         - operator: Exists
       containers:
         - name: fluent-bit
-          # Fluent Bit v5.2.0 (rolled out 2026-11-15), pinned by digest. Trivy: 34 fixable HIGH, no CRITICAL (v5.1.4 had 1 CRITICAL and 39).
-          image: fluent/fluent-bit@sha256:8db4e4fc1009fd6dabac7e6a3366ad006ca0c3a140ea938db79044d52964943d
+          # Fluent Bit v5.2.2 (published 2026-12-15), pinned by digest. Trivy 2026-12-30: 16 HIGH, none fixable, no CRITICAL (v5.2.1 had 20 HIGH, 4 fixable).
+          # Not rolled out until the manifests are published to the Flux OCI artifact.
+          image: fluent/fluent-bit@sha256:eea52a2acac36efb36a1c19b14adce3b739ac2fe75aaa1a2cb6947a314db4caa
           imagePullPolicy: IfNotPresent
           env:
             - name: KUBESEARCH_INGEST_TOKEN

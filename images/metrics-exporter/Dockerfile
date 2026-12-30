@@ -1,4 +1,4 @@
-FROM docker.io/rocm/device-metrics-exporter@sha256:bdfc644bb8d4d07d9a0c31dda3e0d463101f48170548c5a7e7f7066c253fa813
+FROM docker.io/rocm/device-metrics-exporter@sha256:435f01bb20470c905f65e5fa09756210030a96fd6c9c17ab1a0c4fb5cda9185c
 USER root
 RUN microdnf -y update && microdnf clean all
 USER root
