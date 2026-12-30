@@ -26,7 +26,7 @@ MODE="both"
 TOKEN_FILE="${KUBESEARCH_TOKEN_FILE:-$HOME/.config/unitedcyber/kubesearch-ingest.token}"
 TOKEN_TTL="${KUBESEARCH_TOKEN_TTL_HOURS:-2160}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-# Prefer the image-signing key (scripts/sign-images.sh); fall back to the BOM key
+# Prefer an image-signing key if one is present; fall back to the BOM key
 COSIGN_PUB="${KUBESEARCH_COSIGN_PUB:-$ROOT/ai-bom/image-signing.pub}"
 [ -f "$COSIGN_PUB" ] || COSIGN_PUB="$ROOT/ai-bom/cosign.pub"
 

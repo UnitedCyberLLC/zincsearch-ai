@@ -1165,6 +1165,22 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-060: First-party images are not signed until the open vulnerabilities are fixed
+
+| | |
+|---|---|
+| **Status** | Accepted; supersedes ADR-056 and the signing parts of ADR-040 |
+| **Date** | 2026-12-29 |
+| **Deciders** | The platform owner ("remove the option to sign images as we need to get the vulnerabilities fixed first") |
+
+- Context: ADR-056 signed every first-party image at build time and on a ten-minute timer. Signing adds a step to every image fix while the open critical and high vulnerabilities are the priority.
+- Decision: `scripts/build-image.sh` builds and pushes only and prints the digest pin. `scripts/sign-images.sh` and the `kubesearch-sign-images` timer and service are removed. The patch agent's `--use OLD=NEW` no longer requires a signature; its other gates (one digest, same first-party repository, fewer fixable findings, smoke check with rollback) are unchanged.
+- Flux artifact: `scripts/flux_publish.sh` pushes unsigned, and `spec.verify` is removed from the OCIRepository `kubesearch-manifests` (manifest and live object). The Secret `cosign-pub` and `gitops/flux-artifact.pub` stay. The BOM signature is held by ADR-058 and unchanged. `scripts/scan-cluster-images.sh` still reports whether an image verifies, so first-party images will show as unsigned.
+- Consequences: Positive: no signing step on an image fix. Negative: nothing proves a first-party image came from this build, and signatures already made are no longer refreshed for new digests. Revisit signing, and admission-time verification, once the fixable critical and high count is zero.
+- Rollback: restore `scripts/sign-images.sh`, the two systemd units and the signing in `scripts/flux_publish.sh` from git history, re-add the call in `scripts/build-image.sh`, then restore `verify: {provider: cosign, secretRef: {name: cosign-pub}}` in `gitops/flux-sync.yaml` and apply it.
+
+---
+
 ## ADR-062: Four secret-scan matches in the Keep UI image are ignored by rule and path
 
 | | |
