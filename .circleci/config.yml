@@ -1,0 +1,52 @@
+version: 2.1
+
+executors:
+  golang:
+    docker:
+      - image: cimg/go:1.23.0
+  security:
+    docker:
+      - image: cimg/base:current
+
+jobs:
+  build-and-test:
+    executor: golang
+    steps:
+      - checkout
+      - run:
+          name: Run Go Tests
+          command: |
+            go version
+            go test ./... -short
+
+  security-scan:
+    executor: security
+    environment:
+      TRIVY_VERSION: 0.77.0
+    steps:
+      - checkout
+      - run:
+          name: Install Trivy (checksum verified)
+          command: |
+            base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
+            tgz="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+            curl -fsSL -o "/tmp/${tgz}" "${base}/${tgz}"
+            curl -fsSL -o /tmp/trivy_checksums.txt "${base}/trivy_${TRIVY_VERSION}_checksums.txt"
+            (cd /tmp && grep " ${tgz}\$" trivy_checksums.txt | sha256sum -c -)
+            sudo tar -xzf "/tmp/${tgz}" -C /usr/local/bin trivy
+            trivy --version
+      - run:
+          name: Trivy filesystem scan (vulnerabilities and secrets)
+          # Fails on any HIGH or CRITICAL finding that has a fixed version, or any secret. CVEs listed in .trivyignore are skipped.
+          # promptfooconfig.yaml holds sample credentials for the redaction evaluation, so that one file is not scanned.
+          command: |
+            trivy fs --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed \
+              --skip-dirs node_modules,.git --skip-files evaluations/promptfoo/promptfooconfig.yaml \
+              --exit-code 1 .
+
+workflows:
+  version: 2
+  kubesearch-ai-pipeline:
+    jobs:
+      - build-and-test
+      - security-scan
