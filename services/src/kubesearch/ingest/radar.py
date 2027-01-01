@@ -76,10 +76,15 @@ def parse(report: Any, target: str | None = None) -> ParsedReport:
     d = as_dict(report, "radar")
     if "issues" not in d:
         raise ReportError("radar: not a Radar issues report (no issues list)")
+    issues = d["issues"]
+    if issues is None and d.get("total") == 0:  # a healthy cluster may answer null, but only together with an explicit total of 0
+        issues = []
+    if not isinstance(issues, list):
+        raise ReportError("radar: the issues field is not a list")
     tgt = target or "k8s:cluster"
     findings: list[FindingIn] = []
     alerts: list[AlertIn] = []
-    for r in as_list(d.get("issues")):
+    for r in issues:
         if not isinstance(r, dict):
             continue
         kind = text(r.get("kind"), 80) or "Unknown"
@@ -106,5 +111,18 @@ def parse(report: Any, target: str | None = None) -> ParsedReport:
                 )
             )
     total = d.get("total")
-    unchecked = [text(u, 100) for u in as_list(d.get("unchecked_sources")) if isinstance(u, (str, int))]
-    return ParsedReport(scanner="radar", target=tgt, findings=findings, alerts=alerts, meta={"problems": total if isinstance(total, int) else None, "unchecked_sources": unchecked})
+    matched = d.get("total_matched")
+    # Radar lists sources it could not read (Helm, when its read-only access is denied) as {"source": ..., "reason": ...}.
+    unchecked = []
+    for u in as_list(d.get("unchecked_sources")):
+        if isinstance(u, dict):
+            unchecked.append(text(f"{u.get('source')}: {u.get('reason')}", 100))
+        elif isinstance(u, (str, int)):
+            unchecked.append(text(u, 100))
+    # Fewer issues returned than Radar matched means the list was cut short, so it cannot say what has gone away.
+    expected = max((n for n in (total, matched) if isinstance(n, int)), default=len(issues))
+    complete = expected <= len(issues)
+    return ParsedReport(
+        scanner="radar", target=tgt, findings=findings, alerts=alerts,
+        meta={"problems": total if isinstance(total, int) else None, "unchecked_sources": unchecked, "complete": complete},
+    )

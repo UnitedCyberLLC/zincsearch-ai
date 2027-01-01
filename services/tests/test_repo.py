@@ -428,6 +428,25 @@ def test_empty_or_invalid_report_resolves_nothing(db):
     assert next(iter(states(db).values())) == ("open", 0)
 
 
+def test_a_report_cut_short_resolves_nothing(db):
+    ingest(db, _oom("checkout-7d9f8b6c4-x2k9p"), _CHATTER)
+    with db.transaction():
+        repo.upsert_report(db, parse_report("radar", {"issues": [_CHATTER], "total": 1, "total_matched": 2}), "token:radar")
+        repo.upsert_report(db, parse_report("radar", {"issues": [_CHATTER], "total": 1, "total_matched": 2}), "token:radar")
+    assert states(db)["Pod shop/checkout-7d9f8b6c4-x2k9p"] == ("open", 0)  # not counted as missed, not resolved
+    assert {r["status"] for r in db.execute("SELECT status FROM findings WHERE scanner='radar' AND component LIKE 'Pod/%'")} == {"open"}
+
+
+def test_another_clusters_radar_report_does_not_age_this_clusters_alerts(db):
+    ingest(db, _oom("checkout-7d9f8b6c4-x2k9p"))
+    for _ in range(3):
+        with db.transaction():
+            p = parse_report("radar", {"issues": [_CHATTER], "total": 1})
+            p.cluster = "edge"
+            repo.upsert_report(db, p, "token:radar")
+    assert states(db)["Pod shop/checkout-7d9f8b6c4-x2k9p"] == ("open", 0)
+
+
 def test_other_source_alerts_untouched(db):
     for src, fp in (("agent", "agent:a"), ("cosign", "cosign:unsigned:r|"), ("trivy", "t1")):
         repo.upsert_alert(db, alert(fingerprint=fp, source=src, severity="high", title=f"{src} alert"), "t")

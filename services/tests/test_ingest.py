@@ -153,9 +153,22 @@ def test_radar_alert_fingerprints_are_stable():
 
 def test_radar_empty_and_invalid():
     assert radar.parse({"issues": [], "total": 0}).findings == []
-    assert radar.parse({"issues": None}).findings == []
-    with pytest.raises(ReportError):
-        radar.parse({"hello": "world"})
+    assert radar.parse({"issues": None, "total": 0}).findings == []
+    for bad in ({"hello": "world"}, {"issues": None}, {"issues": "oops"}, {"issues": {"a": 1}}):
+        with pytest.raises(ReportError):
+            radar.parse(bad)
+
+
+def test_radar_marks_a_cut_short_report_incomplete_and_reads_unchecked_sources():
+    full = radar.parse(load("radar.json"))
+    assert full.meta["complete"] is True
+    assert full.meta["unchecked_sources"] == ["prometheus"]
+    objects = radar.parse({"issues": [], "total": 0, "unchecked_sources": [{"source": "helm", "reason": "caller_access_denied"}]})
+    assert objects.meta["unchecked_sources"] == ["helm: caller_access_denied"]  # Radar sends objects; a permanent helm denial is not incomplete
+    assert objects.meta["complete"] is True
+    issues = load("radar.json")["issues"]
+    assert radar.parse({"issues": issues[:1], "total": 1, "total_matched": 4}).meta["complete"] is False
+    assert radar.parse({"issues": issues[:1], "total": 4}).meta["complete"] is False
 
 
 # ------------------------------------------------------------------ dispatch and text hygiene

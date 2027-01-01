@@ -131,6 +131,17 @@ class Proc:
         self.returncode, self.stdout, self.stderr = code, out, err
 
 
+@pytest.fixture
+def _configured_cluster(monkeypatch):
+    """Radar housekeeping only runs for the configured cluster, which these tests report as."""
+    from kubesearch import config
+    monkeypatch.setenv("KUBESEARCH_CLUSTER_NAME", "microk8s")
+    config.get_settings.cache_clear()
+    yield
+    monkeypatch.undo()
+    config.get_settings.cache_clear()
+
+
 def _report(db, body=None, target="k8s:cluster", cluster="microk8s"):
     from kubesearch.ingest import parse_report
     parsed = parse_report("radar", body if body is not None else json.loads((FIX / "radar.json").read_text()), target)
@@ -163,6 +174,7 @@ def test_a_radar_report_never_closes_another_clusters_findings(db):
     assert db.execute("SELECT status FROM findings WHERE fingerprint='elsewhere'").fetchone()["status"] == "open"
 
 
+@pytest.mark.usefixtures("_configured_cluster")
 def test_radar_alerts_resolve_after_two_reports_without_them(db):
     _report(db)
     ids = [a["id"] for a in repo.list_alerts(db)["items"]]

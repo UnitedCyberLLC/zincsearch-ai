@@ -17,11 +17,13 @@ TOKEN_FILE="${KUBESEARCH_TOKEN_FILE:-$HOME/.config/unitedcyber/kubesearch-ingest
 DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
 
 tmp="$(mktemp)"; trap 'rm -f "$tmp"' EXIT
-curl -fsS --max-time 30 "${RADAR_URL%/}/api/issues" -o "$tmp" \
+curl -fsS --max-time 30 "${RADAR_URL%/}/api/issues?limit=1000" -o "$tmp" \
   || { echo "cannot read Radar at $RADAR_URL (is radar-port-forward.service running?)" >&2; exit 1; }
 count="$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(len(d["issues"]))' "$tmp")" \
   || { echo "Radar did not return an issues list" >&2; exit 1; }
 echo "Radar reports $count issue(s)"
+matched="$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("total_matched") or 0)' "$tmp")"
+[ "$matched" -le "$count" ] || echo "warning: Radar matched $matched issues but returned $count; the console will not close anything from this report" >&2
 [ "$DRY" = 1 ] && exit 0
 
 if [ -z "${KUBESEARCH_TOKEN:-}" ] && [ -s "$TOKEN_FILE" ]; then KUBESEARCH_TOKEN="$(cat "$TOKEN_FILE")"; fi

@@ -166,17 +166,19 @@ def upsert_report(conn: Conn, parsed: ParsedReport, actor: str, source: str = "i
         ).fetchone()
         inserted += 1 if row and row["inserted"] else 0
         updated += 0 if row and row["inserted"] else 1
+    # A report that says it is incomplete (Radar returned fewer issues than it matched) cannot say what has gone away.
+    complete = parsed.meta.get("complete", True) is not False
     resolved = conn.execute(
         # Scoped to this report's cluster, so one cluster's report never closes another's findings. Rows stored before
         # clusters existed (NULL) are replaced by the first report that names a cluster.
         "UPDATE findings SET status='resolved', resolved_at=now() WHERE scanner=%s AND target=%s AND (status='open' OR (status='accepted' AND (scanner='owasp-cve-lite' OR data ? 'auto_accepted'))) AND source=%s "
         "AND (cluster IS NULL OR cluster = %s) AND NOT (fingerprint = ANY(%s))",
         (parsed.scanner, parsed.target, source, parsed.cluster, fps),
-    ).rowcount
+    ).rowcount if complete else 0
     alert_ids = []
     for a in parsed.alerts:
         alert_ids.append(upsert_alert(conn, a, actor)[0])
-    if parsed.scanner == "radar":
+    if parsed.scanner == "radar" and complete:
         _radar_housekeeping(conn, parsed, [a.fingerprint for a in parsed.alerts], actor)
     if parsed.tool_version:  # the report itself says which version produced it
         conn.execute(
@@ -198,6 +200,10 @@ def _radar_housekeeping(conn: Conn, parsed: ParsedReport, fps: list[str], actor:
     """
     # Only the cluster-wide report is complete; a namespace-scoped or custom-target report sees a subset and must not close the rest.
     if not parsed.findings or parsed.target != "k8s:cluster":
+        return
+    # Alerts carry no cluster, so housekeeping is only safe for the configured cluster's report: another cluster's report would
+    # otherwise count every alert of this one as missed.
+    if parsed.cluster and parsed.cluster != get_settings().cluster_name:
         return
     conn.execute(
         "UPDATE alerts SET missed = missed + 1 WHERE source='radar' AND status IN ('open','acknowledged','suppressed') AND NOT (fingerprint = ANY(%s))",
