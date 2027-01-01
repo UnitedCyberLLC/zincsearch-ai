@@ -55,7 +55,8 @@ rules:
     resources: ["horizontalpodautoscalers"]
     verbs: ["list"]
 ---
-# What k8sgpt's analyzers read. Read-only, and deliberately without Secrets.
+# What the agent reads from the cluster (workload images for the summaries). Read-only, and deliberately without Secrets.
+# Cluster health comes from Radar, whose report a host-side script sends to the console (scripts/report-radar.sh).
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -198,7 +199,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: core
-          image: localhost:32000/kubesearch-services@sha256:1ec203f258d609e105acbbbe53af881e0ec5dad605ee2c73a0c0e1b9ca551721
+          image: localhost:32000/kubesearch-services@sha256:e11b85372bbd93b5688f89424efd1f4094718ed319ec49744f8d3f6d96516cd2
           imagePullPolicy: IfNotPresent
           args: []
           # Alert channels: the optional kubesearch-integrations Secret (see k8s/README.md). Absent means no channel is on.
@@ -251,7 +252,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: agent
-          image: localhost:32000/kubesearch-services@sha256:1ec203f258d609e105acbbbe53af881e0ec5dad605ee2c73a0c0e1b9ca551721
+          image: localhost:32000/kubesearch-services@sha256:e11b85372bbd93b5688f89424efd1f4094718ed319ec49744f8d3f6d96516cd2
           imagePullPolicy: IfNotPresent
           command: ["kubesearch-agent"]
           args: ["run"]
@@ -259,9 +260,6 @@ spec:
           # channel names (KUBESEARCH_NOTIFY_CHANNELS in kubesearch-config) and never the webhook URLs or API keys.
           envFrom: [{configMapRef: {name: kubesearch-config}}]
           env:
-            # k8sgpt writes its settings under $HOME; the root filesystem is read-only, so point it at the tmp volume.
-            - {name: HOME, value: /tmp}
-            - {name: XDG_CONFIG_HOME, value: /tmp}
             # Stable name so pod rollouts update one row in the agents table instead of leaving stale pod names behind.
             - {name: KUBESEARCH_AGENT_NAME, value: kubesearch-agent}
             - name: KUBESEARCH_DATABASE_URL
@@ -318,7 +316,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: mcp
-          image: localhost:32000/kubesearch-services@sha256:1ec203f258d609e105acbbbe53af881e0ec5dad605ee2c73a0c0e1b9ca551721
+          image: localhost:32000/kubesearch-services@sha256:e11b85372bbd93b5688f89424efd1f4094718ed319ec49744f8d3f6d96516cd2
           imagePullPolicy: IfNotPresent
           command: ["kubesearch-mcp"]
           args: ["--transport", "http"]

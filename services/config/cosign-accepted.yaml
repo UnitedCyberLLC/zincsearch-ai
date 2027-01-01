@@ -26,9 +26,6 @@
 - repo: fluent/fluent-bit
   reason: "Pinned by digest, read-only log tail. No signature from our key. Pinned by digest or low privilege; mirror-and-sign is planned. Approved by: owner, 2026-12-12 (CKS review)."
   expires: 2027-01-11
-- repo: ghcr.io/k8sgpt-ai/k8sgpt
-  reason: "Pinned by digest, behind its NetworkPolicy. No signature from our key. Pinned by digest or low privilege; mirror-and-sign is planned. Approved by: owner, 2026-12-12 (CKS review)."
-  expires: 2027-01-11
 - repo: ghcr.io/mlflow/mlflow
   reason: "Pinned by tag and digest, behind ingress with auth. No signature from our key. Pinned by digest or low privilege; mirror-and-sign is planned. Approved by: owner, 2026-12-12 (CKS review)."
   expires: 2027-01-11
