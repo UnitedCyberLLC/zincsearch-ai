@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily, refresh the KEV and Vulnrichment data behind the Security page
+
+[Timer]
+OnCalendar=*-*-* 06:30:00
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

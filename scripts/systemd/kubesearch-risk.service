@@ -1,0 +1,10 @@
+[Unit]
+Description=Fetch CISA KEV and Vulnrichment data for open CVEs and send it to KubeSearch (BOD 26-04)
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=%h/ai-observability/kubesearch-ai
+ExecStart=%h/ai-observability/kubesearch-ai/scripts/report-risk-enrichment.sh
+TimeoutStartSec=15min
+Nice=10
