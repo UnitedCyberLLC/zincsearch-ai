@@ -2,7 +2,7 @@
 # Report the versions of the tools installed on THIS host to the console (Integrations page).
 # The cluster cannot run Trivy, Grype or cosign itself, so it only learns their versions when something reports them.
 #
-#   KUBESEARCH_TOKEN=<token with ingest scope> scripts/report-tool-versions.sh [--dry-run]
+#   scripts/report-tool-versions.sh [--dry-run]   # uses the saved ingest token; or KUBESEARCH_TOKEN=<token with ingest scope>
 #
 # Reads only `<tool> version` output. A tool that is not installed is skipped, never guessed.
 set -euo pipefail
@@ -13,6 +13,8 @@ API_URL="${SERVER%/}"
 PATH="$PATH:$HOME/go/bin"
 DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
 AUTH=()
+TOKEN_FILE="${KUBESEARCH_TOKEN_FILE:-$HOME/.config/unitedcyber/kubesearch-ingest.token}"  # saved by scan-cluster-images.sh --setup-token
+if [ -z "${KUBESEARCH_TOKEN:-}" ] && [ -s "$TOKEN_FILE" ]; then KUBESEARCH_TOKEN="$(cat "$TOKEN_FILE")"; fi
 if [ "$DRY" != 1 ]; then
   if [ -n "${KUBESEARCH_TOKEN:-}" ]; then
     AUTH=(-H "Authorization: Bearer $KUBESEARCH_TOKEN")
@@ -34,7 +36,6 @@ declare -A CMD=(
   [cosign]="cosign version"
   [cyclonedx]="cyclonedx --version"
   [owasp-cve-lite]="cve-lite --version"
-  [flux]="flux --version"
 )
 ok=0
 for tool in "${!CMD[@]}"; do
