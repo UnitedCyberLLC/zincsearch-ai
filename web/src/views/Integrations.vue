@@ -3,7 +3,6 @@
     <header class="ks-pagehead">
       <div>
         <h1 class="ks-page-title">{{ t("ks.integrations.title") }}</h1>
-        <p class="ks-pagehead__sub">{{ t("ks.integrations.subtitle") }}</p>
       </div>
       <div class="ks-pagehead__acts">
         <span v-if="lastChecked" class="ks-muted" data-cy="last-checked">{{ t("ks.integrations.lastChecked", { time: lastChecked }) }}</span>
@@ -13,10 +12,46 @@
 
     <ks-state :loading="loading" :loaded="true" :error="error" @retry="reloadAll" />
 
-    <section v-for="g in groups" :key="g.id" class="ks-igroup" :aria-labelledby="`ig-${g.id}`">
+    <section v-for="g in groups" :key="g.id" class="ks-igroup ks-igroup--compact" :aria-labelledby="`ig-${g.id}`">
       <h2 :id="`ig-${g.id}`" class="ks-igroup__title">{{ g.title }}</h2>
-      <div class="ks-igrid">
-        <article v-for="c in g.cards" :key="c.id" class="ks-icard" :data-cy="`integration-${c.id}`">
+      <div class="ks-itiles">
+        <article
+          v-for="c in g.cards"
+          :key="c.id"
+          class="ks-itile"
+          :class="`ks-itile--${c.state}`"
+          :data-cy="`integration-${c.id}`"
+          role="button"
+          tabindex="0"
+          :title="c.desc"
+          @click="detailId = c.id"
+          @keydown.enter.prevent="detailId = c.id"
+          @keydown.space.prevent="detailId = c.id"
+        >
+          <q-icon :name="c.icon" size="20px" class="ks-itile__icon" aria-hidden="true" />
+          <div class="ks-itile__main">
+            <h3 class="ks-itile__title">{{ c.title }}</h3>
+            <div v-if="c.tool" class="ks-itile__ver ks-mono" :data-cy="`version-${c.id}`">{{ c.tool.installed || t("ks.integrations.unknownVersion") }}<template v-if="c.tool.latest && c.tool.latest !== c.tool.installed"> → {{ c.tool.latest }}</template></div>
+            <div v-else class="ks-itile__ver ks-muted">{{ stateLabel(c.state) }}</div>
+          </div>
+          <div class="ks-itile__badges">
+            <span class="ks-badge" :class="`ks-badge--${c.state}`">{{ stateLabel(c.state) }}</span>
+            <span v-if="c.tool && c.tool.status !== 'current'" class="ks-badge" :class="`ks-badge--${toolBadge(c.tool.status)}`" :data-cy="`status-${c.id}`">{{ t(`ks.integrations.toolStatus.${c.tool.status}`) }}</span>
+            <span v-else-if="c.tool" class="ks-sr" :data-cy="`status-${c.id}`">{{ t(`ks.integrations.toolStatus.${c.tool.status}`) }}</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div v-if="upgradeRequests.length" class="ks-irequests">
+      <q-btn flat dense no-caps color="primary" icon="pending_actions" :label="t('ks.integrations.upgradeRequests') + ' (' + upgradeRequests.length + ')'" data-cy="open-upgrade-requests" @click="requestsOpen = true" />
+    </div>
+
+    <q-dialog :model-value="!!detailCard" @update:model-value="(v: boolean) => { if (!v) detailId = null; }">
+      <q-card class="ks-dialog ks-idetail">
+        <q-card-section v-if="detailCard">
+          <template v-for="c in [detailCard]" :key="c.id">
+          <article class="ks-icard" :data-cy="`detail-${c.id}`">
           <header class="ks-icard__head">
             <q-icon :name="c.icon" size="22px" class="ks-icard__icon" aria-hidden="true" />
             <h3 class="ks-icard__title">{{ c.title }}</h3>
@@ -71,11 +106,17 @@
             <pre class="ks-code ks-mono" tabindex="0">{{ c.setup }}</pre>
             <q-btn flat dense no-caps color="primary" icon="content_copy" :label="copied === c.id ? t('ks.integrations.copied') : t('ks.integrations.copy')" @click="c.setup && copy(c.id, c.setup)" />
           </div>
-        </article>
-      </div>
-    </section>
+          </article>
+          </template>
+        </q-card-section>
+        <q-card-actions align="right"><q-btn flat no-caps :label="t('ks.tokens.done')" @click="detailId = null" /></q-card-actions>
+      </q-card>
+    </q-dialog>
 
-    <section v-if="upgradeRequests.length" class="ks-panel q-mt-lg" data-cy="upgrade-requests">
+    <q-dialog v-model="requestsOpen">
+      <q-card class="ks-dialog ks-idetail">
+        <q-card-section>
+    <section data-cy="upgrade-requests">
       <header class="ks-panel__head"><h2 class="ks-panel__title">{{ t("ks.integrations.upgradeRequests") }}</h2></header>
       <article v-for="r in upgradeRequests" :key="r.id" class="ks-urequest">
         <div class="ks-urequest__main">
@@ -97,6 +138,11 @@
       </article>
       <p class="ks-icard__note q-pa-md">{{ t("ks.integrations.upgradeNote") }}</p>
     </section>
+
+        </q-card-section>
+        <q-card-actions align="right"><q-btn flat no-caps :label="t('ks.tokens.done')" @click="requestsOpen = false" /></q-card-actions>
+      </q-card>
+    </q-dialog>
 
     <q-dialog v-model="upgrade.open" persistent>
       <q-card class="ks-dialog ks-connect" data-cy="upgrade-dialog">
@@ -235,6 +281,8 @@ export default defineComponent({
     });
 
     const open = reactive<Record<string, boolean>>({});
+    const detailId = ref<string | null>(null);
+    const requestsOpen = ref(false);
     const copied = ref("");
     const testing = ref("");
 
@@ -454,13 +502,30 @@ owasp-cve-lite heal .` },
       { name: "status", label: t("ks.integrations.colStatus"), field: "status", align: "left" },
     ];
 
-    return { checking, lastChecked, toolBadge, canUpgrade, checkUpdates, upgrade, openUpgrade, submitUpgrade, upgradeRequests, isMine, allowSelf, canDecide, decideUpgrade, t, connectOpen, connectToken, connectDays, connecting, dayOptions, openConnect, closeConnect, createConnection, agentCommand, fluentBlock, testCommand, allText, groups, loading, error, reloadAll, open, copied, testing, ago, stateLabel, copy, runTest, agents: agentsQ.data, deliveries: deliveriesQ.data, agentCols, deliveryCols };
+    const detailCard = computed(() => groups.value.flatMap((g) => g.cards).find((c) => c.id === detailId.value) ?? null);
+    return { detailId, requestsOpen, detailCard, checking, lastChecked, toolBadge, canUpgrade, checkUpdates, upgrade, openUpgrade, submitUpgrade, upgradeRequests, isMine, allowSelf, canDecide, decideUpgrade, t, connectOpen, connectToken, connectDays, connecting, dayOptions, openConnect, closeConnect, createConnection, agentCommand, fluentBlock, testCommand, allText, groups, loading, error, reloadAll, open, copied, testing, ago, stateLabel, copy, runTest, agents: agentsQ.data, deliveries: deliveriesQ.data, agentCols, deliveryCols };
   },
 });
 </script>
 
 <style scoped lang="scss">
 .ks-igroup { margin-top: 24px; }
+.ks-igroup--compact { margin-top: 12px; }
+.ks-itiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.ks-itile { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; background: var(--ks-panel); border: 1px solid var(--ks-border); border-left-width: 3px; border-radius: var(--ks-radius); cursor: pointer; min-width: 0; }
+.ks-itile:hover, .ks-itile:focus-visible { border-color: var(--ks-action); outline: none; }
+.ks-itile--active { border-left-color: var(--ks-sev-low); }
+.ks-itile--attention { border-left-color: var(--ks-sev-high); }
+.ks-itile--waiting { border-left-color: var(--ks-sev-medium); }
+.ks-itile__icon { color: var(--ks-action); flex: none; }
+.ks-itile__main { flex: 1; min-width: 0; }
+.ks-itile__title { font-size: 14px; font-weight: 600; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ks-itile__ver { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ks-itile__badges { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: none; }
+.ks-itile__badges .ks-badge { font-size: 10px; padding: 1px 6px; }
+.ks-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ks-irequests { margin-top: 8px; }
+.ks-idetail { width: min(720px, 92vw); max-width: 92vw; }
 .ks-igroup__title { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ks-text-2); margin: 0 0 10px; }
 .ks-igrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
 .ks-icard { background: var(--ks-panel); border: 1px solid var(--ks-border); border-radius: var(--ks-radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }

@@ -47,10 +47,11 @@ const routes = [
         },
       },
       {
-        path: "findings",
+        path: "security",
         name: "findings",
         component: Findings,
       },
+      { path: "findings", redirect: (to: { query: Record<string, unknown> }) => ({ path: "/security", query: to.query as Record<string, string> }) },
       {
         path: "approvals",
         name: "approvals",

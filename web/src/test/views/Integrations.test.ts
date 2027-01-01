@@ -1,5 +1,5 @@
-import { flushPromises, mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { DOMWrapper, flushPromises, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../locales";
 import store from "../../store";
 import { Notify } from "quasar";
@@ -39,7 +39,24 @@ const mountIt = async () => {
   return w;
 };
 
+
+// Each integration is one tile; its description, counts, notes and actions open in a dialog when the tile is clicked.
+const detail = async (w: ReturnType<typeof mount>, id: string) => {
+  await w.get(`[data-cy="integration-${id}"]`).trigger("click");
+  await flushPromises();
+  const all = document.body.querySelectorAll(`[data-cy="detail-${id}"]`);
+  return new DOMWrapper(all[all.length - 1] as HTMLElement); // the newest: an earlier mount in the same test may have left its dialog behind
+};
+
+const requests = async (w: ReturnType<typeof mount>) => {
+  await w.get('[data-cy="open-upgrade-requests"]').trigger("click");
+  await flushPromises();
+  const all = document.body.querySelectorAll('[data-cy="upgrade-requests"]');
+  return new DOMWrapper(all[all.length - 1] as HTMLElement);
+};
+
 describe("Integrations", () => {
+  afterEach(() => { document.body.innerHTML = ""; });
   beforeEach(() => {
     Object.values(mocks).forEach((m) => m.mockReset());
     mocks.agents.mockResolvedValue([]);
@@ -53,7 +70,7 @@ describe("Integrations", () => {
   it("links the Chainloop UI on the host the console was opened from, in a new tab", async () => {
     mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
     const w = await mountIt();
-    const card = w.get('[data-cy="integration-chainloop"]');
+    const card = (await detail(w, "chainloop"));
     expect(card.text()).toContain("Chainloop");
     const link = card.get('[data-cy="open-chainloop"]');
     expect(link.attributes("href")).toBe(`${window.location.protocol}//${window.location.hostname}:18090`);
@@ -64,7 +81,7 @@ describe("Integrations", () => {
   it("shows an unconfigured channel as not configured with its setup, and never offers a test", async () => {
     mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
     const w = await mountIt();
-    const keep = w.get('[data-cy="integration-keep"]');
+    const keep = (await detail(w, "keep"));
     expect(keep.text()).toContain("Not configured");
     expect(keep.text()).not.toContain("Send test");
     await keep.findAll("button").find((b) => b.text().includes("Set up"))!.trigger("click");
@@ -79,10 +96,10 @@ describe("Integrations", () => {
     });
     mocks.testIntegration.mockResolvedValue({ sent: true });
     const w = await mountIt();
-    const mm = w.get('[data-cy="integration-mattermost"]');
+    const mm = (await detail(w, "mattermost"));
     expect(mm.text()).toContain("Needs attention");
     expect(mm.text()).toContain("mattermost answered HTTP 500");
-    const keep = w.get('[data-cy="integration-keep"]');
+    const keep = (await detail(w, "keep"));
     expect(keep.text()).toContain("Active");
     expect(keep.text()).toContain("keep-backend.keep.svc:8080");
     await keep.findAll("button").find((b) => b.text().includes("Send test"))!.trigger("click");
@@ -94,7 +111,7 @@ describe("Integrations", () => {
     mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
     mocks.agents.mockResolvedValue([{ name: "node-a", kind: "kubesearch-agent", version: "0.1.0", node: "n1", cluster: "lab", pods: 12, lines_total: 12345, errors_total: 0, started_at: new Date().toISOString(), last_seen: new Date().toISOString() }]);
     const w = await mountIt();
-    expect(w.get('[data-cy="integration-agent"]').text()).toContain("Active");
+    expect((await detail(w, "agent")).text()).toContain("Active");
     expect(w.text()).toContain("node-a");
     expect(w.text()).toContain("12,345");
   });
@@ -103,7 +120,7 @@ describe("Integrations", () => {
     mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
     mocks.createToken.mockResolvedValue({ token: "ksat_0123456789abcdef.secretsecretsecretsecret", info: {} });
     const w = await mountIt();
-    await w.get('[data-cy="integration-agent"] [data-cy="connect-agent"]').trigger("click");
+    await (await detail(w, "agent")).get('[data-cy="connect-agent"]').trigger("click");
     await flushPromises();
     const dialog = () => document.body.querySelector('[data-cy="connect-dialog"]') as HTMLElement;
     expect(dialog()).toBeTruthy();
@@ -134,16 +151,16 @@ describe("Integrations", () => {
       tool({ id: "ollama", name: "Ollama", group: "tooling", installed: null, installed_source: null, latest: "v0.40.16", status: "unknown" }),
     ] });
     const w = await mountIt();
-    const trivy = w.get('[data-cy="integration-trivy"]');
+    const trivy = (await detail(w, "trivy"));
     expect(trivy.get('[data-cy="version-trivy"]').text()).toContain("0.75.0");
     expect(trivy.get('[data-cy="version-trivy"]').text()).toContain("v0.76.2");
     expect(trivy.get('[data-cy="status-trivy"]').text()).toBe("Update available");
-    expect(w.get('[data-cy="integration-cosign"]').text()).toContain("A major version change");
+    expect((await detail(w, "cosign")).text()).toContain("A major version change");
     expect(w.get('[data-cy="status-cosign"]').text()).toBe("Major upgrade");
     expect(w.get('[data-cy="status-flux"]').text()).toBe("Up to date");
     expect(w.get('[data-cy="version-ollama"]').text()).toContain("not reported");
     expect(w.get('[data-cy="status-ollama"]').text()).toBe("Installed version not reported");
-    expect(w.get('[data-cy="hint-ollama"]').text()).toContain("could not read the version from the server");
+    expect((await detail(w, "ollama")).get('[data-cy="hint-ollama"]').text()).toContain("could not read the version from the server");
   });
 
   it("tells a host-installed tool's owner how to report its version, and shows version and status for enabled alert channels", async () => {
@@ -157,11 +174,11 @@ describe("Integrations", () => {
       tool({ id: "mattermost", name: "Mattermost", group: "alerting", installed: null, installed_source: null, latest: "v11.0.0", status: "unknown" }),
     ] });
     const w = await mountIt();
-    expect(w.get('[data-cy="hint-trivy"]').text()).toContain("scripts/report-tool-versions.sh");
+    expect((await detail(w, "trivy")).get('[data-cy="hint-trivy"]').text()).toContain("scripts/report-tool-versions.sh");
     expect(w.get('[data-cy="status-keep"]').text()).toBe("Up to date");
     expect(w.get('[data-cy="version-keep"]').text()).toContain("0.50.0");
     expect(w.get('[data-cy="status-mattermost"]').text()).toBe("Installed version not reported");
-    expect(w.get('[data-cy="integration-trivy"]').text()).toContain("7,617 open findings in microk8s");
+    expect((await detail(w, "trivy")).text()).toContain("7,617 open findings in microk8s");
   });
 
   it("offers Update only when an upgrade is due and none is already requested", async () => {
@@ -171,10 +188,11 @@ describe("Integrations", () => {
       tool({ id: "cosign", name: "cosign", installed: "2.6.5", latest: "v3.1.4", status: "major_upgrade", upgrade_request: 7 }),
     ] });
     const w = await mountIt();
-    expect(w.find('[data-cy="update-trivy"]').exists()).toBe(true);
-    expect(w.find('[data-cy="update-flux"]').exists()).toBe(false);
-    expect(w.find('[data-cy="update-cosign"]').exists()).toBe(false);
-    expect(w.get('[data-cy="requested-cosign"]').text()).toContain("#7");
+    expect((await detail(w, "trivy")).find('[data-cy="update-trivy"]').exists()).toBe(true);
+    expect((await detail(w, "flux")).find('[data-cy="update-flux"]').exists()).toBe(false);
+    const cosign = await detail(w, "cosign");
+    expect(cosign.find('[data-cy="update-cosign"]').exists()).toBe(false);
+    expect(cosign.get('[data-cy="requested-cosign"]').text()).toContain("#7");
   });
 
   it("requests an upgrade with a reason and does not run anything itself", async () => {
@@ -182,7 +200,7 @@ describe("Integrations", () => {
     mocks.tools.mockResolvedValue({ tools: [tool()] });
     mocks.requestToolUpgrade.mockResolvedValue({ id: 9 });
     const w = await mountIt();
-    await w.get('[data-cy="update-trivy"]').trigger("click");
+    await (await detail(w, "trivy")).get('[data-cy="update-trivy"]').trigger("click");
     await flushPromises();
     const dialog = document.body.querySelector('[data-cy="upgrade-dialog"]') as HTMLElement;
     expect(dialog.textContent).toContain("0.75.0");
@@ -213,7 +231,7 @@ describe("Integrations", () => {
   it("describes OWASP CVE Lite as what it is, not as a self-healing engine", async () => {
     mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() }, scanners: {} });
     const w = await mountIt();
-    const card = w.get('[data-cy="integration-owasp-cve-lite"]');
+    const card = (await detail(w, "owasp-cve-lite"));
     expect(card.text()).toContain("changes no files");
     expect(card.text()).not.toMatch(/self-heal|KEV|EPSS/i);
     expect(card.text()).not.toContain("Active"); // no longer hard-coded: nothing has been ingested
@@ -226,7 +244,7 @@ describe("Integrations", () => {
       payload: { name: "cosign", from: "2.6.5", to: "v3.1.4", major: true, instructions: "Install cosign v3.1.4 from https://example.test" },
     }] });
     const w = await mountIt();
-    const panel = w.get('[data-cy="upgrade-requests"]');
+    const panel = (await requests(w));
     expect(panel.text()).toContain("cosign");
     expect(panel.text()).toContain("Install cosign v3.1.4");
     expect(panel.text()).toContain("does not run the upgrade");
@@ -241,24 +259,24 @@ describe("Integrations", () => {
     store.state.user._id = "admin";
     mocks.governance.mockResolvedValue({ max_days: 90, items: [own] });
     let w = await mountIt();
-    let approve = w.get('[data-cy="upgrade-requests"]').findAll("button").find((b) => b.text() === "Approve")!;
+    let approve = (await requests(w)).findAll("button").find((b) => b.text() === "Approve")!;
     expect(approve.attributes("disabled")).toBeDefined();
     mocks.governance.mockResolvedValue({ max_days: 90, allow_self_approval: true, items: [own] });
     w = await mountIt();
-    approve = w.get('[data-cy="upgrade-requests"]').findAll("button").find((b) => b.text() === "Approve")!;
+    approve = (await requests(w)).findAll("button").find((b) => b.text() === "Approve")!;
     expect(approve.attributes("disabled")).toBeUndefined();
-    expect(w.get('[data-cy="upgrade-requests"]').text()).toContain("Self-approval is on");
+    expect((await requests(w)).text()).toContain("Self-approval is on");
   });
 
   it("reports the Chainloop OSS UI as running only when it answers, and says so when it does not", async () => {
     mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
     const f = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null));
     let w = await mountIt();
-    expect(w.get('[data-cy="integration-chainloop"]').text()).toContain("Active");
-    expect(w.get('[data-cy="integration-chainloop"]').text()).toContain("answers at");
+    expect((await detail(w, "chainloop")).text()).toContain("Active");
+    expect((await detail(w, "chainloop")).text()).toContain("answers at");
     f.mockRejectedValue(new TypeError("Failed to fetch"));
     w = await mountIt();
-    const down = w.get('[data-cy="integration-chainloop"]').text();
+    const down = (await detail(w, "chainloop")).text();
     expect(down).toContain("Needs attention");
     expect(down).toContain("did not answer");
     expect(down).not.toContain("Available");
@@ -268,7 +286,7 @@ describe("Integrations", () => {
   it("does not claim the cve.now feed is active, and names its real tools", async () => {
     mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
     const w = await mountIt();
-    const card = w.get('[data-cy="integration-cve-now"]').text();
+    const card = (await detail(w, "cve-now")).text();
     expect(card).toContain("Available");
     expect(card).not.toContain("Active");
     expect(card).toContain("search, execute");
@@ -281,7 +299,7 @@ describe("Integrations", () => {
     const req = (id: number, subject: string, status: string) => ({ id, kind: "tool_upgrade", subject, status, payload: { name: subject, from: "1", to: "2" }, reason: `reason-${id}`, requested_by: "x", created_at: "2026-11-15T00:00:00Z" });
     mocks.governance.mockResolvedValue({ max_days: 90, items: [req(198, "mattermost", "expired"), req(199, "ollama", "expired"), req(200, "mattermost", "pending")] });
     const w = await mountIt();
-    const text = w.get('[data-cy="upgrade-requests"]').text();
+    const text = (await requests(w)).text();
     expect(text).toContain("reason-200");
     expect(text).toContain("reason-199");
     expect(text).not.toContain("reason-198");
@@ -291,7 +309,7 @@ describe("Integrations", () => {
     mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
     const f = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null));
     let w = await mountIt();
-    const card = w.get('[data-cy="integration-radar"]');
+    const card = (await detail(w, "radar"));
     expect(card.text()).toContain("Radar");
     expect(card.text()).toContain("Active");
     const link = card.get('[data-cy="open-radar"]');
@@ -299,7 +317,7 @@ describe("Integrations", () => {
     expect(link.attributes("target")).toBe("_blank");
     f.mockRejectedValue(new TypeError("Failed to fetch"));
     w = await mountIt();
-    const down = w.get('[data-cy="integration-radar"]').text();
+    const down = (await detail(w, "radar")).text();
     expect(down).toContain("Needs attention");
     expect(down).toContain("port-forward");
     f.mockRestore();
@@ -309,7 +327,7 @@ describe("Integrations", () => {
     mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
     const f = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null));
     const w = await mountIt();
-    const text = w.get('[data-cy="integration-radar-mcp"]').text();
+    const text = (await detail(w, "radar-mcp")).text();
     expect(text).toContain("Radar MCP");
     expect(text).toContain("Active");
     expect(text).toContain("http://127.0.0.1:9280/mcp-readonly");
@@ -321,9 +339,9 @@ describe("Integrations", () => {
     mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
     mocks.tools.mockResolvedValue({ tools: [] });
     let w = await mountIt();
-    expect(w.get('[data-cy="integration-flux"]').text()).toContain("Available");
+    expect((await detail(w, "flux")).text()).toContain("Available");
     mocks.tools.mockResolvedValue({ tools: [tool({ id: "flux", name: "Flux", group: "gitops", installed: "v2.10.1", installed_source: "detected", latest: "v2.10.1", status: "current" })] });
     w = await mountIt();
-    expect(w.get('[data-cy="integration-flux"]').text()).toContain("Active");
+    expect((await detail(w, "flux")).text()).toContain("Active");
   });
 });

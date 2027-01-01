@@ -22,7 +22,7 @@
     </header>
 
     <ks-state :loading="summaryState.loading.value" :loaded="summaryState.loaded.value" :error="summaryState.error.value" @retry="reloadAll" />
-    <ks-trivy-by-severity v-if="summaryState.loaded.value" :summary="summary" class="ks-findings-summary" />
+    <ks-risk-tiers v-if="securityState.data.value" :overview="securityState.data.value" class="ks-findings-summary" />
 
     <section v-if="summaryState.loaded.value" class="ks-panel">
       <q-tabs v-model="tab" dense no-caps align="left" active-color="primary" indicator-color="primary" class="ks-tabs">
@@ -47,6 +47,8 @@
             <template #body-cell-severity="props">
               <q-td :props="props"><span :class="`ks-sev ks-sev--${props.value}`">{{ t(`ks.severity.${props.value}`) }}</span></q-td>
             </template>
+            <template #body-cell-band="props"><q-td :props="props">{{ t(`ks.security.band.${props.value}`) }}</q-td></template>
+            <template #body-cell-due="props"><q-td :props="props" :class="{ 'ks-risk-late': props.row.overdue }">{{ props.value }}<span v-if="props.row.overdue"> · {{ t("ks.security.late") }}</span></q-td></template>
             <template #body-cell-id="props"><q-td :props="props" class="ks-mono">{{ props.value }}</q-td></template>
             <template #body-cell-image="props"><q-td :props="props" class="ks-mono">{{ props.value }}</q-td></template>
             <template #body-cell-fixed="props">
@@ -131,11 +133,11 @@ import { computed, defineComponent, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import KsState from "../components/ks/KsState.vue";
-import KsTrivyBySeverity from "../components/ks/TrivyBySeverity.vue";
+import KsRiskTiers from "../components/ks/RiskTiers.vue";
 import { useAsync } from "../composables/useAsync";
 import { coreStatus, loadCoreStatus } from "../composables/useCoreStatus";
 import { toSboms, toSignatures } from "../services/adapt";
-import { core, type ApiFinding } from "../services/core";
+import { core, type ApiFinding, type ApiSecurityOverview, type RiskBand } from "../services/core";
 import { Severity } from "../types/ks";
 
 const rank: Record<Severity, number> = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
@@ -144,7 +146,7 @@ const none = { total: 0, items: [] as ApiFinding[] };
 
 export default defineComponent({
   name: "PageFindings",
-  components: { KsState, KsTrivyBySeverity },
+  components: { KsState, KsRiskTiers },
   setup() {
     const { t } = useI18n();
     const route = useRoute();
@@ -157,6 +159,7 @@ export default defineComponent({
 
     const clusterParam = () => (cluster.value === ALL ? {} : { cluster: cluster.value });
     const summaryState = useAsync(() => core.findingsSummary(), null as Awaited<ReturnType<typeof core.findingsSummary>> | null);
+    const securityState = useAsync(() => core.securityOverview(clusterParam()), null as ApiSecurityOverview | null);
     const trivyState = useAsync(
       () =>
         core.findings({
@@ -195,11 +198,16 @@ export default defineComponent({
     ]);
 
     const trivy = computed(() => trivyState.data.value);
+    // Most urgent remediation timeline first (CISA BOD 26-04), then the earliest due date. Severity is only a tie-break.
+    const bandRank: Record<RiskBand, number> = { "3d_forensic": 0, "3d": 1, "14d": 2, "60d": 3, upgrade: 4, unassessed: 5 };
     const trivyRows = computed(() =>
-      trivy.value.items.map((f) => ({
-        id: f.id, severity: f.severity as Severity, vuln: f.vuln_id ?? "—", image: f.target, pkg: f.component ?? "—",
-        installed: f.version ?? "—", fixed: f.fixed_version || "—", cluster: f.cluster ?? coreStatus.clusterName,
-      }))
+      trivy.value.items
+        .map((f) => ({
+          id: f.id, severity: f.severity as Severity, vuln: f.vuln_id ?? "—", image: f.target, pkg: f.component ?? "—",
+          installed: f.version ?? "—", fixed: f.fixed_version || "—", cluster: f.cluster ?? coreStatus.clusterName,
+          band: (f.risk?.band ?? "unassessed") as RiskBand, due: f.risk?.due ?? "—", overdue: !!f.risk?.overdue,
+        }))
+        .sort((a, b) => bandRank[a.band] - bandRank[b.band] || a.due.localeCompare(b.due) || rank[a.severity] - rank[b.severity])
     );
     const misconfig = computed(() => misconfigState.data.value);
     const misconfigRows = computed(() =>
@@ -232,6 +240,8 @@ export default defineComponent({
     const sev = (name: string): QTableColumn => ({ name, label: t("ks.findings.col.severity"), field: "severity", align: "left", sortable: true, sort: (a: Severity, b: Severity) => rank[a] - rank[b] });
     const col = (name: string, label: string, field: string, sortable = false): QTableColumn => ({ name, label: t(`ks.findings.col.${label}`), field, align: "left", sortable });
     const vulnCols: QTableColumn[] = [
+      { name: "band", label: t("ks.security.colTimeline"), field: "band", align: "left", sortable: true, sort: (a: RiskBand, b: RiskBand) => bandRank[a] - bandRank[b] },
+      { name: "due", label: t("ks.security.colDue"), field: "due", align: "left", sortable: true },
       sev("severity"), col("id", "vuln", "vuln", true), col("image", "image", "image", true), col("pkg", "pkg", "pkg", true),
       col("installed", "installed", "installed"), col("fixed", "fixed", "fixed"), col("cluster", "cluster", "cluster", true),
     ];
@@ -260,9 +270,9 @@ export default defineComponent({
     const reloadOwasp = () => owaspState.reload();
     const reloadMisconfig = () => misconfigState.reload();
     const reloadDrift = () => driftState.reload();
-    const reloadAll = () => Promise.all([summaryState.reload(), trivyState.reload(), misconfigState.reload(), driftState.reload(), owaspState.reload(), supplyState.reload()]);
+    const reloadAll = () => Promise.all([summaryState.reload(), securityState.reload(), trivyState.reload(), misconfigState.reload(), driftState.reload(), owaspState.reload(), supplyState.reload()]);
     return {
-      t, coreStatus, tab, cluster, clusterOptions, severity, fixable, query, severityOptions, fixableOptions, summary, summaryState, trivyState, owaspState, misconfigState, driftState, drift, driftRows, driftCols, reloadDrift,
+      t, coreStatus, securityState, tab, cluster, clusterOptions, severity, fixable, query, severityOptions, fixableOptions, summary, summaryState, trivyState, owaspState, misconfigState, driftState, drift, driftRows, driftCols, reloadDrift,
       trivy, trivyRows, misconfig, misconfigRows, misconfigCols, reloadMisconfig, owasp, signatures, sbom, unsigned, vulnCols, owaspCols, sigCols, sbomCols, reloadTrivy, reloadOwasp, reloadAll,
     };
   },
@@ -291,6 +301,11 @@ export default defineComponent({
 
 .ks-findings-summary {
   margin-bottom: 16px;
+}
+
+.ks-risk-late {
+  color: #d92d20;
+  font-weight: 600;
 }
 
 .ks-clusterpick {

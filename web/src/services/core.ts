@@ -41,6 +41,31 @@ export interface ApiFinding {
   status: string;
   data: Record<string, unknown>;
   last_seen: string;
+  first_seen?: string;
+  risk?: ApiRisk; // vulnerabilities only: the CISA BOD 26-04 Table 1 verdict
+}
+
+// CISA BOD 26-04 Table 1: exposure, KEV, automation and technical impact decide the remediation timeline.
+export type RiskBand = "3d_forensic" | "3d" | "14d" | "60d" | "upgrade" | "unassessed";
+export interface ApiRisk {
+  band: RiskBand;
+  days: number | null;
+  forensic: boolean;
+  due: string | null;
+  overdue: boolean;
+  exposed: boolean;
+  kev: boolean | null;
+  automatable: "yes" | "no" | null;
+  technical_impact: "partial" | "total" | null;
+  assumed: string[];
+}
+export interface ApiSecurityOverview {
+  cluster: string;
+  total: number;
+  bands: { band: RiskBand; findings: number; cves: number; overdue: number; fixable: number }[];
+  urgent: { id: number; vuln_id: string | null; target: string; component: string | null; version: string | null; fixed_version: string | null; risk: ApiRisk }[];
+  public_targets: string[];
+  enrichment: { last_fetched: string | null; cves_known: number; in_kev: number };
 }
 
 export interface ApiApproval {
@@ -355,6 +380,7 @@ export const core = {
   setAlertStatus: (id: number, status: ApiAlert["status"]) => post<ApiAlert>(`/api/v1/alerts/${id}/status`, { status }),
   findings: (params: Record<string, unknown> = {}) =>
     get<{ total: number; items: ApiFinding[] }>("/api/v1/findings", { limit: 500, ...params }),
+  securityOverview: (params: Record<string, unknown> = {}) => get<ApiSecurityOverview>("/api/v1/security/overview", params),
   vulnTrend: (days = 30) => get<ApiVulnTrend>("/api/v1/findings/trend", { days }),
   inventory: () => get<ApiInventory>("/api/v1/inventory"),
   retireImage: (body: { target: string; reason: string; cluster?: string }) => post<{ target: string; retired: number }>("/api/v1/inventory/retire", body),

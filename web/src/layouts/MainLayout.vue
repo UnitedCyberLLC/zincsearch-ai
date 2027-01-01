@@ -259,7 +259,7 @@ export default {
           { title: t("menu.overview"), icon: "space_dashboard", link: "/overview" },
           { title: t("menu.alerts"), icon: "notifications_active", link: "/alerts", badge: openAlerts.value },
           { title: t("menu.inventory"), icon: "inventory_2", link: "/inventory" },
-          { title: t("menu.findings"), icon: "verified_user", link: "/findings" },
+          { title: t("menu.findings"), icon: "verified_user", link: "/security" },
           { title: t("menu.approvals"), icon: "fact_check", link: "/approvals", badge: pending.value },
           { title: t("menu.risk"), icon: "gpp_maybe", link: "/risk-acceptance" },
           { title: t("menu.ask"), icon: "forum", link: "/ask" },
