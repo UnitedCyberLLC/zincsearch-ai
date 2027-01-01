@@ -2,7 +2,7 @@
 the text a person follows to upgrade.
 
 Installed versions are never guessed. A version is known when a report says so, when something reports it
-(`PUT /v1/tools/{id}/version`), or when the core can ask the tool itself (Ollama's API, the k8sgpt binary).
+(`PUT /v1/tools/{id}/version`), or when the core can ask the tool itself (Ollama's API, Radar's image tag).
 Otherwise the console shows "unknown". The newest release comes from GitHub's public releases API and is cached,
 so the console does not call out on every page view.
 """
@@ -38,8 +38,6 @@ TOOLS: dict[str, dict[str, Any]] = {
                "how": "Install cosign {to} from {url}. Test `sign-blob`, `verify` and `aibom sign` against ai-bom/cosign.pub before relying on it."},
     "cyclonedx": {"name": "CycloneDX CLI", "group": "scanner", "repo": "CycloneDX/cyclonedx-cli",
                   "how": "Install the CycloneDX CLI {to} from {url}."},
-    "k8sgpt": {"name": "k8sgpt", "group": "scanner", "repo": "k8sgpt-ai/k8sgpt",
-               "how": "Pin the k8sgpt {to} image digest in Dockerfile.services, rebuild and scan kubesearch-services, push, roll out, then run scripts/bom.sh build and check. Release: {url}"},
     "owasp-cve-lite": {"name": "OWASP CVE Lite", "group": "scanner", "repo": "OWASP/cve-lite-cli",
                        "how": "Install OWASP CVE Lite {to} from {url}. Check that `scan --format json` output still ingests (kubesearch ingest owasp-cve-lite) before relying on it."},
     "flux": {"name": "Flux", "group": "gitops", "repo": "fluxcd/flux2",
@@ -81,19 +79,6 @@ def _detect_ollama(settings: Settings, client: httpx.Client) -> str | None:
         return str(r.json().get("version") or "") or None
     except (httpx.HTTPError, ValueError):
         return None
-
-
-def _detect_k8sgpt() -> str | None:
-    try:  # HOME is set because the container user has no home directory and k8sgpt tries to create one
-        out = subprocess.run(["k8sgpt", "version"], capture_output=True, text=True, timeout=5, env={**os.environ, "HOME": "/tmp"}).stdout
-    except (OSError, subprocess.SubprocessError):
-        return None
-    m = _VER.search(out)
-    if m:
-        return m.group(0)
-    # The official image's binary prints no version. The Dockerfile records the pinned release in this variable.
-    baked = os.environ.get("KUBESEARCH_K8SGPT_VERSION", "")
-    return baked if parse_version(baked) else None
 
 
 def _detect_fluent_bit(kube: Any) -> str | None:
@@ -169,7 +154,7 @@ def enabled_tools(settings: Settings) -> set[str]:
 def record_detected(conn: Conn, settings: Settings, client: httpx.Client, kube: Any = None) -> None:
     """Ask the tools the core can reach for their own version and remember the answer."""
     on = enabled_tools(settings)
-    found = [("ollama", _detect_ollama(settings, client)), ("k8sgpt", _detect_k8sgpt()), ("fluent-bit", _detect_fluent_bit(kube)), ("flux", _detect_flux(kube)), ("radar", _detect_radar(kube))]
+    found = [("ollama", _detect_ollama(settings, client)), ("fluent-bit", _detect_fluent_bit(kube)), ("flux", _detect_flux(kube)), ("radar", _detect_radar(kube))]
     if "keep" in on:
         found.append(("keep", _detect_keep(settings, client)))
     if "mattermost" in on:

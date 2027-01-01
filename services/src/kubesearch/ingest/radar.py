@@ -1,4 +1,4 @@
-"""k8sgpt JSON (`k8sgpt analyze --output json`, run without an AI backend)."""
+"""Radar issues (`GET /api/issues` on the Radar service, read-only; nothing is sent to a model)."""
 
 from __future__ import annotations
 
@@ -9,18 +9,16 @@ from typing import Any
 from ..models import AlertIn, FindingIn, ParsedReport
 from .common import ReportError, as_dict, as_list, text
 
-_HIGH = re.compile(r"back-?off|crashloop|oomkilled|imagepull|errimage|evicted|failed to pull|not ready|unschedulable|0/\d+ nodes", re.I)
-_MEDIUM = re.compile(r"error|fail|invalid|missing|not found|no endpoints|unavailable|denied", re.I)
+_HIGH = re.compile(r"back-?off|crashloop|oomkilled|imagepull|errimage|evicted|failed to pull|unschedulable|0/\d+ nodes", re.I)
+_SEVERITY = {"critical": "critical", "error": "high", "warning": "medium", "info": "low"}
 
 
-def _severity(kind: str, msg: str) -> str:
-    if _HIGH.search(msg):
+def _severity(radar_severity: str, reason: str, msg: str) -> str:
+    """Radar's own rating, raised to high for the failures that take a workload down."""
+    base = _SEVERITY.get(radar_severity.lower(), "low")
+    if base in ("low", "medium") and _HIGH.search(f"{reason} {msg}"):
         return "high"
-    if kind.startswith("Security/"):
-        return "medium"
-    if _MEDIUM.search(msg):
-        return "medium"
-    return "low"
+    return base
 
 
 _ALNUM = "bcdfghjklmnpqrstvwxz2456789"  # the alphabet Kubernetes uses for generated name suffixes
@@ -43,7 +41,7 @@ def _is_hash(s: str) -> bool:
 def workload_of(kind: str, obj: str, parent: str | None = None) -> str:
     """The stable owner of a finding's object: pods, replica sets and job runs lose their generated suffixes.
 
-    `parent` (k8sgpt's parentObject) is authoritative when set. StatefulSet names, and every kind that is not generated
+    `parent` (an owner the caller already knows) is authoritative when set. StatefulSet names, and every kind that is not generated
     (Service, PVC, Node, Ingress...), are returned unchanged.
     """
     if parent:
@@ -69,43 +67,44 @@ def _normalize_message(msg: str, obj: str) -> str:
 
 def fingerprint(kind: str, ns: str, obj: str, parent: str | None, msg: str) -> str:
     kind_norm = "Workload" if kind in ("Pod", "ReplicaSet", "Job") else kind
-    return "k8sgpt:v2:" + hashlib.sha256(
+    return "radar:v1:" + hashlib.sha256(
         f"{kind_norm}|{ns}|{workload_of(kind, obj, parent)}|{_normalize_message(msg, obj)}".encode()
     ).hexdigest()[:32]
 
 
 def parse(report: Any, target: str | None = None) -> ParsedReport:
-    d = as_dict(report, "k8sgpt")
-    if "results" not in d and "status" not in d:
-        raise ReportError("k8sgpt: not a k8sgpt analyze report (no results/status)")
+    d = as_dict(report, "radar")
+    if "issues" not in d:
+        raise ReportError("radar: not a Radar issues report (no issues list)")
     tgt = target or "k8s:cluster"
     findings: list[FindingIn] = []
     alerts: list[AlertIn] = []
-    for r in as_list(d.get("results")):
+    for r in as_list(d.get("issues")):
         if not isinstance(r, dict):
             continue
         kind = text(r.get("kind"), 80) or "Unknown"
-        name = text(r.get("name"), 300) or "unknown"
-        ns, _, obj = name.partition("/") if "/" in name else ("", "", name)
-        messages = [text(e.get("Text"), 600) for e in as_list(r.get("error")) if isinstance(e, dict)]
-        messages = [m for m in messages if m] or [text(r.get("details"), 600) or "problem detected"]
-        for msg in messages:
-            sev = _severity(kind, msg)
-            findings.append(
-                FindingIn(
-                    scanner="k8sgpt", kind="analysis", target=tgt, component=f"{kind}/{name}", severity=sev, title=msg,
-                    data={"kind": kind, "name": name, "parent": text(r.get("parentObject"), 200)},
+        ns = text(r.get("namespace"), 253) or ""
+        obj = text(r.get("name"), 253) or "unknown"
+        reason = text(r.get("reason"), 200) or ""
+        msg = text(r.get("message"), 600) or reason or "problem detected"
+        sev = _severity(text(r.get("severity"), 20) or "", reason, msg)
+        name = f"{ns}/{obj}" if ns else obj
+        title = f"{reason}: {msg}" if reason and reason not in msg else msg
+        findings.append(
+            FindingIn(
+                scanner="radar", kind="analysis", target=tgt, component=f"{kind}/{name}", severity=sev, title=title[:600],
+                data={"kind": kind, "name": name, "category": text(r.get("category"), 80), "group": text(r.get("category_group"), 80)},
+            )
+        )
+        # Workload problems and anything high become alerts; configuration chatter stays a finding.
+        if sev in ("high", "critical"):
+            fp = fingerprint(kind, ns, obj, None, f"{r.get('category') or ''}|{reason}|{msg}")
+            alerts.append(
+                AlertIn(
+                    fingerprint=fp, title=f"{kind} {name}: {(reason or msg)[:120]}", severity=sev, source="radar",
+                    namespace=ns or None, workload=workload_of(kind, obj), summary=msg,
                 )
             )
-            # Pod/workload problems and anything high become alerts; analyzer chatter stays a finding.
-            if sev == "high" and not kind.startswith("Security/"):
-                parent = text(r.get("parentObject"), 200)
-                fp = fingerprint(kind, ns, obj, parent, msg)
-                hold = kind == "Service" and bool(_HOLD_MSG.search(msg))
-                alerts.append(
-                    AlertIn(
-                        fingerprint=fp, title=f"{kind} {name}: {msg[:120]}", severity=sev, source="k8sgpt",
-                        namespace=ns or None, workload=parent or obj, summary=msg, hold=hold,
-                    )
-                )
-    return ParsedReport(scanner="k8sgpt", target=tgt, findings=findings, alerts=alerts, meta={"problems": d.get("problems"), "status": text(d.get("status"), 50)})
+    total = d.get("total")
+    unchecked = [text(u, 100) for u in as_list(d.get("unchecked_sources")) if isinstance(u, (str, int))]
+    return ParsedReport(scanner="radar", target=tgt, findings=findings, alerts=alerts, meta={"problems": total if isinstance(total, int) else None, "unchecked_sources": unchecked})

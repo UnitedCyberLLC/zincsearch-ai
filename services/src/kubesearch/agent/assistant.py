@@ -219,7 +219,7 @@ class Context:
     alerts: list[dict[str, Any]] = field(default_factory=list)
     logs: list[Any] = field(default_factory=list)
     runbooks: list[dict[str, Any]] = field(default_factory=list)  # local runbooks and fetched distribution documentation
-    facts: list[dict[str, str]] = field(default_factory=list)  # findings, k8sgpt and configuration lines, see facts.py
+    facts: list[dict[str, str]] = field(default_factory=list)  # findings, Radar and configuration lines, see facts.py
     distro: str = "kubernetes"
     history: list[dict[str, str]] = field(default_factory=list)
 

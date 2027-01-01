@@ -1,3 +1,5 @@
+> NOTE: k8sgpt was retired on 2026-12-31 and replaced by Radar (ADR-063). Items that name k8sgpt below describe the earlier setup; Radar's read-only MCP endpoint and the host-side report job replace them.
+
 # Console checklist (localhost:4083)
 
 Started 2026-12-18 at the owner's request. Each line is one thing the owner asked for. Status is `done`, `partly`, `open` or

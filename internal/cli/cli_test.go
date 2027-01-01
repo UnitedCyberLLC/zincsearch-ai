@@ -348,7 +348,7 @@ func TestServerMessagesAreUntrustedText(t *testing.T) {
 
 func TestOutputFormatDefaultsAndSanitizing(t *testing.T) {
 	f := newAPI(t, false)
-	f.json("GET", "/api/v1/alerts", 200, `{"total":1,"items":[{"id":3,"title":"OOM \u001b[31mkilled\u001b[0m \u202etxt","severity":"high","status":"open","namespace":"shop","source":"k8sgpt","count":4}]}`)
+	f.json("GET", "/api/v1/alerts", 200, `{"total":1,"items":[{"id":3,"title":"OOM \u001b[31mkilled\u001b[0m \u202etxt","severity":"high","status":"open","namespace":"shop","source":"radar","count":4}]}`)
 	h := newHarness(t, nil)
 	h.signIn(t, f)
 

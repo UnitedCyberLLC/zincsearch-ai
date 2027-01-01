@@ -169,7 +169,7 @@ def build_server(svc: Services, auth: TokenVerifier | None = None, default_scope
     @mcp.tool(annotations=ro)
     @recorded
     async def list_findings(severity: str | None = None, scanner: str | None = None, target: str | None = None, limit: int = 25) -> list[dict[str, Any]]:
-        """Open scanner findings (Trivy, Grype, CycloneDX, cosign, k8sgpt), most severe first."""
+        """Open scanner findings (Trivy, Grype, CycloneDX, cosign, Radar), most severe first."""
         need(READ_SCOPES)
 
         def run() -> list[dict[str, Any]]:

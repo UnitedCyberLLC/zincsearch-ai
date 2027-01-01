@@ -95,12 +95,12 @@ def seed(conn: Any, settings: Settings, embedder: Any | None = None, now: dateti
         conn.execute("DELETE FROM incident_summaries WHERE model = 'seed-demo'")
 
         alerts = [
-            ("checkout", "Pod shop/checkout-api: container OOMKilled 14 times", "critical", "k8sgpt", "shop", "Deployment/checkout-api", 14, 118,
+            ("checkout", "Pod shop/checkout-api: container OOMKilled 14 times", "critical", "radar", "shop", "Deployment/checkout-api", 14, 118,
              "checkout-api has been OOMKilled 14 times since the 2.4.0 rollout; its working set exceeds the container's memory limit.",
              ["k8s-logs/seed-checkout-1", "k8s-logs/seed-checkout-2", "k8s-logs/seed-checkout-3"], []),
             ("unsigned-web", "Unsigned or invalid image signature: registry.example/web:1.8.2", "high", "cosign", "web", "Deployment/web", 2, 66,
              "web:1.8.2 has no valid cosign signature; the previous tag 1.8.1 is signed.", ["k8s-logs/seed-web-1"], []),
-            ("cluster-admin", "ServiceAccount shop/default is bound to cluster-admin", "medium", "k8sgpt", "shop", None, 1, 140,
+            ("cluster-admin", "ServiceAccount shop/default is bound to cluster-admin", "medium", "radar", "shop", None, 1, 140,
              "A ClusterRoleBinding gives the default ServiceAccount of namespace shop full cluster rights.", ["k8s-logs/seed-sa-1"], []),
             ("injection", "Prompt-injection pattern in a log line", "low", "agent", "ai", "StatefulSet/log-summarizer", 1, 95,
              "A log line contained instructions aimed at the summarizer. It was redacted from the model prompt and no tool was called.",

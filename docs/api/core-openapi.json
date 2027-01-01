@@ -1751,7 +1751,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "pattern": "^(trivy|grype|cyclonedx|cosign|k8sgpt|owasp-cve-lite|drift)$",
+                  "pattern": "^(trivy|grype|cyclonedx|cosign|k8sgpt|radar|owasp-cve-lite|drift)$",
                   "type": "string"
                 },
                 {

@@ -364,14 +364,6 @@ def test_alert_channels_appear_as_tools_only_when_configured() -> None:
     assert {"keep", "mattermost", "trivy", "owasp-cve-lite"} <= on
 
 
-def test_the_k8sgpt_version_comes_from_the_pinned_release_when_the_binary_prints_none(monkeypatch) -> None:
-    monkeypatch.setattr(tools.subprocess, "run", lambda *a, **k: type("R", (), {"stdout": "k8sgpt:  (), built at: "})())
-    monkeypatch.setenv("KUBESEARCH_K8SGPT_VERSION", "0.4.41")
-    assert tools._detect_k8sgpt() == "0.4.41"
-    monkeypatch.setenv("KUBESEARCH_K8SGPT_VERSION", "garbage")
-    assert tools._detect_k8sgpt() is None
-
-
 def test_fluent_bit_version_is_read_from_its_label_and_a_failure_is_unknown() -> None:
     class Kube:
         def workload_label(self, kind, ns, name, label): return "5.2.0"

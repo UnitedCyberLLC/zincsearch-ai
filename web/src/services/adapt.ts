@@ -7,7 +7,8 @@ export const approvalId = (id: number) => `APR-${pad(id)}`;
 export const apiNumber = (label: string): number => Number(label.replace(/^\D+/, "")) || 0;
 
 const SOURCE_LABEL: Record<string, string> = {
-  k8sgpt: "K8sGPT",
+  k8sgpt: "k8sgpt (retired)",
+  radar: "Radar",
   agent: "Agent",
   cosign: "cosign",
   trivy: "Trivy",

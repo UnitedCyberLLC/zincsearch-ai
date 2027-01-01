@@ -26,7 +26,7 @@ def max_severity(a: str, b: str) -> str:
 class FindingIn(BaseModel):
     """One normalized scanner result."""
 
-    scanner: Literal["trivy", "grype", "cyclonedx", "cosign", "k8sgpt", "owasp-cve-lite", "drift"]
+    scanner: Literal["trivy", "grype", "cyclonedx", "cosign", "k8sgpt", "radar", "owasp-cve-lite", "drift"]
     kind: Literal["vulnerability", "signature", "sbom", "misconfiguration", "analysis", "drift"]
     target: str
     component: str | None = None

@@ -47,7 +47,7 @@ def test_merging_and_expiring_notify_nobody(db):
 def test_only_agent_alerts_older_than_48_hours_expire(db):
     stale = add(db, "z1", "Stale", age_h=49)
     fresh = add(db, "z2", "Fresh", age_h=47)
-    scanner = add(db, "z3", "Scanner finding", source="k8sgpt", age_h=500)
+    scanner = add(db, "z3", "Scanner finding", source="radar", age_h=500)
     assert h.resolve_stale(db) == 1
     db.commit()
     assert (status(db, stale), status(db, fresh), status(db, scanner)) == ("resolved", "open", "open")
@@ -82,17 +82,15 @@ def test_a_merge_never_hides_an_open_alert_behind_an_acknowledged_one_and_keeps_
 
 
 def test_v1_alerts_resolved_by_hygiene(db):
-    old_k = add(db, "k8sgpt:0123abcd", "Pod shop/x-1: OOMKilled", source="k8sgpt")
-    new_k = add(db, "k8sgpt:v2:0123abcd", "Pod shop/x-1: OOMKilled", source="k8sgpt")
     old_c = add(db, "cosign:unsigned:registry.example/cart:2", "Unsigned", source="cosign")
     new_c = add(db, "cosign:unsigned:registry.example/cart|", "Unsigned", source="cosign")
     agent = add(db, "agent:keep", "Agent alert")
     before = db.execute("SELECT count(*) AS n FROM notifications").fetchone()["n"]
     out = h.tidy(db)
     db.commit()
-    assert out["retired_v1"] == 2
-    assert (status(db, old_k), status(db, old_c)) == ("resolved", "resolved")
-    assert (status(db, new_k), status(db, new_c), status(db, agent)) == ("open", "open", "open")
+    assert out["retired_v1"] == 1
+    assert status(db, old_c) == "resolved"
+    assert (status(db, new_c), status(db, agent)) == ("open", "open")
     assert db.execute("SELECT count(*) AS n FROM notifications").fetchone()["n"] == before
     rows = db.execute("SELECT detail FROM audit_log WHERE action='alert.status'").fetchall()
-    assert len(rows) == 2 and all(r["detail"]["reason"] == "fingerprint scheme changed" for r in rows)
+    assert len(rows) == 1 and all(r["detail"]["reason"] == "fingerprint scheme changed" for r in rows)

@@ -28,23 +28,23 @@ def test_security_sentences_when_nothing_is_open_or_nothing_is_fixable():
     assert "None of them has a fix you can apply today." in out
 
 
-def test_k8sgpt_sentence_counts_severities_kinds_and_says_when_it_is_stale():
+def test_radar_sentence_counts_severities_kinds_and_says_when_it_is_stale():
     fresh = {"severity": {"high": 1, "medium": 17, "low": 19}, "kinds": [("Pod", 20), ("Service", 10)], "last_seen": NOW - timedelta(minutes=10)}
-    line = briefing.k8sgpt_sentences(fresh, NOW)[0]
+    line = briefing.radar_sentences(fresh, NOW)[0]
     assert "37 open problems: 1 high, 17 medium, 19 low." in line and "Most are pod (20) and service (10) checks." in line
     assert "Nothing is high or critical" not in line, "a high problem is counted, so the sentence must not say there is none"
     calm = dict(fresh, severity={"medium": 3}, kinds=[("Pod", 3)])
-    assert "Nothing is high or critical. Most are pod (3) checks." in briefing.k8sgpt_sentences(calm, NOW)[0]
+    assert "Nothing is high or critical. Most are pod (3) checks." in briefing.radar_sentences(calm, NOW)[0]
     worse = dict(fresh, top=[("Service/shop/web", "Service has no endpoints")])
-    assert "The most serious is: Service/shop/web: Service has no endpoints." in briefing.k8sgpt_sentences(worse, NOW)[0]
+    assert "The most serious is: Service/shop/web: Service has no endpoints." in briefing.radar_sentences(worse, NOW)[0]
     assert "10 minutes ago" in line and "out of date" not in line
     stale = dict(fresh, last_seen=NOW - timedelta(hours=30))
-    assert "older than usual" in briefing.k8sgpt_sentences(stale, NOW)[0]
+    assert "older than usual" in briefing.radar_sentences(stale, NOW)[0]
 
 
-def test_k8sgpt_sentence_when_it_never_reported_or_found_nothing():
-    assert "has not reported" in briefing.k8sgpt_sentences({"last_seen": None}, NOW)[0]
-    assert "found no open problems" in briefing.k8sgpt_sentences({"severity": {}, "kinds": [], "last_seen": NOW}, NOW)[0]
+def test_radar_sentence_when_it_never_reported_or_found_nothing():
+    assert "has not reported" in briefing.radar_sentences({"last_seen": None}, NOW)[0]
+    assert "found no open problems" in briefing.radar_sentences({"severity": {}, "kinds": [], "last_seen": NOW}, NOW)[0]
 
 
 def test_plain_cleans_model_text_and_short_image_drops_registry_and_digest():
@@ -95,9 +95,9 @@ def test_a_write_verb_is_never_dropped_so_the_answer_is_still_sent_back():
 
 
 def test_has_data_is_false_on_a_console_that_has_seen_nothing():
-    assert not briefing.has_data({"vuln": {}, "k8sgpt": {"last_seen": None}})
-    assert briefing.has_data({"vuln": {"cves": 2}, "k8sgpt": {"last_seen": None}})
-    assert briefing.has_data({"vuln": {}, "k8sgpt": {"last_seen": NOW}})
+    assert not briefing.has_data({"vuln": {}, "radar": {"last_seen": None}})
+    assert briefing.has_data({"vuln": {"cves": 2}, "radar": {"last_seen": None}})
+    assert briefing.has_data({"vuln": {}, "radar": {"last_seen": NOW}})
 
 
 def test_a_sentence_made_of_redaction_placeholders_is_dropped():
@@ -105,11 +105,11 @@ def test_a_sentence_made_of_redaction_placeholders_is_dropped():
     assert briefing.plain("Checkout restarts after an OOM kill.") == "Checkout restarts after an OOM kill."
 
 
-def test_k8sgpt_titles_lose_their_pod_lists():
+def test_radar_titles_lose_their_pod_lists():
     raw = "Service has not ready endpoints, pods: [Pod/kubesearch-core-68cd644668-vfzfh], expected 1"
     assert briefing.tidy_detail(raw) == "Service has not ready endpoints"
     sev = {"severity": {"high": 1}, "kinds": [], "last_seen": NOW, "top": [("Service/zincsearch/core", raw)]}
-    line = briefing.k8sgpt_sentences(sev, NOW)[0]
+    line = briefing.radar_sentences(sev, NOW)[0]
     assert "[Pod/" not in line and "expected 1" not in line and "Service has not ready endpoints" in line
 
 

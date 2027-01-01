@@ -1,4 +1,4 @@
-"""Ask answers questions about findings, vulnerabilities and k8sgpt from the same data as the console pages."""
+"""Ask answers questions about findings, vulnerabilities and Radar from the same data as the console pages."""
 
 from kubesearch.agent import assistant, facts
 
@@ -11,7 +11,7 @@ def vuln(db, fp, sev="critical", fixed="", vid="CVE-2026-1111", status="open"):
 
 
 def test_topic_words_trigger_the_summary_facts():
-    for q in ("how many critical vulnerabilities do we have?", "what is the k8sgpt status", "which images can be patched", "summary of cluster health"):
+    for q in ("how many critical vulnerabilities do we have?", "what is the radar status", "which images can be patched", "summary of cluster health"):
         assert facts.wants_facts(q), q
     assert not facts.wants_facts("why is checkout-api restarting")
 

@@ -20,7 +20,7 @@ FIX = Path(__file__).parent / "fixtures"
 
 
 def alert(**kw):
-    base = dict(fingerprint="fp1", title="Pod shop/checkout: OOMKilled", severity="medium", source="k8sgpt", namespace="shop")
+    base = dict(fingerprint="fp1", title="Pod shop/checkout: OOMKilled", severity="medium", source="radar", namespace="shop")
     return AlertIn(**{**base, **kw})
 
 
@@ -352,7 +352,7 @@ def test_overview(db):
     assert o["pending_approvals"] == 1 and o["demo_data"] is True and o["briefing"] is None
 
 
-# ------------------------------------------------------------------ k8sgpt auto-resolve and endpoint grace
+# ------------------------------------------------------------------ Radar auto-resolve
 @pytest.fixture
 def notifying(monkeypatch):
     from kubesearch import config
@@ -364,21 +364,16 @@ def notifying(monkeypatch):
 
 
 def _oom(pod: str) -> dict:
-    return {"kind": "Pod", "name": f"shop/{pod}", "parentObject": "",
-            "error": [{"Text": f"the last termination reason is OOMKilled container=app pod={pod}"}]}
+    return {"severity": "critical", "category": "oom", "kind": "Pod", "namespace": "shop", "name": pod, "reason": "OOMKilled",
+            "message": f"the last termination reason is OOMKilled container=app pod={pod}"}
 
 
-def _svc(name: str = "payments") -> dict:
-    return {"kind": "Service", "name": f"shop/{name}", "parentObject": "",
-            "error": [{"Text": "Service has not ready endpoints, expected label app=payments"}]}
+_CHATTER = {"severity": "info", "category": "unused", "kind": "ConfigMap", "namespace": "shop", "name": "cfg", "reason": "Unused", "message": "ConfigMap shop/cfg is not used"}
 
 
-_CHATTER = {"kind": "ConfigMap", "name": "shop/cfg", "error": [{"Text": "ConfigMap shop/cfg is not used"}], "parentObject": ""}
-
-
-def ingest(db, *results: dict, status: str = "ProblemDetected"):
+def ingest(db, *issues: dict, total: int | None = None):
     with db.transaction():
-        return repo.upsert_report(db, parse_report("k8sgpt", {"status": status, "results": list(results) or None}), "agent:k8sgpt")
+        return repo.upsert_report(db, parse_report("radar", {"issues": list(issues) or None, "total": len(issues) if total is None else total}), "token:radar")
 
 
 def states(db) -> dict[str, tuple[str, int]]:
@@ -421,15 +416,15 @@ def test_auto_resolve_notifies_nobody_and_audits(db, notifying):
     ingest(db, _CHATTER)
     assert n_notifications(db) == sent
     rows = db.execute("SELECT detail FROM audit_log WHERE action='alert.status'").fetchall()
-    assert [r["detail"]["reason"] for r in rows] == ["absent from 2 consecutive k8sgpt reports"]
+    assert [r["detail"]["reason"] for r in rows] == ["absent from 2 consecutive Radar reports"]
 
 
 def test_empty_or_invalid_report_resolves_nothing(db):
     ingest(db, _oom("checkout-7d9f8b6c4-x2k9p"))
     for _ in range(3):
-        ingest(db, status="OK")  # results: null
+        ingest(db)  # issues: null
     with pytest.raises(ReportError):
-        parse_report("k8sgpt", {"hello": "world"})
+        parse_report("radar", {"hello": "world"})
     assert next(iter(states(db).values())) == ("open", 0)
 
 
@@ -452,41 +447,11 @@ def test_acknowledged_alert_also_resolves(db):
     assert next(iter(states(db).values()))[0] == "resolved"
 
 
-def test_not_ready_endpoints_held_for_n_minutes(db, notifying):
-    ingest(db, _svc())
-    assert states(db)["Service shop/payments"] == ("suppressed", 0)
-    assert n_notifications(db) == 0
-    ingest(db, _svc())  # still inside the grace period
-    assert states(db)["Service shop/payments"][0] == "suppressed" and n_notifications(db) == 0
-
-
-def test_held_alert_promoted_and_notified_after_n_minutes(db, notifying):
-    ingest(db, _svc())
-    db.execute("UPDATE alerts SET first_seen = now() - interval '11 minutes'")
-    db.commit()
-    ingest(db, _svc())
-    assert states(db)["Service shop/payments"][0] == "open"
-    assert n_notifications(db) == 1
-    assert db.execute("SELECT event FROM notifications").fetchone()["event"] == "firing"
-    ingest(db, _svc())  # already open: no second message
-    assert n_notifications(db) == 1
-
-
-def test_held_alert_resolves_quietly_when_rollout_finishes(db, notifying):
-    ingest(db, _svc())
-    ingest(db, _CHATTER)
-    assert states(db)["Service shop/payments"] == ("suppressed", 1)
-    ingest(db, _CHATTER)
-    assert states(db)["Service shop/payments"][0] == "resolved"
-    assert n_notifications(db) == 0
-
-
-def test_other_messages_not_held(db, notifying):
+def test_a_new_radar_alert_is_notified_once(db, notifying):
     ingest(db, _oom("checkout-7d9f8b6c4-x2k9p"))
     assert states(db)["Pod shop/checkout-7d9f8b6c4-x2k9p"][0] == "open" and n_notifications(db) == 1
-    pod_not_ready = {"kind": "Pod", "name": "shop/web-x", "parentObject": "", "error": [{"Text": "Pod is not ready"}]}
-    ingest(db, _oom("checkout-7d9f8b6c4-x2k9p"), pod_not_ready)
-    assert states(db)["Pod shop/web-x"][0] == "open"
+    ingest(db, _oom("checkout-7d9f8b6c4-x2k9p"))
+    assert n_notifications(db) == 1
 
 
 def test_agent_observability_summarises_models_mcp_calls_and_agent_writes(db):
@@ -498,7 +463,7 @@ def test_agent_observability_summarises_models_mcp_calls_and_agent_writes(db):
     db.execute("INSERT INTO agents (name, registered_by) VALUES ('node-1', 'x')")
     out = repo.agent_observability(db, 24)
     assert out["summary"] == {"model_calls": 3, "model_ok": 1, "mcp_calls": 3, "mcp_ok": 2, "mcp_tools_used": 2, "agents_online": 1,
-                              "agents_stale": 0, "k8sgpt_open": 0, "k8sgpt_skips": 0}
+                              "agents_stale": 0, "radar_open": 0}
     m1 = next(m for m in out["models"] if m["model"] == "m1")
     assert (m1["calls"], m1["ok"], m1["invalid"], m1["errors"]) == (2, 1, 1, 0)
     la = next(t for t in out["tools"] if t["tool"] == "list_alerts")

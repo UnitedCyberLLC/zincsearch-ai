@@ -40,7 +40,7 @@ def ago(then: datetime | None, now: datetime | None = None) -> str:
 
 
 def load_facts(conn: Any) -> dict[str, Any]:
-    """Counts for the briefing. Critical and high vulnerabilities, and what k8sgpt reports."""
+    """Counts for the briefing. Critical and high vulnerabilities, and what Radar reports."""
     key = "concat_ws('|', vuln_id, target, component, version)"
     fixed = f"coalesce(fixed_version, '') <> '' AND NOT {deferral.ACTIVE_SQL}"
     vuln = conn.execute(
@@ -57,18 +57,18 @@ def load_facts(conn: Any) -> dict[str, Any]:
             WHERE status = 'open' AND kind = 'vulnerability' AND severity IN ('critical', 'high')
             GROUP BY target ORDER BY n DESC LIMIT 3"""
     ).fetchall()
-    gpt_sev = {r["severity"]: r["n"] for r in conn.execute(
-        "SELECT severity, count(*) AS n FROM findings WHERE scanner = 'k8sgpt' AND status = 'open' GROUP BY 1")}
-    gpt_kinds = conn.execute(
+    radar_sev = {r["severity"]: r["n"] for r in conn.execute(
+        "SELECT severity, count(*) AS n FROM findings WHERE scanner = 'radar' AND status = 'open' GROUP BY 1")}
+    radar_kinds = conn.execute(
         "SELECT coalesce(data->>'kind', 'Other') AS kind, count(*) AS n FROM findings "
-        "WHERE scanner = 'k8sgpt' AND status = 'open' GROUP BY 1 ORDER BY n DESC LIMIT 3").fetchall()
-    gpt_top = conn.execute(
-        "SELECT component, title FROM findings WHERE scanner = 'k8sgpt' AND status = 'open' AND severity IN ('critical', 'high') "
+        "WHERE scanner = 'radar' AND status = 'open' GROUP BY 1 ORDER BY n DESC LIMIT 3").fetchall()
+    radar_top = conn.execute(
+        "SELECT component, title FROM findings WHERE scanner = 'radar' AND status = 'open' AND severity IN ('critical', 'high') "
         "ORDER BY CASE severity WHEN 'critical' THEN 0 ELSE 1 END, last_seen DESC LIMIT 2").fetchall()
-    gpt_seen = conn.execute("SELECT max(last_seen) AS t FROM findings WHERE scanner = 'k8sgpt'").fetchone()["t"]
+    radar_seen = conn.execute("SELECT max(last_seen) AS t FROM findings WHERE scanner = 'radar'").fetchone()["t"]
     return {"vuln": dict(vuln or {}), "top_images": [(short_image(r["target"]), r["n"]) for r in top],
-            "k8sgpt": {"severity": gpt_sev, "kinds": [(r["kind"], r["n"]) for r in gpt_kinds], "last_seen": gpt_seen,
-                                            "top": [(r["component"], r["title"]) for r in gpt_top]}}
+            "radar": {"severity": radar_sev, "kinds": [(r["kind"], r["n"]) for r in radar_kinds], "last_seen": radar_seen,
+                                            "top": [(r["component"], r["title"]) for r in radar_top]}}
 
 
 def security_sentences(v: dict[str, Any], top_images: list[tuple[str, int]]) -> list[str]:
@@ -100,19 +100,19 @@ def security_sentences(v: dict[str, Any], top_images: list[tuple[str, int]]) -> 
     return out
 
 
-def k8sgpt_sentences(k: dict[str, Any], now: datetime | None = None) -> list[str]:
+def radar_sentences(k: dict[str, Any], now: datetime | None = None) -> list[str]:
     sev, seen = k.get("severity") or {}, k.get("last_seen")
     if seen is None:
-        return ["k8sgpt has not reported on the cluster yet, so cluster health checks are missing from this summary."]
+        return ["Radar has not reported on the cluster yet, so cluster health checks are missing from this summary."]
     current = now or datetime.now(timezone.utc)
     when = ago(seen, current)
     total = sum(int(n) for n in sev.values())
     stale = (current - seen).total_seconds() > _STALE_HOURS * 3600
     note = f" That check is {when}, which is older than usual, so it may be out of date." if stale else f" Its last check finished {when}."
     if not total:
-        return [f"k8sgpt, the cluster health checker, found no open problems.{note}"]
+        return [f"Radar, the cluster health checker, found no open problems.{note}"]
     parts = [f"{int(sev[s])} {s}" for s in ("critical", "high", "medium", "low") if sev.get(s)]
-    line = f"k8sgpt, the cluster health checker, has {plural(total, 'open problem')}: {', '.join(parts)}."
+    line = f"Radar, the cluster health checker, has {plural(total, 'open problem')}: {', '.join(parts)}."
     top = [f"{comp}: {plain(tidy_detail(title)).rstrip('.')}" for comp, title in (k.get("top") or []) if comp and title]
     if top:
         line += f" The most serious {'is' if len(top) == 1 else 'are'}: {'; '.join(t[:160] for t in top)}."
@@ -132,7 +132,7 @@ _DETAIL = re.compile(r",? ?(?:pods?: )?\[[^\]]*\]|,? expected \d+")
 
 
 def tidy_detail(text: str) -> str:
-    """k8sgpt titles carry pod lists such as ', pods: [Pod/x-1], expected 1'. The resource name already says where."""
+    """Radar titles can carry pod lists such as ', pods: [Pod/x-1], expected 1'. The resource name already says where."""
     return re.sub(r"\s{2,}", " ", _DETAIL.sub("", text or "")).strip(" ,;")
 
 
@@ -154,8 +154,8 @@ def plain(text: str) -> str:
 
 
 def has_data(facts: dict[str, Any]) -> bool:
-    """False for a console that has never seen a scan or a k8sgpt run, so an empty briefing stays empty."""
-    return bool(facts["vuln"].get("cves")) or facts["k8sgpt"].get("last_seen") is not None
+    """False for a console that has never seen a scan or a Radar report, so an empty briefing stays empty."""
+    return bool(facts["vuln"].get("cves")) or facts["radar"].get("last_seen") is not None
 
 
 def dedupe(sentences: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -171,7 +171,7 @@ def dedupe(sentences: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def compose(facts: dict[str, Any], now: datetime | None = None) -> list[dict[str, Any]]:
-    """The database-backed lines of the briefing: the security and k8sgpt counts."""
+    """The database-backed lines of the briefing: the security and Radar counts."""
     lines = [("security", s) for s in security_sentences(facts["vuln"], facts["top_images"])]
-    lines += [("k8sgpt", s) for s in k8sgpt_sentences(facts["k8sgpt"], now)]
+    lines += [("radar", s) for s in radar_sentences(facts["radar"], now)]
     return [{"text": text, "alert_id": None, "key": "", "kind": kind} for kind, text in lines]

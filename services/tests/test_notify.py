@@ -25,7 +25,7 @@ def cfg(monkeypatch, **kw):
 
 
 def alert(**kw):
-    base = dict(fingerprint="fp-n1", title="Pod shop/checkout: CrashLoopBackOff", severity="high", source="k8sgpt", namespace="shop", workload="checkout")
+    base = dict(fingerprint="fp-n1", title="Pod shop/checkout: CrashLoopBackOff", severity="high", source="radar", namespace="shop", workload="checkout")
     return AlertIn(**{**base, **kw})
 
 

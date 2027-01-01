@@ -1,0 +1,9 @@
+[Unit]
+Description=Send Radar's cluster issues to KubeSearch
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=%h/ai-observability/kubesearch-ai
+ExecStart=%h/ai-observability/kubesearch-ai/scripts/report-radar.sh
+Nice=10

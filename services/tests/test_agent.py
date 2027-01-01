@@ -503,7 +503,7 @@ async def test_the_pipeline_reads_alerts_cited_lines_and_runbooks_then_answers(d
     e = FakeEmbedder()
     store.ingest_dir(db, e, Path(__file__).resolve().parents[2] / "docs" / "runbooks")
     with db.transaction():
-        repo.upsert_alert(db, AlertIn(fingerprint="a1", title="Pod shop/checkout-api OOMKilled", severity="critical", source="k8sgpt", namespace="shop",
+        repo.upsert_alert(db, AlertIn(fingerprint="a1", title="Pod shop/checkout-api OOMKilled", severity="critical", source="radar", namespace="shop",
                                       summary="memory", evidence=[{"key": "k8s-logs/err0"}]), "t")
     db.commit()
     zinc = FakeZinc(docs(3, 4))
@@ -605,7 +605,7 @@ async def test_pipeline_survives_the_search_backend_failing(db):
 
     from kubesearch.models import AlertIn
     with db.transaction():
-        repo.upsert_alert(db, AlertIn(fingerprint="b1", title="Pod shop/web OOMKilled", severity="high", source="k8sgpt", namespace="shop"), "t")
+        repo.upsert_alert(db, AlertIn(fingerprint="b1", title="Pod shop/web OOMKilled", severity="high", source="radar", namespace="shop"), "t")
     db.commit()
     deps = pdeps(Broken([]))
     answer, _ = await assistant.ask(deps.settings, "web oomkilled", deps, answering({"text": "an alert exists", "evidence": [], "runbooks": []}))

@@ -1,0 +1,11 @@
+{
+  "issues": [
+    {"severity": "critical", "source": "problem", "category": "crash_loop", "category_group": "workload", "id": "a1", "kind": "Pod", "namespace": "shop", "name": "checkout-7d9f8b6c4-x2k9p", "reason": "CrashLoopBackOff", "message": "Back-off restarting failed container checkout in pod checkout-7d9f8b6c4-x2k9p, 14 restarts"},
+    {"severity": "warning", "source": "problem", "category": "image_pull", "category_group": "workload", "id": "a2", "kind": "Pod", "namespace": "shop", "name": "cart-5c7d6f9b8-q4w2e", "reason": "ImagePullBackOff", "message": "Back-off pulling image registry.example/cart:9"},
+    {"severity": "warning", "source": "problem", "category": "missing_config_ref", "category_group": "configuration", "id": "a3", "kind": "Deployment", "namespace": "shop", "name": "payments", "reason": "Missing referenced Service", "message": "Env PUSH_URL points to guardian.shop.svc:443, but Service/guardian does not exist."},
+    {"severity": "info", "source": "audit", "category": "no_limits", "category_group": "security", "id": "a4", "kind": "ServiceAccount", "namespace": "shop", "name": "default", "reason": "Broad binding", "message": "Bound to a wide role."}
+  ],
+  "total": 4,
+  "total_matched": 4,
+  "unchecked_sources": ["prometheus"]
+}

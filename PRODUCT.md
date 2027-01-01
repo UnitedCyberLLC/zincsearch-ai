@@ -39,7 +39,7 @@ summary links back to the indexed events that justify it.
 - A PydanticAI summarization agent runs against local Ollama models. Postgres 18 + pgvector
   provides RAG over runbooks and past incident summaries.
 - A FastMCP server exposes the tools. The integration targets are kubernetes-mcp and/or the
-  k8sgpt MCP server.
+  Radar read-only MCP server (`/mcp-readonly`).
 - Supply-chain and vulnerability reporting ingests output from Trivy, Grype, CycloneDX SBOMs,
   and cosign signature verification.
 - Candidate CNCF AI-native components and Help Net Security-reviewed tools are recorded in

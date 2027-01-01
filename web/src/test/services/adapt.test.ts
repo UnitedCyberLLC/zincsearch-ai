@@ -4,7 +4,7 @@ import { classify } from "../../services/core";
 import type { ApiAlert, ApiApproval, ApiFinding } from "../../services/core";
 
 const alert = (over: Partial<ApiAlert> = {}): ApiAlert => ({
-  id: 412, title: "Pod shop/checkout: OOMKilled", severity: "critical", status: "open", source: "k8sgpt", namespace: "shop", workload: "Deployment/checkout",
+  id: 412, title: "Pod shop/checkout: OOMKilled", severity: "critical", status: "open", source: "radar", namespace: "shop", workload: "Deployment/checkout",
   summary: "memory", evidence: [{ key: "k8s-logs/abc123" }, { key: "k8s-logs/def456" }], threat: [{ framework: "ATLAS", id: "AML.T0051", name: "LLM Prompt Injection" }, { framework: "ATT&CK", id: "T1496", name: "Resource Hijacking" }],
   count: 14, first_seen: "2026-10-14T10:00:00Z", last_seen: "2026-10-14T11:00:00Z", ...over,
 });
@@ -15,7 +15,7 @@ describe("alerts", () => {
     expect(a.id).toBe("ALT-0412");
     expect(a.apiId).toBe(412);
     expect(a.rule).toBe("Pod shop/checkout: OOMKilled");
-    expect(a.source).toBe("K8sGPT");
+    expect(a.source).toBe("Radar");
     expect(a.status).toBe("new");
     expect(a.attack).toEqual(["T1496"]);
     expect(a.atlas).toEqual(["AML.T0051"]);

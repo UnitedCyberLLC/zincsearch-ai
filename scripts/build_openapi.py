@@ -122,7 +122,7 @@ def build() -> dict:
     tags = [{"name": n, "description": d} for n, d in [
         ("Sign-in", "Console sessions, Basic credentials and who you are."), ("API tokens", "Scoped, expiring, revocable tokens for the CLI, scripts and log shippers."),
         ("Status", "Health, version, update state."), ("Supply chain", "The signed bill of materials."), ("Documentation", "This description and the API guide."),
-        ("Logs", "Ingest and search log documents."), ("alerts", "Alerts raised by the agent, scanners and people."), ("findings", "Scanner results (Trivy, Grype, CycloneDX, cosign, k8sgpt)."),
+        ("Logs", "Ingest and search log documents."), ("alerts", "Alerts raised by the agent, scanners and people."), ("findings", "Scanner results (Trivy, Grype, CycloneDX, cosign, Radar)."),
         ("approvals", "The human gate for any change to the cluster."), ("agent", "The assistant and on-demand summaries."), ("ingest", "Scanner report ingestion."),
         ("rag", "Runbook search."), ("integrations", "Alert channels (Mattermost, Keep) and delivery state."), ("agents", "Log-shipping agents that have reported in."),
         ("audit", "The append-only, hash-chained audit log."), ("status", "Core service status and overview.")]]

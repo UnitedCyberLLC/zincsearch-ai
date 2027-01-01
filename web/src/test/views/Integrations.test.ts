@@ -130,7 +130,7 @@ describe("Integrations", () => {
     mocks.tools.mockResolvedValue({ tools: [
       tool(),
       tool({ id: "cosign", name: "cosign", installed: "2.6.5", latest: "v3.1.4", status: "major_upgrade" }),
-      tool({ id: "k8sgpt", name: "k8sgpt", installed: "v0.4.41", latest: "v0.4.41", status: "current" }),
+      tool({ id: "flux", name: "Flux", group: "gitops", installed: "v2.10.2", latest: "v2.10.2", status: "current" }),
       tool({ id: "ollama", name: "Ollama", group: "tooling", installed: null, installed_source: null, latest: "v0.40.16", status: "unknown" }),
     ] });
     const w = await mountIt();
@@ -140,7 +140,7 @@ describe("Integrations", () => {
     expect(trivy.get('[data-cy="status-trivy"]').text()).toBe("Update available");
     expect(w.get('[data-cy="integration-cosign"]').text()).toContain("A major version change");
     expect(w.get('[data-cy="status-cosign"]').text()).toBe("Major upgrade");
-    expect(w.get('[data-cy="status-k8sgpt"]').text()).toBe("Up to date");
+    expect(w.get('[data-cy="status-flux"]').text()).toBe("Up to date");
     expect(w.get('[data-cy="version-ollama"]').text()).toContain("not reported");
     expect(w.get('[data-cy="status-ollama"]').text()).toBe("Installed version not reported");
     expect(w.get('[data-cy="hint-ollama"]').text()).toContain("could not read the version from the server");
@@ -167,12 +167,12 @@ describe("Integrations", () => {
   it("offers Update only when an upgrade is due and none is already requested", async () => {
     mocks.integrations.mockResolvedValue({ min_severity: "high", channels: { mattermost: channel(), keep: channel() } });
     mocks.tools.mockResolvedValue({ tools: [
-      tool(), tool({ id: "k8sgpt", name: "k8sgpt", installed: "v0.4.41", latest: "v0.4.41", status: "current" }),
+      tool(), tool({ id: "flux", name: "Flux", group: "gitops", installed: "v2.10.2", latest: "v2.10.2", status: "current" }),
       tool({ id: "cosign", name: "cosign", installed: "2.6.5", latest: "v3.1.4", status: "major_upgrade", upgrade_request: 7 }),
     ] });
     const w = await mountIt();
     expect(w.find('[data-cy="update-trivy"]').exists()).toBe(true);
-    expect(w.find('[data-cy="update-k8sgpt"]').exists()).toBe(false);
+    expect(w.find('[data-cy="update-flux"]').exists()).toBe(false);
     expect(w.find('[data-cy="update-cosign"]').exists()).toBe(false);
     expect(w.get('[data-cy="requested-cosign"]').text()).toContain("#7");
   });

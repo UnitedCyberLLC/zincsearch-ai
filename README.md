@@ -31,7 +31,7 @@ run for real" are different claims.
 | Console | Overview, Alerts, Findings, Approvals, Ask (chat), Integrations, Command line, Discover, API tokens, Settings, About, API docs, Login; light and dark; English, Turkish, Simplified and Traditional Chinese | type-check, 97 console tests; used in a real browser against a running stack |
 | Sign-in | HttpOnly cookie sessions; scoped, revocable API tokens (`read`, `approve`, `ingest`) | Go tests, `-race`; end-to-end test with the real server |
 | Status | `ok`, `degraded` or `critical`; critical when accepted writes stop for 15 minutes; drives the logo colour | end-to-end test lets writes stop and sees `critical`, kills the core service and sees `degraded` |
-| Scanner ingestion | Trivy, Grype, CycloneDX (with VEX), cosign, k8sgpt reports become findings and alerts; send them with `kubesearch ingest TYPE FILE` | **real** reports sent to the MicroK8s deployment: k8sgpt against the live cluster, Trivy and a CycloneDX SBOM of the services image, and a cosign check recorded as failed (the image is unsigned and not in a registry); Grype was run earlier on this repo's lockfiles, not on the cluster |
+| Scanner ingestion | Trivy, Grype, CycloneDX (with VEX), cosign, Radar reports become findings and alerts; send them with `kubesearch ingest TYPE FILE` | **real** reports sent to the MicroK8s deployment: Radar's issue list from the live cluster, Trivy and a CycloneDX SBOM of the services image, and a cosign check recorded as failed (the image is unsigned and not in a registry); Grype was run earlier on this repo's lockfiles, not on the cluster |
 | Agent | PydanticAI on local Ollama: redaction, Drain3 clustering, map-reduce summaries; every cited log line must really exist | scripted-model tests of the guarantees; **live evaluation on 15 synthetic scenarios** (below) |
 | Assistant and RAG | Read-only tools, runbook retrieval over pgvector, a propose-only action | real embeddings and real pgvector: recall@1 and recall@3 are 15/15 on a small question set the maintainers wrote |
 | Chatbot | Ask is a conversation. Answers are steps, read-only commands, evidence links, the log lines used and the documentation, drawn with an allowlisted OpenUI Lang 1.0 library (Query, state and actions run; `/logs QUERY` searches the logs from the chat with no model); advice follows the cluster's distribution (MicroK8s, kind, minikube, Docker Desktop, K3s, upstream), taken from that distribution's current official docs fetched into the local database | offline tests of detection, retrieval scoping, the command allowlist and hostile text; distribution detection **run for real** against this host's MicroK8s; one real answer on synthetic data in 26 s (see Known gaps for what that does and does not show) |
@@ -100,7 +100,7 @@ scripts/deploy-microk8s.sh down          # asks, then deletes both namespaces an
 It creates the namespaces `zincsearch` and `logging`, generates every secret inside the cluster (nothing is written to the
 repository), mints an ingest-only token for Fluent Bit, and points the assistant at the Ollama on the node
 (`KUBESEARCH_OLLAMA_URL` overrides it). The cluster is named `microk8s` in the console (`KUBESEARCH_CLUSTER_NAME`). Send scanner
-reports with the CLI, for example `k8sgpt analyze --output json > k8s.json && kubesearch ingest k8sgpt k8s.json`.
+reports with the CLI, for example `curl -s http://127.0.0.1:9280/api/issues > radar.json && kubesearch ingest radar radar.json`, or `scripts/report-radar.sh` (the `kubesearch-radar.timer` unit runs it every 5 minutes).
 
 ### The whole stack, with demo data
 
@@ -167,7 +167,7 @@ flowchart LR
   MCP[AI client] -- API token --> M[MCP server]
   GO[Go server: log index, auth, tokens, status] -- signed identity --> CORE[Core API]
   CORE --> PG[(PostgreSQL 18 + pgvector)]
-  AGENT[Agent: k8sgpt + summarizer] --> PG
+  AGENT[Agent: summarizer] --> PG
   AGENT --> GO
   CORE -- local only --> OL[Ollama]
   M --> PG
@@ -190,7 +190,7 @@ must exist, and the only thing it can do to the cluster is **ask a person**.
 - **Evidence or it did not happen.** A summary or answer may cite only log lines it was shown; anything else is sent back to
   the model and, if it persists, fails.
 - **Your data stays in the cluster.** Sentry, telemetry and the profiler are off by default; the models run in Ollama on your
-  machine; nothing is sent to an AI provider (k8sgpt is run without `--explain`).
+  machine; nothing is sent to an AI provider (Radar is read through its REST API, with no model involved).
 - **Provenance.** [`ai-bom/`](./ai-bom) holds a signed CycloneDX BOM of every dependency and every AI tool, skill, agent,
   model and dataset, and `aibom check` fails a commit that adds one without registering it
   ([docs/SBOM_STANDARD.md](./docs/SBOM_STANDARD.md)). The running server serves it at `/api/sbom`.

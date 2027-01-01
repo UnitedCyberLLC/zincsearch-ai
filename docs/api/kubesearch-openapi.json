@@ -2615,7 +2615,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "pattern": "^(trivy|grype|cyclonedx|cosign|k8sgpt|owasp-cve-lite|drift)$",
+                  "pattern": "^(trivy|grype|cyclonedx|cosign|k8sgpt|radar|owasp-cve-lite|drift)$",
                   "type": "string"
                 },
                 {
@@ -5286,7 +5286,7 @@
       "name": "alerts"
     },
     {
-      "description": "Scanner results (Trivy, Grype, CycloneDX, cosign, k8sgpt).",
+      "description": "Scanner results (Trivy, Grype, CycloneDX, cosign, Radar).",
       "name": "findings"
     },
     {

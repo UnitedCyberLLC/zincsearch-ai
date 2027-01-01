@@ -1,7 +1,7 @@
-"""The scheduled work: k8sgpt analysis, runbook loading and periodic log summarization.
+"""The scheduled work: runbook loading and periodic log summarization.
 
 `kubesearch-agent run` loops; `kubesearch-agent once` does one pass (cron, tests, a first look).
-Autonomy levels (ADR-010): L0 only observes (k8sgpt findings in, no model calls); L1 and above also summarize.
+Autonomy levels (ADR-010): L0 only observes (scanner findings in, no model calls); L1 and above also summarize.
 Nothing here acts on the cluster: proposals come from the assistant and wait for a person.
 """
 
@@ -11,8 +11,6 @@ import asyncio
 import json
 import logging
 import os
-import shutil
-import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -21,56 +19,11 @@ from . import alert_hygiene, db, repo, stewardship
 from .agent import mlflow_tracing, summarize
 from .api.app import Services
 from .config import Settings, get_settings
-from .ingest import ReportError, parse_report
 from .rag import store
 
 log = logging.getLogger("kubesearch.agent")
 
-# k8sgpt walks every default analyzer over the whole cluster. On this node (1 CPU limit) it ran past 180 s, so the pass
-# reported "k8sgpt did not run (TimeoutExpired)" and its findings went stale. Raise it with KUBESEARCH_K8SGPT_TIMEOUT_S.
-K8SGPT_TIMEOUT_S = int(os.getenv("KUBESEARCH_K8SGPT_TIMEOUT_S", "300"))
 HEARTBEAT_INTERVAL_S = 60
-
-
-def _note_skip(result: dict[str, Any]) -> dict[str, Any]:
-    """Keep a record of a k8sgpt run that produced nothing, so Agent & MCP Observability can show it. Never raises."""
-    try:
-        with db.connection() as conn, conn.transaction():
-            db.audit(conn, "agent:k8sgpt", "k8sgpt.skipped", "cluster", "k8s", {"reason": str(result.get("skipped", ""))[:200]})
-    except Exception:  # noqa: BLE001 - bookkeeping must not break the pass
-        log.warning("could not record the k8sgpt skip")
-    return result
-
-
-def run_k8sgpt(settings: Settings, binary: str | None = None, runner: Any = subprocess.run) -> dict[str, Any]:
-    """Run `k8sgpt analyze` (no AI backend, nothing explained) and store what it finds."""
-    result = _run_k8sgpt(settings, binary, runner)
-    return _note_skip(result) if "skipped" in result and "not installed" not in str(result["skipped"]) else result
-
-
-def _run_k8sgpt(settings: Settings, binary: str | None, runner: Any) -> dict[str, Any]:
-    exe = binary or shutil.which("k8sgpt")
-    if not exe:
-        return {"skipped": "k8sgpt is not installed"}
-    try:
-        # --explain is deliberately absent: k8sgpt would otherwise send cluster details to an AI provider.
-        proc = runner([exe, "analyze", "--output", "json", "--no-cache"], capture_output=True, text=True, timeout=K8SGPT_TIMEOUT_S, check=False)
-    except (subprocess.TimeoutExpired, OSError) as e:
-        return {"skipped": f"k8sgpt did not run ({type(e).__name__})"}
-    if proc.returncode != 0:
-        return {"skipped": f"k8sgpt exited {proc.returncode}"}
-    try:
-        parsed = parse_report("k8sgpt", json.loads(proc.stdout), "k8s:cluster")
-    except (ValueError, ReportError) as e:
-        return {"skipped": f"unusable k8sgpt output: {str(e)[:120]}"}
-    with db.connection() as conn, conn.transaction():
-        stored = repo.upsert_report(conn, parsed, "agent:k8sgpt")
-        # A k8sgpt run is a snapshot of the whole cluster: what it no longer reports is fixed, whatever target it was filed under.
-        # An empty report counts only when k8sgpt says so itself ("problems": 0); a report with no results and no count could be a
-        # partial or failed run, and must not close everything.
-        said_clean = parsed.meta.get("problems") == 0
-        closed = repo.close_unseen(conn, "k8sgpt", "agent:k8sgpt", "ingest", parsed.cluster or settings.cluster_name) if (parsed.findings or said_clean) else 0
-        return {**stored, "closed": closed, "problems": parsed.meta.get("problems")}
 
 
 def load_runbooks(svc: Services, directory: Path) -> dict[str, Any]:
@@ -151,14 +104,12 @@ async def _heartbeat_loop(settings: Settings, interval_s: int = HEARTBEAT_INTERV
 
 async def once(svc: Services, runbook_dir: Path, minutes: int = 15) -> dict[str, Any]:
     runbooks = await asyncio.to_thread(load_runbooks, svc, runbook_dir)
-    k8sgpt = await asyncio.to_thread(run_k8sgpt, svc.settings)
     summary = await summarize_recent(svc, minutes)
     await asyncio.to_thread(record_heartbeat, svc.settings, summary)
     hygiene = await asyncio.to_thread(tidy_alerts)
     stewardship_result = await asyncio.to_thread(steward, svc)
     return {
         "runbooks": runbooks,
-        "k8sgpt": k8sgpt,
         "summary": summary,
         "hygiene": hygiene,
         "steward": stewardship_result,

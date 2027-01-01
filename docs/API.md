@@ -96,7 +96,7 @@ decision and the forwarded request must see the same path.
 |---|---|
 | `GET /alerts`, `GET /alerts/:id`, `POST /alerts/:id/status` | alerts (`open`, `acknowledged`, `resolved`, `suppressed`); filters `status`, `severity`, `q`, `limit`, `offset` |
 | `GET /findings`, `GET /findings/summary` | scanner findings; filters `scanner`, `severity`, `status`, `target`, `q` |
-| `POST /ingest/{trivy,grype,cyclonedx,cosign,k8sgpt}?target=` | send a report (JSON body, up to 64 MiB) |
+| `POST /ingest/{trivy,grype,cyclonedx,cosign,radar}?target=` | send a report (JSON body, up to 64 MiB) |
 | `GET /approvals`, `GET /approvals/:id`, `POST /approvals`, `POST /approvals/:id/{approve,reject}` | the human gate |
 | `POST /ask` | ask the assistant; body `{question, history?, distro?}`. `history` is up to 8 earlier turns (`{role, text}`) used as context, never as instructions. `distro` is `auto` (default) or `kubernetes`, `microk8s`, `kind`, `minikube`, `docker-desktop`, `k3s`. The answer has `text`, `evidence`, `runbooks`, `steps`, `commands` (read-only, allowlisted, never run) and an optional proposal; beside it come `distro`, `sources` (documentation pages used, with URL and licence) and `proposals` (pending approval ids). It can only *propose* an action |
 | `GET /integrations`, `POST /integrations/{mattermost,keep}/test`, `GET /notifications` | which alert channels are configured (never their secrets), delivery counts and the last error; send a test message (write permission); recent deliveries |

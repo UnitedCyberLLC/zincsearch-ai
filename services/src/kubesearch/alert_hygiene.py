@@ -93,14 +93,13 @@ def merge_duplicates(conn: Conn, actor: str = AGENT_ACTOR) -> dict[str, int]:
 
 
 def retire_v1_alerts(conn: Conn, actor: str = AGENT_ACTOR) -> int:
-    """Quietly resolve alerts keyed by an old fingerprint scheme (k8sgpt without 'k8sgpt:v2:', cosign per image).
+    """Quietly resolve alerts keyed by an old fingerprint scheme (cosign per image).
 
     The new scheme gives the same finding a new key, so the old alert would otherwise stay open for ever beside it.
     """
     rows = conn.execute(
         "UPDATE alerts SET status='resolved', updated_at=now() WHERE status IN ('open','acknowledged') AND "
-        "((source='k8sgpt' AND fingerprint NOT LIKE 'k8sgpt:v2:%') OR "
-        " (source='cosign' AND fingerprint LIKE 'cosign:unsigned:%' AND fingerprint NOT LIKE '%|%')) RETURNING id"
+        "(source='cosign' AND fingerprint LIKE 'cosign:unsigned:%' AND fingerprint NOT LIKE '%|%') RETURNING id"
     ).fetchall()
     for r in rows:
         db.audit(conn, actor, "alert.status", "alert", r["id"], {"status": "resolved", "reason": "fingerprint scheme changed"})

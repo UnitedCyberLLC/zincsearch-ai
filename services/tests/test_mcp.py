@@ -72,7 +72,7 @@ async def test_search_logs_redacts_and_neutralizes(db):
 async def test_read_tools_work_against_the_database(db):
     from kubesearch.models import AlertIn
     with db.transaction():
-        repo.upsert_alert(db, AlertIn(fingerprint="m1", title="Pod shop/x OOMKilled", severity="high", source="k8sgpt", namespace="shop", summary="memory"), "t")
+        repo.upsert_alert(db, AlertIn(fingerprint="m1", title="Pod shop/x OOMKilled", severity="high", source="radar", namespace="shop", summary="memory"), "t")
         repo.upsert_report(db, parse_report("trivy", json.loads((FIX / "trivy-fs.json").read_text())), "t")
     store.ingest_dir(db, FakeEmbedder(), RUNBOOKS)
     db.commit()

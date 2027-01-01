@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from kubesearch.ingest import ReportError, parse_report
-from kubesearch.ingest import cosign, cyclonedx, grype, k8sgpt, trivy
+from kubesearch.ingest import cosign, cyclonedx, grype, radar, trivy
 from kubesearch.textutil import clean
 
 FIX = Path(__file__).parent / "fixtures"
@@ -131,30 +131,31 @@ def test_cosign_bad_input():
             cosign.parse(bad)
 
 
-# ------------------------------------------------------------------ k8sgpt (shape confirmed against a real run)
-def test_k8sgpt_results_become_findings_and_alerts():
-    r = k8sgpt.parse(load("k8sgpt.json"))
-    assert len(r.findings) == 4 and r.meta["problems"] == 4
+# ------------------------------------------------------------------ Radar (GET /api/issues)
+def test_radar_issues_become_findings_and_alerts():
+    r = radar.parse(load("radar.json"))
+    assert len(r.findings) == 4 and r.meta["problems"] == 4 and r.meta["unchecked_sources"] == ["prometheus"]
     sev = {f.component: f.severity for f in r.findings}
-    assert sev["Pod/shop/checkout-7d9f8b6c4-x2k9p"] == "high"
-    assert sev["Security/ServiceAccount/shop/default"] == "medium"
-    assert sev["Service/shop/payments"] == "medium"
-    titles = {a.title.split(":")[0] for a in r.alerts}
-    assert titles == {"Pod shop/checkout-7d9f8b6c4-x2k9p", "Pod shop/cart-5c7d6f9b8-q4w2e"}
+    assert sev["Pod/shop/checkout-7d9f8b6c4-x2k9p"] == "critical"
+    assert sev["Pod/shop/cart-5c7d6f9b8-q4w2e"] == "high"  # a warning, raised because an image pull is failing
+    assert sev["Deployment/shop/payments"] == "medium"
+    assert sev["ServiceAccount/shop/default"] == "low"
+    assert {a.title.split(":")[0] for a in r.alerts} == {"Pod shop/checkout-7d9f8b6c4-x2k9p", "Pod shop/cart-5c7d6f9b8-q4w2e"}
     a = next(a for a in r.alerts if "checkout" in a.title)
-    assert a.namespace == "shop" and a.workload == "Deployment/checkout" and a.source == "k8sgpt"
+    assert a.namespace == "shop" and a.workload == "checkout" and a.source == "radar" and a.severity == "critical"
 
 
-def test_k8sgpt_alert_fingerprints_are_stable():
-    a = k8sgpt.parse(load("k8sgpt.json")).alerts
-    b = k8sgpt.parse(load("k8sgpt.json")).alerts
+def test_radar_alert_fingerprints_are_stable():
+    a = radar.parse(load("radar.json")).alerts
+    b = radar.parse(load("radar.json")).alerts
     assert [x.fingerprint for x in a] == [x.fingerprint for x in b]
 
 
-def test_k8sgpt_empty_and_invalid():
-    assert k8sgpt.parse({"status": "OK", "problems": 0, "results": None}).findings == []
+def test_radar_empty_and_invalid():
+    assert radar.parse({"issues": [], "total": 0}).findings == []
+    assert radar.parse({"issues": None}).findings == []
     with pytest.raises(ReportError):
-        k8sgpt.parse({"hello": "world"})
+        radar.parse({"hello": "world"})
 
 
 # ------------------------------------------------------------------ dispatch and text hygiene
@@ -273,16 +274,16 @@ def test_existing_high_alert_is_lowered_when_allowlisted(accepted, db):
     assert row["severity"] == "info" and row["title"].startswith("Accepted risk: ") and row["count"] == 2
 
 
-# ------------------------------------------------------------------ k8sgpt stable fingerprints
+# ------------------------------------------------------------------ Radar stable fingerprints
 def _fp(kind, name, msg, parent=None):
     ns, _, obj = name.partition("/")
-    return k8sgpt.fingerprint(kind, ns, obj, parent, msg)
+    return radar.fingerprint(kind, ns, obj, parent, msg)
 
 
-def test_k8sgpt_fingerprint_stable_across_rollout():
+def test_radar_fingerprint_stable_across_rollout():
     a = _fp("Pod", "shop/checkout-7d9f8b6c4-x2k9p", "Back-off pulling image for pod=checkout-7d9f8b6c4-x2k9p, 3 restarts")
     b = _fp("Pod", "shop/checkout-5c7d6f9b8-q4w2k", "Back-off pulling image for pod=checkout-5c7d6f9b8-q4w2k, 12 restarts")
-    assert a == b and a.startswith("k8sgpt:v2:")
+    assert a == b and a.startswith("radar:v1:")
     assert a != _fp("Pod", "shop/cart-5c7d6f9b8-q4w2k", "Back-off pulling image for pod=cart-5c7d6f9b8-q4w2k, 3 restarts")
     assert a != _fp("Pod", "other/checkout-7d9f8b6c4-x2k9p", "Back-off pulling image for pod=checkout-7d9f8b6c4-x2k9p, 3 restarts")
     # a pod and its ReplicaSet are the same workload
@@ -290,44 +291,44 @@ def test_k8sgpt_fingerprint_stable_across_rollout():
 
 
 def test_statefulset_ordinal_kept():
-    assert k8sgpt.workload_of("StatefulSet", "db-0") == "db-0"
-    assert k8sgpt.workload_of("Pod", "db-1") == "db-1"
+    assert radar.workload_of("StatefulSet", "db-0") == "db-0"
+    assert radar.workload_of("Pod", "db-1") == "db-1"
     assert _fp("Pod", "shop/db-0", "x") != _fp("Pod", "shop/db-1", "x")
 
 
 def test_cronjob_timestamp_stripped():
-    assert k8sgpt.workload_of("Job", "backup-28123456") == "backup"
-    assert k8sgpt.workload_of("Pod", "backup-28123456-x2k9p") == "backup"
+    assert radar.workload_of("Job", "backup-28123456") == "backup"
+    assert radar.workload_of("Pod", "backup-28123456-x2k9p") == "backup"
     assert _fp("Job", "ops/backup-28123456", "failed") == _fp("Pod", "ops/backup-28199999-x2k9p", "failed")
 
 
 def test_job_pod_suffix_stripped():
-    assert k8sgpt.workload_of("Pod", "migrate-x2k9p") == "migrate"
-    assert k8sgpt.workload_of("Job", "migrate-x2k9p") == "migrate"
-    assert k8sgpt.workload_of("Pod", "cache") == "cache"
-    assert k8sgpt.workload_of("ReplicationController", "web-7d9f8b6c4-x2k9p") == "web"
-    assert k8sgpt.workload_of("Pod", "web-bcdfghjk-x2k9p") == "web-bcdfghjk"  # no digit: not an RS hash, only the pod suffix goes
+    assert radar.workload_of("Pod", "migrate-x2k9p") == "migrate"
+    assert radar.workload_of("Job", "migrate-x2k9p") == "migrate"
+    assert radar.workload_of("Pod", "cache") == "cache"
+    assert radar.workload_of("ReplicationController", "web-7d9f8b6c4-x2k9p") == "web"
+    assert radar.workload_of("Pod", "web-bcdfghjk-x2k9p") == "web-bcdfghjk"  # no digit: not an RS hash, only the pod suffix goes
 
 
 def test_hash_like_deployment_name_with_parent_object():
-    # a Deployment really named "cache-7d9f8b6c4": k8sgpt's parentObject decides
-    assert k8sgpt.workload_of("Pod", "cache-7d9f8b6c4-x2k9p-6b5d8c7f9-q4w2k", parent="Deployment/cache-7d9f8b6c4-x2k9p") == "Deployment/cache-7d9f8b6c4-x2k9p"
-    assert k8sgpt.workload_of("Pod", "checkout-7d9f8b6c4-x2k9p", parent="Deployment/checkout") == "Deployment/checkout"
+    # a Deployment really named "cache-7d9f8b6c4": a caller-supplied parent decides
+    assert radar.workload_of("Pod", "cache-7d9f8b6c4-x2k9p-6b5d8c7f9-q4w2k", parent="Deployment/cache-7d9f8b6c4-x2k9p") == "Deployment/cache-7d9f8b6c4-x2k9p"
+    assert radar.workload_of("Pod", "checkout-7d9f8b6c4-x2k9p", parent="Deployment/checkout") == "Deployment/checkout"
 
 
 def test_service_names_not_stripped():
     for kind in ("Service", "PersistentVolumeClaim", "Node", "Ingress"):
-        assert k8sgpt.workload_of(kind, "web-7d9f8b6c4-x2k9p") == "web-7d9f8b6c4-x2k9p"
-        assert k8sgpt.workload_of(kind, "backup-28123456") == "backup-28123456"
-    assert k8sgpt.workload_of("ReplicaSet", "cache") == "cache"
-    assert k8sgpt.workload_of("Pod", "web-7d9f8b6c4") == "web-7d9f8b6c4"  # a bare RS hash is only stripped for a ReplicaSet
+        assert radar.workload_of(kind, "web-7d9f8b6c4-x2k9p") == "web-7d9f8b6c4-x2k9p"
+        assert radar.workload_of(kind, "backup-28123456") == "backup-28123456"
+    assert radar.workload_of("ReplicaSet", "cache") == "cache"
+    assert radar.workload_of("Pod", "web-7d9f8b6c4") == "web-7d9f8b6c4"  # a bare RS hash is only stripped for a ReplicaSet
 
 
 def test_message_with_pod_name_is_normalized():
-    m = k8sgpt._normalize_message("container=checkout pod=checkout-7d9f8b6c4-x2k9p restarted 15 times", "checkout-7d9f8b6c4-x2k9p")
+    m = radar._normalize_message("container=checkout pod=checkout-7d9f8b6c4-x2k9p restarted 15 times", "checkout-7d9f8b6c4-x2k9p")
     assert m == "container=checkout pod=<pod> restarted N times"
-    m2 = k8sgpt._normalize_message("sibling checkout-7d9f8b6c4-q4w2k also failed", "other")
+    m2 = radar._normalize_message("sibling checkout-7d9f8b6c4-q4w2k also failed", "other")
     assert m2 == "sibling <pod> also failed"
-    assert len(k8sgpt._normalize_message("x" * 500, "")) == 160
-    r = k8sgpt.parse(load("k8sgpt.json"))
-    assert all(a.fingerprint.startswith("k8sgpt:v2:") for a in r.alerts)
+    assert len(radar._normalize_message("x" * 500, "")) == 160
+    r = radar.parse(load("radar.json"))
+    assert all(a.fingerprint.startswith("radar:v1:") for a in r.alerts)

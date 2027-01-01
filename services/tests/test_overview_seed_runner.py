@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -26,9 +25,9 @@ def test_overview_timeline_buckets_and_severity_series(db):
     now = datetime.now(timezone.utc)
     with db.transaction():
         for i, (sev, minutes_ago) in enumerate([("critical", 10), ("critical", 20), ("high", 100), ("low", 300), ("info", 359)]):
-            aid, _ = repo.upsert_alert(db, AlertIn(fingerprint=f"t{i}", title=f"a{i}", severity=sev, source="k8sgpt", namespace="shop" if i < 3 else "web"), "t")
+            aid, _ = repo.upsert_alert(db, AlertIn(fingerprint=f"t{i}", title=f"a{i}", severity=sev, source="radar", namespace="shop" if i < 3 else "web"), "t")
             db.execute("UPDATE alerts SET first_seen=%s WHERE id=%s", (now - timedelta(minutes=minutes_ago), aid))
-        aid, _ = repo.upsert_alert(db, AlertIn(fingerprint="old", title="outside the window", severity="critical", source="k8sgpt"), "t")
+        aid, _ = repo.upsert_alert(db, AlertIn(fingerprint="old", title="outside the window", severity="critical", source="radar"), "t")
         db.execute("UPDATE alerts SET first_seen=%s WHERE id=%s", (now - timedelta(hours=9), aid))
     o = repo.overview(db, hours=6)
     tl = o["timeline"]
@@ -45,7 +44,7 @@ def test_overview_namespaces_supply_and_briefing(db):
 
     with db.transaction():
         for i, ns in enumerate(["shop", "shop", "web", None]):
-            repo.upsert_alert(db, AlertIn(fingerprint=f"n{i}", title=f"a{i}", severity="high", source="k8sgpt", namespace=ns), "t")
+            repo.upsert_alert(db, AlertIn(fingerprint=f"n{i}", title=f"a{i}", severity="high", source="radar", namespace=ns), "t")
         repo.upsert_report(db, parse_report("cosign", json.loads((FIX / "cosign-verify.json").read_text())), "t")
         repo.upsert_report(db, parse_report("cyclonedx", json.loads((FIX / "cyclonedx-small.json").read_text())), "t")
         db.execute(
@@ -73,7 +72,7 @@ def test_overview_endpoint_takes_hours(db):
 
 # ------------------------------------------------------------------ seed
 def test_seed_is_tagged_idempotent_and_replaces_only_demo_rows(db):
-    real = AlertIn(fingerprint="real-alert", title="a real alert", severity="low", source="k8sgpt")
+    real = AlertIn(fingerprint="real-alert", title="a real alert", severity="low", source="radar")
     with db.transaction():
         repo.upsert_alert(db, real, "t")
     s = Settings(core_shared_secret="x")
@@ -132,78 +131,59 @@ class Proc:
         self.returncode, self.stdout, self.stderr = code, out, err
 
 
-def test_k8sgpt_run_ingests_findings_and_alerts(db):
-    seen = {}
+def _report(db, body=None, target="k8s:cluster", cluster="microk8s"):
+    from kubesearch.ingest import parse_report
+    parsed = parse_report("radar", body if body is not None else json.loads((FIX / "radar.json").read_text()), target)
+    parsed.cluster = cluster
+    return repo.upsert_report(db, parsed, "token:test")
 
-    def fake_run(cmd, **kw):
-        seen["cmd"] = cmd
-        return Proc(0, (FIX / "k8sgpt.json").read_text())
 
-    r = runner.run_k8sgpt(Settings(core_shared_secret="x"), binary="/usr/bin/k8sgpt", runner=fake_run)
+def test_radar_report_ingests_findings_and_alerts(db):
+    r = _report(db)
     assert r["inserted"] == 4 and r["alerts"] == 2
-    assert "--explain" not in seen["cmd"] and seen["cmd"][1:3] == ["analyze", "--output"], "k8sgpt is never asked to explain: that would call an AI provider"
     assert repo.list_alerts(db)["total"] == 2
-    assert any(a["actor"] == "agent:k8sgpt" for a in repo.list_audit(db))
+    assert {a["source"] for a in repo.list_alerts(db)["items"]} == {"radar"}
 
 
-def test_a_k8sgpt_run_closes_open_findings_it_no_longer_reports_even_under_an_old_target(db):
-    stale = "INSERT INTO findings (fingerprint, scanner, kind, target, component, severity, title, status, source, last_seen, first_seen) " \
-            "VALUES (%s,'k8sgpt','analysis',%s,'Service/shop/web','high','Service has not ready endpoints','open','ingest', now() - interval '54 days', now() - interval '54 days')"
-    db.execute(stale, ("old-1", "k8s:microk8s"))
-    db.execute(stale.replace("'k8sgpt','analysis'", "'trivy','vulnerability'"), ("not-k8sgpt", "img"))  # another scanner is never touched
-    db.commit()  # the runner opens its own connection
-    r = runner.run_k8sgpt(Settings(core_shared_secret="x"), binary="/usr/bin/k8sgpt", runner=lambda c, **k: Proc(0, (FIX / "k8sgpt.json").read_text()))
-    assert r["closed"] == 1
-    states = {x["fingerprint"]: x["status"] for x in db.execute("SELECT fingerprint, status FROM findings WHERE fingerprint IN ('old-1','not-k8sgpt')")}
-    assert states == {"old-1": "resolved", "not-k8sgpt": "open"}
-    db.commit()
-    assert db.execute("SELECT count(*) AS n FROM findings WHERE scanner='k8sgpt' AND status='open'").fetchone()["n"] == r["inserted"]
+def test_a_radar_report_closes_findings_it_no_longer_reports_and_leaves_other_scanners_alone(db):
+    stale = "INSERT INTO findings (fingerprint, scanner, kind, target, component, severity, title, status, source, cluster, last_seen, first_seen) " \
+            "VALUES (%s,%s,%s,%s,'Service/shop/web','high','x','open','ingest','microk8s', now() - interval '54 days', now() - interval '54 days')"
+    db.execute(stale, ("old-1", "radar", "analysis", "k8s:cluster"))
+    db.execute(stale, ("not-radar", "trivy", "vulnerability", "img"))  # another scanner is never touched
+    r = _report(db)
+    assert r["resolved"] == 1
+    states = {x["fingerprint"]: x["status"] for x in db.execute("SELECT fingerprint, status FROM findings WHERE fingerprint IN ('old-1','not-radar')")}
+    assert states == {"old-1": "resolved", "not-radar": "open"}
 
 
-def _old_k8sgpt_row(db, fp, cluster=None, source="ingest"):
-    db.execute("INSERT INTO findings (fingerprint, scanner, kind, target, component, severity, title, status, source, cluster, last_seen, first_seen) "
-               "VALUES (%s,'k8sgpt','analysis','k8s:microk8s','Service/shop/web','high','x','open',%s,%s, now() - interval '54 days', now() - interval '54 days')",
-               (fp, source, cluster))
-    db.commit()
+def test_a_radar_report_never_closes_another_clusters_findings(db):
+    db.execute("INSERT INTO findings (fingerprint, scanner, kind, target, component, severity, title, status, source, cluster) "
+               "VALUES ('elsewhere','radar','analysis','k8s:cluster','Service/shop/web','high','x','open','ingest','prod-east')")
+    _report(db)
+    assert db.execute("SELECT status FROM findings WHERE fingerprint='elsewhere'").fetchone()["status"] == "open"
 
 
-def test_a_k8sgpt_run_never_closes_another_clusters_or_sources_findings(db):
-    _old_k8sgpt_row(db, "elsewhere", cluster="prod-east"); _old_k8sgpt_row(db, "other-source", source="seed-demo"); _old_k8sgpt_row(db, "mine")
-    runner.run_k8sgpt(Settings(core_shared_secret="x"), binary="/usr/bin/k8sgpt", runner=lambda c, **k: Proc(0, (FIX / "k8sgpt.json").read_text()))
-    st = {x["fingerprint"]: x["status"] for x in db.execute("SELECT fingerprint, status FROM findings WHERE fingerprint IN ('elsewhere','other-source','mine')")}
-    db.commit()
-    assert st == {"elsewhere": "open", "other-source": "open", "mine": "resolved"}
+def test_radar_alerts_resolve_after_two_reports_without_them(db):
+    _report(db)
+    ids = [a["id"] for a in repo.list_alerts(db)["items"]]
+    one = {"issues": [i for i in json.loads((FIX / "radar.json").read_text())["issues"] if i["name"].startswith("cart")], "total": 1}
+    _report(db, one)
+    assert {a["status"] for a in repo.list_alerts(db)["items"] if a["id"] in ids} == {"open"}, "one missed report is not enough"
+    _report(db, one)
+    states = {a["title"].split(":")[0]: a["status"] for a in repo.list_alerts(db, status=None)["items"]}
+    assert states == {"Pod shop/checkout-7d9f8b6c4-x2k9p": "resolved", "Pod shop/cart-5c7d6f9b8-q4w2e": "open"}
 
 
-def test_an_empty_k8sgpt_report_closes_findings_only_when_k8sgpt_says_there_are_no_problems(db):
-    _old_k8sgpt_row(db, "a")
-    run = lambda body: runner.run_k8sgpt(Settings(core_shared_secret="x"), binary="/x", runner=lambda c, **k: Proc(0, body))  # noqa: E731
-    assert run('{"results": []}')["closed"] == 0, "no results and no count could be a partial run"
-    assert db.execute("SELECT status FROM findings WHERE fingerprint='a'").fetchone()["status"] == "open"; db.commit()
-    assert run('{"status": "OK", "problems": 0, "results": null}')["closed"] == 1
-    assert db.execute("SELECT status FROM findings WHERE fingerprint='a'").fetchone()["status"] == "resolved"; db.commit()
-
-
-@pytest.mark.parametrize("proc,why", [(Proc(1, "", "boom"), "exited 1"), (Proc(0, "not json"), "unusable"), (Proc(0, '{"x":1}'), "unusable")])
-def test_k8sgpt_failures_are_reported_not_raised(db, proc, why):
-    r = runner.run_k8sgpt(Settings(core_shared_secret="x"), binary="/x/k8sgpt", runner=lambda *a, **k: proc)
-    assert why in r["skipped"]
-    assert repo.list_alerts(db)["total"] == 0
-
-
-def test_k8sgpt_missing_or_hung(db, monkeypatch):
-    monkeypatch.setattr(runner.shutil, "which", lambda _: None)
-    assert "not installed" in runner.run_k8sgpt(Settings(core_shared_secret="x"))["skipped"]
-
-    def hang(*a, **k):
-        raise subprocess.TimeoutExpired("k8sgpt", 1)
-
-    assert "did not run" in runner.run_k8sgpt(Settings(core_shared_secret="x"), binary="/x", runner=hang)["skipped"]
+def test_a_namespace_scoped_radar_report_does_not_resolve_cluster_alerts(db):
+    _report(db)
+    sub = {"issues": [{"severity": "critical", "category": "crash_loop", "kind": "Pod", "namespace": "web", "name": "api-7d9f8b6c4-x2k9p", "reason": "CrashLoopBackOff", "message": "restarting"}], "total": 1}
+    for _ in range(3):
+        _report(db, sub, target="k8s:web")
+    assert {a["status"] for a in repo.list_alerts(db, status=None)["items"] if a["namespace"] == "shop"} == {"open"}
 
 
 @pytest.mark.asyncio
 async def test_a_pass_loads_runbooks_and_respects_autonomy(db, monkeypatch):
-    monkeypatch.setattr(runner.shutil, "which", lambda _: None)
     svc = Services(Settings(core_shared_secret="x", autonomy="L0"), kube=None, zinc=FakeZinc(docs()), embedder=FakeEmbedder())
     out = await runner.once(svc, RUNBOOKS)
     assert out["runbooks"]["runbooks"] == len(list(RUNBOOKS.glob("*.md"))) and out["runbooks"]["changed"] == out["runbooks"]["runbooks"]
@@ -215,7 +195,6 @@ async def test_a_pass_loads_runbooks_and_respects_autonomy(db, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_a_failing_summary_does_not_stop_the_pass(db, monkeypatch):
-    monkeypatch.setattr(runner.shutil, "which", lambda _: None)
     from pydantic_ai.models.function import FunctionModel
 
     def boom(messages, info):

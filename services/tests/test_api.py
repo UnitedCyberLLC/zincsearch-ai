@@ -77,7 +77,7 @@ def test_ingest_and_query_each_scanner(client):
     assert post_report(client, "grype", "grype-dir.json").json()["inserted"] == 8
     assert post_report(client, "cyclonedx", "cyclonedx-small.json").json()["inserted"] == 3
     assert post_report(client, "cosign", "cosign-verify.json").json()["inserted"] == 1
-    k = post_report(client, "k8sgpt", "k8sgpt.json").json()
+    k = post_report(client, "radar", "radar.json").json()
     assert k["inserted"] == 4 and k["alerts"] == 2
 
     h = headers()
@@ -88,7 +88,7 @@ def test_ingest_and_query_each_scanner(client):
     assert summary["open_by_scanner"]["trivy"] == 11 and summary["signatures"] == {"verified": 1, "total": 1}
     assert client.get("/v1/alerts", headers=h).json()["total"] == 2
     ov = client.get("/v1/overview", headers=h).json()
-    assert ov["alerts_open"]["high"] == 2 and ov["demo_data"] is False
+    assert ov["alerts_open"]["critical"] == 1 and ov["alerts_open"]["high"] == 1 and ov["demo_data"] is False
 
 
 def test_ingest_records_who_did_it_and_resolves_what_disappeared(client):
@@ -142,7 +142,7 @@ def test_a_zinc_outage_does_not_fail_the_ingest(db):
 
 # ------------------------------------------------------------------ alerts
 def test_alert_lifecycle(client):
-    post_report(client, "k8sgpt", "k8sgpt.json")
+    post_report(client, "radar", "radar.json")
     h = headers()
     items = client.get("/v1/alerts", params={"status": "open", "severity": "high"}, headers=h).json()["items"]
     aid = items[0]["id"]

@@ -1213,6 +1213,22 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 
 ---
 
+## ADR-063: Radar replaces k8sgpt as the cluster-health scanner
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-12-31 |
+| **Deciders** | The platform owner (asked to remove k8sgpt and its MCP server and use Radar and Radar MCP) |
+
+- Context: the services image bundled the `k8sgpt` binary and the agent ran `k8sgpt analyze` on a schedule. The owner retired k8sgpt and its MCP server and deployed Radar (`skyhook-io/radar`) instead. Radar's network policy admits only the host, so a pod cannot reach it.
+- Decision: a new `radar` scanner parses Radar's `GET /api/issues`. `scripts/report-radar.sh` reads it through the host port-forward and posts it to `/v1/ingest/radar`; `scripts/systemd/kubesearch-radar.timer` runs it every 5 minutes once installed. Radar's rating maps to critical, high, medium or low, and a warning is raised to high for crash loops, image pull failures, evictions and unschedulable pods. High and critical issues become alerts with source `radar` and fingerprint prefix `radar:v1:`; an alert absent from two consecutive whole-cluster reports resolves quietly. The agent no longer runs a scanner and the image no longer carries the k8sgpt binary. Migration 012 adds `radar` to the scanner list and resolves the open `k8sgpt` findings and alerts; the old rows stay for history.
+- Consequences: Positive: one read-only source for the console, Grafana and MCP clients; the image drops a binary and a digest-pinned base image. Negative: cluster health now depends on a host-side timer and the Radar port-forward, so a stopped timer leaves findings stale until the "last result" age on Agent & MCP Observability shows it; the endpoint-not-ready grace period is gone, so rollouts can raise a short-lived high alert; the scanner-run skip record is gone because nothing runs in the pod. Neutral: the `ClusterRole` `kubesearch-analyze` stays because the agent still lists workload images.
+- Not changed: the `k8sgpt` value stays valid in the database constraint and the API filter so history remains readable.
+- Rollback: revert the commit, rebuild the services image and re-add the k8sgpt image pin; migration 012 is not reversible for the findings it resolved, which the next k8sgpt report would reopen.
+
+---
+
 ## Open questions
 - [ ] Is a GPU available on the MicroK8s node? This decides the model size in ADR-004.
 - [ ] Do we stay on Vue (ADR-007) or rewrite in React?

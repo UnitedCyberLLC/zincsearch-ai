@@ -285,7 +285,9 @@ export default defineComponent({
         { id: "grype", icon: "bug_report", title: "Grype", desc: t("ks.integrations.grypeDesc"), state: scanState("grype"), note: scanNote("grype"), setup: `grype IMAGE -o json > grype.json\n${ex("grype", "grype.json")}` },
         { id: "cosign", icon: "verified", title: "cosign", desc: t("ks.integrations.cosignDesc"), state: scanState("cosign"), note: scanNote("cosign"), setup: `cosign verify IMAGE --key cosign.pub --output json > cosign.json\n${ex("cosign", "cosign.json")}` },
         { id: "cyclonedx", icon: "inventory_2", title: "CycloneDX", desc: t("ks.integrations.cyclonedxDesc"), state: scanState("cyclonedx"), note: scanNote("cyclonedx"), setup: ex("cyclonedx", "bom.cdx.json") },
-        { id: "k8sgpt", icon: "troubleshoot", title: "k8sgpt", desc: t("ks.integrations.k8sgptDesc"), state: scanState("k8sgpt"), note: scanNote("k8sgpt"), setup: `k8sgpt analyze --output json > k8sgpt.json\n${ex("k8sgpt", "k8sgpt.json")}\n# or let kubesearch-agent run it on a schedule` },
+        { id: "radar-issues", icon: "troubleshoot", title: "Radar issues", desc: t("ks.integrations.radarIssuesDesc"), state: scanState("radar"), note: scanNote("radar"), setup: `curl -s http://127.0.0.1:9280/api/issues > radar.json
+${ex("radar", "radar.json")}
+# or run scripts/report-radar.sh (the kubesearch-radar.timer unit runs it every 5 minutes)` },
         { id: "owasp-cve-lite", icon: "security", title: "OWASP CVE Lite", desc: t("ks.integrations.owaspCveLiteDesc"), state: scanState("owasp-cve-lite"), note: scanNote("owasp-cve-lite") ?? t("ks.integrations.owaspNote"), setup: `owasp-cve-lite scan --format json --output owasp.json .
 ${ex("owasp-cve-lite", "owasp.json")}
 # List the upgrades it says are needed (it changes no files):

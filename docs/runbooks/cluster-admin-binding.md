@@ -1,6 +1,6 @@
 # ServiceAccount bound to cluster-admin
 
-A security analyzer (k8sgpt `Security/ServiceAccount`, or Trivy's Kubernetes checks) reports that a ServiceAccount has `cluster-admin` through a ClusterRoleBinding. Any pod using that account can read every Secret and change anything in the cluster.
+A security analyzer (a Radar audit finding, or Trivy's Kubernetes checks) reports that a ServiceAccount has `cluster-admin` through a ClusterRoleBinding. Any pod using that account can read every Secret and change anything in the cluster.
 
 ## Diagnose
 1. `kubectl get clusterrolebinding -o wide | grep cluster-admin` and `kubectl describe clusterrolebinding <name>`: which subjects does it grant?

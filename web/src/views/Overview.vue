@@ -52,7 +52,7 @@
                 :aria-label="t('ks.overview.evidenceFor', { text: s.text })"
               >{{ s.alert.replace("ALT-", "") }}·{{ s.key }}</router-link>
               <router-link
-                v-else-if="s.kind === 'security' || s.kind === 'k8sgpt'"
+                v-else-if="s.kind === 'security' || s.kind === 'radar'"
                 class="ks-evidence"
                 to="/findings"
                 :aria-label="t('ks.overview.evidenceFor', { text: s.text })"
@@ -311,7 +311,7 @@ export default defineComponent({
           alert: s.alert_id ? alertId(s.alert_id) : "",
           key: `E${i + 1}`,
           kind: s.kind ?? "logs",
-          query: s.alert_id || s.kind === "security" || s.kind === "k8sgpt" ? "" : "level:(error OR warn)",
+          query: s.alert_id || s.kind === "security" || s.kind === "radar" ? "" : "level:(error OR warn)",
         })),
       };
     });

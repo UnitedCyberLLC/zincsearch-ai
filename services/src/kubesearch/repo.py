@@ -176,8 +176,8 @@ def upsert_report(conn: Conn, parsed: ParsedReport, actor: str, source: str = "i
     alert_ids = []
     for a in parsed.alerts:
         alert_ids.append(upsert_alert(conn, a, actor)[0])
-    if parsed.scanner == "k8sgpt":
-        _k8sgpt_housekeeping(conn, parsed, [a.fingerprint for a in parsed.alerts], actor)
+    if parsed.scanner == "radar":
+        _radar_housekeeping(conn, parsed, [a.fingerprint for a in parsed.alerts], actor)
     if parsed.tool_version:  # the report itself says which version produced it
         conn.execute(
             "INSERT INTO tool_versions (tool, version, source) VALUES (%s,%s,'report') "
@@ -188,54 +188,27 @@ def upsert_report(conn: Conn, parsed: ParsedReport, actor: str, source: str = "i
     return {"scanner": parsed.scanner, "target": parsed.target, "inserted": inserted, "updated": updated, "resolved": resolved, "alerts": len(alert_ids), "meta": parsed.meta}
 
 
-K8SGPT_MISSED_LIMIT = 2
+RADAR_MISSED_LIMIT = 2
 
 
-def _k8sgpt_housekeeping(conn: Conn, parsed: ParsedReport, fps: list[str], actor: str) -> None:
-    """Promote held alerts that outlived the grace period, then close alerts k8sgpt stopped reporting. Neither path sends
-    anything but the promotion's 'firing'.
+def _radar_housekeeping(conn: Conn, parsed: ParsedReport, fps: list[str], actor: str) -> None:
+    """Close alerts Radar stopped reporting: two consecutive whole-cluster reports without one resolves it, quietly.
 
-    A report with no findings at all is indistinguishable from a failed scan, so it resolves nothing.
+    A report with no findings at all is indistinguishable from a failed read, so it resolves nothing.
     """
-    settings = get_settings()
-    held = [a.fingerprint for a in parsed.alerts if a.hold]
-    if held:
-        for r in conn.execute(
-            "UPDATE alerts SET status='open', updated_at=now() WHERE source='k8sgpt' AND status='suppressed' AND fingerprint = ANY(%s) "
-            "AND first_seen < now() - make_interval(mins => %s) RETURNING *",
-            (held, settings.k8sgpt_endpoint_grace_min),
-        ).fetchall():
-            db.audit(conn, actor, "alert.status", "alert", r["id"], {"status": "open", "reason": "endpoint grace period over"})
-            notify.enqueue(conn, settings, r, "firing")
     # Only the cluster-wide report is complete; a namespace-scoped or custom-target report sees a subset and must not close the rest.
     if not parsed.findings or parsed.target != "k8s:cluster":
         return
     conn.execute(
-        "UPDATE alerts SET missed = missed + 1 WHERE source='k8sgpt' AND status IN ('open','acknowledged','suppressed') AND NOT (fingerprint = ANY(%s))",
+        "UPDATE alerts SET missed = missed + 1 WHERE source='radar' AND status IN ('open','acknowledged','suppressed') AND NOT (fingerprint = ANY(%s))",
         (fps,),
     )
     for r in conn.execute(
-        "UPDATE alerts SET status='resolved', updated_at=now() WHERE source='k8sgpt' AND status IN ('open','acknowledged','suppressed') "
+        "UPDATE alerts SET status='resolved', updated_at=now() WHERE source='radar' AND status IN ('open','acknowledged','suppressed') "
         "AND missed >= %s RETURNING id",
-        (K8SGPT_MISSED_LIMIT,),
+        (RADAR_MISSED_LIMIT,),
     ).fetchall():
-        db.audit(conn, actor, "alert.status", "alert", r["id"], {"status": "resolved", "reason": "absent from 2 consecutive k8sgpt reports"})
-
-
-def close_unseen(conn: Conn, scanner: str, actor: str, source: str, cluster: str) -> int:
-    """Close the open findings of a whole-cluster scanner that its latest report did not mention.
-
-    Call it in the transaction that stored the report: every finding that report named has last_seen = now() (the transaction's
-    start), so anything older was not seen. It is scoped like the report itself: the same source, and the same cluster or none.
-    It is not scoped to one target on purpose: findings filed under an older target name (k8sgpt once reported as k8s:microk8s)
-    would otherwise stay open forever, because a report only closes its own target. A finding that comes back is reopened by
-    the next ingest, so closing one wrongly costs a run, not the record."""
-    rows = conn.execute(
-        "UPDATE findings SET status='resolved', resolved_at=now() WHERE scanner=%s AND status='open' AND last_seen < now() "
-        "AND source=%s AND (cluster IS NULL OR cluster = %s) RETURNING id", (scanner, source, cluster)).fetchall()
-    if rows:
-        db.audit(conn, actor, f"{scanner}.close_unseen", "findings", scanner, {"closed": len(rows), "source": source, "cluster": cluster})
-    return len(rows)
+        db.audit(conn, actor, "alert.status", "alert", r["id"], {"status": "resolved", "reason": "absent from 2 consecutive Radar reports"})
 
 
 def list_findings(conn: Conn, scanner: str | None = None, severity: str | None = None, status: str | None = "open",
@@ -575,7 +548,7 @@ def overview(conn: Conn, hours: int = 6, running: set[str] | None = None) -> dic
                     "severity": st.get("severity"), "sentences": [x for x in sentences if x["text"]]}
 
     # The CKS Summary: the model's log summary first (the live incident), cleaned up, then plain-language counts of critical and
-    # high vulnerabilities and what k8sgpt reports. The counts come from the database, never from the model.
+    # high vulnerabilities and what Radar reports. The counts come from the database, never from the model.
     facts = briefing_lines.load_facts(conn)
     if briefing is not None or briefing_lines.has_data(facts):
         if briefing is None:
@@ -645,12 +618,9 @@ def agent_observability(conn: Conn, hours: int = 24) -> dict[str, Any]:
         "WHERE last_seen > now() - interval '24 hours' ORDER BY last_seen DESC LIMIT 50"
     ).fetchall()
     stale_agents = conn.execute("SELECT count(*) AS n FROM agents WHERE last_seen <= now() - interval '24 hours'").fetchone()["n"]  # type: ignore[index]
-    gpt_open = {r["severity"]: r["n"] for r in conn.execute(
-        "SELECT severity, count(*) AS n FROM findings WHERE scanner = 'k8sgpt' AND status = 'open' GROUP BY 1")}
-    gpt_last = conn.execute("SELECT max(last_seen) AS t FROM findings WHERE scanner = 'k8sgpt'").fetchone()["t"]  # type: ignore[index]
-    gpt_skips = conn.execute(
-        f"SELECT at, detail->>'reason' AS reason FROM audit_log WHERE action = 'k8sgpt.skipped' AND at > {since} ORDER BY at DESC LIMIT 10"
-    ).fetchall()
+    radar_sev = {r["severity"]: r["n"] for r in conn.execute(
+        "SELECT severity, count(*) AS n FROM findings WHERE scanner = 'radar' AND status = 'open' GROUP BY 1")}
+    radar_seen = conn.execute("SELECT max(last_seen) AS t FROM findings WHERE scanner = 'radar'").fetchone()["t"]  # type: ignore[index]
     recent = conn.execute(
         f"""(SELECT at, 'model' AS source, kind || ' via ' || model AS what, actor, outcome, latency_ms FROM ai_calls WHERE at > {since})
             UNION ALL
@@ -672,10 +642,8 @@ def agent_observability(conn: Conn, hours: int = 24) -> dict[str, Any]:
             "mcp_tools_used": len(tools),
             "agents_online": sum(1 for h in heartbeats if (datetime.now(timezone.utc) - h["last_seen"]).total_seconds() < 300),
             "agents_stale": stale_agents,
-            "k8sgpt_open": sum(gpt_open.values()),
-            "k8sgpt_skips": len(gpt_skips),
+            "radar_open": sum(radar_sev.values()),
         },
-        "k8sgpt": {"open_by_severity": {s: gpt_open.get(s, 0) for s in ("critical", "high", "medium", "low")}, "last_seen": gpt_last,
-                   "skipped_runs": gpt_skips},
+        "radar": {"open_by_severity": {s: radar_sev.get(s, 0) for s in ("critical", "high", "medium", "low")}, "last_seen": radar_seen},
         "models": models, "tools": tools, "writes": writes, "agents": heartbeats, "recent": recent,
     }

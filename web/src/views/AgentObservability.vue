@@ -91,29 +91,24 @@
         </q-table>
       </section>
 
-      <section class="ks-panel q-mt-md" data-cy="k8sgpt">
+      <section class="ks-panel q-mt-md" data-cy="radar">
         <header class="ks-panel__head">
-          <h2 class="ks-panel__title">{{ t("ks.observability.k8sgptTitle") }}</h2>
+          <h2 class="ks-panel__title">{{ t("ks.observability.radarTitle") }}</h2>
         </header>
-        <p class="ks-obs-note">{{ t("ks.observability.k8sgptNote") }}</p>
-        <p v-if="!data.k8sgpt || !data.k8sgpt.last_seen" class="ks-muted">
-          {{ t("ks.observability.k8sgptNever") }}
+        <p class="ks-obs-note">{{ t("ks.observability.radarNote") }}</p>
+        <p v-if="!data.radar || !data.radar.last_seen" class="ks-muted">
+          {{ t("ks.observability.radarNever") }}
         </p>
         <template v-else>
-          <p data-cy="k8sgpt-last">
-            {{ t("ks.observability.k8sgptLast", { when: ago(data.k8sgpt.last_seen) }) }}
+          <p data-cy="radar-last">
+            {{ t("ks.observability.radarLast", { when: ago(data.radar.last_seen) }) }}
           </p>
-          <ul data-cy="k8sgpt-severity">
-            <li v-for="(n, sev) in data.k8sgpt.open_by_severity" :key="sev">
+          <ul data-cy="radar-severity">
+            <li v-for="(n, sev) in data.radar.open_by_severity" :key="sev">
               {{ sev }}: {{ n }}
             </li>
           </ul>
         </template>
-        <p v-if="data.k8sgpt && data.k8sgpt.skipped_runs.length" class="ks-obs-bad" data-cy="k8sgpt-skips">
-          {{ t("ks.observability.k8sgptSkips") }}: {{ data.k8sgpt.skipped_runs.length }}
-          ({{ data.k8sgpt.skipped_runs[0].reason }}, {{ ago(data.k8sgpt.skipped_runs[0].at) }})
-        </p>
-        <p v-else class="ks-muted">{{ t("ks.observability.k8sgptNoSkips") }}</p>
         <p v-if="data.summary.agents_stale" class="ks-obs-note" data-cy="stale-agents">
           {{ t("ks.observability.staleAgents", { n: data.summary.agents_stale }) }}
         </p>
@@ -230,7 +225,7 @@ const EMPTY: ApiAgentObservability = {
     mcp_tools_used: 0,
     agents_online: 0,
   },
-  k8sgpt: { open_by_severity: {}, last_seen: null, skipped_runs: [] },
+  radar: { open_by_severity: {}, last_seen: null },
   models: [],
   tools: [],
   writes: [],
@@ -307,9 +302,9 @@ export default defineComponent({
           value: s.agents_online,
         },
         {
-          id: "k8sgpt",
-          label: t("ks.observability.kpiK8sgpt"),
-          value: s.k8sgpt_open ?? 0,
+          id: "radar",
+          label: t("ks.observability.kpiRadar"),
+          value: s.radar_open ?? 0,
         },
       ];
     });

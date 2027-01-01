@@ -1,4 +1,4 @@
-"""Facts for the Ask assistant: what the console's Findings, Overview and k8sgpt pages say, as short citable lines.
+"""Facts for the Ask assistant: what the console's Findings, Overview and Radar pages say, as short citable lines.
 
 Ask used to look only at alerts, the last hour of logs and runbooks, so "how many critical vulnerabilities do we have" found
 nothing and got the "no matching data" answer. These lines come from the same queries as the console, with no model involved,
@@ -13,7 +13,7 @@ from typing import Any
 from .. import briefing, repo
 
 _TOPIC = re.compile(
-    r"vulnerab|\bcves?\b|critical|\bhigh\b|\bfix|patch|finding|misconfig|drift|k8sgpt|inventor|\bimages?\b|\bscan|\bcks\b|security|"
+    r"vulnerab|\bcves?\b|critical|\bhigh\b|\bfix|patch|finding|misconfig|drift|radar|inventor|\bimages?\b|\bscan|\bcks\b|security|"
     r"accepted|deferred|summary|overview|health|posture|trivy|cosign|sbom|problem", re.I)
 _CVE = re.compile(r"CVE-\d{4}-\d{4,}", re.I)
 
@@ -36,9 +36,9 @@ def gather_facts(conn: Any, question: str, terms: list[str]) -> list[dict[str, s
         sec = " ".join(briefing.security_sentences(facts["vuln"], facts["top_images"]))
         if sec:
             out.append({"key": "fact/security", "text": sec})
-        gpt = " ".join(briefing.k8sgpt_sentences(facts["k8sgpt"]))
-        if gpt:
-            out.append({"key": "fact/k8sgpt", "text": gpt})
+        radar_text = " ".join(briefing.radar_sentences(facts["radar"]))
+        if radar_text:
+            out.append({"key": "fact/radar", "text": radar_text})
         mis = conn.execute(
             "SELECT kind, severity, count(*) AS n FROM findings WHERE scanner = 'trivy' AND kind IN ('misconfiguration','drift') AND status = 'open' "
             "GROUP BY 1, 2").fetchall()

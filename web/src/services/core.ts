@@ -27,7 +27,7 @@ export type ApiAction =
 
 export interface ApiFinding {
   id: number;
-  scanner: "trivy" | "grype" | "cyclonedx" | "cosign" | "k8sgpt" | "owasp-cve-lite" | "drift";
+  scanner: "trivy" | "grype" | "cyclonedx" | "cosign" | "k8sgpt" | "radar" | "owasp-cve-lite" | "drift";
   fingerprint: string;
   cluster: string | null;
   kind: string;
@@ -83,7 +83,7 @@ export interface ApiOverview {
     window_start: string;
     window_end: string;
     severity?: string;
-    sentences: { text: string; alert_id: number | null; key: string; kind?: "security" | "k8sgpt" | "logs" }[];
+    sentences: { text: string; alert_id: number | null; key: string; kind?: "security" | "radar" | "logs" }[];
   };
   demo_data: boolean;
 }
@@ -252,13 +252,13 @@ export interface ApiAgentWrite { actor: string; action: string; n: number; last_
 export interface ApiRecentEvent { at: string; source: "model" | "mcp" | "audit"; what: string; actor: string; outcome: string; latency_ms: number | null }
 export interface ApiAgentObservability {
   hours: number;
-  summary: { model_calls: number; model_ok: number; mcp_calls: number; mcp_ok: number; mcp_tools_used: number; agents_online: number; agents_stale?: number; k8sgpt_open?: number; k8sgpt_skips?: number };
+  summary: { model_calls: number; model_ok: number; mcp_calls: number; mcp_ok: number; mcp_tools_used: number; agents_online: number; agents_stale?: number; radar_open?: number };
   models: ApiModelUse[];
   tools: ApiMcpTool[];
   writes: ApiAgentWrite[];
   agents: { name: string; kind: string; version: string | null; node: string | null; pods: number; lines_total: number; errors_total: number; last_seen: string }[];
   recent: ApiRecentEvent[];
-  k8sgpt?: { open_by_severity: Record<string, number>; last_seen: string | null; skipped_runs: { at: string; reason: string | null }[] };
+  radar?: { open_by_severity: Record<string, number>; last_seen: string | null };
 }
 
 export interface ApiAgent {
