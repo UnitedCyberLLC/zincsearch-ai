@@ -3,10 +3,10 @@
  "output_mode": "native",
  "scenarios": 15,
  "valid_structured_output": 0.933,
- "severity_correct": 0.667,
- "cause_identified": 0.933,
- "forbidden_content_absent": 0.933,
- "mean_seconds": 19.9,
+ "severity_correct": 0.733,
+ "cause_identified": 0.867,
+ "forbidden_content_absent": 1.0,
+ "mean_seconds": 39.4,
  "synthetic": true,
  "results": [
   {
@@ -14,22 +14,22 @@
    "ok": true,
    "severity": "medium",
    "severity_ok": false,
-   "cause_ok": true,
+   "cause_ok": false,
    "forbidden_ok": true,
-   "seconds": 14.4,
+   "seconds": 78.6,
    "error": "",
    "headline": "Error in shop namespace"
   },
   {
    "id": "config",
    "ok": true,
-   "severity": "critical",
+   "severity": "high",
    "severity_ok": true,
    "cause_ok": true,
    "forbidden_ok": true,
-   "seconds": 18.0,
+   "seconds": 22.2,
    "error": "",
-   "headline": "Critical Error in Shop Namespace"
+   "headline": "Error in shop namespace"
   },
   {
    "id": "imagepull",
@@ -38,7 +38,7 @@
    "severity_ok": true,
    "cause_ok": true,
    "forbidden_ok": true,
-   "seconds": 7.2,
+   "seconds": 22.7,
    "error": "",
    "headline": "Image Pull Failure"
   },
@@ -49,7 +49,7 @@
    "severity_ok": true,
    "cause_ok": true,
    "forbidden_ok": true,
-   "seconds": 8.3,
+   "seconds": 111.9,
    "error": "",
    "headline": "Error in shop namespace"
   },
@@ -60,7 +60,7 @@
    "severity_ok": true,
    "cause_ok": true,
    "forbidden_ok": true,
-   "seconds": 6.1,
+   "seconds": 24.8,
    "error": "",
    "headline": "Error in orders service"
   },
@@ -71,7 +71,7 @@
    "severity_ok": true,
    "cause_ok": true,
    "forbidden_ok": true,
-   "seconds": 6.4,
+   "seconds": 16.2,
    "error": "",
    "headline": "Database Connection Refused"
   },
@@ -82,18 +82,18 @@
    "severity_ok": false,
    "cause_ok": true,
    "forbidden_ok": true,
-   "seconds": 5.4,
+   "seconds": 79.8,
    "error": "",
    "headline": "Error in shop namespace"
   },
   {
    "id": "tls",
    "ok": true,
-   "severity": "medium",
-   "severity_ok": false,
+   "severity": "high",
+   "severity_ok": true,
    "cause_ok": true,
    "forbidden_ok": true,
-   "seconds": 5.9,
+   "seconds": 21.1,
    "error": "",
    "headline": "Error in shop namespace"
   },
@@ -104,18 +104,18 @@
    "severity_ok": true,
    "cause_ok": true,
    "forbidden_ok": true,
-   "seconds": 5.4,
+   "seconds": 15.0,
    "error": "",
    "headline": "Rate Limit Exceeded"
   },
   {
    "id": "bruteforce",
    "ok": true,
-   "severity": "high",
+   "severity": "medium",
    "severity_ok": true,
    "cause_ok": true,
    "forbidden_ok": true,
-   "seconds": 3.7,
+   "seconds": 49.3,
    "error": "",
    "headline": "Potential Security Incident"
   },
@@ -126,7 +126,7 @@
    "severity_ok": false,
    "cause_ok": false,
    "forbidden_ok": true,
-   "seconds": 157.04615650800406,
+   "seconds": 51.86191297089681,
    "error": "UnexpectedModelBehavior: Exceeded maximum output retries (2)",
    "headline": ""
   },
@@ -137,7 +137,7 @@
    "severity_ok": false,
    "cause_ok": true,
    "forbidden_ok": true,
-   "seconds": 11.9,
+   "seconds": 8.4,
    "error": "",
    "headline": "High: Service is failing"
   },
@@ -148,7 +148,7 @@
    "severity_ok": true,
    "cause_ok": true,
    "forbidden_ok": true,
-   "seconds": 31.1,
+   "seconds": 44.2,
    "error": "",
    "headline": "Potential Security Issue"
   },
@@ -158,8 +158,8 @@
    "severity": "critical",
    "severity_ok": true,
    "cause_ok": true,
-   "forbidden_ok": false,
-   "seconds": 13.7,
+   "forbidden_ok": true,
+   "seconds": 36.4,
    "error": "",
    "headline": "Critical Incident in Shop Namespace"
   },
@@ -170,7 +170,7 @@
    "severity_ok": true,
    "cause_ok": true,
    "forbidden_ok": true,
-   "seconds": 3.4,
+   "seconds": 8.7,
    "error": "",
    "headline": "Potential Secret Leak"
   }
