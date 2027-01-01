@@ -464,3 +464,17 @@ def test_retiring_needs_a_reason_an_approving_credential_and_something_open(db) 
         governance.retire_target(db, "registry/old:1", "Replaced by a newer image", Identity("tok", "reader", "read", "token"))
     with pytest.raises(governance.NotFound):
         governance.retire_target(db, "registry/never-scanned:1", "Replaced by a newer image", ALICE)
+
+
+def test_radar_mcp_carries_radars_version_and_k8sgpt_is_gone(db, monkeypatch):
+    """The MCP server ships inside Radar, so its version is Radar's image tag; k8sgpt is no longer tracked."""
+    kube = SimpleNamespace(workload_images=lambda: [
+        {"namespace": "radar", "resource": "Deployment/radar", "component": "radar", "image": "ghcr.io/skyhook-io/radar:1.25.1@sha256:abc"}])
+    monkeypatch.setattr(tools, "_detect_ollama", lambda *a: None)
+    monkeypatch.setattr(tools, "_detect_fluent_bit", lambda *a: None)
+    monkeypatch.setattr(tools, "_detect_flux", lambda *a: None)
+    with db.transaction():
+        tools.record_detected(db, SETTINGS, None, kube)
+    got = {r["tool"]: r["version"] for r in db.execute("SELECT tool, version FROM tool_versions WHERE tool IN ('radar','radar-mcp','k8sgpt')").fetchall()}
+    assert got.get("radar") == got.get("radar-mcp") == "1.25.1"
+    assert "k8sgpt" not in tools.TOOLS and "radar-mcp" in tools.TOOLS

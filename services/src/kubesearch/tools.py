@@ -50,6 +50,8 @@ TOOLS: dict[str, dict[str, Any]] = {
                    "how": "Update Mattermost to {to} ({url}) following its own upgrade guide, then send a test message from the console."},
     "radar": {"name": "Radar", "group": "tooling", "repo": "skyhook-io/radar",
               "how": "Upgrade the radar Helm release in the radar namespace to {to} ({url}). Read the upgrade notes first, then open the UI."},
+    "radar-mcp": {"name": "Radar MCP", "group": "tooling", "repo": "skyhook-io/radar",
+                  "how": "The MCP server is part of Radar and carries its version. Upgrade the radar Helm release to {to} ({url}), then check that the extraArgs still include --mcp-read-only and that /mcp-readonly lists no write tools and /mcp answers 404."},
     "ollama": {"name": "Ollama", "group": "tooling", "repo": "ollama/ollama",
                "how": "Update Ollama to {to} on the node that runs it ({url}), then check the models are still loaded."},
 }
@@ -154,7 +156,7 @@ def enabled_tools(settings: Settings) -> set[str]:
 def record_detected(conn: Conn, settings: Settings, client: httpx.Client, kube: Any = None) -> None:
     """Ask the tools the core can reach for their own version and remember the answer."""
     on = enabled_tools(settings)
-    found = [("ollama", _detect_ollama(settings, client)), ("fluent-bit", _detect_fluent_bit(kube)), ("flux", _detect_flux(kube)), ("radar", _detect_radar(kube))]
+    found = [("ollama", _detect_ollama(settings, client)), ("fluent-bit", _detect_fluent_bit(kube)), ("flux", _detect_flux(kube)), ("radar", _detect_radar(kube)), ("radar-mcp", _detect_radar(kube))]
     if "keep" in on:
         found.append(("keep", _detect_keep(settings, client)))
     if "mattermost" in on:
