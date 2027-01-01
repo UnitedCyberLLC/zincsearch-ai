@@ -14,15 +14,15 @@ Started 2026-12-18 at the owner's request. Each line is one thing the owner aske
 | 5 | Policy: approvals are not required; patch and upgrade reporting replaces them | done in code, not deployed |
 | 6 | Findings page: only the current Trivy report; Accepted only for vulnerabilities with no patch | done in code, not deployed |
 | 7 | Ask chat answers the owner's questions (ML engineering fix) | done in code, not deployed |
-| 8 | k8sgpt in MCP servers and tools, and in the CKS Summary | partly |
+| 8 | Cluster-health scanner in MCP servers and tools, and in the CKS Summary (was k8sgpt; now Radar, ADR-063) | done: Radar in the briefing, Ask and `list_findings` |
 | 9 | Inventory counts each image once | done in code, not deployed |
 | 10 | Integrations on their latest versions, with update status reported and no approval | partly |
 | 11 | kubesearch-mcp fixed, every tool reachable through it, MCP protocol 2.0 evaluated, tools added (ML engineering fix) | open |
-| 12 | k8sgpt reports 39 open problems (2 high, 18 medium, 19 low); the two high ones are "Service has not ready endpoints" on kubesearch-core and kubesearch-mcp | partly |
-| 13 | Set up the k8sgpt MCP server (per the k8sgpt MCP reference) and connect KubeSearch to it | partly |
-| 14 | Enable auto-remediation for k8sgpt findings | open |
-| 15 | Check k8sgpt observability in Grafana against the k8sgpt observability tutorial; decide whether the k8sgpt-mcp server should expose observability | open |
-| 16 | Enable k8sgpt integrations (per the k8sgpt integrations tutorial) | open |
+| 12 | k8sgpt reports 39 open problems (2 high, 18 medium, 19 low); the two high ones are "Service has not ready endpoints" on kubesearch-core and kubesearch-mcp | superseded: Radar reports its own issues (2 open at 22:50 on 2026-12-31) |
+| 13 | Set up the k8sgpt MCP server and connect KubeSearch to it | superseded: k8sgpt and its MCP server are retired; Radar MCP is used |
+| 14 | Enable auto-remediation for k8sgpt findings | superseded: k8sgpt retired; Radar is read-only, so remediation stays a separate, approved step |
+| 15 | Check k8sgpt observability in Grafana and in the k8sgpt-mcp server | superseded: no k8sgpt to observe; check Radar's report job and the Radar panels instead (open) |
+| 16 | Enable k8sgpt integrations | superseded: k8sgpt retired |
 | 17 | circleci-cli local pipelines: metrics are not reaching Grafana, and some pipeline runs fail | open |
 | 18 | Agents on localhost:8000/ui that may not be working: circleci-agent, k8s-log-summarizer, CVE-Lite self-healing agent | partly |
 
