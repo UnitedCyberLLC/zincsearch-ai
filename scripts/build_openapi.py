@@ -100,6 +100,10 @@ def scope_for_core(method: str, path: str) -> str:
         return "ingest"
     if method == "post" and segs == ["agents", "heartbeat"]:
         return "ingest"
+    if method == "post" and segs in (["risk", "enrichment"], ["risk", "pending"]):
+        return "ingest"
+    if method == "put" and segs == ["security", "exposure"]:
+        return "approve"
     return "session"
 
 

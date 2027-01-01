@@ -1227,6 +1227,21 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 - Not changed: the `k8sgpt` value stays valid in the database constraint and the API filter so history remains readable.
 - Rollback: revert the commit, rebuild the services image and re-add the k8sgpt image pin; migration 012 is not reversible for the findings it resolved, which the next k8sgpt report would reopen.
 
+## ADR-064: Vulnerabilities are ordered by CISA BOD 26-04 risk, not by severity or CVE count
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2027-01-01 |
+| **Deciders** | The platform owner (asked for risk-based vulnerability management on a Security page, citing BOD 26-04) |
+
+- Context: the Findings page led with severity counts and CVE totals. CISA BOD 26-04 (2026-06-10) supersedes BOD 19-02 and 22-01 and no longer requires CVSS for prioritization. It sets the remediation timeline from four variables: asset exposure, KEV status, exploit automation and technical impact (Table 1: 3 days with forensic triage, 3, 14, 60 days, or fix on system upgrade).
+- Decision: the page is now the Security page and leads with the Table 1 timeline of each open Trivy vulnerability. `risk.py` holds Table 1 row for row (tested). KEV status comes from the CISA KEV catalog and automatable and technical impact from CISA Vulnrichment, fetched by the host-side `scripts/report-risk-enrichment.sh` and stored in `vuln_enrichment` (migration 013). The clock starts at the earlier of the KEV date and the date this system first saw the finding. A CVE nobody has looked up is shown as not assessed, not as low risk. Where Vulnrichment has no value, CISA's fallback applies (not in KEV: automatable no, impact total); a KEV CVE with no value is assumed worst case and marked as assumed.
+- Exposure is a declaration, not a guess: every image counts as internal until a credential that may approve marks it public, with a reason (`PUT /v1/security/exposure`, table `asset_exposure`). There is no page for it yet.
+- Consequences: Positive: the list that matters is short and dated (on 2027-01-01: 1 finding due in 14 days and overdue, 669 in 60 days, 607 at the next system upgrade, out of 1,277 open). The overdue one is CVE-2026-48710 (starlette in keep-api), in the KEV since 2026-09-02, and it is one of the packages the pending Keep risk acceptances cover. Negative: the timelines depend on a job that needs internet access from the host; if it stops, new CVEs show as not assessed. Severity labels stay on each row but no longer set order. Accepted-risk findings are excluded from the timelines, so an acceptance hides a KEV CVE from the deadline view; reviewers of an acceptance should check the KEV status first.
+- Not changed: the Overview page and Grafana still show severity counts.
+- Rollback: revert the commit and the image pins; migration 013 only adds tables.
+
 ---
 
 ## Open questions

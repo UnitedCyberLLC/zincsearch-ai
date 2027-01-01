@@ -102,6 +102,10 @@ func Permission(method, path string) string {
 		return PermIngest // whatever runs a scanner can report its version with an ingest token
 	case method == http.MethodPost && len(segs) == 2 && segs[0] == "ingest":
 		return PermIngest
+	case method == http.MethodPost && len(segs) == 2 && segs[0] == "risk" && (segs[1] == "enrichment" || segs[1] == "pending"):
+		return PermIngest // the host-side job that fetches KEV and Vulnrichment data holds an ingest token; pending is a lookup sent as POST so that scope can call it
+	case method == http.MethodPut && len(segs) == 2 && segs[0] == "security" && segs[1] == "exposure":
+		return PermApprove // declaring an image public changes how fast its vulnerabilities must be fixed: decided like an approval
 	case method == http.MethodPost && len(segs) == 2 && segs[0] == "agents" && segs[1] == "heartbeat":
 		return PermIngest // a log-shipping agent holds an ingest token and nothing else
 	}

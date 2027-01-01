@@ -9,7 +9,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 from pydantic import TypeAdapter
 
-from . import actions, briefing as briefing_lines, db, deferral, notify
+from . import actions, briefing as briefing_lines, db, deferral, notify, risk
 from .config import Settings, get_settings
 from .update_notes import note_for
 from .security import Identity
@@ -246,7 +246,81 @@ def list_findings(conn: Conn, scanner: str | None = None, severity: str | None =
         f"SELECT * FROM findings WHERE {sql} ORDER BY array_position(ARRAY['critical','high','medium','low','info'], severity), last_seen DESC LIMIT %(limit)s OFFSET %(offset)s",
         {**args, "limit": min(limit, 500), "offset": offset},
     ).fetchall()
+    attach_risk(conn, rows, cluster)
     return {"total": total, "items": rows}
+
+
+# ------------------------------------------------------------------ risk (CISA BOD 26-04)
+def _cluster_sql() -> str:
+    return "coalesce(cluster, %(default_cluster)s) = %(cluster)s"
+
+
+def exposure_for(conn: Conn, cluster: str | None) -> dict[str, str]:
+    """Targets someone has declared public. Everything else is internal: exposure is never guessed."""
+    c = cluster or get_settings().cluster_name
+    return {r["target"]: r["exposure"] for r in conn.execute("SELECT target, exposure FROM asset_exposure WHERE cluster IN ('', %s)", (c,))}
+
+
+def attach_risk(conn: Conn, rows: list[dict[str, Any]], cluster: str | None = None) -> None:
+    """Add a Table 1 verdict to each vulnerability row, in place."""
+    vulns = [r for r in rows if r.get("kind") == "vulnerability"]
+    if not vulns:
+        return
+    ids = sorted({r["vuln_id"] for r in vulns if r.get("vuln_id")})
+    enr = {r["vuln_id"]: r for r in conn.execute("SELECT * FROM vuln_enrichment WHERE vuln_id = ANY(%s)", (ids,))} if ids else {}
+    exp = exposure_for(conn, cluster)
+    for r in vulns:
+        r["risk"] = risk.classify(exp.get(r["target"]) == "public", enr.get(r.get("vuln_id")), r.get("vuln_id"), r.get("first_seen"))
+
+
+def upsert_enrichment(conn: Conn, items: list[dict[str, Any]]) -> int:
+    for i in items:
+        conn.execute(
+            "INSERT INTO vuln_enrichment (vuln_id, kev, kev_added, automatable, technical_impact, source, fetched_at) "
+            "VALUES (%(vuln_id)s, %(kev)s, %(kev_added)s, %(automatable)s, %(technical_impact)s, %(source)s, now()) "
+            "ON CONFLICT (vuln_id) DO UPDATE SET kev = EXCLUDED.kev, kev_added = EXCLUDED.kev_added, automatable = EXCLUDED.automatable, "
+            "technical_impact = EXCLUDED.technical_impact, source = EXCLUDED.source, fetched_at = now()", i)
+    return len(items)
+
+
+def pending_cves(conn: Conn, max_age_hours: int = 24) -> list[str]:
+    """Open CVE ids whose KEV and Vulnrichment data was never fetched or is older than max_age_hours."""
+    return [r["vuln_id"] for r in conn.execute(
+        "SELECT DISTINCT f.vuln_id FROM findings f LEFT JOIN vuln_enrichment e USING (vuln_id) "
+        "WHERE f.kind = 'vulnerability' AND f.status = 'open' AND f.vuln_id ILIKE 'CVE-%%' "
+        "AND (e.vuln_id IS NULL OR e.fetched_at < now() - make_interval(hours => %s)) ORDER BY 1", (max_age_hours,))]
+
+
+def set_exposure(conn: Conn, target: str, cluster: str, exposure: str, reason: str, actor: str) -> dict[str, Any]:
+    if exposure == "internal":
+        conn.execute("DELETE FROM asset_exposure WHERE target = %s AND cluster = %s", (target, cluster))
+    else:
+        conn.execute(
+            "INSERT INTO asset_exposure (target, cluster, exposure, reason, set_by) VALUES (%s, %s, %s, %s, %s) "
+            "ON CONFLICT (target, cluster) DO UPDATE SET exposure = EXCLUDED.exposure, reason = EXCLUDED.reason, set_by = EXCLUDED.set_by, set_at = now()",
+            (target, cluster, exposure, reason, actor))
+    return {"target": target, "cluster": cluster, "exposure": exposure}
+
+
+def security_overview(conn: Conn, cluster: str | None = None) -> dict[str, Any]:
+    """Open vulnerabilities grouped by BOD 26-04 remediation timeline, most urgent first. Counts per timeline, not per severity."""
+    args = {"cluster": cluster or get_settings().cluster_name, "default_cluster": get_settings().cluster_name}
+    rows = conn.execute(
+        f"SELECT id, vuln_id, target, component, version, severity, fixed_version, first_seen, kind FROM findings "
+        f"WHERE status = 'open' AND kind = 'vulnerability' AND scanner = 'trivy' AND {_cluster_sql()}", args).fetchall()
+    attach_risk(conn, rows, args["cluster"])
+    bands: dict[str, dict[str, Any]] = {b: {"findings": 0, "cves": set(), "overdue": 0, "fixable": 0} for b in risk.BANDS}
+    for r in rows:
+        b = bands[r["risk"]["band"]]
+        b["findings"] += 1; b["cves"].add(r["vuln_id"]); b["overdue"] += int(r["risk"]["overdue"]); b["fixable"] += int(bool(r.get("fixed_version")))
+    urgent = sorted((r for r in rows if r["risk"]["band"] not in (risk.UPGRADE, "unassessed")),
+                    key=lambda r: (r["risk"]["due"] or "9999", risk.BANDS.index(r["risk"]["band"])))[:25]
+    fresh = conn.execute("SELECT max(fetched_at) AS at, count(*) AS n, count(*) FILTER (WHERE kev) AS kev FROM vuln_enrichment").fetchone()
+    return {"cluster": args["cluster"], "total": len(rows),
+            "bands": [{"band": k, "findings": v["findings"], "cves": len(v["cves"]), "overdue": v["overdue"], "fixable": v["fixable"]} for k, v in bands.items()],
+            "urgent": [{k: r[k] for k in ("id", "vuln_id", "target", "component", "version", "fixed_version", "risk")} for r in urgent],
+            "public_targets": sorted(t for t, e in exposure_for(conn, args["cluster"]).items() if e == "public"),
+            "enrichment": {"last_fetched": fresh["at"], "cves_known": fresh["n"], "in_kev": fresh["kev"]}}
 
 
 def trivy_by_cluster(conn: Conn, only: str | None = None, running: set[str] | None = None) -> dict[str, Any]:

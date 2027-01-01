@@ -8,7 +8,7 @@ import asyncio
 import time
 from collections.abc import Callable
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Literal
 
 import httpx
@@ -86,6 +86,26 @@ class BulkRiskAcceptanceBody(BaseModel):
 class RetireBody(BaseModel):
     target: str = Field(min_length=1, max_length=500)
     reason: str = Field(min_length=1, max_length=1000)
+    cluster: str | None = Field(default=None, max_length=100)
+
+
+class EnrichmentItem(BaseModel):
+    vuln_id: str = Field(pattern=r"^CVE-\d{4}-\d{4,}$", max_length=40)
+    kev: bool = False
+    kev_added: date | None = None
+    automatable: Literal["yes", "no"] | None = None
+    technical_impact: Literal["partial", "total"] | None = None
+    source: str = Field(default="", max_length=200)
+
+
+class EnrichmentBody(BaseModel):
+    items: list[EnrichmentItem] = Field(max_length=5000)
+
+
+class ExposureBody(BaseModel):
+    target: str = Field(min_length=1, max_length=500)
+    exposure: Literal["public", "internal"]
+    reason: str = Field(default="", max_length=1000)
     cluster: str | None = Field(default=None, max_length=100)
 
 
@@ -274,6 +294,34 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
         with db.connection() as conn, conn.transaction():
             governance._expire(conn)
             return repo.findings_summary(conn)
+
+    @app.get("/v1/security/overview", tags=["security"])
+    def security_overview(cluster: str | None = Query(None, max_length=100), _: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """Open vulnerabilities by CISA BOD 26-04 remediation timeline (exposure, KEV, automation, technical impact), not by severity or count."""
+        with db.connection() as conn, conn.transaction():
+            return repo.security_overview(conn, cluster)
+
+    @app.post("/v1/risk/pending", tags=["security"])
+    def risk_pending(_: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """CVE ids the enrichment job should look up: open, and never fetched or older than a day."""
+        with db.connection() as conn:
+            return {"cves": repo.pending_cves(conn)}
+
+    @app.post("/v1/risk/enrichment", tags=["security"])
+    def risk_enrichment(body: EnrichmentBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """Store KEV status and CISA Vulnrichment values (automatable, technical impact) fetched by the host-side job."""
+        with db.connection() as conn, conn.transaction():
+            n = repo.upsert_enrichment(conn, [i.model_dump() for i in body.items])
+        return {"stored": n, "by": who.actor}
+
+    @app.put("/v1/security/exposure", tags=["security"])
+    def security_exposure(body: ExposureBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """Declare an image public or internal. Public needs a reason and a credential that may approve; internal is the default."""
+        if not who.may_approve():
+            raise HTTPException(403, "declaring exposure needs a credential that may approve")
+        if body.exposure == "public" and not body.reason.strip():
+            raise HTTPException(422, "a reason is required to mark a target public")
+        return _gov(lambda c: repo.set_exposure(c, body.target, body.cluster or svc.settings.cluster_name, body.exposure, body.reason.strip(), who.actor))
 
     @app.get("/v1/findings/trend", tags=["findings"])
     def findings_trend(days: int = Query(30, ge=1, le=365), cluster: str | None = Query(None, max_length=100), _: Identity = Depends(current_identity)) -> dict[str, Any]:
