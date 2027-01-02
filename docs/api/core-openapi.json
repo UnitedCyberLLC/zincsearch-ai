@@ -3608,7 +3608,7 @@
     },
     "/v1/risk/pending": {
       "post": {
-        "description": "CVE ids the enrichment job should look up: open, and never fetched or older than a day.",
+        "description": "CVE ids the enrichment job should look up: open and never fetched or older than a day, plus past ones to check against the KEV.",
         "operationId": "risk_pending_v1_risk_pending_post",
         "parameters": [
           {

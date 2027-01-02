@@ -145,3 +145,17 @@ def test_security_trend_counts_a_cve_as_kev_only_from_its_kev_date_and_tracks_pa
     after = pts[date.today().isoformat()]
     assert before["soon"] == 0 and before["d60"] == 1  # not in the KEV yet: 60-day band
     assert after["soon"] == 1 and after["overdue"] == 1  # in the KEV and automatable: the clock started at first sight 40 days ago, so it is past due
+
+
+def test_security_trend_leaves_out_accepted_risks_and_treats_unlooked_up_past_cves_as_not_kev(db) -> None:
+    from kubesearch.config import get_settings
+    here = get_settings().cluster_name
+    _finding(db, "img:acc", here, "CVE-2026-0030")
+    db.execute("UPDATE findings SET status='accepted' WHERE vuln_id='CVE-2026-0030'")
+    _finding(db, "img:old", here, "CVE-2026-0031")
+    db.execute("UPDATE findings SET status='resolved', first_seen = now() - interval '20 days', resolved_at = now() - interval '5 days' WHERE vuln_id='CVE-2026-0031'")
+    today = _repo.security_trend(db, 30)["points"]
+    assert today[-1]["upgrade"] == 0 and today[-1]["d60"] == 0 and today[-1]["soon"] == 0  # the accepted one is left out, the resolved one is gone
+    mid = [p for p in today if p["upgrade"] == 1]  # not in the KEV, not exposed, automatable no, total control: fix on system upgrade
+    assert mid and all(p["unassessed"] == 0 for p in today)  # open in the past, counted by the fallback, not as unassessed
+    assert "CVE-2026-0031" in _repo.history_cves(db) and "CVE-2026-0030" not in _repo.history_cves(db)

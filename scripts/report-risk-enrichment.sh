@@ -76,7 +76,14 @@ def vulnrichment(cve: str) -> tuple[str | None, str | None] | None:
 
 kev = {v["cveID"]: v.get("dateAdded") for v in json.loads(get(KEV_URL, timeout=60))["vulnerabilities"]}
 print(f"KEV catalog: {len(kev)} entries", file=sys.stderr)
-cves = [ONE] if MODE == "one" else call("/v1/risk/pending", {})["cves"]
+if MODE == "one":
+    cves = [ONE]
+else:
+    pending = call("/v1/risk/pending", {})
+    # Past CVEs (resolved, never looked up) only matter for the history chart, and only if they were ever in the KEV.
+    past = [c for c in pending.get("history", []) if c in kev]
+    cves = pending["cves"] + past
+    print(f"{len(past)} past CVE(s) are in the KEV", file=sys.stderr)
 print(f"{len(cves)} CVE(s) to look up", file=sys.stderr)
 
 with ThreadPoolExecutor(8) as pool:

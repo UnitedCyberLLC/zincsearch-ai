@@ -310,9 +310,9 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
 
     @app.post("/v1/risk/pending", tags=["security"])
     def risk_pending(_: Identity = Depends(current_identity)) -> dict[str, Any]:
-        """CVE ids the enrichment job should look up: open, and never fetched or older than a day."""
+        """CVE ids the enrichment job should look up: open and never fetched or older than a day, plus past ones to check against the KEV."""
         with db.connection() as conn:
-            return {"cves": repo.pending_cves(conn)}
+            return {"cves": repo.pending_cves(conn), "history": repo.history_cves(conn)}
 
     @app.post("/v1/risk/enrichment", tags=["security"])
     def risk_enrichment(body: EnrichmentBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:

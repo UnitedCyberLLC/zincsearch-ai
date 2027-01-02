@@ -312,6 +312,14 @@ def pending_cves(conn: Conn, max_age_hours: int = 24) -> list[str]:
         "AND (e.vuln_id IS NULL OR e.fetched_at < now() - make_interval(hours => %s)) ORDER BY 1", (max_age_hours,))]
 
 
+def history_cves(conn: Conn) -> list[str]:
+    """CVE ids that were open once and are resolved now, with no enrichment row. The job only needs to know which of them are in the KEV."""
+    return [r["vuln_id"] for r in conn.execute(
+        "SELECT DISTINCT f.vuln_id FROM findings f LEFT JOIN vuln_enrichment e USING (vuln_id) "
+        "WHERE f.kind = 'vulnerability' AND f.status = 'resolved' AND f.vuln_id ILIKE 'CVE-%%' AND e.vuln_id IS NULL "
+        "AND NOT EXISTS (SELECT 1 FROM findings o WHERE o.vuln_id = f.vuln_id AND o.kind = 'vulnerability' AND o.status = 'open') ORDER BY 1")]
+
+
 def set_exposure(conn: Conn, target: str, cluster: str, exposure: str, reason: str, actor: str) -> dict[str, Any]:
     prev_row = conn.execute("SELECT exposure FROM asset_exposure WHERE target = %s AND cluster = %s", (target, cluster)).fetchone()
     previous = prev_row["exposure"] if prev_row else "internal"
@@ -469,8 +477,10 @@ def security_trend(conn: Conn, days: int = 30, cluster: str | None = None) -> di
     cl = cluster or default
     rows = conn.execute(
         "SELECT concat_ws('|', vuln_id, target, component, version) AS k, min(vuln_id) AS vuln_id, min(target) AS target, min(first_seen) AS fs, "
-        "bool_or(resolved_at IS NULL) AS still_open, max(resolved_at) AS rs, min(coalesce(cluster, %(def)s)) AS cluster "
+        "bool_or(status = 'open') AS still_open, bool_or(status = 'accepted') AS accepted, max(resolved_at) AS rs, min(coalesce(cluster, %(def)s)) AS cluster "
         "FROM findings WHERE scanner = 'trivy' AND kind = 'vulnerability' AND coalesce(cluster, %(def)s) = %(cl)s GROUP BY 1", {"def": default, "cl": cl}).fetchall()
+    # Accepted risks are left out of every day, as on the Security page: no date is kept for when an acceptance began.
+    rows = [r for r in rows if r["still_open"] or not r["accepted"]]
     ids = sorted({r["vuln_id"] for r in rows if r["vuln_id"]})
     enr = {r["vuln_id"]: r for r in conn.execute("SELECT * FROM vuln_enrichment WHERE vuln_id = ANY(%s)", (ids,))} if ids else {}
     exp = exposure_for(conn)
@@ -484,7 +494,9 @@ def security_trend(conn: Conn, days: int = 30, cluster: str | None = None) -> di
             if r["fs"] is None or r["fs"].date() > day or (not r["still_open"] and r["rs"] is not None and r["rs"].date() <= day):
                 continue
             e = enr.get(r["vuln_id"])
-            if e and e["kev"] and e["kev_added"] is not None and e["kev_added"] > day:
+            if e is None and not r["still_open"]:
+                e = {}  # resolved before anyone looked it up: the job checks such CVEs against the KEV, so no row means not in the KEV
+            if e and e.get("kev") and e.get("kev_added") is not None and e["kev_added"] > day:
                 e = {**e, "kev": False, "kev_added": None}  # not yet in the KEV that day
             v = risk.classify(is_public(exp, r["target"], r["cluster"]), e, r["vuln_id"], r["fs"], noon)
             b = v["band"]
