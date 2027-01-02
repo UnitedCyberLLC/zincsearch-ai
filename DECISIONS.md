@@ -1194,6 +1194,7 @@ mattermost=mattermost/mattermost-team-edition:11.11.4@sha256:80314a833cfc8113bc0
 - Not changed: findings with no fix are still accepted automatically (ADR-060 and the no-fix policy); nothing is accepted without a request and an approval.
 - Consequences: Positive: a documented, time-limited exception instead of a finding that keeps reopening. Negative: fourteen findings with fixes stay out of the open count for up to 30 days; the claim that upgrading breaks Keep is the owner's and was not tested.
 - Rollback: revoke the acceptances in the console (the findings reopen); revert the `NOT EXISTS` clause in `stewardship.reopen_fixable_accepted`.
+- Update 2027-01-02: the owner chose to fix the starlette CVE (CVE-2026-48710, in CISA KEV) instead of accepting it, and `scripts/request-keep-api-risk-acceptance.sh` was removed. No acceptance was ever requested. The steward rule above still applies to any future acceptance made in the console.
 
 ---
 
