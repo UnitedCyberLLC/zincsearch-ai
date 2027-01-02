@@ -43,7 +43,7 @@ spec:
       # terminationGracePeriodSeconds: 0
       containers:
         - name: zincsearch
-          image: localhost:32000/kubesearch-ai@sha256:3828b051ba147730decb7802244bf15f23b2f361fe89c038bda8a905c9c94926 # build with: docker build -t localhost:32000/kubesearch-ai:TAG . and push  (upstream zincsearch images do not contain this fork)
+          image: localhost:32000/kubesearch-ai@sha256:98539928a85e17bc92a6f31237281badfb25f71c79bf8c813e8e8d9159da219b # build with: docker build -t localhost:32000/kubesearch-ai:TAG . and push  (upstream zincsearch images do not contain this fork)
           env:
             # The first admin comes from a Secret you create (see k8s/README.md); no password lives in git.
             - name: ZINC_FIRST_ADMIN_USER
