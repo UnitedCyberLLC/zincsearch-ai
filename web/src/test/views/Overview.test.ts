@@ -7,7 +7,7 @@ import { installQuasar } from "../helpers/install-quasar-plugin";
 installQuasar();
 
 vi.mock("../../services/core", () => ({
-  core: { status: vi.fn(), overview: vi.fn(), serverStatus: vi.fn(), approvals: vi.fn(), vulnTrend: vi.fn(), securityOverview: vi.fn() },
+  core: { status: vi.fn(), overview: vi.fn(), serverStatus: vi.fn(), approvals: vi.fn(), securityTrend: vi.fn(), securityOverview: vi.fn() },
   classify: () => "other",
 }));
 
@@ -42,7 +42,7 @@ describe("Overview headline", () => {
     mocks.overview.mockResolvedValue(overview);
     mocks.serverStatus.mockResolvedValue(null);
     mocks.approvals.mockResolvedValue([]);
-    mocks.vulnTrend.mockRejectedValue(new Error("none"));
+    mocks.securityTrend.mockRejectedValue(new Error("none"));
     mocks.securityOverview.mockResolvedValue(risk);
   });
 
@@ -53,6 +53,15 @@ describe("Overview headline", () => {
     expect(text).toContain("1 past due · 669 due in 60 days · 607 at next upgrade");
     expect(text).not.toContain("Critical · high CVEs");
     expect(text).not.toContain("findings fixable");
+  });
+
+  it("replaces the severity panel and the severity trend with the timelines and their history", async () => {
+    const w = await mountIt();
+    expect(w.find('[data-test="risk-tiers"]').exists()).toBe(true);
+    expect(w.find('[data-test="risk-trend"]').exists()).toBe(true);
+    expect(w.text()).not.toContain("Vulnerability trend");
+    expect(w.text()).not.toContain("Vulnerabilities (Trivy)");
+    expect(mocks.securityTrend).toHaveBeenCalledWith(30);
   });
 
   it("says the timelines are unavailable instead of showing zero when the risk overview fails", async () => {

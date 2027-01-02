@@ -29,8 +29,11 @@
       </div>
     </section>
 
-    <ks-trivy-by-severity v-if="loaded" :summary="trivy" :trend="trend" class="ks-trivy-panel" />
-    <ks-vuln-trend v-if="loaded" :trend="trend" :days="trendDays" class="ks-trivy-panel" @range="setTrendRange" />
+    <ks-risk-tiers v-if="loaded && risk" :overview="risk" :limit="5" class="ks-trivy-panel" />
+    <p v-if="loaded && risk" class="ks-trivy__note ks-trivy-panel">
+      <router-link to="/security" class="ks-link" data-test="to-security">{{ t("ks.overview.openSecurity") }}</router-link>
+    </p>
+    <ks-risk-trend v-if="loaded" :trend="trend" :days="trendDays" class="ks-trivy-panel" @range="setTrendRange" />
 
     <div v-if="loaded" class="ks-grid ks-grid--brief">
       <section class="ks-panel">
@@ -171,8 +174,8 @@ import { collapseQuiet } from "../services/briefing";
 import { useStore } from "vuex";
 import KsSparkline from "../components/ks/Sparkline.vue";
 import KsState from "../components/ks/KsState.vue";
-import KsTrivyBySeverity from "../components/ks/TrivyBySeverity.vue";
-import KsVulnTrend from "../components/ks/VulnTrend.vue";
+import KsRiskTiers from "../components/ks/RiskTiers.vue";
+import KsRiskTrend from "../components/ks/RiskTrend.vue";
 import { useAsync } from "../composables/useAsync";
 import { coreStatus, loadCoreStatus } from "../composables/useCoreStatus";
 import { alertId, ageText, toApproval } from "../services/adapt";
@@ -212,7 +215,7 @@ const EMPTY: ApiOverview = {
 
 export default defineComponent({
   name: "PageOverview",
-  components: { KsSparkline, KsState, KsTrivyBySeverity, KsVulnTrend },
+  components: { KsSparkline, KsState, KsRiskTiers, KsRiskTrend },
   setup() {
     const $q = useQuasar();
     const { t } = useI18n();
@@ -239,10 +242,10 @@ export default defineComponent({
       EMPTY
     );
     // The trend has its own range and a failure here must not blank the Overview.
-    const trend = ref<Awaited<ReturnType<typeof core.vulnTrend>> | null>(null);
+    const trend = ref<Awaited<ReturnType<typeof core.securityTrend>> | null>(null);
     const trendDays = ref(30);
     const loadTrend = async () => {
-      try { trend.value = await core.vulnTrend(trendDays.value); } catch { trend.value = null; }
+      try { trend.value = await core.securityTrend(trendDays.value); } catch { trend.value = null; }
     };
     const setTrendRange = (d: number) => { trendDays.value = d; void loadTrend(); };
     void loadTrend();
@@ -358,7 +361,7 @@ export default defineComponent({
 
     return {
       t, coreStatus, kpis, briefing, namespaces: computed(() => data.value.namespaces), supply: computed(() => data.value.supply),
-      trivy: computed(() => data.value.findings.trivy), trend, trendDays, setTrendRange,
+      risk, trend, trendDays, setTrendRange,
       pending: pendingRows, chartSeries, chartOptions, settings, toneColor, timeOf, windowLabel, bucketLabel,
       loading, loaded, error, reload,
     };

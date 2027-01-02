@@ -250,6 +250,14 @@ export interface ApiVulnTrend {
   current: Record<"critical" | "high" | "medium" | "low" | "total", number>;
   change: Record<"critical" | "high" | "medium" | "low" | "total", number>;
 }
+export interface ApiSecurityTrendPoint { date: string; soon: number; d60: number; upgrade: number; unassessed: number; overdue: number }
+export interface ApiSecurityTrend {
+  cluster: string;
+  days: number;
+  points: ApiSecurityTrendPoint[];
+  current: Record<"soon" | "d60" | "upgrade" | "unassessed" | "overdue", number>;
+  change: Record<"soon" | "d60" | "upgrade" | "unassessed" | "overdue", number>;
+}
 export interface ApiUpdateNote { current: string; latest: string; risk: "high" | "medium" | "low"; summary: string; risk_summary: string; url: string; checked: string }
 export interface ApiInventoryImage {
   target: string; cluster: string; critical: number | null; high: number | null; medium: number | null; low: number | null;
@@ -396,6 +404,7 @@ export const core = {
   securityOverview: (params: Record<string, unknown> = {}) => get<ApiSecurityOverview>("/api/v1/security/overview", params),
   setExposure: (target: string, exposure: "public" | "internal", reason: string, cluster?: string) =>
     put<{ target: string; cluster: string; exposure: string }>("/api/v1/security/exposure", { target, exposure, reason, cluster }),
+  securityTrend: (days = 30, params: Record<string, unknown> = {}) => get<ApiSecurityTrend>("/api/v1/security/trend", { days, ...params }),
   vulnTrend: (days = 30) => get<ApiVulnTrend>("/api/v1/findings/trend", { days }),
   inventory: () => get<ApiInventory>("/api/v1/inventory"),
   retireImage: (body: { target: string; reason: string; cluster?: string }) => post<{ target: string; retired: number }>("/api/v1/inventory/retire", body),

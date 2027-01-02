@@ -22,7 +22,7 @@
       <q-markup-table flat dense class="ks-table" data-test="urgent">
         <thead><tr><th class="text-left">{{ t("ks.security.colTimeline") }}</th><th class="text-left">{{ t("ks.security.colDue") }}</th><th class="text-left">CVE</th><th class="text-left">{{ t("ks.security.colWhy") }}</th><th class="text-left">{{ t("ks.security.colImage") }}</th><th class="text-left">{{ t("ks.security.colFix") }}</th></tr></thead>
         <tbody>
-          <tr v-for="u in overview.urgent" :key="u.id">
+          <tr v-for="u in rows" :key="u.id">
             <td>{{ t(`ks.security.band.${u.risk.band}`) }}</td>
             <td :class="{ 'ks-risk__overdue': u.risk.overdue }">{{ u.risk.due ?? "—" }}<span v-if="u.risk.overdue"> · {{ t("ks.security.late") }}</span></td>
             <td class="ks-mono">{{ u.vuln_id }}</td>
@@ -43,16 +43,17 @@ import type { ApiRisk, ApiSecurityOverview } from "../../services/core";
 
 export default defineComponent({
   name: "KsRiskTiers",
-  props: { overview: { type: Object as PropType<ApiSecurityOverview>, required: true } },
+  props: { overview: { type: Object as PropType<ApiSecurityOverview>, required: true }, limit: { type: Number, default: 25 } },
   setup(props) {
     const { t } = useI18n();
     // Unassessed is shown only when there is something in it: it means KEV status has not been looked up yet.
     const shown = computed(() => props.overview.bands.filter((b) => b.band !== "unassessed" || b.findings > 0));
+    const rows = computed(() => props.overview.urgent.slice(0, props.limit));
     const why = (r: ApiRisk) =>
       [r.exposed ? t("ks.security.exposed") : t("ks.security.internal"), r.kev ? t("ks.security.kev") : null,
        r.automatable === "yes" ? t("ks.security.automatable") : null, r.technical_impact === "total" ? t("ks.security.totalControl") : t("ks.security.partialControl")]
         .filter(Boolean).join(" · ") + (r.assumed.length ? ` (${t("ks.security.assumed")})` : "");
-    return { t, shown, why };
+    return { t, shown, rows, why };
   },
 });
 </script>
