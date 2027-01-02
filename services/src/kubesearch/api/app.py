@@ -14,7 +14,7 @@ from typing import Any, Literal
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from pydantic_ai.models import Model
 
 from .. import db, governance, notify, patch_report as patch_report_mod, repo, tools
@@ -96,6 +96,13 @@ class EnrichmentItem(BaseModel):
     automatable: Literal["yes", "no"] | None = None
     technical_impact: Literal["partial", "total"] | None = None
     source: str = Field(default="", max_length=200)
+
+    @field_validator("kev_added")
+    @classmethod
+    def _plausible_kev_date(cls, v: date | None) -> date | None:
+        if v is not None and not (date(2021, 11, 3) <= v <= date.today()):  # the KEV catalog began on 2021-11-03
+            raise ValueError("kev_added must be between 2021-11-03 and today")
+        return v
 
 
 class EnrichmentBody(BaseModel):

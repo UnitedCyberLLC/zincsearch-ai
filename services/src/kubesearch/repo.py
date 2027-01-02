@@ -280,8 +280,8 @@ def attach_risk(conn: Conn, rows: list[dict[str, Any]], cluster: str | None = No
 
 def upsert_enrichment(conn: Conn, items: list[dict[str, Any]], actor: str, may_downgrade: bool = False) -> dict[str, Any]:
     """Store KEV and Vulnrichment data and audit the batch. The ingest credential is shared with scanner jobs, so without
-    `may_downgrade` a CVE already in the KEV keeps its status and its earlier KEV date: the rule is in the upsert itself, so two
-    concurrent batches cannot get around it. Changes that lower automatable or technical impact are stored and recorded old to new."""
+    `may_downgrade` a CVE already in the KEV stays in it, and the earliest KEV date is kept while the other values still update: the
+    rule is in the upsert itself, so two concurrent batches cannot get around it. Changes that lower automatable or technical impact are stored and recorded old to new."""
     held: list[str] = []
     lowered: list[dict[str, Any]] = []
     for i in items:
@@ -289,16 +289,18 @@ def upsert_enrichment(conn: Conn, items: list[dict[str, Any]], actor: str, may_d
         row = conn.execute(
             "INSERT INTO vuln_enrichment AS e (vuln_id, kev, kev_added, automatable, technical_impact, source, fetched_at, set_by) "
             "VALUES (%(vuln_id)s, %(kev)s, %(kev_added)s, %(automatable)s, %(technical_impact)s, %(source)s, now(), %(actor)s) "
-            "ON CONFLICT (vuln_id) DO UPDATE SET kev = EXCLUDED.kev, kev_added = EXCLUDED.kev_added, automatable = EXCLUDED.automatable, "
-            "technical_impact = EXCLUDED.technical_impact, source = EXCLUDED.source, fetched_at = now(), set_by = EXCLUDED.set_by "
-            "WHERE %(may)s OR NOT e.kev OR (EXCLUDED.kev AND (e.kev_added IS NULL OR EXCLUDED.kev_added <= e.kev_added)) "
+            "ON CONFLICT (vuln_id) DO UPDATE SET kev = EXCLUDED.kev, "
+            "kev_added = CASE WHEN e.kev AND EXCLUDED.kev THEN LEAST(e.kev_added, EXCLUDED.kev_added) ELSE EXCLUDED.kev_added END, "
+            "automatable = EXCLUDED.automatable, technical_impact = EXCLUDED.technical_impact, source = EXCLUDED.source, fetched_at = now(), set_by = EXCLUDED.set_by "
+            "WHERE %(may)s OR NOT e.kev OR EXCLUDED.kev "
             "RETURNING vuln_id", {**i, "actor": actor, "may": may_downgrade}).fetchone()
         if row is None:
             held.append(i["vuln_id"])
         elif before and ((before["automatable"] == "yes" and i["automatable"] != "yes") or (before["technical_impact"] == "total" and i["technical_impact"] != "total")):
             lowered.append({"cve": i["vuln_id"], "automatable": [before["automatable"], i["automatable"]], "technical_impact": [before["technical_impact"], i["technical_impact"]]})
     db.audit(conn, actor, "security.enrichment", "vuln_enrichment", "batch", {
-        "stored": len(items) - len(held), "kev": sum(1 for i in items if i["kev"]), "held_kev_downgrades": held[:50], "lowered": lowered[:50]})
+        "stored": len(items) - len(held), "kev": sum(1 for i in items if i["kev"]), "held_count": len(held), "lowered_count": len(lowered),
+        "held_kev_downgrades": held[:50], "lowered": lowered[:50]})
     return {"stored": len(items) - len(held), "held": held}
 
 

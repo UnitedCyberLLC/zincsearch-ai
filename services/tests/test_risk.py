@@ -108,9 +108,11 @@ def test_security_overview_scopes_public_targets_to_the_cluster(db) -> None:
 def test_enrichment_keeps_the_earlier_kev_date_and_records_lowered_values(db) -> None:
     first = {**_item("CVE-2026-0004", True), "kev_added": date(2026, 9, 2)}
     _repo.upsert_enrichment(db, [first], "feeder")
-    later = {**first, "kev_added": date(2026, 10, 1)}
-    assert _repo.upsert_enrichment(db, [later], "feeder")["held"] == ["CVE-2026-0004"]
+    later = {**first, "kev_added": date(2026, 10, 1), "source": "refetched"}
+    assert _repo.upsert_enrichment(db, [later], "feeder")["held"] == []
+    kept = db.execute("SELECT kev_added, source FROM vuln_enrichment WHERE vuln_id='CVE-2026-0004'").fetchone()
+    assert kept == {"kev_added": date(2026, 9, 2), "source": "refetched"}  # earliest date kept, everything else refreshed
     lower = {**first, "automatable": "no", "technical_impact": "partial"}
     assert _repo.upsert_enrichment(db, [lower], "feeder")["held"] == []
     last = db.execute("SELECT detail FROM audit_log WHERE action='security.enrichment' ORDER BY id DESC LIMIT 1").fetchone()["detail"]
-    assert last["lowered"] == [{"cve": "CVE-2026-0004", "automatable": ["yes", "no"], "technical_impact": ["total", "partial"]}]
+    assert last["lowered_count"] == 1 and last["held_count"] == 0 and last["lowered"] == [{"cve": "CVE-2026-0004", "automatable": ["yes", "no"], "technical_impact": ["total", "partial"]}]
