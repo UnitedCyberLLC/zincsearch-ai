@@ -176,7 +176,7 @@ import KsVulnTrend from "../components/ks/VulnTrend.vue";
 import { useAsync } from "../composables/useAsync";
 import { coreStatus, loadCoreStatus } from "../composables/useCoreStatus";
 import { alertId, ageText, toApproval } from "../services/adapt";
-import { core, type ApiOverview } from "../services/core";
+import { core, type ApiOverview, type ApiSecurityOverview } from "../services/core";
 import { SEVERITIES, timeOf } from "../types/ks";
 import { relativeFor } from "../utils/timeRange";
 import { PALETTES, settings } from "../composables/useSettings";
@@ -246,8 +246,14 @@ export default defineComponent({
     };
     const setTrendRange = (d: number) => { trendDays.value = d; void loadTrend(); };
     void loadTrend();
+    // The headline counts come from the BOD 26-04 timelines. Like the trend, a failure here must not blank the Overview.
+    const risk = ref<ApiSecurityOverview | null>(null);
+    const loadRisk = async () => {
+      try { risk.value = await core.securityOverview(); } catch { risk.value = null; }
+    };
+    void loadRisk();
     const reload = async () => {
-      await Promise.all([reloadOverview(), loadCoreStatus(true), loadTrend()]);
+      await Promise.all([reloadOverview(), loadCoreStatus(true), loadTrend(), loadRisk()]);
     };
     loadCoreStatus();
     watch(hours, reload);
@@ -255,12 +261,17 @@ export default defineComponent({
     const toneColor = (tone: string) =>
       tone === "action" ? "var(--ks-action)" : tone === "info" ? "var(--ks-text-2)" : `var(--ks-chart-${tone})`;
 
-    // Critical + high per day, from the same trend the chart below uses. Needs two days of history to draw a line.
-    const vulnSeries = computed(() => {
-      const pts = trend.value?.points ?? [];
-      return pts.length > 1 ? pts.map((p) => p.critical + p.high) : null;
-    });
 
+    // Findings that must be fixed within 14 days (or sooner) under CISA BOD 26-04, with how many are late and what waits.
+    const riskKpi = () => {
+      const r = risk.value;
+      if (!r) return { id: "vulns", value: "—", delta: t("ks.overview.delta.vulnsNone"), trend: null, tone: "info" };
+      const n = (b: string) => r.bands.find((x) => x.band === b)?.findings ?? 0;
+      const soon = n("3d_forensic") + n("3d") + n("14d");
+      const late = r.bands.reduce((a, x) => a + x.overdue, 0);
+      const delta = t("ks.overview.delta.vulns", { late, d60: n("60d").toLocaleString(), upgrade: n("upgrade").toLocaleString() }) + (n("unassessed") ? ` · ${t("ks.overview.delta.vulnsUnassessed", { n: n("unassessed") })}` : "");
+      return { id: "vulns", value: soon.toLocaleString(), delta, trend: null, tone: late ? "critical" : soon ? "high" : "info" };
+    };
     const kpis = computed(() => {
       const o = data.value;
       const crit = o.alerts_open.critical || 0;
@@ -290,7 +301,7 @@ export default defineComponent({
         { id: "ingest", value: (ing?.accepted_since_start ?? 0).toLocaleString(), delta: ingestDelta, trend: ingestSeries, tone: ing?.state === "stale" ? "critical" : "info" },
         { id: "approvals", value: String(o.pending_approvals), delta: o.pending_approvals ? t("ks.overview.delta.approvalsOldest", { age: oldest }) : t("ks.overview.delta.approvalsNone"), trend: null, tone: "action" },
         { id: "signed", value: sig.signed_total ? `${sig.signed} / ${sig.signed_total}` : "—", delta: !sig.signed_total ? t("ks.overview.delta.signedNone") : unverified ? t("ks.overview.delta.signedSome", { n: unverified }) : t("ks.overview.delta.signedAll"), trend: null, tone: unverified ? "high" : "info" },
-        { id: "vulns", value: `${o.findings.trivy.totals.critical} · ${o.findings.trivy.totals.high}`, delta: t("ks.overview.delta.vulns", { cves: (o.findings.trivy.totals.cves ?? 0).toLocaleString(), fixable: o.findings.trivy.totals.fixable.toLocaleString() }) + (o.findings.trivy.totals.unscanned ? ` · ${t("ks.overview.delta.unscanned", { n: o.findings.trivy.totals.unscanned })}` : ""), trend: vulnSeries.value, tone: o.findings.trivy.totals.critical ? "critical" : o.findings.trivy.totals.high ? "high" : "info" },
+        riskKpi(),
       ];
     });
 
