@@ -279,24 +279,27 @@ def attach_risk(conn: Conn, rows: list[dict[str, Any]], cluster: str | None = No
 
 
 def upsert_enrichment(conn: Conn, items: list[dict[str, Any]], actor: str, may_downgrade: bool = False) -> dict[str, Any]:
-    """Store KEV and Vulnrichment data and audit the batch. A CVE already in the KEV keeps that status unless the caller may approve:
-    the ingest credential is shared with scanner jobs, and dropping a CVE from the KEV would push it out of the urgent timelines."""
+    """Store KEV and Vulnrichment data and audit the batch. The ingest credential is shared with scanner jobs, so without
+    `may_downgrade` a CVE already in the KEV keeps its status and its earlier KEV date: the rule is in the upsert itself, so two
+    concurrent batches cannot get around it. Changes that lower automatable or technical impact are stored and recorded old to new."""
     held: list[str] = []
+    lowered: list[dict[str, Any]] = []
     for i in items:
-        row = {**i, "actor": actor}
-        if not may_downgrade and not i["kev"]:
-            cur = conn.execute("SELECT kev FROM vuln_enrichment WHERE vuln_id = %s", (i["vuln_id"],)).fetchone()
-            if cur and cur["kev"]:
-                held.append(i["vuln_id"])
-                continue
-        conn.execute(
-            "INSERT INTO vuln_enrichment (vuln_id, kev, kev_added, automatable, technical_impact, source, fetched_at, set_by) "
+        before = conn.execute("SELECT kev, kev_added, automatable, technical_impact FROM vuln_enrichment WHERE vuln_id = %s", (i["vuln_id"],)).fetchone()
+        row = conn.execute(
+            "INSERT INTO vuln_enrichment AS e (vuln_id, kev, kev_added, automatable, technical_impact, source, fetched_at, set_by) "
             "VALUES (%(vuln_id)s, %(kev)s, %(kev_added)s, %(automatable)s, %(technical_impact)s, %(source)s, now(), %(actor)s) "
             "ON CONFLICT (vuln_id) DO UPDATE SET kev = EXCLUDED.kev, kev_added = EXCLUDED.kev_added, automatable = EXCLUDED.automatable, "
-            "technical_impact = EXCLUDED.technical_impact, source = EXCLUDED.source, fetched_at = now(), set_by = EXCLUDED.set_by", row)
-    stored = len(items) - len(held)
-    db.audit(conn, actor, "security.enrichment", "vuln_enrichment", "batch", {"stored": stored, "kev": sum(1 for i in items if i["kev"]), "held_kev_downgrades": held[:50]})
-    return {"stored": stored, "held": held}
+            "technical_impact = EXCLUDED.technical_impact, source = EXCLUDED.source, fetched_at = now(), set_by = EXCLUDED.set_by "
+            "WHERE %(may)s OR NOT e.kev OR (EXCLUDED.kev AND (e.kev_added IS NULL OR EXCLUDED.kev_added <= e.kev_added)) "
+            "RETURNING vuln_id", {**i, "actor": actor, "may": may_downgrade}).fetchone()
+        if row is None:
+            held.append(i["vuln_id"])
+        elif before and ((before["automatable"] == "yes" and i["automatable"] != "yes") or (before["technical_impact"] == "total" and i["technical_impact"] != "total")):
+            lowered.append({"cve": i["vuln_id"], "automatable": [before["automatable"], i["automatable"]], "technical_impact": [before["technical_impact"], i["technical_impact"]]})
+    db.audit(conn, actor, "security.enrichment", "vuln_enrichment", "batch", {
+        "stored": len(items) - len(held), "kev": sum(1 for i in items if i["kev"]), "held_kev_downgrades": held[:50], "lowered": lowered[:50]})
+    return {"stored": len(items) - len(held), "held": held}
 
 
 def pending_cves(conn: Conn, max_age_hours: int = 24) -> list[str]:
@@ -340,7 +343,7 @@ def security_overview(conn: Conn, cluster: str | None = None) -> dict[str, Any]:
     return {"cluster": args["cluster"], "total": len(rows),
             "bands": [{"band": k, "findings": v["findings"], "cves": len(v["cves"]), "overdue": v["overdue"], "fixable": v["fixable"]} for k, v in bands.items()],
             "urgent": [{k: r[k] for k in ("id", "vuln_id", "target", "component", "version", "fixed_version", "risk")} for r in urgent],
-            "public_targets": sorted(t for t, e in exposure_for(conn, args["cluster"]).items() if e == "public"),
+            "public_targets": sorted({t for (t, c), e in exposure_for(conn).items() if e == "public" and c in ("", args["cluster"])}),
             "enrichment": {"last_fetched": fresh["at"], "cves_known": fresh["n"], "in_kev": fresh["kev"]}}
 
 

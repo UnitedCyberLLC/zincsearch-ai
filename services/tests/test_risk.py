@@ -94,3 +94,23 @@ def test_enrichment_cannot_drop_a_kev_cve_without_approve_rights_and_every_batch
     assert out["held"] == [] and db.execute("SELECT kev FROM vuln_enrichment WHERE vuln_id='CVE-2026-0002'").fetchone()["kev"] is False
     audits = db.execute("SELECT detail FROM audit_log WHERE action='security.enrichment' ORDER BY id").fetchall()
     assert [a["detail"]["held_kev_downgrades"] for a in audits] == [[], ["CVE-2026-0002"], []]
+
+
+def test_security_overview_scopes_public_targets_to_the_cluster(db) -> None:
+    from kubesearch.config import get_settings
+    here = get_settings().cluster_name
+    _repo.set_exposure(db, "img:here", here, "public", "r", "alice")
+    _repo.set_exposure(db, "img:other", "some-other-cluster", "public", "r", "alice")
+    _repo.set_exposure(db, "img:all", "", "public", "r", "alice")
+    assert _repo.security_overview(db)["public_targets"] == ["img:all", "img:here"]
+
+
+def test_enrichment_keeps_the_earlier_kev_date_and_records_lowered_values(db) -> None:
+    first = {**_item("CVE-2026-0004", True), "kev_added": date(2026, 9, 2)}
+    _repo.upsert_enrichment(db, [first], "feeder")
+    later = {**first, "kev_added": date(2026, 10, 1)}
+    assert _repo.upsert_enrichment(db, [later], "feeder")["held"] == ["CVE-2026-0004"]
+    lower = {**first, "automatable": "no", "technical_impact": "partial"}
+    assert _repo.upsert_enrichment(db, [lower], "feeder")["held"] == []
+    last = db.execute("SELECT detail FROM audit_log WHERE action='security.enrichment' ORDER BY id DESC LIMIT 1").fetchone()["detail"]
+    assert last["lowered"] == [{"cve": "CVE-2026-0004", "automatable": ["yes", "no"], "technical_impact": ["total", "partial"]}]

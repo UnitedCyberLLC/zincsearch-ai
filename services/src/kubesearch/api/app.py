@@ -311,7 +311,8 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
     def risk_enrichment(body: EnrichmentBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
         """Store KEV status and CISA Vulnrichment values (automatable, technical impact) fetched by the host-side job."""
         with db.connection() as conn, conn.transaction():
-            out = repo.upsert_enrichment(conn, [i.model_dump() for i in body.items], who.actor, who.may_approve())
+            # Route-level permission is ingest; may_approve() only looks at the token scope, so never use it to allow a KEV removal here.
+            out = repo.upsert_enrichment(conn, [i.model_dump() for i in body.items], who.actor, may_downgrade=False)
         return {**out, "by": who.actor}
 
     @app.put("/v1/security/exposure", tags=["security"])
