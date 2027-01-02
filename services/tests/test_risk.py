@@ -130,3 +130,18 @@ def test_overview_lists_every_image_with_its_declared_exposure(db) -> None:
     assert imgs["img:db"]["exposure"] == "internal" and imgs["img:db"]["scope"] is None
     assert imgs["img:gone"]["findings"] == 0 and imgs["img:gone"]["exposure"] == "public"
     assert [i["target"] for i in _repo.security_overview(db)["images"]][:2] == ["img:web", "img:gone"]  # public first, then most findings
+
+
+def test_security_trend_counts_a_cve_as_kev_only_from_its_kev_date_and_tracks_past_due(db) -> None:
+    from datetime import timedelta
+    from kubesearch.config import get_settings
+    here = get_settings().cluster_name
+    _finding(db, "img:t", here, "CVE-2026-0020")
+    db.execute("UPDATE findings SET first_seen = now() - interval '40 days' WHERE vuln_id = 'CVE-2026-0020'")
+    kev_day = (date.today() - timedelta(days=10))
+    _repo.upsert_enrichment(db, [{**_item("CVE-2026-0020", True), "kev_added": kev_day, "technical_impact": "partial"}], "feeder")
+    pts = {p["date"]: p for p in _repo.security_trend(db, 30)["points"]}
+    before = pts[(kev_day - timedelta(days=1)).isoformat()]
+    after = pts[date.today().isoformat()]
+    assert before["soon"] == 0 and before["d60"] == 1  # not in the KEV yet: 60-day band
+    assert after["soon"] == 1 and after["overdue"] == 1  # in the KEV and automatable: the clock started at first sight 40 days ago, so it is past due

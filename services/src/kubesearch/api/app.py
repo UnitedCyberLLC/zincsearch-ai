@@ -331,6 +331,12 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
             raise HTTPException(422, "a reason is required to mark a target public")
         return _gov(lambda c: repo.set_exposure(c, body.target, body.cluster or svc.settings.cluster_name, body.exposure, body.reason.strip(), who.actor))
 
+    @app.get("/v1/security/trend", tags=["security"])
+    def security_trend(days: int = Query(30, ge=1, le=365), cluster: str | None = Query(None, max_length=100), _: Identity = Depends(current_identity)) -> dict[str, Any]:
+        """Per day: findings open in each BOD 26-04 band and how many were past due, for one cluster (default: the configured cluster)."""
+        with db.connection() as conn, conn.transaction():
+            return repo.security_trend(conn, days, cluster)
+
     @app.get("/v1/findings/trend", tags=["findings"])
     def findings_trend(days: int = Query(30, ge=1, le=365), cluster: str | None = Query(None, max_length=100), _: Identity = Depends(current_identity)) -> dict[str, Any]:
         """Open Trivy vulnerabilities per day and severity for one cluster (default: the configured cluster)."""

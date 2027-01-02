@@ -460,6 +460,49 @@ def vulnerability_trend(conn: Conn, days: int = 30, cluster: str | None = None) 
     return {"cluster": cl, "days": days, "points": points, "current": {k: last.get(k, 0) for k in ("critical", "high", "medium", "low", "total")}, "change": change}
 
 
+def security_trend(conn: Conn, days: int = 30, cluster: str | None = None) -> dict[str, Any]:
+    """Per day, how many vulnerabilities were open in each BOD 26-04 band and how many were past due, for one cluster.
+    Each day re-classifies what was open that day: a CVE counts as being in the KEV only from its KEV date, and the clock
+    and the past-due test use that day. Exposure and Vulnrichment values are today's, because only the current state is kept."""
+    days = max(1, min(int(days), 365))
+    default = get_settings().cluster_name
+    cl = cluster or default
+    rows = conn.execute(
+        "SELECT concat_ws('|', vuln_id, target, component, version) AS k, min(vuln_id) AS vuln_id, min(target) AS target, min(first_seen) AS fs, "
+        "bool_or(resolved_at IS NULL) AS still_open, max(resolved_at) AS rs, min(coalesce(cluster, %(def)s)) AS cluster "
+        "FROM findings WHERE scanner = 'trivy' AND kind = 'vulnerability' AND coalesce(cluster, %(def)s) = %(cl)s GROUP BY 1", {"def": default, "cl": cl}).fetchall()
+    ids = sorted({r["vuln_id"] for r in rows if r["vuln_id"]})
+    enr = {r["vuln_id"]: r for r in conn.execute("SELECT * FROM vuln_enrichment WHERE vuln_id = ANY(%s)", (ids,))} if ids else {}
+    exp = exposure_for(conn)
+    today = datetime.now(timezone.utc).date()
+    out = []
+    for i in range(days):
+        day = today - timedelta(days=days - 1 - i)
+        noon = datetime(day.year, day.month, day.day, 12, tzinfo=timezone.utc)
+        p = {"date": day.isoformat(), "soon": 0, "d60": 0, "upgrade": 0, "unassessed": 0, "overdue": 0}
+        for r in rows:
+            if r["fs"] is None or r["fs"].date() > day or (not r["still_open"] and r["rs"] is not None and r["rs"].date() <= day):
+                continue
+            e = enr.get(r["vuln_id"])
+            if e and e["kev"] and e["kev_added"] is not None and e["kev_added"] > day:
+                e = {**e, "kev": False, "kev_added": None}  # not yet in the KEV that day
+            v = risk.classify(is_public(exp, r["target"], r["cluster"]), e, r["vuln_id"], r["fs"], noon)
+            b = v["band"]
+            if b in ("3d_forensic", "3d", "14d"):
+                p["soon"] += 1
+            elif b == "60d":
+                p["d60"] += 1
+            elif b == risk.UPGRADE:
+                p["upgrade"] += 1
+            else:
+                p["unassessed"] += 1
+            p["overdue"] += int(v["overdue"])
+        out.append(p)
+    last, first = (out[-1], out[0]) if out else ({}, {})
+    keys = ("soon", "d60", "upgrade", "unassessed", "overdue")
+    return {"cluster": cl, "days": days, "points": out, "current": {k: last.get(k, 0) for k in keys}, "change": {k: last.get(k, 0) - first.get(k, 0) for k in keys}}
+
+
 def split_image(ref: str) -> dict[str, str | None]:
     """repository and tag of an image reference; a reference pinned only by digest shows the short digest as its tag."""
     name, _, digest = ref.partition("@")

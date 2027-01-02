@@ -33,7 +33,10 @@ def gather_facts(conn: Any, question: str, terms: list[str]) -> list[dict[str, s
     out: list[dict[str, str]] = []
     if wants_facts(question):
         facts = briefing.load_facts(conn)
-        sec = " ".join(briefing.security_sentences(facts["vuln"], facts["top_images"]))
+        sec = " ".join(briefing.security_sentences(facts["risk"]))
+        v = facts["vuln"]
+        if v.get("cves"):  # for questions that ask about the scanner's labels; they do not set the deadlines above
+            sec += f" For reference, the scanner's severity labels: {int(v.get('critical') or 0)} critical and {int(v['cves']) - int(v.get('critical') or 0)} high CVEs are open; these labels do not set the deadlines."
         if sec:
             out.append({"key": "fact/security", "text": sec})
         radar_text = " ".join(briefing.radar_sentences(facts["radar"]))

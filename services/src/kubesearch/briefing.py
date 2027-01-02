@@ -66,37 +66,54 @@ def load_facts(conn: Any) -> dict[str, Any]:
         "SELECT component, title FROM findings WHERE scanner = 'radar' AND status = 'open' AND severity IN ('critical', 'high') "
         "ORDER BY CASE severity WHEN 'critical' THEN 0 ELSE 1 END, last_seen DESC LIMIT 2").fetchall()
     radar_seen = conn.execute("SELECT max(last_seen) AS t FROM findings WHERE scanner = 'radar'").fetchone()["t"]
-    return {"vuln": dict(vuln or {}), "top_images": [(short_image(r["target"]), r["n"]) for r in top],
+    return {"vuln": dict(vuln or {}), "risk": risk_facts(conn), "top_images": [(short_image(r["target"]), r["n"]) for r in top],
             "radar": {"severity": radar_sev, "kinds": [(r["kind"], r["n"]) for r in radar_kinds], "last_seen": radar_seen,
                                             "top": [(r["component"], r["title"]) for r in radar_top]}}
 
 
-def security_sentences(v: dict[str, Any], top_images: list[tuple[str, int]]) -> list[str]:
-    cves = int(v.get("cves") or 0)
-    if not cves:
-        return ["No critical or high-severity vulnerabilities are open right now."]
-    critical, with_fix = int(v.get("critical") or 0), int(v.get("cves_with_fix") or 0)
-    images, fixable, deferred = int(v.get("images") or 0), int(v.get("fixable") or 0), int(v.get("deferred") or 0)
-    if cves == 1:
-        out = [f"1 critical or high-severity vulnerability (CVE) is open in {plural(images, 'image')}" +
-               ("; it is critical." if critical else "; it is high severity.")]
+def risk_facts(conn: Any) -> dict[str, Any]:
+    """The open vulnerabilities as CISA BOD 26-04 remediation timelines: what is due soon, what is late, and the most urgent one."""
+    from . import repo  # repo imports this module, so the import waits until it is needed
+    o = repo.security_overview(conn)
+    n = {b["band"]: b for b in o["bands"]}
+    top = o["urgent"][0] if o["urgent"] else None
+    return {
+        "total": o["total"],
+        "soon": sum(n[b]["findings"] for b in ("3d_forensic", "3d", "14d")),
+        "forensic": n["3d_forensic"]["findings"],
+        "overdue": sum(b["overdue"] for b in o["bands"]),
+        "d60": n["60d"]["findings"], "upgrade": n["upgrade"]["findings"], "unassessed": n["unassessed"]["findings"],
+        "public": len(o["public_targets"]),
+        "top": None if not top else {"cve": top["vuln_id"], "component": top["component"], "image": short_image(top["target"]),
+                                     "due": top["risk"]["due"], "overdue": top["risk"]["overdue"], "kev": top["risk"]["kev"],
+                                     "automatable": top["risk"]["automatable"], "exposed": top["risk"]["exposed"]},
+    }
+
+
+def security_sentences(r: dict[str, Any]) -> list[str]:
+    """Vulnerabilities by remediation deadline (CISA BOD 26-04), not by how many there are or how severe the label says."""
+    total = int(r.get("total") or 0)
+    if not total:
+        return ["No vulnerabilities are open right now."]
+    soon, late, forensic = int(r.get("soon") or 0), int(r.get("overdue") or 0), int(r.get("forensic") or 0)
+    if soon:
+        out = [f"{plural(soon, 'vulnerability', 'vulnerabilities')} must be fixed within 14 days under CISA BOD 26-04" +
+               (f"; {late} {'is' if late == 1 else 'are'} already past due." if late else ".")]
     else:
-        out = [f"{cves} critical or high-severity vulnerabilities (CVEs) are open across {plural(images, 'image')}; "
-               f"{critical} of them {'is' if critical == 1 else 'are'} critical."]
-    if with_fix:
-        out.append(f"{with_fix} of those {'has' if with_fix == 1 else 'have'} a fix you can apply today. That is "
-                   f"{plural(fixable, 'fix', 'fixes')} to roll out, because the same CVE in two images counts twice.")
-    else:
-        out.append("None of them has a fix you can apply today.")
-    waiting = cves - with_fix
-    if waiting > 0:
-        out.append(f"The other {waiting} have no fix you can apply today.")
-    if deferred:
-        out.append(f"{plural(deferred, 'finding')} {'is' if deferred == 1 else 'are'} deferred because the fix depends on an upstream "
-                   "release or on application code. They are re-checked later and are not counted as fixable.")
-    if top_images and top_images[0][1] > 0:
-        name, n = top_images[0]
-        out.append(f"{name} has the most, with {n} critical or high findings, so start there.")
+        out = ["Nothing is due within 14 days under CISA BOD 26-04" + (f", but {late} {'is' if late == 1 else 'are'} past due." if late else ".")]
+    if forensic:
+        out.append(f"{plural(forensic, 'finding')} {'needs' if forensic == 1 else 'need'} forensic triage first, because {'it is' if forensic == 1 else 'they are'} public and actively exploited.")
+    t = r.get("top")
+    if t and t.get("cve"):
+        why = ", ".join(x for x in ("in CISA's Known Exploited Vulnerabilities list" if t.get("kev") else "", "an attacker can automate it" if t.get("automatable") == "yes" else "",
+                                    "the image is public" if t.get("exposed") else "") if x)
+        due = f"due {t['due']}" + (" and late" if t.get("overdue") else "") if t.get("due") else ""
+        out.append(f"Start with {t['cve']} in {t.get('component') or 'an unnamed package'} ({t['image']})" + (f": {why}" if why else "") + (f"; {due}." if due else "."))
+    if not int(r.get("public") or 0):
+        out.append("No image is declared public, so every deadline assumes internal exposure. Declare anything reachable from the internet on the Security page.")
+    if int(r.get("unassessed") or 0):
+        out.append(f"{plural(int(r['unassessed']), 'finding')} could not be assessed yet because its exploitation data has not been fetched.")
+    out.append(f"{int(r.get('d60') or 0)} more are due within 60 days and {int(r.get('upgrade') or 0)} can wait for the next system upgrade. Severity labels and CVE counts do not set these dates.")
     return out
 
 
@@ -155,7 +172,7 @@ def plain(text: str) -> str:
 
 def has_data(facts: dict[str, Any]) -> bool:
     """False for a console that has never seen a scan or a Radar report, so an empty briefing stays empty."""
-    return bool(facts["vuln"].get("cves")) or facts["radar"].get("last_seen") is not None
+    return bool(facts["risk"].get("total")) or facts["radar"].get("last_seen") is not None
 
 
 def dedupe(sentences: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -172,6 +189,6 @@ def dedupe(sentences: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def compose(facts: dict[str, Any], now: datetime | None = None) -> list[dict[str, Any]]:
     """The database-backed lines of the briefing: the security and Radar counts."""
-    lines = [("security", s) for s in security_sentences(facts["vuln"], facts["top_images"])]
+    lines = [("security", s) for s in security_sentences(facts["risk"])]
     lines += [("radar", s) for s in radar_sentences(facts["radar"], now)]
     return [{"text": text, "alert_id": None, "key": "", "kind": kind} for kind, text in lines]

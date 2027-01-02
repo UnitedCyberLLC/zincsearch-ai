@@ -9,23 +9,28 @@ from kubesearch.agent.schemas import Finding, LogSummary
 NOW = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
 
 
-def test_security_sentences_explain_the_counts_in_plain_words():
-    v = {"cves": 196, "critical": 12, "cves_with_fix": 10, "fixable": 24, "deferred": 5, "images": 31}
-    out = briefing.security_sentences(v, [("kubesearch-keep-ui", 73)])
+RISK = {"total": 1277, "soon": 3, "forensic": 1, "overdue": 1, "d60": 669, "upgrade": 604, "unassessed": 0, "public": 0,
+        "top": {"cve": "CVE-2026-48710", "component": "starlette", "image": "kubesearch-keep-api", "due": "2026-09-16", "overdue": True,
+                "kev": True, "automatable": "yes", "exposed": False}}
+
+
+def test_security_sentences_lead_with_what_is_due_not_with_how_many_are_open():
+    out = briefing.security_sentences(RISK)
     text = " ".join(out)
-    assert "196 critical or high-severity vulnerabilities (CVEs) are open across 31 images; 12 of them are critical." in text
-    assert "10 of those have a fix you can apply today" in text and "24 fixes to roll out" in text
-    assert "the same CVE in two images counts twice" in text
-    assert "The other 186 have no fix you can apply today." in text
-    assert "5 findings are deferred because the fix depends on an upstream release" in text
-    assert "kubesearch-keep-ui has the most, with 73" in text
+    assert out[0] == "3 vulnerabilities must be fixed within 14 days under CISA BOD 26-04; 1 is already past due."
+    assert "1 finding needs forensic triage first" in text
+    assert "Start with CVE-2026-48710 in starlette (kubesearch-keep-api): in CISA's Known Exploited Vulnerabilities list, an attacker can automate it; due 2026-09-16 and late." in text
+    assert "No image is declared public, so every deadline assumes internal exposure" in text
+    assert "669 more are due within 60 days and 604 can wait for the next system upgrade. Severity labels and CVE counts do not set these dates." in text
+    assert "1277" not in text and "critical or high" not in text, "the open count and severity labels must not drive the summary"
 
 
-def test_security_sentences_when_nothing_is_open_or_nothing_is_fixable():
-    assert briefing.security_sentences({"cves": 0}, []) == ["No critical or high-severity vulnerabilities are open right now."]
-    out = briefing.security_sentences({"cves": 1, "critical": 1, "cves_with_fix": 0, "fixable": 0, "deferred": 0, "images": 1}, [])
-    assert out[0] == "1 critical or high-severity vulnerability (CVE) is open in 1 image; it is critical."
-    assert "None of them has a fix you can apply today." in out
+def test_security_sentences_when_nothing_is_due_nothing_is_open_or_exposure_is_declared():
+    assert briefing.security_sentences({"total": 0}) == ["No vulnerabilities are open right now."]
+    calm = {**RISK, "soon": 0, "forensic": 0, "overdue": 0, "top": None, "public": 2, "unassessed": 4}
+    out = briefing.security_sentences(calm)
+    assert out[0] == "Nothing is due within 14 days under CISA BOD 26-04."
+    assert not any("declared public" in x for x in out) and any("4 findings could not be assessed yet" in x for x in out)
 
 
 def test_radar_sentence_counts_severities_kinds_and_says_when_it_is_stale():
@@ -95,9 +100,9 @@ def test_a_write_verb_is_never_dropped_so_the_answer_is_still_sent_back():
 
 
 def test_has_data_is_false_on_a_console_that_has_seen_nothing():
-    assert not briefing.has_data({"vuln": {}, "radar": {"last_seen": None}})
-    assert briefing.has_data({"vuln": {"cves": 2}, "radar": {"last_seen": None}})
-    assert briefing.has_data({"vuln": {}, "radar": {"last_seen": NOW}})
+    assert not briefing.has_data({"risk": {}, "radar": {"last_seen": None}})
+    assert briefing.has_data({"risk": {"total": 2}, "radar": {"last_seen": None}})
+    assert briefing.has_data({"risk": {}, "radar": {"last_seen": NOW}})
 
 
 def test_a_sentence_made_of_redaction_placeholders_is_dropped():
