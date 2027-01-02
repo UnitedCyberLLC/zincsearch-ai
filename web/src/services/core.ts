@@ -59,12 +59,23 @@ export interface ApiRisk {
   technical_impact: "partial" | "total" | null;
   assumed: string[];
 }
+export interface ApiImageExposure {
+  target: string;
+  findings: number;
+  exposure: "public" | "internal";
+  scope: "cluster" | "all" | null;
+  reason: string;
+  set_by: string | null;
+  set_at: string | null;
+}
+
 export interface ApiSecurityOverview {
   cluster: string;
   total: number;
   bands: { band: RiskBand; findings: number; cves: number; overdue: number; fixable: number }[];
   urgent: { id: number; vuln_id: string | null; target: string; component: string | null; version: string | null; fixed_version: string | null; risk: ApiRisk }[];
   public_targets: string[];
+  images: ApiImageExposure[];
   enrichment: { last_fetched: string | null; cves_known: number; in_kev: number };
 }
 
@@ -350,6 +361,8 @@ const get = async <T>(path: string, params?: Record<string, unknown>): Promise<T
   (await http().get(path, { params })).data as T;
 const post = async <T>(path: string, body?: unknown): Promise<T> =>
   (await http().post(path, body)).data as T;
+const put = async <T>(path: string, body?: unknown): Promise<T> =>
+  (await http().put(path, body)).data as T;
 
 export interface AlertSummaryReply {
   stats: { total: number; by_severity: Record<string, number>; new_24h: number; namespaces: number };
@@ -381,6 +394,8 @@ export const core = {
   findings: (params: Record<string, unknown> = {}) =>
     get<{ total: number; items: ApiFinding[] }>("/api/v1/findings", { limit: 500, ...params }),
   securityOverview: (params: Record<string, unknown> = {}) => get<ApiSecurityOverview>("/api/v1/security/overview", params),
+  setExposure: (target: string, exposure: "public" | "internal", reason: string, cluster?: string) =>
+    put<{ target: string; cluster: string; exposure: string }>("/api/v1/security/exposure", { target, exposure, reason, cluster }),
   vulnTrend: (days = 30) => get<ApiVulnTrend>("/api/v1/findings/trend", { days }),
   inventory: () => get<ApiInventory>("/api/v1/inventory"),
   retireImage: (body: { target: string; reason: string; cluster?: string }) => post<{ target: string; retired: number }>("/api/v1/inventory/retire", body),

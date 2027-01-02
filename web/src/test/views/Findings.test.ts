@@ -1,3 +1,4 @@
+import { Notify } from "quasar";
 import { flushPromises, mount, RouterLinkStub } from "@vue/test-utils";
 import { createRouter, createMemoryHistory } from "vue-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -5,10 +6,10 @@ import i18n from "../../locales";
 import store from "../../store";
 import { installQuasar } from "../helpers/install-quasar-plugin";
 
-installQuasar();
+installQuasar({ plugins: { Notify } });
 
 vi.mock("../../services/core", () => ({
-  core: { status: vi.fn(), findingsSummary: vi.fn(), findings: vi.fn(), securityOverview: vi.fn() },
+  core: { status: vi.fn(), findingsSummary: vi.fn(), findings: vi.fn(), securityOverview: vi.fn(), setExposure: vi.fn() },
   classify: () => "other",
 }));
 
@@ -27,7 +28,12 @@ const overview = {
   bands: [band("3d_forensic", 1, 1), band("3d", 0), band("14d", 2), band("60d", 1), band("upgrade", 5), band("unassessed", 0)],
   urgent: [{ id: 1, vuln_id: "CVE-2026-1", target: "registry/app:1", component: "libssl3", version: "3.0.1", fixed_version: "3.0.2",
     risk: { band: "3d_forensic", days: 3, forensic: true, due: "2026-12-05", overdue: true, exposed: true, kev: true, automatable: "yes", technical_impact: "total", assumed: [] } }],
-  public_targets: ["registry/app:1"], enrichment: { last_fetched: "2027-01-01T20:00:00Z", cves_known: 9, in_kev: 1 },
+  public_targets: ["registry/app:1"],
+  images: [
+    { target: "registry/app:1", findings: 5, exposure: "public", scope: "cluster", reason: "behind the ingress", set_by: "alice", set_at: "2027-01-01T20:00:00Z" },
+    { target: "registry/db:2", findings: 4, exposure: "internal", scope: null, reason: "", set_by: null, set_at: null },
+  ],
+  enrichment: { last_fetched: "2027-01-01T20:00:00Z", cves_known: 9, in_kev: 1 },
 };
 
 const mountIt = async () => {
@@ -71,6 +77,28 @@ describe("Findings", () => {
     expect(w.find('[data-test="band-unassessed"]').exists()).toBe(false); // nothing unassessed, so the card is hidden
     expect(w.find('[data-test="urgent"]').text()).toContain("public · in KEV · automatable · total control");
     expect(w.find('[data-test="coverage"]').text()).toContain("1 image(s) declared public");
+  });
+
+  it("shows each image's declared exposure and saves a change with a reason", async () => {
+    mocks.setExposure.mockResolvedValue({});
+    const w = await mountIt();
+    expect(w.get('[data-test="image-registry/app:1"]').text()).toContain("Public");
+    expect(w.get('[data-test="image-registry/app:1"]').text()).toContain("behind the ingress");
+    expect(w.get('[data-test="image-registry/db:2"]').text()).toContain("Internal");
+    await w.get('[data-test="toggle-registry/db:2"]').trigger("click");
+    await flushPromises();
+    const box = document.body.querySelector('[data-test="exposure-dialog"]') as HTMLElement;
+    expect(box.textContent).toContain("Mark registry/db:2 public");
+    const save = box.querySelector('[data-test="exposure-save"]') as HTMLButtonElement;
+    expect(save.disabled || save.classList.contains("disabled")).toBe(true); // a reason is required
+    const input = box.querySelector("textarea") as HTMLTextAreaElement;
+    input.value = "published by the ingress";
+    input.dispatchEvent(new Event("input"));
+    await flushPromises();
+    (box.querySelector('[data-test="exposure-save"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect(mocks.setExposure).toHaveBeenCalledWith("registry/db:2", "public", "published by the ingress", "microk8s");
+    expect(mocks.securityOverview.mock.calls.length).toBeGreaterThan(1); // the timelines are reloaded
   });
 
   it("shows the Trivy results for the cluster chosen in the link", async () => {

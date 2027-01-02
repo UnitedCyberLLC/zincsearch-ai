@@ -23,6 +23,7 @@
 
     <ks-state :loading="summaryState.loading.value" :loaded="summaryState.loaded.value" :error="summaryState.error.value" @retry="reloadAll" />
     <ks-risk-tiers v-if="securityState.data.value" :overview="securityState.data.value" class="ks-findings-summary" />
+    <ks-exposure-panel v-if="securityState.data.value" :images="securityState.data.value.images" :cluster="exposureCluster" class="ks-findings-summary" @changed="reloadAll" />
 
     <section v-if="summaryState.loaded.value" class="ks-panel">
       <q-tabs v-model="tab" dense no-caps align="left" active-color="primary" indicator-color="primary" class="ks-tabs">
@@ -134,6 +135,7 @@ import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import KsState from "../components/ks/KsState.vue";
 import KsRiskTiers from "../components/ks/RiskTiers.vue";
+import KsExposurePanel from "../components/ks/ExposurePanel.vue";
 import { useAsync } from "../composables/useAsync";
 import { coreStatus, loadCoreStatus } from "../composables/useCoreStatus";
 import { toSboms, toSignatures } from "../services/adapt";
@@ -146,7 +148,7 @@ const none = { total: 0, items: [] as ApiFinding[] };
 
 export default defineComponent({
   name: "PageFindings",
-  components: { KsState, KsRiskTiers },
+  components: { KsState, KsRiskTiers, KsExposurePanel },
   setup() {
     const { t } = useI18n();
     const route = useRoute();
@@ -158,6 +160,7 @@ export default defineComponent({
     loadCoreStatus();
 
     const clusterParam = () => (cluster.value === ALL ? {} : { cluster: cluster.value });
+    const exposureCluster = computed(() => (cluster.value === ALL ? undefined : cluster.value));
     const summaryState = useAsync(() => core.findingsSummary(), null as Awaited<ReturnType<typeof core.findingsSummary>> | null);
     const securityState = useAsync(() => core.securityOverview(clusterParam()), null as ApiSecurityOverview | null);
     const trivyState = useAsync(
@@ -272,7 +275,7 @@ export default defineComponent({
     const reloadDrift = () => driftState.reload();
     const reloadAll = () => Promise.all([summaryState.reload(), securityState.reload(), trivyState.reload(), misconfigState.reload(), driftState.reload(), owaspState.reload(), supplyState.reload()]);
     return {
-      t, coreStatus, securityState, tab, cluster, clusterOptions, severity, fixable, query, severityOptions, fixableOptions, summary, summaryState, trivyState, owaspState, misconfigState, driftState, drift, driftRows, driftCols, reloadDrift,
+      t, coreStatus, securityState, exposureCluster, tab, cluster, clusterOptions, severity, fixable, query, severityOptions, fixableOptions, summary, summaryState, trivyState, owaspState, misconfigState, driftState, drift, driftRows, driftCols, reloadDrift,
       trivy, trivyRows, misconfig, misconfigRows, misconfigCols, reloadMisconfig, owasp, signatures, sbom, unsigned, vulnCols, owaspCols, sigCols, sbomCols, reloadTrivy, reloadOwasp, reloadAll,
     };
   },

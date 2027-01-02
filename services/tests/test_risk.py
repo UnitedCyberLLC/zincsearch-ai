@@ -116,3 +116,17 @@ def test_enrichment_keeps_the_earlier_kev_date_and_records_lowered_values(db) ->
     assert _repo.upsert_enrichment(db, [lower], "feeder")["held"] == []
     last = db.execute("SELECT detail FROM audit_log WHERE action='security.enrichment' ORDER BY id DESC LIMIT 1").fetchone()["detail"]
     assert last["lowered_count"] == 1 and last["held_count"] == 0 and last["lowered"] == [{"cve": "CVE-2026-0004", "automatable": ["yes", "no"], "technical_impact": ["total", "partial"]}]
+
+
+def test_overview_lists_every_image_with_its_declared_exposure(db) -> None:
+    from kubesearch.config import get_settings
+    here = get_settings().cluster_name
+    _finding(db, "img:web", here, "CVE-2026-0010"); _finding(db, "img:web", here, "CVE-2026-0011"); _finding(db, "img:db", here, "CVE-2026-0012")
+    _repo.set_exposure(db, "img:web", here, "public", "behind the ingress", "alice")
+    _repo.set_exposure(db, "img:gone", here, "public", "no open findings now", "alice")
+    imgs = {i["target"]: i for i in _repo.security_overview(db)["images"]}
+    assert imgs["img:web"]["findings"] == 2 and imgs["img:web"]["exposure"] == "public" and imgs["img:web"]["reason"] == "behind the ingress"
+    assert imgs["img:web"]["set_by"] == "alice" and imgs["img:web"]["scope"] == "cluster"
+    assert imgs["img:db"]["exposure"] == "internal" and imgs["img:db"]["scope"] is None
+    assert imgs["img:gone"]["findings"] == 0 and imgs["img:gone"]["exposure"] == "public"
+    assert [i["target"] for i in _repo.security_overview(db)["images"]][:2] == ["img:web", "img:gone"]  # public first, then most findings

@@ -328,6 +328,24 @@ def set_exposure(conn: Conn, target: str, cluster: str, exposure: str, reason: s
     return {"target": target, "cluster": cluster, "exposure": exposure}
 
 
+def _exposure_rows(conn: Conn, rows: list[dict[str, Any]], cluster: str) -> list[dict[str, Any]]:
+    """One row per image with open vulnerabilities, plus declared images with none, with what was declared and by whom."""
+    decl = {(r["target"], r["cluster"]): r for r in conn.execute("SELECT target, cluster, exposure, reason, set_by, set_at FROM asset_exposure")}
+    counts: dict[str, int] = {}
+    for r in rows:
+        counts[r["target"]] = counts.get(r["target"], 0) + 1
+    for (t, c) in decl:
+        if c in ("", cluster):
+            counts.setdefault(t, 0)
+    out = []
+    for t, n in counts.items():
+        d = decl.get((t, cluster)) or decl.get((t, ""))
+        out.append({"target": t, "findings": n, "exposure": d["exposure"] if d else "internal", "scope": None if not d else ("all" if d["cluster"] == "" else "cluster"),
+                    "reason": d["reason"] if d else "", "set_by": d["set_by"] if d else None, "set_at": d["set_at"] if d else None})
+    out.sort(key=lambda r: (r["exposure"] != "public", -r["findings"], r["target"]))
+    return out[:300]
+
+
 def security_overview(conn: Conn, cluster: str | None = None) -> dict[str, Any]:
     """Open vulnerabilities grouped by BOD 26-04 remediation timeline, most urgent first. Counts per timeline, not per severity."""
     args = {"cluster": cluster or get_settings().cluster_name, "default_cluster": get_settings().cluster_name}
@@ -342,7 +360,7 @@ def security_overview(conn: Conn, cluster: str | None = None) -> dict[str, Any]:
     urgent = sorted((r for r in rows if r["risk"]["band"] not in (risk.UPGRADE, "unassessed")),
                     key=lambda r: (r["risk"]["due"] or "9999", risk.BANDS.index(r["risk"]["band"])))[:25]
     fresh = conn.execute("SELECT max(fetched_at) AS at, count(*) AS n, count(*) FILTER (WHERE kev) AS kev FROM vuln_enrichment").fetchone()
-    return {"cluster": args["cluster"], "total": len(rows),
+    return {"cluster": args["cluster"], "total": len(rows), "images": _exposure_rows(conn, rows, args["cluster"]),
             "bands": [{"band": k, "findings": v["findings"], "cves": len(v["cves"]), "overdue": v["overdue"], "fixable": v["fixable"]} for k, v in bands.items()],
             "urgent": [{k: r[k] for k in ("id", "vuln_id", "target", "component", "version", "fixed_version", "risk")} for r in urgent],
             "public_targets": sorted({t for (t, c), e in exposure_for(conn).items() if e == "public" and c in ("", args["cluster"])}),
