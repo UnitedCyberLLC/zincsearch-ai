@@ -61,4 +61,15 @@ describe("Overview headline", () => {
     expect(w.text()).toContain("risk timelines unavailable");
     expect(w.text()).not.toContain("0 past due");
   });
+
+  it("keeps the not-scanned and not-assessed warnings next to the count, and is not neutral while they exist", async () => {
+    mocks.overview.mockResolvedValue({ ...overview, findings: { ...overview.findings, trivy: { ...overview.findings.trivy, totals: { ...totals, unscanned: 3 } } } });
+    mocks.securityOverview.mockResolvedValue({ ...risk, bands: [band("14d", 0), band("60d", 5), band("upgrade", 2), band("unassessed", 4)] });
+    const w = await mountIt();
+    expect(w.text()).toContain("4 not yet assessed");
+    expect(w.text()).toContain("3 running images not scanned");
+    mocks.securityOverview.mockRejectedValue(new Error("down"));
+    const w2 = await mountIt();
+    expect(w2.text()).toContain("risk timelines unavailable · 3 running images not scanned");
+  });
 });

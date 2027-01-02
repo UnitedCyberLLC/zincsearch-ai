@@ -263,14 +263,19 @@ export default defineComponent({
 
 
     // Findings that must be fixed within 14 days (or sooner) under CISA BOD 26-04, with how many are late and what waits.
-    const riskKpi = () => {
+    const riskKpi = (o: ApiOverview) => {
       const r = risk.value;
-      if (!r) return { id: "vulns", value: "—", delta: t("ks.overview.delta.vulnsNone"), trend: null, tone: "info" };
+      const unscanned = o.findings.trivy.totals.unscanned ?? 0;
+      const gap = unscanned ? ` · ${t("ks.overview.delta.unscanned", { n: unscanned })}` : "";
+      if (!r) return { id: "vulns", value: "—", delta: t("ks.overview.delta.vulnsNone") + gap, trend: null, tone: unscanned ? "high" : "info" };
       const n = (b: string) => r.bands.find((x) => x.band === b)?.findings ?? 0;
       const soon = n("3d_forensic") + n("3d") + n("14d");
       const late = r.bands.reduce((a, x) => a + x.overdue, 0);
-      const delta = t("ks.overview.delta.vulns", { late, d60: n("60d").toLocaleString(), upgrade: n("upgrade").toLocaleString() }) + (n("unassessed") ? ` · ${t("ks.overview.delta.vulnsUnassessed", { n: n("unassessed") })}` : "");
-      return { id: "vulns", value: soon.toLocaleString(), delta, trend: null, tone: late ? "critical" : soon ? "high" : "info" };
+      const unassessed = n("unassessed");
+      const delta = t("ks.overview.delta.vulns", { late, d60: n("60d").toLocaleString(), upgrade: n("upgrade").toLocaleString() })
+        + (unassessed ? ` · ${t("ks.overview.delta.vulnsUnassessed", { n: unassessed })}` : "") + gap;
+      // Never neutral while part of the estate is unscanned or unassessed: a low count is not an all-clear then.
+      return { id: "vulns", value: soon.toLocaleString(), delta, trend: null, tone: late ? "critical" : soon || unassessed || unscanned ? "high" : "info" };
     };
     const kpis = computed(() => {
       const o = data.value;
@@ -301,7 +306,7 @@ export default defineComponent({
         { id: "ingest", value: (ing?.accepted_since_start ?? 0).toLocaleString(), delta: ingestDelta, trend: ingestSeries, tone: ing?.state === "stale" ? "critical" : "info" },
         { id: "approvals", value: String(o.pending_approvals), delta: o.pending_approvals ? t("ks.overview.delta.approvalsOldest", { age: oldest }) : t("ks.overview.delta.approvalsNone"), trend: null, tone: "action" },
         { id: "signed", value: sig.signed_total ? `${sig.signed} / ${sig.signed_total}` : "—", delta: !sig.signed_total ? t("ks.overview.delta.signedNone") : unverified ? t("ks.overview.delta.signedSome", { n: unverified }) : t("ks.overview.delta.signedAll"), trend: null, tone: unverified ? "high" : "info" },
-        riskKpi(),
+        riskKpi(o),
       ];
     });
 
