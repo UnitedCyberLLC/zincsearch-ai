@@ -18,13 +18,13 @@
       </thead>
       <tbody>
         <tr v-for="i in visible" :key="i.target" :data-test="`image-${i.target}`">
-          <td class="ks-mono">{{ i.target }}</td>
+          <td class="ks-mono ks-exposure__image" :title="i.target">{{ shortImage(i.target) }}</td>
           <td class="text-right">{{ i.findings }}</td>
           <td>
             <q-badge :color="i.exposure === 'public' ? 'negative' : 'grey-7'" :label="i.exposure === 'public' ? t('ks.security.exposurePublic') : t('ks.security.exposureInternal')" />
             <span v-if="i.scope === 'all'" class="ks-muted"> · {{ t("ks.security.exposureAll") }}</span>
           </td>
-          <td class="ks-muted">
+          <td class="ks-muted ks-exposure__declared">
             <template v-if="i.set_by">{{ i.set_by }}<template v-if="i.reason"> · {{ i.reason }}</template></template>
           </td>
           <td class="text-right">
@@ -39,7 +39,7 @@
     <q-dialog v-model="dialog">
       <q-card class="ks-exposure__dialog" data-test="exposure-dialog">
         <q-card-section>
-          <h3 class="ks-panel__subtitle">
+          <h3 class="ks-exposure__dialog-title">
             {{ t(pick?.exposure === "public" ? "ks.security.exposureDialogInternal" : "ks.security.exposureDialogPublic", { image: pick?.target ?? "" }) }}
           </h3>
           <q-input v-model="reason" type="textarea" autogrow outlined autofocus maxlength="1000" data-test="exposure-reason"
@@ -59,8 +59,9 @@ import { computed, defineComponent, ref, type PropType } from "vue";
 import { useI18n } from "vue-i18n";
 import { useQuasar } from "quasar";
 import { core, type ApiImageExposure } from "../../services/core";
+import { shortImage } from "../../utils/image";
 
-const LIMIT = 25;
+const LIMIT = 10;
 
 export default defineComponent({
   name: "KsExposurePanel",
@@ -108,7 +109,7 @@ export default defineComponent({
         busy.value = false;
       }
     };
-    return { t, filter, dialog, pick, reason, busy, matches, visible, hidden, open, save };
+    return { t, filter, dialog, pick, reason, busy, matches, visible, hidden, open, save, shortImage };
   },
 });
 </script>
@@ -117,4 +118,7 @@ export default defineComponent({
 .ks-exposure__head { display: grid; gap: 8px; }
 .ks-exposure__filter { max-width: 320px; }
 .ks-exposure__dialog { min-width: min(520px, 92vw); }
+.ks-exposure__dialog-title { margin: 0 0 12px; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.ks-exposure__image { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-exposure__declared { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

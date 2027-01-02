@@ -18,7 +18,7 @@
       <template v-else> {{ t("ks.security.neverFetched") }}</template>
     </p>
     <template v-if="overview.urgent.length">
-      <h3 class="ks-panel__subtitle">{{ t("ks.security.dueSoonest") }}</h3>
+      <h3 class="ks-risk__sub">{{ t("ks.security.dueSoonest") }}</h3>
       <q-markup-table flat dense class="ks-table" data-test="urgent">
         <thead><tr><th class="text-left">{{ t("ks.security.colTimeline") }}</th><th class="text-left">{{ t("ks.security.colDue") }}</th><th class="text-left">CVE</th><th class="text-left">{{ t("ks.security.colWhy") }}</th><th class="text-left">{{ t("ks.security.colImage") }}</th><th class="text-left">{{ t("ks.security.colFix") }}</th></tr></thead>
         <tbody>
@@ -27,7 +27,7 @@
             <td :class="{ 'ks-risk__overdue': u.risk.overdue }">{{ u.risk.due ?? "—" }}<span v-if="u.risk.overdue"> · {{ t("ks.security.late") }}</span></td>
             <td class="ks-mono">{{ u.vuln_id }}</td>
             <td>{{ why(u.risk) }}</td>
-            <td class="ks-mono">{{ u.target }}</td>
+            <td class="ks-mono ks-risk__image" :title="u.target">{{ shortImage(u.target) }}</td>
             <td class="ks-mono">{{ u.fixed_version ?? t("ks.findings.noFix") }}</td>
           </tr>
         </tbody>
@@ -40,6 +40,7 @@
 import { computed, defineComponent, type PropType } from "vue";
 import { useI18n } from "vue-i18n";
 import type { ApiRisk, ApiSecurityOverview } from "../../services/core";
+import { shortImage } from "../../utils/image";
 
 export default defineComponent({
   name: "KsRiskTiers",
@@ -53,7 +54,7 @@ export default defineComponent({
       [r.exposed ? t("ks.security.exposed") : t("ks.security.internal"), r.kev ? t("ks.security.kev") : null,
        r.automatable === "yes" ? t("ks.security.automatable") : null, r.technical_impact === "total" ? t("ks.security.totalControl") : t("ks.security.partialControl")]
         .filter(Boolean).join(" · ") + (r.assumed.length ? ` (${t("ks.security.assumed")})` : "");
-    return { t, shown, rows, why };
+    return { t, shown, rows, why, shortImage };
   },
 });
 </script>
@@ -64,6 +65,8 @@ export default defineComponent({
 .ks-risk__band--3d_forensic, .ks-risk__band--3d { border-color: #d92d20; }
 .ks-risk__band--14d { border-color: #f79009; }
 .ks-risk__deadline { font-weight: 600; }
+.ks-risk__sub { margin: 16px 0 8px; font-size: 14px; font-weight: 600; }
+.ks-risk__image { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ks-risk__n { font-size: 2rem; font-weight: 700; line-height: 1.2; }
 .ks-risk__overdue { color: #d92d20; font-weight: 600; }
 </style>

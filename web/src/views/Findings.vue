@@ -22,7 +22,7 @@
     </header>
 
     <ks-state :loading="summaryState.loading.value" :loaded="summaryState.loaded.value" :error="summaryState.error.value" @retry="reloadAll" />
-    <ks-risk-tiers v-if="securityState.data.value" :overview="securityState.data.value" class="ks-findings-summary" />
+    <ks-risk-tiers v-if="securityState.data.value" :overview="securityState.data.value" :limit="10" class="ks-findings-summary" />
     <ks-exposure-panel v-if="securityState.data.value" :images="securityState.data.value.images" :cluster="exposureCluster" class="ks-findings-summary" @changed="reloadAll" />
 
     <section v-if="summaryState.loaded.value" class="ks-panel">
