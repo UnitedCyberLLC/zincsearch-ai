@@ -311,8 +311,8 @@ def create_app(services: Services | None = None, migrate_on_start: bool = False)
     def risk_enrichment(body: EnrichmentBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:
         """Store KEV status and CISA Vulnrichment values (automatable, technical impact) fetched by the host-side job."""
         with db.connection() as conn, conn.transaction():
-            n = repo.upsert_enrichment(conn, [i.model_dump() for i in body.items])
-        return {"stored": n, "by": who.actor}
+            out = repo.upsert_enrichment(conn, [i.model_dump() for i in body.items], who.actor, who.may_approve())
+        return {**out, "by": who.actor}
 
     @app.put("/v1/security/exposure", tags=["security"])
     def security_exposure(body: ExposureBody, who: Identity = Depends(current_identity)) -> dict[str, Any]:

@@ -255,10 +255,14 @@ def _cluster_sql() -> str:
     return "coalesce(cluster, %(default_cluster)s) = %(cluster)s"
 
 
-def exposure_for(conn: Conn, cluster: str | None) -> dict[str, str]:
-    """Targets someone has declared public. Everything else is internal: exposure is never guessed."""
-    c = cluster or get_settings().cluster_name
-    return {r["target"]: r["exposure"] for r in conn.execute("SELECT target, exposure FROM asset_exposure WHERE cluster IN ('', %s)", (c,))}
+def exposure_for(conn: Conn) -> dict[tuple[str, str], str]:
+    """Declared exposure keyed by (target, cluster); cluster '' means every cluster. Anything absent is internal: never guessed."""
+    return {(r["target"], r["cluster"]): r["exposure"] for r in conn.execute("SELECT target, cluster, exposure FROM asset_exposure")}
+
+
+def is_public(exp: dict[tuple[str, str], str], target: str, cluster: str) -> bool:
+    """A declaration for the row's own cluster wins; the any-cluster entry is the fallback."""
+    return (exp.get((target, cluster)) or exp.get((target, ""))) == "public"
 
 
 def attach_risk(conn: Conn, rows: list[dict[str, Any]], cluster: str | None = None) -> None:
@@ -268,19 +272,31 @@ def attach_risk(conn: Conn, rows: list[dict[str, Any]], cluster: str | None = No
         return
     ids = sorted({r["vuln_id"] for r in vulns if r.get("vuln_id")})
     enr = {r["vuln_id"]: r for r in conn.execute("SELECT * FROM vuln_enrichment WHERE vuln_id = ANY(%s)", (ids,))} if ids else {}
-    exp = exposure_for(conn, cluster)
+    exp = exposure_for(conn)
+    default = cluster or get_settings().cluster_name
     for r in vulns:
-        r["risk"] = risk.classify(exp.get(r["target"]) == "public", enr.get(r.get("vuln_id")), r.get("vuln_id"), r.get("first_seen"))
+        r["risk"] = risk.classify(is_public(exp, r["target"], r.get("cluster") or default), enr.get(r.get("vuln_id")), r.get("vuln_id"), r.get("first_seen"))
 
 
-def upsert_enrichment(conn: Conn, items: list[dict[str, Any]]) -> int:
+def upsert_enrichment(conn: Conn, items: list[dict[str, Any]], actor: str, may_downgrade: bool = False) -> dict[str, Any]:
+    """Store KEV and Vulnrichment data and audit the batch. A CVE already in the KEV keeps that status unless the caller may approve:
+    the ingest credential is shared with scanner jobs, and dropping a CVE from the KEV would push it out of the urgent timelines."""
+    held: list[str] = []
     for i in items:
+        row = {**i, "actor": actor}
+        if not may_downgrade and not i["kev"]:
+            cur = conn.execute("SELECT kev FROM vuln_enrichment WHERE vuln_id = %s", (i["vuln_id"],)).fetchone()
+            if cur and cur["kev"]:
+                held.append(i["vuln_id"])
+                continue
         conn.execute(
-            "INSERT INTO vuln_enrichment (vuln_id, kev, kev_added, automatable, technical_impact, source, fetched_at) "
-            "VALUES (%(vuln_id)s, %(kev)s, %(kev_added)s, %(automatable)s, %(technical_impact)s, %(source)s, now()) "
+            "INSERT INTO vuln_enrichment (vuln_id, kev, kev_added, automatable, technical_impact, source, fetched_at, set_by) "
+            "VALUES (%(vuln_id)s, %(kev)s, %(kev_added)s, %(automatable)s, %(technical_impact)s, %(source)s, now(), %(actor)s) "
             "ON CONFLICT (vuln_id) DO UPDATE SET kev = EXCLUDED.kev, kev_added = EXCLUDED.kev_added, automatable = EXCLUDED.automatable, "
-            "technical_impact = EXCLUDED.technical_impact, source = EXCLUDED.source, fetched_at = now()", i)
-    return len(items)
+            "technical_impact = EXCLUDED.technical_impact, source = EXCLUDED.source, fetched_at = now(), set_by = EXCLUDED.set_by", row)
+    stored = len(items) - len(held)
+    db.audit(conn, actor, "security.enrichment", "vuln_enrichment", "batch", {"stored": stored, "kev": sum(1 for i in items if i["kev"]), "held_kev_downgrades": held[:50]})
+    return {"stored": stored, "held": held}
 
 
 def pending_cves(conn: Conn, max_age_hours: int = 24) -> list[str]:
@@ -292,6 +308,11 @@ def pending_cves(conn: Conn, max_age_hours: int = 24) -> list[str]:
 
 
 def set_exposure(conn: Conn, target: str, cluster: str, exposure: str, reason: str, actor: str) -> dict[str, Any]:
+    prev_row = conn.execute("SELECT exposure FROM asset_exposure WHERE target = %s AND cluster = %s", (target, cluster)).fetchone()
+    previous = prev_row["exposure"] if prev_row else "internal"
+    if previous == "public" and exposure == "internal" and not reason:
+        raise Conflict("a reason is required to take a target off public")
+    db.audit(conn, actor, "security.exposure", "image", target[:200], {"cluster": cluster, "exposure": exposure, "previous": previous, "reason": reason[:500]})
     if exposure == "internal":
         conn.execute("DELETE FROM asset_exposure WHERE target = %s AND cluster = %s", (target, cluster))
     else:
@@ -306,7 +327,7 @@ def security_overview(conn: Conn, cluster: str | None = None) -> dict[str, Any]:
     """Open vulnerabilities grouped by BOD 26-04 remediation timeline, most urgent first. Counts per timeline, not per severity."""
     args = {"cluster": cluster or get_settings().cluster_name, "default_cluster": get_settings().cluster_name}
     rows = conn.execute(
-        f"SELECT id, vuln_id, target, component, version, severity, fixed_version, first_seen, kind FROM findings "
+        f"SELECT id, vuln_id, target, component, version, severity, fixed_version, first_seen, kind, coalesce(cluster, %(default_cluster)s) AS cluster FROM findings "
         f"WHERE status = 'open' AND kind = 'vulnerability' AND scanner = 'trivy' AND {_cluster_sql()}", args).fetchall()
     attach_risk(conn, rows, args["cluster"])
     bands: dict[str, dict[str, Any]] = {b: {"findings": 0, "cves": set(), "overdue": 0, "fixable": 0} for b in risk.BANDS}

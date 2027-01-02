@@ -95,7 +95,12 @@ if MODE == "one":
 if MODE == "dry":
     sys.exit(0)
 stored = 0
+held = []
 for i in range(0, len(items), 500):
-    stored += call("/v1/risk/enrichment", {"items": items[i:i + 500]})["stored"]
+    r = call("/v1/risk/enrichment", {"items": items[i:i + 500]})
+    stored += r["stored"]
+    held += r.get("held", [])
 print(f"stored {stored} CVE record(s)", file=sys.stderr)
+if held:
+    print(f"{len(held)} CVE(s) left in the KEV: this credential may not remove one ({', '.join(held[:5])})", file=sys.stderr)
 PY

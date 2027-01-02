@@ -3,7 +3,7 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from kubesearch import risk
+from kubesearch import repo as _repo, risk
 
 ROWS = [  # (exposed, kev, automatable, impact, expected band)
     (True, True, True, "total", "3d_forensic"), (True, True, True, "partial", "3d"), (True, True, False, "total", "3d_forensic"),
@@ -49,3 +49,48 @@ def test_clock_starts_at_the_earlier_of_kev_date_and_first_seen_and_flags_overdu
     enr = {"kev": True, "automatable": "no", "technical_impact": "partial", "kev_added": date(2026, 12, 20)}
     r = risk.classify(False, enr, "CVE-2026-0005", datetime(2027, 1, 5, tzinfo=timezone.utc), now)
     assert (r["band"], r["due"], r["overdue"]) == ("14d", "2027-01-03", True)
+
+
+# --- exposure, enrichment and their audit trail (database) ---
+def _finding(db, target, cluster, vuln="CVE-2026-0001"):
+    db.execute(
+        "INSERT INTO findings (fingerprint, scanner, kind, target, component, version, vuln_id, severity, title, status, data, source, cluster) "
+        "VALUES (%s,'trivy','vulnerability',%s,'c','1',%s,'high','t','open','{}'::jsonb,'test',%s)", (f"{target}{cluster}{vuln}", target, vuln, cluster))
+
+
+def test_exposure_is_looked_up_per_cluster_with_any_cluster_as_fallback(db) -> None:
+    _finding(db, "img:a", "prod"); _finding(db, "img:a", "lab")
+    _repo.set_exposure(db, "img:a", "prod", "public", "behind the ingress", "alice")
+    rows = db.execute("SELECT * FROM findings WHERE target='img:a'").fetchall()
+    _repo.attach_risk(db, rows)
+    by = {r["cluster"]: r["risk"]["exposed"] for r in rows}
+    assert by == {"prod": True, "lab": False}
+    _repo.set_exposure(db, "img:a", "", "public", "everywhere", "alice")
+    rows = db.execute("SELECT * FROM findings WHERE target='img:a'").fetchall()
+    _repo.attach_risk(db, rows)
+    assert all(r["risk"]["exposed"] for r in rows)
+
+
+def test_exposure_changes_are_audited_and_taking_a_target_off_public_needs_a_reason(db) -> None:
+    _repo.set_exposure(db, "img:b", "prod", "public", "why", "alice")
+    with pytest.raises(_repo.Conflict):
+        _repo.set_exposure(db, "img:b", "prod", "internal", "", "alice")
+    _repo.set_exposure(db, "img:b", "prod", "internal", "pulled from the ingress", "alice")
+    rows = db.execute("SELECT actor, detail FROM audit_log WHERE action='security.exposure' ORDER BY id").fetchall()
+    assert [r["detail"]["exposure"] for r in rows] == ["public", "internal"]
+    assert rows[1]["detail"]["previous"] == "public" and rows[1]["actor"] == "alice"
+
+
+def _item(vuln, kev):
+    return {"vuln_id": vuln, "kev": kev, "kev_added": None, "automatable": "yes", "technical_impact": "total", "source": "t"}
+
+
+def test_enrichment_cannot_drop_a_kev_cve_without_approve_rights_and_every_batch_is_audited(db) -> None:
+    _repo.upsert_enrichment(db, [_item("CVE-2026-0002", True)], "feeder")
+    out = _repo.upsert_enrichment(db, [_item("CVE-2026-0002", False), _item("CVE-2026-0003", False)], "feeder")
+    assert out == {"stored": 1, "held": ["CVE-2026-0002"]}
+    assert db.execute("SELECT kev, set_by FROM vuln_enrichment WHERE vuln_id='CVE-2026-0002'").fetchone() == {"kev": True, "set_by": "feeder"}
+    out = _repo.upsert_enrichment(db, [_item("CVE-2026-0002", False)], "alice", may_downgrade=True)
+    assert out["held"] == [] and db.execute("SELECT kev FROM vuln_enrichment WHERE vuln_id='CVE-2026-0002'").fetchone()["kev"] is False
+    audits = db.execute("SELECT detail FROM audit_log WHERE action='security.enrichment' ORDER BY id").fetchall()
+    assert [a["detail"]["held_kev_downgrades"] for a in audits] == [[], ["CVE-2026-0002"], []]
